@@ -6,7 +6,8 @@ const MAX_SIDE = 800;  // phones are slower than the computers the server runs o
 const progress = (text) => postMessage({ progress: text });
 
 async function start() {
-  progress("Downloading Python, about 10 MB the first time");
+  const stored = await self.caches?.match(`${PYODIDE}pyodide.asm.wasm`);
+  progress(stored ? "Starting Python" : "Downloading Python, about 10 MB the first time");
   const { loadPyodide } = await import(`${PYODIDE}pyodide.mjs`);
   const [pyodide, app] = await Promise.all([
     loadPyodide({ indexURL: PYODIDE, packages: ["numpy", "pillow"] }),

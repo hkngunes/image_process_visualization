@@ -24,7 +24,8 @@ source file by name, so update it when renaming them.
 
 Requests are answered in `webgui/api.py`; `server.py` only adds HTTP.
 `python -m webgui.build site` builds the server-less version for phones, where
-`static/worker.js` runs the same `api.py` in the browser (Pyodide). So keep
+`static/worker.js` runs the same `api.py` in the browser (Pyodide) and `static/sw.js`
+keeps all files on the device (same Pyodide address in both). So keep
 everything the GUI needs importable with NumPy and Pillow alone. The phone
 layout is the last part of `static/style.css` plus `arrange()` in `app.js`.
 

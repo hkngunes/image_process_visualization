@@ -9,6 +9,7 @@ The folder can be put on any web host, such as GitHub Pages.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
 import json
 import shutil
@@ -42,6 +43,16 @@ def _bundle(path: Path) -> None:
             bundle.write(file, file.relative_to(ROOT))
 
 
+def _write_service_worker(out: Path) -> None:
+    """Tells sw.js which files to keep on the device, and their versions."""
+    files = {
+        file.relative_to(out).as_posix(): hashlib.sha256(file.read_bytes()).hexdigest()
+        for file in sorted(out.rglob("*")) if file.is_file() and file.name != "sw.js"
+    }
+    code = (HERE / "static" / "sw.js").read_text()
+    (out / "sw.js").write_text(f"const FILES = {json.dumps(files, indent=1)};\n\n{code}")
+
+
 def build(out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     for file in (HERE / "static").iterdir():
@@ -66,6 +77,7 @@ def build(out: Path) -> None:
                 _save_small(file.read_bytes(), out / f"thumbs/{file.stem}.jpg", 120)
                 demo.update(src=f"demo/{file.name}", thumb=f"thumbs/{file.stem}.jpg")
     (out / "config.json").write_text(json.dumps(config))
+    _write_service_worker(out)
 
 
 def main() -> None:

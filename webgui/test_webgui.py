@@ -1,5 +1,7 @@
+import hashlib
 import io
 import json
+import re
 import subprocess
 import sys
 import threading
@@ -133,6 +135,14 @@ def test_browser_build(tmp_path):
     files = [a[k] for a in algorithms for k in ("before", "after")] + [d[k] for d in demos for k in ("src", "thumb")]
     assert all((site / f).is_file() for f in files)
     assert 'data-python="browser"' in (site / "index.html").read_text()
+
+    # Everything is kept on the device, under the version it has now.
+    code = (site / "sw.js").read_text()
+    kept = json.loads(code[code.index("{"):code.index("};") + 1])
+    assert kept == {f.relative_to(site).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest()
+                    for f in site.rglob("*") if f.is_file() and f.name != "sw.js"}
+    pyodide = [re.search(r'PYODIDE = "(.+?)"', (site / f).read_text())[1] for f in ("sw.js", "worker.js")]
+    assert pyodide[0] == pyodide[1]
 
     # The bundle has to work alone, as it does in the browser.
     zipfile.ZipFile(site / "app.zip").extractall(tmp_path / "app")

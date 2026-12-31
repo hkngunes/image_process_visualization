@@ -185,7 +185,9 @@ python -m http.server 8001 -d site        # try it here: http://localhost:8001
 `main`. This has to be switched on once: repository Settings, Pages, Source:
 GitHub Actions.
 
-The first visit downloads about 10 MB. It needs Safari 16.4, Chrome 112 or
+The first visit downloads about 16 MB. After that the app and its pictures open
+from the device, also offline (`webgui/static/sw.js`). A new version is fetched
+in the background and shows once the app has been closed and opened again. It needs Safari 16.4, Chrome 112 or
 newer. Images larger than 800 px are shrunk there.
 
 Demo images from [scikit-image](https://scikit-image.org): `moon`, `text`

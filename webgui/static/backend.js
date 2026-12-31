@@ -14,6 +14,7 @@ function startPython() {
   python.worker.onmessage = ({ data }) => {
     if (data.progress !== undefined) {
       python.onProgress(data.progress);
+      if (!data.progress) storePython();  // it has started
     } else if (data.failed) {
       stopPython(data.failed);
     } else {
@@ -31,6 +32,24 @@ function stopPython(reason) {
   const error = new Error(`Python could not start (${reason}). Check the connection and reload the page.`);
   for (const { reject } of python.waiting.values()) reject(error);
   python.waiting.clear();
+}
+
+/* sw.js keeps the app on the device. Python is large, so only for those who
+   use it or have installed the app. */
+function storePython() {
+  navigator.serviceWorker?.ready.then(({ active }) => active.postMessage("store python"));
+}
+
+if (PYTHON_IN_BROWSER && navigator.serviceWorker) {
+  addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch((err) => console.warn("Not stored for offline use:", err));
+  });
+  const installed = () => {
+    storePython();
+    navigator.storage?.persist?.();  // ask the browser not to clear it when space is short
+  };
+  addEventListener("appinstalled", installed);
+  if (matchMedia("(display-mode: standalone)").matches) installed();
 }
 
 async function callBackend(url, options = {}) {

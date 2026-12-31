@@ -12,7 +12,7 @@ import pytest
 
 from webgui.algorithms import ALGORITHMS, FAILED, GROUPS
 from webgui.algorithms.base import Choice
-from webgui.server import DEMOS, MAX_SIDE, decode_image, describe_state
+from webgui.api import DEMOS, MAX_SIDE, decode_image, describe_state
 from webgui.tracker import executable_lines, highlight, record, replay
 
 MAX_STEPS = 6000    # keeps the timeline usable and stepping quick

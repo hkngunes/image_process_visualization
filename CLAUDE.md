@@ -22,6 +22,12 @@ server, plain JS in `webgui/static/`). The step-through view is called "Algorith
 (`webgui/tracker.py`). Each algorithm's `view` function reads variables of its
 source file by name, so update it when renaming them.
 
+Requests are answered in `webgui/api.py`; `server.py` only adds HTTP.
+`python -m webgui.build site` builds the server-less version for phones, where
+`static/worker.js` runs the same `api.py` in the browser (Pyodide). So keep
+everything the GUI needs importable with NumPy and Pillow alone. The phone
+layout is the last part of `static/style.css` plus `arrange()` in `app.js`.
+
 New algorithm: `<id>/` (self-contained source, tests, README) plus
 `webgui/algorithms/<id>.py`, and its id in `GROUPS` in
 `webgui/algorithms/__init__.py`. Loop over rows, levels or iterations, not

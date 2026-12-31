@@ -1,0 +1,81 @@
+"""Builds the version that needs no server: a folder of static files.
+
+    python -m webgui.build site
+
+Python itself runs in the visitor's browser (Pyodide), on a phone as well.
+The folder can be put on any web host, such as GitHub Pages.
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import shutil
+import zipfile
+from pathlib import Path
+
+from PIL import Image
+
+from .algorithms import ALGORITHMS
+from .api import DEMOS, HERE, Api
+
+ROOT = HERE.parent
+PACKAGES = ("webgui", "visualize", *ALGORITHMS)
+
+
+def _save_small(data: bytes, path: Path, side: int) -> None:
+    img = Image.open(io.BytesIO(data)).convert("RGB")
+    img.thumbnail((side, side), Image.Resampling.LANCZOS)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path, quality=82)
+
+
+def _bundle(path: Path) -> None:
+    """The Python code and demo images, to be unpacked in the browser."""
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as bundle:
+        for package in PACKAGES:
+            for file in sorted((ROOT / package).rglob("*.py")):
+                if not file.name.startswith("test_") and file.name not in ("build.py", "server.py"):
+                    bundle.write(file, file.relative_to(ROOT))
+        for file in DEMOS.values():
+            bundle.write(file, file.relative_to(ROOT))
+
+
+def build(out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    for file in (HERE / "static").iterdir():
+        shutil.copy(file, out)
+    page = (out / "index.html").read_text()
+    (out / "index.html").write_text(page.replace("<html ", '<html data-python="browser" ', 1))
+    _bundle(out / "app.zip")
+
+    # The home page has its pictures ready, so it opens without Python.
+    api = Api()
+    config = api.config()
+    (out / "demo").mkdir(exist_ok=True)
+    for group in config["groups"]:
+        for alg in group["algorithms"]:
+            for key in ("before", "after"):
+                name = f"cards/{alg['id']}_{key}.jpg"
+                _save_small(api.handle("GET", alg[key]).body, out / name, 640)
+                alg[key] = name
+            for demo in (d for i in alg["inputs"] for d in i["demos"]):
+                file = DEMOS[demo["id"]]
+                shutil.copy(file, out / "demo")
+                _save_small(file.read_bytes(), out / f"thumbs/{file.stem}.jpg", 120)
+                demo.update(src=f"demo/{file.name}", thumb=f"thumbs/{file.stem}.jpg")
+    (out / "config.json").write_text(json.dumps(config))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="python -m webgui.build", description=__doc__.split("\n")[0])
+    parser.add_argument("out", type=Path, help="Folder to write, e.g. site")
+    args = parser.parse_args()
+    build(args.out)
+    size = sum(f.stat().st_size for f in args.out.rglob("*") if f.is_file())
+    print(f"Built {args.out} ({size / 1e6:.1f} MB)")
+
+
+if __name__ == "__main__":
+    main()

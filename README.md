@@ -169,6 +169,25 @@ To add an algorithm, define `ALGORITHM` in `webgui/algorithms/<id>.py` and put
 its id in a group in `webgui/algorithms/__init__.py`. `webgui/test_algorithms.py`
 then checks it like all the others.
 
+### On a phone, without a server
+
+The same GUI also runs entirely in the browser: Python itself is loaded into
+the page with [Pyodide](https://pyodide.org). It works on iPhone and Android,
+nothing has to be installed, and uploaded pictures never leave the phone. The
+layout adapts to small screens.
+
+```bash
+python -m webgui.build site               # writes a folder of static files
+python -m http.server 8001 -d site        # try it here: http://localhost:8001
+```
+
+`.github/workflows/pages.yml` publishes it on GitHub Pages with every push to
+`main`. This has to be switched on once: repository Settings, Pages, Source:
+GitHub Actions.
+
+The first visit downloads about 10 MB. It needs Safari 16.4, Chrome 112 or
+newer. Images larger than 800 px are shrunk there.
+
 Demo images from [scikit-image](https://scikit-image.org): `moon`, `text`
 (released into the public domain), `coins` (Brooklyn Museum, no known copyright restrictions),
 `rocket` (public domain, SpaceX), and under CC0 `retina` (Mikael Häggström),

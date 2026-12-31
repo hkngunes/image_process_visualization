@@ -3,11 +3,14 @@
 const $ = (id) => document.getElementById(id);
 const state = {
   alg: null,        // description of the current algorithm
-  images: {},       // input name -> {id, width, height, title}
+  images: {},       // input name -> {id, width, height, title, src}
   uploadTo: null,   // input the file dialog was opened for
   params: {},
   tracking: false,
+  visit: 0,         // counts page changes, to drop answers for an earlier page
 };
+/* Same condition as in style.css. */
+const phone = matchMedia("(max-width: 860px), (max-height: 500px)");
 const track = {
   key: "",          // inputs the current trace belongs to
   trace: null,      // {lines, depths, returns}
@@ -31,8 +34,9 @@ function el(tag, props = {}, ...children) {
 async function request(url, options) {
   let res;
   try {
-    res = await fetch(url, options);
-  } catch {
+    res = await callBackend(url, options);
+  } catch (err) {
+    if (PYTHON_IN_BROWSER) throw err;
     throw new Error("Cannot reach the server. Is python -m webgui still running?");
   }
   if (!res.ok) {
@@ -51,7 +55,7 @@ async function refresh() {
   dirty = true;
   if (refreshing) return;
   refreshing = true;
-  while (dirty) {
+  while (dirty && state.alg) {
     dirty = false;
     try {
       await (state.tracking ? refreshTracker() : refreshOutput());
@@ -73,9 +77,10 @@ const inputQuery = () => new URLSearchParams({
 let outputUrl = null;
 async function refreshOutput() {
   const image = state.images.image;
-  const res = await request(`/api/${state.alg.id}/run?${inputQuery()}`);
+  const visit = state.visit;
+  const res = await request(`api/${state.alg.id}/run?${inputQuery()}`);
   const blob = await res.blob();
-  if (state.tracking) return;
+  if (state.tracking || visit !== state.visit) return;
   if (outputUrl) URL.revokeObjectURL(outputUrl);
   outputUrl = URL.createObjectURL(blob);
   $("output-image").src = outputUrl;
@@ -98,6 +103,13 @@ function buildInputs() {
   $("workspace").classList.toggle("several", inputs.length > 1);
   $("output-hist").hidden = !histograms;
   const output = document.querySelector(".output");
+  $("picture-tabs").replaceChildren(...[...inputs, { name: "output", label: "Output" }].map((picture) => {
+    const tab = el("button", { type: "button", textContent: picture.label });
+    tab.setAttribute("role", "tab");
+    tab.dataset.picture = picture.name;
+    tab.onclick = () => showPicture(picture.name);
+    return tab;
+  }));
   for (const input of inputs) {
     const ui = {
       title: el("h2", { textContent: input.label }),
@@ -114,7 +126,7 @@ function buildInputs() {
     };
     ui.demos = input.demos.map((demo) => {
       const b = el("button", { type: "button", className: "demo", title: demo.title, ariaLabel: demo.title },
-        el("img", { src: `/api/images/${demo.id}`, alt: "" }), el("span", { textContent: demo.title }));
+        el("img", { src: demo.thumb, alt: "" }), el("span", { textContent: demo.title }));
       b.dataset.id = demo.id;
       b.onclick = () => setImage(input.name, demo);
       return b;
@@ -124,18 +136,71 @@ function buildInputs() {
     ui.picker.ariaLabel = `${input.label} image`;
     ui.picker.append(el("span", { className: "label", textContent: input.label }), ...ui.demos);
     ui.bar = el("div", { className: "bar" }, ui.title, ui.note, ui.upload);
+    ui.picker.dataset.input = input.name;
     ui.panel = el("section", { className: "panel input", ariaLabel: input.label },
       ui.bar, el("div", { className: "stage" }, ui.img), ui.hist, ui.picker);
+    ui.panel.dataset.input = input.name;
     output.before(ui.panel);
     inputUi[input.name] = ui;
   }
+  showPicture("output");
+}
+
+/* ---------- phone layout ---------- */
+
+function selectTab(tabs, isSelected) {
+  for (const tab of tabs.children) tab.setAttribute("aria-selected", isSelected(tab));
+}
+
+/* A phone shows one picture at a time. Zoom is shared, so switching between
+   input and output compares the same spot. */
+function showPicture(name) {
+  for (const [key, ui] of Object.entries(inputUi)) {
+    ui.panel.classList.toggle("chosen", key === name);
+    ui.picker.classList.toggle("chosen", key === (name === "output" ? "image" : name));
+  }
+  document.querySelector(".output").classList.toggle("chosen", name === "output");
+  selectTab($("picture-tabs"), (tab) => tab.dataset.picture === name);
+  if (state.images.image) applyZoom();
+}
+
+function showPane(name) {
+  $("workspace").dataset.pane = name;
+  selectTab($("pane-tabs"), (tab) => tab.dataset.pane === name);
+  if (track.trace) showPosition();  // the code cannot scroll while hidden
+}
+
+/* Puts the shared parts where the current layout needs them. */
+function arrange() {
+  const small = phone.matches;
+  const on = state.tracking;
+  const tracker = document.querySelector(".tracker");
+  $("tracker-toggle").textContent = small ? (on ? "Close tracker" : "Tracker") : (on ? "Close tracker" : "Algorithm tracker");
+  $("tracker-pickers").hidden = !on || small;
+  for (const ui of Object.values(inputUi)) {
+    (small ? $("phone-pickers") : on ? $("tracker-pickers") : ui.panel).append(ui.picker);
+    (small || on ? ui.picker : ui.bar).append(ui.upload);
+    ui.upload.textContent = small || on ? "Upload" : "Upload image";
+  }
+  if (small) {
+    $("step-bar").append($("timeline"), document.querySelector(".steps"));
+    $("phone-views").append($("panels"));
+    document.body.append($("popup"), $("error"));
+  } else {
+    $("code").before(document.querySelector(".steps"), $("timeline"));
+    $("output-hist").after($("panels"));
+    tracker.append($("popup"));
+    $("reset").before($("error"));
+  }
+  $("zoom").hidden = !on && !small;
+  if (state.images.image) applyZoom();
 }
 
 function setImage(name, image) {
   const ui = inputUi[name];
   state.images[name] = image;
   if (name === "image") resetZoom();
-  ui.img.src = `/api/images/${image.id}`;
+  ui.img.src = image.src;
   let note = `${image.title}, ${image.width} × ${image.height}`;
   if (image.original && image.original[0] !== image.width) {
     note += ` (shrunk from ${image.original.join(" × ")})`;
@@ -150,8 +215,10 @@ async function upload(name, file) {
   $("error").textContent = "";
   button.disabled = true;
   try {
-    const info = await getJson("/api/images", { method: "POST", body: file });
-    setImage(name, { ...info, title: file.name });
+    const info = await getJson("api/images", { method: "POST", body: file });
+    const picture = await (await request(`api/images/${info.id}`)).blob();
+    if (inputUi[name]?.upload !== button) return;  // another page was opened meanwhile
+    setImage(name, { ...info, title: file.name, src: URL.createObjectURL(picture) });
   } catch (err) {
     $("error").textContent = err.message;
   } finally {
@@ -205,32 +272,36 @@ function showHistogram(box, shares, outline) {
 
 function showOutputHistogram() {
   const img = $("output-image");
-  if (!state.alg.histograms || !img.naturalWidth) return;
+  if (!state.alg?.histograms || !img.naturalWidth) return;
   showHistogram($("output-hist"), brightnessShares(img), inputUi.target?.shares);
 }
 
-/* ---------- zoom (tracker only) ---------- */
+/* ---------- zoom (tracker, and everywhere on a phone) ---------- */
 
 /* x and y are the picture's top-left corner in units of the stage size, so
    the view survives window resizes. It is also kept from step to step. */
 const zoom = { scale: 1, x: 0, y: 0 };
 const MAX_ZOOM = 32;
+const canZoom = () => state.tracking || phone.matches;
 
 function applyZoom() {
   const { scale } = zoom;
   zoom.x = Math.min(0, Math.max(1 - scale, zoom.x));
   zoom.y = Math.min(0, Math.max(1 - scale, zoom.y));
-  for (const node of [$("output-image"), $("output-overlay")]) {
+  const stages = [...document.querySelectorAll(".stage")];
+  for (const node of [$("output-overlay"), ...stages.map((s) => s.querySelector("img"))]) {
     Object.assign(node.style, scale === 1 ? { width: "", height: "", left: "", top: "" } : {
       width: `${scale * 100}%`, height: `${scale * 100}%`,
       left: `${zoom.x * 100}%`, top: `${zoom.y * 100}%`,
     });
   }
-  const stage = $("output-stage");
+  const stage = stages.find((s) => s.offsetParent) || $("output-stage");
   const { width, height } = state.images.image;
   const pixelSize = scale * Math.min(stage.clientWidth / width, stage.clientHeight / height);
-  stage.classList.toggle("zoomed", scale > 1);
-  stage.classList.toggle("pixels", pixelSize >= 4);
+  for (const s of stages) {
+    s.classList.toggle("zoomed", scale > 1);
+    s.classList.toggle("pixels", pixelSize >= 4);
+  }
   $("zoom-fit").textContent = `${Math.round(scale * 100)}%`;
   $("zoom-out").disabled = scale === 1;
   $("zoom-in").disabled = scale === MAX_ZOOM;
@@ -252,39 +323,60 @@ function resetZoom() {
 }
 
 function setupZoom() {
-  const stage = $("output-stage");
   $("zoom-in").onclick = () => zoomAt(1.5);
   $("zoom-out").onclick = () => zoomAt(1 / 1.5);
   $("zoom-fit").onclick = resetZoom;
+  const workspace = $("workspace");
+  const stageOf = (e) => canZoom() && !e.target.closest("button") && e.target.closest(".stage");
+  const place = (stage, x, y) => {
+    const box = stage.getBoundingClientRect();
+    return [(x - box.left) / box.width, (y - box.top) / box.height];
+  };
 
   // Browsers report a touchpad pinch as a wheel event with ctrlKey set.
-  stage.addEventListener("wheel", (e) => {
-    if (!state.tracking) return;
+  workspace.addEventListener("wheel", (e) => {
+    const stage = stageOf(e);
+    if (!stage) return;
     e.preventDefault();  // otherwise the pinch zooms the whole page
     const pixels = e.deltaY * (e.deltaMode === 1 ? 33 : 1);
     const delta = Math.max(-100, Math.min(100, pixels));
-    const box = stage.getBoundingClientRect();
-    zoomAt(Math.exp(-delta * (e.ctrlKey ? 0.01 : 0.0025)),
-      (e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height);
+    zoomAt(Math.exp(-delta * (e.ctrlKey ? 0.01 : 0.0025)), ...place(stage, e.clientX, e.clientY));
   }, { passive: false });
 
-  let last = null;
-  stage.addEventListener("pointerdown", (e) => {
-    if (!state.tracking || zoom.scale === 1 || e.button !== 0 || e.target.closest("button")) return;
-    last = e;
+  workspace.addEventListener("dblclick", (e) => {
+    const stage = stageOf(e);
+    if (!stage) return;
+    if (zoom.scale > 1) resetZoom();
+    else zoomAt(3, ...place(stage, e.clientX, e.clientY));
+  });
+
+  // One finger or the mouse drags, two fingers pinch and drag.
+  const fingers = new Map();
+  const grip = () => {
+    const [a, b = a] = [...fingers.values()];
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, spread: Math.hypot(a.x - b.x, a.y - b.y) };
+  };
+  workspace.addEventListener("pointerdown", (e) => {
+    const stage = stageOf(e);
+    if (!stage || e.button !== 0 || fingers.size === 2) return;
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     stage.setPointerCapture(e.pointerId);
     stage.classList.add("dragging");
   });
-  stage.addEventListener("pointermove", (e) => {
-    if (!last || e.pointerId !== last.pointerId) return;
-    zoom.x += (e.clientX - last.clientX) / stage.clientWidth;
-    zoom.y += (e.clientY - last.clientY) / stage.clientHeight;
-    last = e;
-    applyZoom();
+  workspace.addEventListener("pointermove", (e) => {
+    if (!fingers.has(e.pointerId)) return;
+    const stage = e.target.closest(".stage");
+    const before = grip();
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const after = grip();
+    zoom.x += (after.x - before.x) / stage.clientWidth;
+    zoom.y += (after.y - before.y) / stage.clientHeight;
+    const factor = before.spread > 0 && after.spread > 0 ? after.spread / before.spread : 1;
+    zoomAt(factor, ...place(stage, after.x, after.y));
   });
-  stage.addEventListener("lostpointercapture", () => {
-    last = null;
-    stage.classList.remove("dragging");
+  workspace.addEventListener("lostpointercapture", (e) => {
+    fingers.delete(e.pointerId);
+    if (!fingers.size) e.target.closest(".stage")?.classList.remove("dragging");
   });
 }
 
@@ -303,7 +395,7 @@ function buildControls() {
     }
     const limits = { min: p.min, max: p.max, step: p.step };
     const range = el("input", { type: "range", id: `p-${p.name}`, ...limits });
-    const number = el("input", { type: "number", ariaLabel: `${p.label} value`, ...limits });
+    const number = el("input", { type: "number", inputMode: "decimal", ariaLabel: `${p.label} value`, ...limits });
     const set = (value) => {
       state.params[p.name] = value;
       range.value = value;
@@ -332,23 +424,16 @@ function setTracking(on) {
   $("workspace").classList.toggle("tracking", on);
   document.querySelector(".tracker").hidden = !on;
   $("tracker-toggle").setAttribute("aria-pressed", on);
-  $("tracker-toggle").textContent = on ? "Close tracker" : "Algorithm tracker";
   $("output-title").textContent = on ? "Image at this step" : "Output";
-  $("tracker-pickers").hidden = !on;
-  for (const ui of Object.values(inputUi)) {
-    (on ? $("tracker-pickers") : ui.panel).append(ui.picker);
-    (on ? ui.picker : ui.bar).append(ui.upload);
-    ui.upload.textContent = on ? "Upload" : "Upload image";
-  }
-  $("zoom").hidden = !on;
-  if (!on) showPanels([]);
+  if (on) showPicture("output");
+  else showPanels([]);
+  arrange();
   resetZoom();
   $("output-note").textContent = "";
-  refresh();
 }
 
 async function loadSource() {
-  const { lines, executable, assigns } = await getJson(`/api/${state.alg.id}/source`);
+  const { lines, executable, assigns } = await getJson(`api/${state.alg.id}/source`);
   track.executable = new Set(executable);
   track.assigns = assigns;
   track.rows = lines.map((pieces, i) => {
@@ -389,19 +474,23 @@ function samePlace(old, step, trace) {
 }
 
 async function refreshTracker() {
+  const visit = state.visit;
+  const left = () => !state.tracking || visit !== state.visit;
   if (!track.rows.length) await loadSource();
+  if (left()) return;
   const image = state.images.image;
   const query = inputQuery();
   if (track.key !== query) {
-    const trace = await getJson(`/api/${state.alg.id}/trace?${query}`);
+    const trace = await getJson(`api/${state.alg.id}/trace?${query}`);
+    if (left()) return;
     track.step = samePlace(track.trace, track.step, trace);
     track.trace = trace;
     track.key = query;
   }
   const step = track.step;
   showPosition();
-  const now = await getJson(`/api/${state.alg.id}/state?${query}&step=${step}`);
-  if (!state.tracking) return;
+  const now = await getJson(`api/${state.alg.id}/state?${query}&step=${step}`);
+  if (left()) return;
   $("output-image").src = now.image;
   $("output-note").textContent = now.caption;
   showTile(now.tile, image);
@@ -420,6 +509,9 @@ function showPosition() {
   for (const b of document.querySelectorAll("[data-go]")) {
     b.disabled = ["start", "back"].includes(b.dataset.go) ? track.step === 0 : track.step === last;
   }
+  const line = lines[track.step];
+  $("now-line").firstElementChild.textContent = `${line}  ${track.rows[line - 1].querySelector("pre").textContent.trim()}`;
+  $("now-line").lastElementChild.textContent = `${track.step + 1} / ${last + 1}`;
   $("code").querySelector(".now")?.classList.remove("now");
   const row = track.rows[lines[track.step] - 1];
   row.classList.add("now");
@@ -471,6 +563,7 @@ function pictureParts(p, box) {
 
 function showPanels(panels) {
   $("panels").hidden = !panels.length;
+  $("workspace").classList.toggle("no-views", !panels.length);
   $("panels").replaceChildren(...panels.map((p) => {
     const box = el("div");
     if (p.plot) {
@@ -525,7 +618,7 @@ async function openPopup(name) {
   popup.panel = null;
   const query = new URLSearchParams({ step: track.shown.step, name });
   try {
-    const v = await getJson(`/api/${state.alg.id}/variable?${track.shown.query}&${query}`);
+    const v = await getJson(`api/${state.alg.id}/variable?${track.shown.query}&${query}`);
     if (mine !== popup.request) return;
     $("popup-name").textContent = v.name;
     $("popup-note").textContent = `${v.text}, ${v.type}` +
@@ -590,7 +683,8 @@ function chart(values, markers = []) {
 function setupPopup() {
   $("popup-close").onclick = closePopup;
   document.addEventListener("pointerdown", (e) => {
-    if (!$("popup").contains(e.target)) closePopup();
+    // On a phone the step buttons take the place of the keys, which keep it open too.
+    if (!e.target.closest("#popup, #step-bar")) closePopup();
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePopup(); });
 }
@@ -668,8 +762,7 @@ function go(action) {
 /* One expandable heading per group. The cards, and with them the preview
    runs, are only made once a group is opened. Open groups are remembered
    while the tab lives, so coming back from an algorithm shows the same view. */
-function showHome(groups) {
-  $("home").hidden = false;
+function buildHome(groups) {
   const remembered = new Set(JSON.parse(sessionStorage.getItem("open-groups") || "[]"));
   $("groups").replaceChildren(...groups.filter((g) => g.algorithms.length).map((group) => {
     const cards = el("div", { className: "cards" });
@@ -687,26 +780,81 @@ function showHome(groups) {
 }
 
 function card(alg) {
-  const query = new URLSearchParams(alg.inputs.map((i) => [i.name, i.demos[0].id]));
-  return el("a", { className: "card", href: alg.path },
+  return el("a", { className: "card", href: `#${alg.slug}` },
     el("div", { className: "preview" },
-      el("img", { src: `/api/images/${alg.inputs[0].demos[0].id}`, alt: "" }),
-      el("img", { src: `/api/${alg.id}/run?${query}`, alt: "" })),
+      el("img", { src: alg.before, alt: "" }), el("img", { src: alg.after, alt: "" })),
     el("h2", { textContent: alg.title }),
     el("p", { textContent: alg.summary }));
 }
 
-function showAlgorithm(alg) {
-  state.alg = alg;
-  document.title = `${alg.title} - Image Processing Algorithms`;
+/* ---------- pages ---------- */
+
+const pages = { groups: [], homeScroll: 0 };
+
+function leaveAlgorithm() {
+  if (state.alg) setTracking(false);
+  state.visit++;
+  state.alg = null;
+  state.images = {};
+  state.params = {};
+  for (const [name, ui] of Object.entries(inputUi)) {
+    ui.panel.remove();
+    ui.picker.remove();
+    delete inputUi[name];
+  }
+  Object.assign(track, { key: "", trace: null, step: 0, rows: [], shown: null, previous: null });
+  track.breakpoints.clear();
+  $("output-image").removeAttribute("src");
+  $("output-hist").replaceChildren();
+  $("output-note").textContent = $("error").textContent = "";
+}
+
+function openAlgorithm(alg) {
+  startPython();
   $("page-title").textContent = alg.title;
   $("summary").textContent = alg.summary;
   $("tracker-title").textContent = alg.file;
-  $("page-header").hidden = $("workspace").hidden = false;
+  state.alg = alg;
+  for (const input of alg.inputs) state.images[input.name] = input.demos[0];
+  buildInputs();
+  buildControls();
+  showPane("code");
+  arrange();
+  for (const input of alg.inputs) setImage(input.name, input.demos[0]);
+}
 
+/* The address decides what is shown: nothing for the home page, #canny for an
+   algorithm, #canny/tracker for its tracker. So a phone's back gesture works. */
+function route() {
+  const [slug, view] = location.hash.slice(1).split("/");
+  const alg = pages.groups.flatMap((g) => g.algorithms).find((a) => a.slug === slug) || null;
+  if (alg !== state.alg) {
+    if (!state.alg) pages.homeScroll = scrollY;
+    leaveAlgorithm();
+  }
+  $("home").hidden = Boolean(alg);
+  $("page-header").hidden = $("workspace").hidden = !alg;
+  document.title = `${alg ? `${alg.title} - ` : ""}Image Processing Algorithms`;
+  if (!alg) {
+    scrollTo(0, pages.homeScroll);
+    return;
+  }
+  if (!state.alg) openAlgorithm(alg);
+  if (state.tracking !== (view === "tracker")) {
+    setTracking(view === "tracker");
+    refresh();
+  }
+}
+
+function setup() {
   setupZoom();
   setupPopup();
-  $("tracker-toggle").onclick = () => setTracking(!state.tracking);
+  $("tracker-toggle").onclick = () => {
+    location.hash = state.tracking ? state.alg.slug : `${state.alg.slug}/tracker`;
+  };
+  for (const tab of $("pane-tabs").children) tab.onclick = () => showPane(tab.dataset.pane);
+  phone.onchange = () => { if (state.alg) arrange(); };
+  addEventListener("resize", () => { if (state.alg) applyZoom(); });
   $("output-image").onload = showOutputHistogram;
   $("file").onchange = () => {
     if ($("file").files[0]) upload(state.uploadTo, $("file").files[0]);
@@ -726,18 +874,18 @@ function showAlgorithm(alg) {
     e.preventDefault();
     go(action);
   });
-
-  buildInputs();
-  buildControls();
-  for (const input of alg.inputs) state.images[input.name] = input.demos[0];
-  for (const input of alg.inputs) setImage(input.name, input.demos[0]);
+  python.onProgress = (text) => {
+    $("loading").hidden = !text;
+    $("loading").textContent = text && `${text}...`;
+  };
 }
 
 async function start() {
-  const { groups } = await getJson("/api/config");
-  const alg = groups.flatMap((g) => g.algorithms).find((a) => a.path === location.pathname);
-  if (alg) showAlgorithm(alg);
-  else showHome(groups);
+  setup();
+  pages.groups = (await getJson("api/config")).groups;
+  buildHome(pages.groups);
+  addEventListener("hashchange", route);
+  route();
 }
 
 start().catch((err) => { $("fatal").textContent = err.message; });

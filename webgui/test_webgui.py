@@ -1,8 +1,11 @@
 import io
 import json
+import subprocess
+import sys
 import threading
+import zipfile
 from urllib.error import HTTPError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 import numpy as np
 import pytest
@@ -12,7 +15,9 @@ from clahe import clahe
 from histogram_matching import match_histogram
 from webgui.algorithms import ALGORITHMS, FAILED, GROUPS
 from webgui.tracker import assigned_names, executable_lines, highlight, record, replay
-from webgui.server import describe_state, make_server
+from webgui.api import MAX_UPLOAD_BYTES, describe_state
+from webgui.build import build
+from webgui.server import make_server
 
 CLAHE, HISTOGRAM_MATCHING = ALGORITHMS["clahe"], ALGORITHMS["histogram_matching"]
 PARAMS = {"clip_limit": 2.0, "grid_rows": 3, "grid_cols": 4}
@@ -103,10 +108,39 @@ def test_assigned_names(tmp_path):
 
 def test_pages(url):
     groups = json.load(urlopen(f"{url}/api/config"))["groups"]
-    config = [a for g in groups for a in g["algorithms"]]
-    assert {"/clahe", "/histogram-matching"} <= {a["path"] for a in config}
-    home = urlopen(url).read()
-    assert all(urlopen(url + a["path"]).read() == home for a in config)
+    assert {"clahe", "histogram-matching"} <= {a["slug"] for g in groups for a in g["algorithms"]}
+    home = urlopen(url)
+    assert home.headers["Content-Type"].startswith("text/html")
+    assert urlopen(f"{url}/histogram-matching").geturl().endswith("/#histogram-matching")
+    for file in ("app.js", "backend.js", "style.css", "app.webmanifest", "icon-192.png"):
+        assert urlopen(f"{url}/{file}").status == 200
+
+
+def test_too_large_upload(url):
+    request = Request(f"{url}/api/images", data=b"x", headers={"Content-Length": MAX_UPLOAD_BYTES + 1})
+    with pytest.raises(HTTPError) as err:
+        urlopen(request)
+    assert err.value.code == 413 and "30 MB" in json.load(err.value)["error"]
+
+
+def test_browser_build(tmp_path):
+    build(tmp_path / "site")
+    site = tmp_path / "site"
+    config = json.loads((site / "config.json").read_text())
+    algorithms = [a for g in config["groups"] for a in g["algorithms"]]
+    assert len(algorithms) == len(ALGORITHMS)
+    demos = [d for a in algorithms for i in a["inputs"] for d in i["demos"]]
+    files = [a[k] for a in algorithms for k in ("before", "after")] + [d[k] for d in demos for k in ("src", "thumb")]
+    assert all((site / f).is_file() for f in files)
+    assert 'data-python="browser"' in (site / "index.html").read_text()
+
+    # The bundle has to work alone, as it does in the browser.
+    zipfile.ZipFile(site / "app.zip").extractall(tmp_path / "app")
+    code = ("from webgui.api import Api, ALGORITHMS; api = Api();"
+            "r = api.handle('GET', 'api/canny/state?image=coffee&step=100');"
+            "print(len(ALGORITHMS), r.status)")
+    out = subprocess.run([sys.executable, "-c", code], cwd=tmp_path / "app", capture_output=True, text=True)
+    assert out.stdout.split() == [str(len(ALGORITHMS)), "200"], out.stderr
 
 
 def test_matching_over_http(url):

@@ -2,10 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Image Processing Algorithms</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="/style.css">
+<meta name="theme-color" content="#1b1b1b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="home" hidden>
@@ -15,14 +18,16 @@
 </main>
 
 <header id="page-header" hidden>
-  <a class="button" href="/">All algorithms</a>
+  <a class="button" href="#" aria-label="All algorithms"><span class="wide">All algorithms</span><span class="narrow">‹</span></a>
   <h1 id="page-title"></h1>
   <span id="summary"></span>
-  <button id="tracker-toggle" type="button" aria-pressed="false">Algorithm tracker</button>
+  <button id="tracker-toggle" type="button" aria-pressed="false"></button>
 </header>
 
 <main id="workspace" hidden>
-  <input id="file" type="file" accept="image/*" hidden>
+  <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/tiff" hidden>
+  <!-- Tabs, step bar and pane-* are for phones. app.js fills them (arrange). -->
+  <div id="picture-tabs" class="tabs" role="tablist" aria-label="Image"></div>
   <!-- app.js adds one panel per input image here -->
   <section class="panel output" aria-labelledby="output-title">
     <div class="bar" id="output-bar">
@@ -47,6 +52,15 @@
     <div id="tracker-pickers" hidden></div>
   </section>
 
+  <div id="phone-pickers"></div>
+  <div id="pane-tabs" class="tabs" role="tablist" aria-label="Tracker">
+    <button type="button" role="tab" data-pane="code">Code</button>
+    <button type="button" role="tab" data-pane="vars">Variables</button>
+    <button type="button" role="tab" data-pane="views">Views</button>
+    <button type="button" role="tab" data-pane="settings">Settings</button>
+  </div>
+  <div id="phone-views"></div>
+
   <section class="panel params" aria-labelledby="params-title">
     <div class="bar">
       <h2 id="params-title">Parameters</h2>
@@ -63,10 +77,10 @@
     </div>
     <div class="steps">
       <button type="button" data-go="start" title="Back to the first step">Restart</button>
-      <button type="button" data-go="back" title="Shift+F10">Step back</button>
-      <button type="button" data-go="over" title="F10">Step over</button>
-      <button type="button" data-go="into" title="F11">Step into</button>
-      <button type="button" data-go="out" title="Shift+F11">Step out</button>
+      <button type="button" data-go="back" title="Shift+F10"><span class="wide">Step </span>back</button>
+      <button type="button" data-go="over" title="F10"><span class="wide">Step </span>over</button>
+      <button type="button" data-go="into" title="F11"><span class="wide">Step </span>into</button>
+      <button type="button" data-go="out" title="Shift+F11"><span class="wide">Step </span>out</button>
       <button type="button" data-go="run" title="F8. Runs to the next breakpoint, or to the end">Continue</button>
     </div>
     <input id="timeline" type="range" min="0" max="0" value="0" aria-label="Position in the run">
@@ -84,8 +98,11 @@
       <div id="popup-body"></div>
     </div>
   </section>
+  <div id="step-bar"><div id="now-line"><code></code><span></span></div></div>
 </main>
 <p id="fatal" role="alert"></p>
-<script src="/app.js"></script>
+<p id="loading" role="status" hidden></p>
+<script src="backend.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

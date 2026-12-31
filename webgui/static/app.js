@@ -190,7 +190,7 @@ function arrange() {
     $("code").before(document.querySelector(".steps"), $("timeline"));
     $("output-hist").after($("panels"));
     tracker.append($("popup"));
-    $("reset").before($("error"));
+    $("save").before($("error"));
   }
   $("zoom").hidden = !on && !small;
   if (state.images.image) applyZoom();
@@ -382,12 +382,13 @@ function setupZoom() {
 
 /* ---------- parameters ---------- */
 
-function buildControls() {
+function buildControls(values = {}) {
   $("controls").replaceChildren(...state.alg.params.map((p) => {
+    const initial = values[p.name] ?? p.default;
     if (p.options) {
       const select = el("select", { id: `p-${p.name}` },
         ...p.options.map(([value, textContent]) => el("option", { value, textContent })));
-      select.value = state.params[p.name] = p.default;
+      select.value = state.params[p.name] = initial;
       select.onchange = () => { state.params[p.name] = select.value; refresh(); };
       return el("div", { className: "control" },
         el("label", { htmlFor: select.id, textContent: p.label }), select,
@@ -409,7 +410,7 @@ function buildControls() {
       number.value = range.value;
       set(range.valueAsNumber);
     };
-    range.value = number.value = state.params[p.name] = p.default;
+    range.value = number.value = state.params[p.name] = initial;
     return el("div", { className: "control" },
       el("label", { htmlFor: range.id, textContent: p.label }), number, range,
       el("p", { textContent: p.hint }));
@@ -793,6 +794,7 @@ const pages = { groups: [], homeScroll: 0, outdated: false };
 
 function leaveAlgorithm() {
   if (state.alg) setTracking(false);
+  closeSavedDialogs();
   state.visit++;
   state.alg = null;
   state.images = {};
@@ -857,6 +859,7 @@ function route() {
 function setup() {
   setupZoom();
   setupPopup();
+  setupSaved();
   $("tracker-toggle").onclick = () => {
     location.hash = state.tracking ? state.alg.slug : `${state.alg.slug}/tracker`;
   };
@@ -878,7 +881,7 @@ function setup() {
   document.addEventListener("keydown", (e) => {
     const action = { F8: "run", F10: "over", F11: "into", "Shift+F10": "back", "Shift+F11": "out" }[
       (e.shiftKey ? "Shift+" : "") + e.key];
-    if (!state.tracking || !action) return;
+    if (!state.tracking || !action || document.querySelector("dialog[open]")) return;
     e.preventDefault();
     go(action);
   });

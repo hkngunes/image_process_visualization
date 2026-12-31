@@ -65,6 +65,8 @@
     <div class="bar">
       <h2 id="params-title">Parameters</h2>
       <span class="note error" id="error" role="alert"></span>
+      <button id="save" type="button">Save</button>
+      <button id="load" type="button">Load</button>
       <button id="reset" type="button">Reset</button>
     </div>
     <div id="controls"></div>
@@ -100,9 +102,29 @@
   </section>
   <div id="step-bar"><div id="now-line"><code></code><span></span></div></div>
 </main>
+<dialog id="save-dialog" aria-labelledby="save-title">
+  <form id="save-form" autocomplete="off">
+    <h2 id="save-title">Save parameters</h2>
+    <p id="save-note"></p>
+    <label for="save-name">Name</label>
+    <input id="save-name" type="text" maxlength="60" enterkeyhint="done" autofocus>
+    <p id="save-message" role="status"></p>
+    <div class="actions">
+      <button id="save-cancel" type="button">Cancel</button>
+      <button id="save-confirm" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="load-dialog" aria-labelledby="load-title">
+  <h2 id="load-title"></h2>
+  <p id="load-empty">Nothing saved yet. Set the parameters, then press Save.</p>
+  <ul id="load-list"></ul>
+  <div class="actions"><button id="load-close" type="button" autofocus>Close</button></div>
+</dialog>
 <p id="fatal" role="alert"></p>
 <p id="loading" role="status" hidden></p>
 <script src="backend.js"></script>
+<script src="saved.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

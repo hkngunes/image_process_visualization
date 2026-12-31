@@ -145,6 +145,8 @@ python -m webgui            # then open http://localhost:8000
 
 Open a group on the home page and choose an algorithm. On its page, pick demo
 images or upload your own, and move the parameters to see the output update.
+**Save** keeps the current parameters under a name, and **Load** lists what was
+saved for that algorithm. They are stored in the browser, not on the server.
 **Algorithm tracker** opens the source next to the image and steps through the
 real run. The image starts as the input and turns into the output. Small
 panels below it show what drives the algorithm, such as a kernel, a histogram

@@ -238,6 +238,28 @@ td { font-variant-numeric: tabular-nums; }
 .narrow, .tabs, #phone-pickers, #phone-views, #step-bar { display: none; }
 .tracking .stage, .stage.zoomed { user-select: none; -webkit-user-select: none; }
 
+/* Saving and loading parameters. Near the top, clear of a phone's keyboard. */
+dialog {
+  width: min(440px, calc(100vw - 24px)); max-height: 76dvh; margin: 10dvh auto auto; padding: 16px;
+  color: var(--text); background: var(--panel); border: 1px solid var(--muted); border-radius: 7px;
+}
+dialog[open], #save-form { display: flex; flex-direction: column; gap: 10px; }
+dialog::backdrop { background: rgb(0 0 0 / .55); }
+dialog p { margin: 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+dialog h2 { white-space: normal; overflow-wrap: anywhere; }
+#save-name {
+  font: inherit; font-size: 16px; color: var(--text); background: var(--well);
+  border: 1px solid var(--line); border-radius: 4px; padding: 7px 9px; min-width: 0;
+}
+#save-message:empty { display: none; }
+#save-message { color: var(--now); }
+.actions { display: flex; justify-content: flex-end; gap: 8px; }
+#load-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; min-height: 0; }
+#load-list li { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 6px 0; }
+.saved { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 7px 9px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.saved span { color: var(--muted); font-size: 12.5px; }
+.sure { color: var(--stop); border-color: var(--stop); }
+
 /* ---------- phones ----------
    The page never scrolls: picture on top, one pane below it, and while
    tracking the step buttons at the bottom, in reach of the thumb. */
@@ -294,7 +316,8 @@ td { font-variant-numeric: tabular-nums; }
 
   .params { flex: none; max-height: 42%; overflow-y: auto; }
   .params > * { flex: none; }
-  .params > .bar { padding: 2px 12px; justify-content: space-between; min-height: 0; }
+  .params > .bar { padding: 2px 12px; gap: 6px; min-height: 0; }
+  .params > .bar h2 { margin-right: auto; }
   #controls, .tracking #controls { grid-template-columns: 1fr; gap: 6px; padding: 0 12px 10px; }
   .control { gap: 0 10px; }
   .control input[type="range"] { margin: 0; }

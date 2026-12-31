@@ -43,7 +43,6 @@ a.button:hover { background: var(--control-hover); }
 #home { width: 100%; max-width: 1080px; margin: 0 auto; padding: 48px 24px; }
 #home h1 { font-size: 26px; }
 #home > p { margin: 4px 0 28px; color: var(--muted); font-size: 15px; }
-#home > #python-state { margin: 16px 0 0; font-size: 13px; }
 details { border-top: 1px solid var(--line); }
 details:last-child { border-bottom: 1px solid var(--line); }
 summary { display: flex; align-items: baseline; gap: 10px; padding: 14px 6px; cursor: pointer; list-style: none; }

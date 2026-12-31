@@ -825,6 +825,11 @@ function openAlgorithm(alg) {
 
 /* The address decides what is shown: nothing for the home page, #canny for an
    algorithm, #canny/tracker for its tracker. So a phone's back gesture works. */
+/* On the home page Python starts silently. */
+function showLoading() {
+  $("loading").hidden = !state.alg || !$("loading").textContent;
+}
+
 function route() {
   const [slug, view] = location.hash.slice(1).split("/");
   const alg = pages.groups.flatMap((g) => g.algorithms).find((a) => a.slug === slug) || null;
@@ -836,11 +841,13 @@ function route() {
   $("page-header").hidden = $("workspace").hidden = !alg;
   document.title = `${alg ? `${alg.title} - ` : ""}Image Processing Algorithms`;
   if (!alg) {
+    showLoading();
     if (pages.outdated) location.reload();
     scrollTo(0, pages.homeScroll);
     return;
   }
   if (!state.alg) openAlgorithm(alg);
+  showLoading();
   if (state.tracking !== (view === "tracker")) {
     setTracking(view === "tracker");
     refresh();
@@ -876,9 +883,8 @@ function setup() {
     go(action);
   });
   python.onProgress = (text) => {
-    $("loading").hidden = !text;
     $("loading").textContent = text && `${text}...`;
-    $("python-state").textContent = text ? `${text}...` : python.worker ? "Python is ready" : "";
+    showLoading();
   };
   // A new version has arrived (sw.js). Not while an algorithm is open: its images would be lost.
   if (navigator.serviceWorker?.controller) {

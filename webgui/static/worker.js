@@ -7,7 +7,7 @@ const progress = (text) => postMessage({ progress: text });
 
 async function start() {
   const stored = await self.caches?.match(`${PYODIDE}pyodide.asm.wasm`);
-  progress(stored ? "Starting Python" : "Downloading Python, about 10 MB the first time");
+  progress(stored ? "Loading" : "Downloading Python, about 10 MB the first time");
   const { loadPyodide } = await import(`${PYODIDE}pyodide.mjs`);
   const [pyodide, app] = await Promise.all([
     loadPyodide({ indexURL: PYODIDE, packages: ["numpy", "pillow"] }),
@@ -16,7 +16,7 @@ async function start() {
       return r.arrayBuffer();
     }),
   ]);
-  progress("Starting Python");
+  progress("Loading");
   pyodide.unpackArchive(app, "zip", { extractDir: "/app" });
   const handle = pyodide.runPython(`
 import sys

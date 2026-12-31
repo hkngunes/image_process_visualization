@@ -1,0 +1,165 @@
+import io
+import json
+import threading
+from urllib.error import HTTPError
+from urllib.request import urlopen
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from clahe import clahe
+from histogram_matching import match_histogram
+from webgui.algorithms import ALGORITHMS, FAILED, GROUPS
+from webgui.tracker import assigned_names, executable_lines, highlight, record, replay
+from webgui.server import describe_state, make_server
+
+CLAHE, HISTOGRAM_MATCHING = ALGORITHMS["clahe"], ALGORITHMS["histogram_matching"]
+PARAMS = {"clip_limit": 2.0, "grid_rows": 3, "grid_cols": 4}
+
+
+def _image(shape=(50, 70), seed=0):
+    return np.random.default_rng(seed).integers(90, 150, shape, dtype=np.uint8)
+
+
+def _state(image, step, params=PARAMS):
+    return replay(CLAHE.source, lambda: CLAHE.run({"image": image}, params), step,
+                  lambda s: describe_state(CLAHE, {"image": image}, s))
+
+
+@pytest.fixture(scope="module")
+def url():
+    server = make_server(port=0)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_address[1]}"
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.mark.parametrize("shape", [(50, 70), (50, 70, 3), (5, 3)])
+def test_every_step_can_be_shown(shape):
+    image = _image(shape)
+    trace = record(CLAHE.source, lambda: CLAHE.run({"image": image}, PARAMS))
+    for step, line in enumerate(trace["lines"]):
+        state = _state(image, step)
+        json.dumps(state)
+        assert state["line"] == line
+        assert len(state["stack"]) == trace["depths"][step]
+
+
+def test_last_step_returns_the_real_output():
+    image = _image((50, 70, 3))
+    n = len(record(CLAHE.source, lambda: CLAHE.run({"image": image}, PARAMS))["lines"])
+    value = replay(CLAHE.source, lambda: CLAHE.run({"image": image}, PARAMS), n - 1, lambda s: s.value)
+    np.testing.assert_array_equal(value, clahe(image, 2.0, (3, 4)))
+    with pytest.raises(IndexError):
+        _state(image, n)
+
+
+def test_tiles_fill_in_order():
+    image = _image()
+    trace = record(CLAHE.source, lambda: CLAHE.run({"image": image}, PARAMS))
+    captions = [_state(image, s)["caption"] for s in range(len(trace["lines"]))]
+    done = [int(c.split()[0]) for c in captions if "tiles mapped," in c and c[0].isdigit()]
+    assert done == sorted(done) and set(done) == set(range(12))
+
+
+@pytest.mark.parametrize("mode", ["rgb", "luma"])
+@pytest.mark.parametrize("shape", [(50, 70), (50, 70, 3)])
+def test_matching_steps_can_be_shown(shape, mode):
+    alg = HISTOGRAM_MATCHING
+    images = {"image": _image(shape), "target": _image((30, 40, 3), seed=1) // 2}
+    run = lambda: alg.run(images, {"mode": mode, "strength": 0.5})
+    total = len(record(alg.source, run)["lines"])
+    for step in {*range(20), *range(20, total, 41), *range(total - 20, total)}:
+        json.dumps(replay(alg.source, run, step, lambda s: describe_state(alg, images, s)))
+    last = replay(alg.source, run, total - 1, lambda s: alg.view(images, s).image)
+    np.testing.assert_array_equal(last, match_histogram(*images.values(), mode, 0.5))
+
+
+def test_matching_view_settles_levels_from_dark_to_bright():
+    alg = HISTOGRAM_MATCHING
+    images = {"image": _image(), "target": _image(seed=1) // 2}
+    run = lambda: alg.run(images, {"mode": "rgb", "strength": 1.0})
+    lines = record(alg.source, run)["lines"]
+    text = alg.source.read_text().splitlines()
+    line = 1 + next(i for i, t in enumerate(text) if t.strip() == "mapping[level] = match")
+    at_level = [i for i, n in enumerate(lines) if n == line][120]
+    view = replay(alg.source, run, at_level, lambda s: alg.view(images, s).image)
+    source, final = images["image"], alg.run(images, {"mode": "rgb", "strength": 1.0})
+    np.testing.assert_array_equal(view, np.where(source < 120, final, source))
+
+
+def test_every_traced_line_can_hold_a_breakpoint():
+    trace = record(CLAHE.source, lambda: CLAHE.run({"image": _image()}, PARAMS))
+    assert set(trace["lines"]) <= set(executable_lines(CLAHE.source))
+
+
+def test_assigned_names(tmp_path):
+    source = tmp_path / "sample.py"
+    source.write_text("a, (b, *c) = f(\n    x)\nd[i] += 1\nfor k in y:\n    pass\ng(a)\n")
+    assert assigned_names(source) == {1: ["a", "b", "c"], 2: ["a", "b", "c"], 3: ["d"], 4: ["k"]}
+
+
+def test_pages(url):
+    groups = json.load(urlopen(f"{url}/api/config"))["groups"]
+    config = [a for g in groups for a in g["algorithms"]]
+    assert {"/clahe", "/histogram-matching"} <= {a["path"] for a in config}
+    home = urlopen(url).read()
+    assert all(urlopen(url + a["path"]).read() == home for a in config)
+
+
+def test_matching_over_http(url):
+    get = lambda path: np.asarray(Image.open(urlopen(f"{url}/api/{path}")))
+    out = get("histogram_matching/run?image=cat&target=rocket&mode=luma&strength=0.7")
+    np.testing.assert_array_equal(out, match_histogram(get("images/cat"), get("images/rocket"), "luma", 0.7))
+
+
+def test_demos_gain_contrast(url):
+    for id_ in CLAHE.inputs[0].demos:
+        before = np.asarray(Image.open(urlopen(f"{url}/api/images/{id_}")).convert("L"))
+        after = np.asarray(Image.open(urlopen(f"{url}/api/clahe/run?image={id_}")).convert("L"))
+        assert after.std() > before.std()
+
+
+def test_upload_and_run(url):
+    image = _image((40, 60, 3))
+    buf = io.BytesIO()
+    Image.fromarray(image).save(buf, "PNG")
+    info = json.load(urlopen(f"{url}/api/images", data=buf.getvalue()))
+    assert (info["width"], info["height"]) == (60, 40)
+    q = f"image={info['id']}&clip_limit=4&grid_rows=2&grid_cols=5"
+    out = np.asarray(Image.open(urlopen(f"{url}/api/clahe/run?{q}")))
+    np.testing.assert_array_equal(out, clahe(image, 4.0, (2, 5)))
+
+
+def test_enlarged_preview_has_all_the_data(url):
+    moon = np.asarray(Image.open(urlopen(f"{url}/api/images/moon")))
+    get = lambda name, step: json.load(
+        urlopen(f"{url}/api/clahe/variable?image=moon&step={step}&name={name}"))
+    picture = Image.open(urlopen(get("image", 0)["thumb"]))
+    np.testing.assert_array_equal(np.asarray(picture), moon)
+
+    trace = json.load(urlopen(f"{url}/api/clahe/trace?image=moon"))
+    line = 1 + next(i for i, t in enumerate(CLAHE.source.read_text().splitlines())
+                    if t.strip() == "if clip_limit > 0:")
+    expected = np.bincount(moon[:64, :64].ravel(), minlength=256)
+    assert get("hist", trace["lines"].index(line))["plot"] == expected.tolist()
+
+
+@pytest.mark.parametrize("path, data, status", [
+    ("/api/images", b"not an image", 400),
+    ("/api/clahe/run?image=missing", None, 404),
+    ("/api/clahe/run?image=moon&grid_rows=0", None, 400),
+    ("/api/clahe/run?image=moon&clip_limit=nan", None, 400),
+    ("/api/clahe/state?image=moon&step=99999999", None, 400),
+    ("/api/clahe/variable?image=moon&step=0&name=nope", None, 404),
+    ("/api/histogram_matching/run?image=cat", None, 404),
+    ("/api/histogram_matching/run?image=cat&target=rocket&mode=hsv", None, 400),
+    ("/../server.py", None, 404),
+])
+def test_bad_requests(url, path, data, status):
+    with pytest.raises(HTTPError) as err:
+        urlopen(url + path, data=data)
+    assert err.value.code == status
+    assert json.load(err.value)["error"]

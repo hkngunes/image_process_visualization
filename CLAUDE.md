@@ -1,0 +1,29 @@
+# Image Processing Algorithms
+
+From-scratch image processing algorithms (NumPy + Pillow). Use `.venv/bin/python` / `.venv/bin/pytest`.
+
+## Viewing images
+
+To look at images (any folder) or an algorithm's result, don't read many files
+one by one: build one sheet with the `visualize` package, then Read the PNG.
+
+- Folder overview: `.venv/bin/python -m visualize grid <folder> [-r] [-o out.png]`
+- Before/after: `.venv/bin/python -m visualize compare a.png b.png --diff --hist`
+- Histogram matching: add `--apply histogram_matching --target t.png`
+- Algorithm demo: `.venv/bin/python -m visualize compare in.png --apply clahe --hist`
+
+Output defaults to `visualize/output/{grid,compare}.png` (gitignored).
+Any GUI algorithm works with `--apply <id> --set name=value`.
+
+## Web GUI
+
+`.venv/bin/python -m webgui` serves http://localhost:8000 (standard library
+server, plain JS in `webgui/static/`). The step-through view is called "Algorithm tracker"
+(`webgui/tracker.py`). Each algorithm's `view` function reads variables of its
+source file by name, so update it when renaming them.
+
+New algorithm: `<id>/` (self-contained source, tests, README) plus
+`webgui/algorithms/<id>.py`, and its id in `GROUPS` in
+`webgui/algorithms/__init__.py`. Loop over rows, levels or iterations, not
+pixels: the tracker allows 6000 steps. Check it with
+`.venv/bin/pytest webgui/test_algorithms.py -k <id>`.

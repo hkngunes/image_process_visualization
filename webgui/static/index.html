@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Processing Algorithms</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main id="home" hidden>
+  <h1>Image Processing Algorithms</h1>
+  <p>Pick an algorithm to try it on an image and follow it step by step.</p>
+  <div id="groups"></div>
+</main>
+
+<header id="page-header" hidden>
+  <a class="button" href="/">All algorithms</a>
+  <h1 id="page-title"></h1>
+  <span id="summary"></span>
+  <button id="tracker-toggle" type="button" aria-pressed="false">Algorithm tracker</button>
+</header>
+
+<main id="workspace" hidden>
+  <input id="file" type="file" accept="image/*" hidden>
+  <!-- app.js adds one panel per input image here -->
+  <section class="panel output" aria-labelledby="output-title">
+    <div class="bar" id="output-bar">
+      <h2 id="output-title">Output</h2>
+      <span class="note" id="output-note" role="status"></span>
+    </div>
+    <div class="stage" id="output-stage">
+      <img id="output-image" alt="Output image" draggable="false">
+      <svg id="output-overlay" aria-hidden="true"><rect hidden></rect></svg>
+      <div id="zoom" role="group" aria-label="Zoom" hidden>
+        <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 2.5a6 6 0 1 0 0 12a6 6 0 1 0 0-12M13 13l4.5 4.5M5.8 8.5h5.4"/></svg>
+        </button>
+        <button type="button" id="zoom-fit" title="Fit the whole image">100%</button>
+        <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 2.5a6 6 0 1 0 0 12a6 6 0 1 0 0-12M13 13l4.5 4.5M5.8 8.5h5.4M8.5 5.8v5.4"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="hist" id="output-hist" hidden></div>
+    <div id="panels" hidden></div>
+    <div id="tracker-pickers" hidden></div>
+  </section>
+
+  <section class="panel params" aria-labelledby="params-title">
+    <div class="bar">
+      <h2 id="params-title">Parameters</h2>
+      <span class="note error" id="error" role="alert"></span>
+      <button id="reset" type="button">Reset</button>
+    </div>
+    <div id="controls"></div>
+  </section>
+
+  <section class="panel tracker" aria-labelledby="tracker-title" hidden>
+    <div class="bar">
+      <h2 id="tracker-title"></h2>
+      <span class="note" id="step-count"></span>
+    </div>
+    <div class="steps">
+      <button type="button" data-go="start" title="Back to the first step">Restart</button>
+      <button type="button" data-go="back" title="Shift+F10">Step back</button>
+      <button type="button" data-go="over" title="F10">Step over</button>
+      <button type="button" data-go="into" title="F11">Step into</button>
+      <button type="button" data-go="out" title="Shift+F11">Step out</button>
+      <button type="button" data-go="run" title="F8. Runs to the next breakpoint, or to the end">Continue</button>
+    </div>
+    <input id="timeline" type="range" min="0" max="0" value="0" aria-label="Position in the run">
+    <div id="code" tabindex="0" aria-label="Source code"></div>
+    <div id="vars">
+      <div id="stack"></div>
+      <table><tbody id="var-rows"></tbody></table>
+    </div>
+    <div id="popup" role="dialog" aria-labelledby="popup-name" hidden>
+      <div class="bar">
+        <h2 id="popup-name"></h2>
+        <span class="note" id="popup-note"></span>
+        <button id="popup-close" type="button">Close</button>
+      </div>
+      <div id="popup-body"></div>
+    </div>
+  </section>
+</main>
+<p id="fatal" role="alert"></p>
+<script src="/app.js"></script>
+</body>
+</html>

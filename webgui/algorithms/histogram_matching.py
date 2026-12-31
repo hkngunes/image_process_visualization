@@ -1,0 +1,77 @@
+"""Histogram matching in the GUI."""
+
+from __future__ import annotations
+
+import inspect
+from pathlib import Path
+
+import numpy as np
+
+from histogram_matching import match_histogram
+
+from ..tracker import Snapshot
+from .base import Algorithm, Choice, ImageInput, Images, Param, View, finished, scopes, to_uint8
+
+
+def _run_matching(images: Images, p: dict) -> np.ndarray:
+    return match_histogram(images["image"], images["target"], p["mode"], p["strength"])
+
+
+def _view_matching(images: Images, snap: Snapshot) -> View:
+    """The input with every level that is already settled replaced."""
+    if finished(snap):
+        return View(snap.value, "Finished: the final output")
+
+    image = images["image"]
+    active = scopes(snap)
+    top = active["match_histogram"]
+    channel = active.get("_match_channel")
+    if channel is None:
+        if "c" in top:
+            return View(top["out"], f"{snap.completed['_match_channel']} of 3 colour channels matched")
+        if "y_new" in top:
+            shifted = image + (top["y_new"].astype(int) - top["y"])[..., None]
+            return View(to_uint8(shifted), "Brightness matched, colours kept")
+        return View(image, "Nothing changed yet: still the input")
+
+    source = channel["source"]
+    levels = active.get("_level_map", channel)
+    if "out" in channel:
+        current, caption = channel["out"], "Match blended with the input by strength"
+    elif "mapping" not in levels:
+        current, caption = source, "Comparing the histograms, no level replaced yet"
+    else:
+        current, caption = levels["mapping"][source], "All 256 levels replaced"
+        if "level" in levels:
+            caption = f"Replacing levels from dark to bright: at {levels['level']} of 255"
+        elif levels is not channel:
+            caption = "No level replaced yet"
+
+    if image.ndim == 2:
+        return View(to_uint8(current), caption)
+    if "y" in top:  # brightness only
+        return View(to_uint8(image + (current - top["y"].astype(float))[..., None]), caption)
+    picture = top["out"].copy()
+    picture[..., top["c"]] = to_uint8(current)
+    return View(picture, f"{('Red', 'Green', 'Blue')[top['c']]} channel. {caption}")
+
+
+ALGORITHM = Algorithm(
+    id="histogram_matching",
+    title="Histogram Matching",
+    summary="Gives an image the histogram of a target image",
+    source=Path(inspect.getfile(match_histogram)),
+    inputs=(
+        ImageInput("image", "Input", ("cat", "dim_table", "rocket")),
+        ImageInput("target", "Target", ("rocket", "coffee", "cat")),
+    ),
+    params=(
+        Choice("mode", "Match", (("rgb", "Each colour channel"), ("luma", "Brightness only")), "rgb",
+               "Matching each channel copies the target's colours too."),
+        Param("strength", "Strength", 0.0, 1.0, 0.05, 1.0,
+              "0 keeps the input, 1 applies the full match."),
+    ),
+    run=_run_matching,
+    view=_view_matching,
+    histograms=True,
+)

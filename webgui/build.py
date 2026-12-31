@@ -34,13 +34,18 @@ def _save_small(data: bytes, path: Path, side: int) -> None:
 
 def _bundle(path: Path) -> None:
     """The Python code and demo images, to be unpacked in the browser."""
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as bundle:
+    def add(file: Path) -> None:
+        # Without the file's date, so that the same content gives the same bundle.
+        entry = zipfile.ZipInfo(file.relative_to(ROOT).as_posix())
+        bundle.writestr(entry, file.read_bytes(), zipfile.ZIP_DEFLATED)
+
+    with zipfile.ZipFile(path, "w") as bundle:
         for package in PACKAGES:
             for file in sorted((ROOT / package).rglob("*.py")):
                 if not file.name.startswith("test_") and file.name not in ("build.py", "server.py"):
-                    bundle.write(file, file.relative_to(ROOT))
+                    add(file)
         for file in DEMOS.values():
-            bundle.write(file, file.relative_to(ROOT))
+            add(file)
 
 
 def _write_service_worker(out: Path) -> None:

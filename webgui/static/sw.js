@@ -2,8 +2,9 @@
    offline. webgui/build.py puts FILES in front of this: each file's path and
    the SHA-256 of its content.
 
-   A file is stored under its path and hash. A new version therefore downloads
-   only what changed, and an open page keeps its own files until it is closed. */
+   A file is stored under its path and hash, so a new version downloads only
+   what changed. It takes over at once, even if an old page is still open in
+   another tab; app.js then reloads the home page. */
 
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";  // as in worker.js
 const APP_CACHE = "app";
@@ -62,7 +63,7 @@ async function answer(request, key, cacheName) {
   return (await cache.match(key)) || fetch(request);
 }
 
-oninstall = (event) => event.waitUntil(storeApp());
+oninstall = (event) => event.waitUntil(storeApp().then(() => skipWaiting()));
 onactivate = (event) => event.waitUntil(removeOld().then(() => clients.claim()));
 onmessage = (event) => {
   if (event.data === "store python") event.waitUntil(storePython());

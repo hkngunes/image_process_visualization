@@ -144,6 +144,10 @@ def test_browser_build(tmp_path):
     pyodide = [re.search(r'PYODIDE = "(.+?)"', (site / f).read_text())[1] for f in ("sw.js", "worker.js")]
     assert pyodide[0] == pyodide[1]
 
+    # File dates must not make it look new.
+    with zipfile.ZipFile(site / "app.zip") as bundle:
+        assert {entry.date_time[0] for entry in bundle.infolist()} == {1980}
+
     # The bundle has to work alone, as it does in the browser.
     zipfile.ZipFile(site / "app.zip").extractall(tmp_path / "app")
     code = ("from webgui.api import Api, ALGORITHMS; api = Api();"

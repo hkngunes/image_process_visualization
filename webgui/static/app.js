@@ -789,7 +789,7 @@ function card(alg) {
 
 /* ---------- pages ---------- */
 
-const pages = { groups: [], homeScroll: 0 };
+const pages = { groups: [], homeScroll: 0, outdated: false };
 
 function leaveAlgorithm() {
   if (state.alg) setTracking(false);
@@ -836,6 +836,7 @@ function route() {
   $("page-header").hidden = $("workspace").hidden = !alg;
   document.title = `${alg ? `${alg.title} - ` : ""}Image Processing Algorithms`;
   if (!alg) {
+    if (pages.outdated) location.reload();
     scrollTo(0, pages.homeScroll);
     return;
   }
@@ -877,7 +878,15 @@ function setup() {
   python.onProgress = (text) => {
     $("loading").hidden = !text;
     $("loading").textContent = text && `${text}...`;
+    $("python-state").textContent = text ? `${text}...` : python.worker ? "Python is ready" : "";
   };
+  // A new version has arrived (sw.js). Not while an algorithm is open: its images would be lost.
+  if (navigator.serviceWorker?.controller) {
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      pages.outdated = true;
+      if (!state.alg) location.reload();
+    });
+  }
 }
 
 async function start() {

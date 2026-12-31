@@ -187,8 +187,8 @@ GitHub Actions.
 
 The first visit downloads about 16 MB. After that the app and its pictures open
 from the device, also offline (`webgui/static/sw.js`). A new version is fetched
-in the background and shows once the app has been closed and opened again. It needs Safari 16.4, Chrome 112 or
-newer. Images larger than 800 px are shrunk there.
+in the background and shows on the home page as soon as it is complete. It needs
+Safari 16.4, Chrome 112 or newer. Images larger than 800 px are shrunk there.
 
 Demo images from [scikit-image](https://scikit-image.org): `moon`, `text`
 (released into the public domain), `coins` (Brooklyn Museum, no known copyright restrictions),

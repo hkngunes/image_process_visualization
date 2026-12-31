@@ -886,6 +886,7 @@ async function start() {
   buildHome(pages.groups);
   addEventListener("hashchange", route);
   route();
+  startPythonEarly();
 }
 
 start().catch((err) => { $("fatal").textContent = err.message; });

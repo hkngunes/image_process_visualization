@@ -52,6 +52,16 @@ if (PYTHON_IN_BROWSER && navigator.serviceWorker) {
   if (matchMedia("(display-mode: standalone)").matches) installed();
 }
 
+/* Starting takes some seconds, so begin while the visitor is still choosing.
+   Only when Python is on the device: looking around should not download it. */
+async function startPythonEarly() {
+  if (!PYTHON_IN_BROWSER || !navigator.serviceWorker?.controller) return;
+  const files = (await caches.keys()).filter((name) => name.includes("/pyodide/"));
+  for (const name of files) {
+    if (await caches.match(`${name}pyodide.asm.wasm`)) startPython();
+  }
+}
+
 async function callBackend(url, options = {}) {
   if (!PYTHON_IN_BROWSER) return fetch(url, options);
   if (url === "api/config") return fetch("config.json");

@@ -182,6 +182,7 @@ function showPane(name) {
   $("workspace").dataset.pane = name;
   selectTab($("pane-tabs"), (tab) => tab.dataset.pane === name);
   if (track.trace) showPosition();  // the code cannot scroll while hidden
+  for (const ui of Object.values(inputUi)) scrollToChosen(ui.images);
 }
 
 /* Puts the shared parts where the current layout needs them. */

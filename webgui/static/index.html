@@ -145,10 +145,16 @@
     <button id="lesson-next" type="button"></button>
   </div>
   <section class="lesson-notes">
+    <form id="notes-form" autocomplete="off">
     <label for="notes">Keep notes</label>
     <p>Only for this lesson. They stay on this device.</p>
-    <textarea id="notes" rows="7" placeholder="What do you want to remember?"></textarea>
-    <p id="notes-status" role="status"></p>
+    <textarea id="notes" rows="4" placeholder="What do you want to remember?"></textarea>
+    <div class="actions">
+      <p id="notes-status" role="status"></p>
+      <button id="notes-save" type="submit">Save</button>
+    </div>
+    </form>
+    <ul id="notes-list" tabindex="-1" aria-label="Saved notes"></ul>
   </section>
 </main>
 <dialog id="save-dialog" aria-labelledby="save-title">

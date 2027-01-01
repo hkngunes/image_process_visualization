@@ -465,9 +465,21 @@ td { font-variant-numeric: tabular-nums; }
 .lesson-notes { margin-top: 72px; padding: 28px 0 calc(48px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
 .lesson-notes label { font: 700 26px/1.2 "Bricolage Grotesque", system-ui, sans-serif; letter-spacing: -.02em; }
 #lesson .lesson-notes p { margin: 4px 0 12px; font-size: 15px; color: var(--muted); }
-#notes { display: block; width: 100%; padding: 16px; font: inherit; font-size: 17px; color: var(--text); background: var(--well); border: 1px solid var(--line); border-radius: 14px; resize: vertical; field-sizing: content; min-height: 190px; }
+#notes { display: block; width: 100%; padding: 16px; font: inherit; font-size: 17px; color: var(--text); background: var(--well); border: 1px solid var(--line); border-radius: 14px; resize: vertical; field-sizing: content; min-height: 124px; }
 #notes::placeholder { color: var(--muted); }
-#notes-status { min-height: 1.5em; }
+.lesson-notes .actions { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+#lesson #notes-status { flex: 1; margin: 0; }
+#notes-save { min-height: 44px; padding: 0 22px; font-size: 16px; font-weight: 600; color: #10130f; background: var(--hot); border-color: var(--hot); border-radius: 99px; }
+#notes-save:hover:not(:disabled) { background: var(--text); }
+#lesson #notes-list { display: grid; gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; outline: none; }
+#lesson #notes-list li { margin: 0; padding: 8px 8px 16px 18px; background: var(--panel); border-radius: 14px; }
+.note-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); }
+#lesson #notes-list p { margin: 0; padding-right: 10px; color: var(--text); font-size: 17px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.trash { display: flex; align-items: center; gap: 6px; min-width: 40px; height: 40px; padding: 0 10px; color: var(--muted); background: none; border-color: transparent; border-radius: 10px; }
+.trash:hover { color: var(--text); }
+.trash.sure { color: var(--stop); border-color: var(--stop); }
+.trash svg { width: 20px; height: 20px; }
+#lesson .trash path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Saving and loading parameters. Near the top, clear of a phone's keyboard. */
 dialog {

@@ -97,10 +97,82 @@ function showProgress() {
   });
 }
 
-function showNotes(key) {
+/* ---------- notes ----------
+   Under each lesson like comments: [{text, time}], the newest first. What is
+   typed but not saved yet is kept as well, under its own key. */
+const draftKey = () => `${lesson.notes}/draft`;
+
+function readNotes() {
+  const saved = stored(lesson.notes);
+  if (!saved) return [];
+  try {
+    const list = JSON.parse(saved);
+    if (Array.isArray(list)) return list.filter((note) => note && typeof note.text === "string");
+  } catch { /* not a list */ }
+  return [{ text: saved, time: null }];  // from when a lesson had one text without a date
+}
+
+const writeNotes = (list) => store(lesson.notes, list.length ? JSON.stringify(list) : "");
+
+function openNotes(key) {
   lesson.notes = key;
-  $("notes").value = stored(key) || "";
+  $("notes").value = stored(draftKey()) || "";
+  $("notes-save").disabled = !$("notes").value.trim();
   $("notes-status").textContent = "";
+  showNotes();
+}
+
+function showNotes() {
+  $("notes-list").replaceChildren(...readNotes().map((note, i) => {
+    const date = note.time ? new Date(note.time) : null;
+    const when = date ? el("time", {
+      dateTime: date.toISOString(), textContent: date.toLocaleString(language, { dateStyle: "long", timeStyle: "short" }),
+    }) : el("span", { textContent: t("Earlier note") });
+    return el("li", {}, el("div", { className: "note-top" }, when, deleteButton(i, note)), el("p", { textContent: note.text }));
+  }));
+}
+
+/* The first press only asks. */
+function deleteButton(i, note) {
+  const button = el("button", { type: "button", className: "trash" });
+  const ask = (sure) => {
+    button.classList.toggle("sure", sure);
+    button.title = button.ariaLabel = sure ? t("Really delete this note?") : t("Delete this note");
+    if (sure) button.append(t("Sure?"));
+    else button.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13M8 5.5V3h4v2.5M5 5.5l.8 11.5h8.4L15 5.5M8.3 8.5v5.5M11.7 8.5v5.5"/></svg>';
+  };
+  ask(false);
+  button.onblur = () => ask(false);
+  button.onclick = () => {
+    if (!button.classList.contains("sure")) {
+      ask(true);
+      setTimeout(ask, 4000, false);  // not every browser gives a pressed button the focus
+      return;
+    }
+    const list = readNotes();
+    const at = list[i]?.text === note.text && list[i].time === note.time ? i
+      : list.findIndex((n) => n.text === note.text && n.time === note.time);  // changed in another tab
+    const done = at < 0 || writeNotes(list.toSpliced(at, 1));
+    $("notes-status").textContent = done ? t("Note deleted") : t("This browser does not allow saving, or its storage is full.");
+    showNotes();
+    $("notes-list").focus({ preventScroll: true });
+  };
+  return button;
+}
+
+function saveNote(event) {
+  event.preventDefault();
+  const text = $("notes").value.trim();
+  if (!text) return;
+  if (!writeNotes([{ text, time: Date.now() }, ...readNotes()])) {
+    $("notes-status").textContent = t("This browser does not allow saving, or its storage is full.");
+    return;
+  }
+  $("notes").value = "";
+  store(draftKey(), "");
+  $("notes-save").disabled = true;
+  $("notes-status").textContent = t("Saved on this device");
+  showNotes();
 }
 
 function closeLesson() {
@@ -125,7 +197,7 @@ async function openLesson(alg, wanted) {
   $("lesson-next").hidden = !next;
   if (next) $("lesson-next").textContent = t(`Next level: ${levelName(next)}`);
   $("lesson-next").onclick = () => showLevel(next);
-  showNotes(`image-algorithms/notes/${alg.id}/${level}`);
+  openNotes(`image-algorithms/notes/${alg.id}/${level}`);
   $("lesson-text").replaceChildren();
   $("lesson-contents").replaceChildren();
   page.scrollTop = 0;
@@ -152,7 +224,10 @@ function setupLesson() {
   $("lesson-level").onchange = () => showLevel($("lesson-level").value);
   $("lesson").addEventListener("scroll", showProgress, { passive: true });
   $("notes").oninput = () => {
-    $("notes-status").textContent = store(lesson.notes, $("notes").value)
-      ? t("Saved on this device") : t("This browser does not allow saving");
+    store(draftKey(), $("notes").value);
+    $("notes-save").disabled = !$("notes").value.trim();
+    $("notes-status").textContent = "";
   };
+  $("notes-form").onsubmit = saveNote;
+  $("notes").onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) saveNote(e); };
 }

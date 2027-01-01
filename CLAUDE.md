@@ -52,6 +52,10 @@ Lessons are `webgui/lessons/<id>/<level>.html`, both languages in one file, show
 `.venv/bin/python -m pytest webgui/test_lessons.py -k <id>-`. Changing an algorithm or its
 parameters can make its lessons wrong.
 
+Every colour is a variable, set for the dark and the light theme at the top of
+`static/style.css` (the lessons' own in `#lesson`). `--now` is for text and lines, `--now-fill`
+for grounds; `--surround` is around images. `static/theme.js` picks the theme.
+
 New algorithm: `<id>/` (self-contained source, tests, README) plus
 `webgui/algorithms/<id>.py`, `webgui/pseudocode/<id>.txt` and three lessons, and its id in `GROUPS` in
 `webgui/algorithms/__init__.py`. Loop over rows, levels or iterations, not

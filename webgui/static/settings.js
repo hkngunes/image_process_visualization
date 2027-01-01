@@ -97,15 +97,28 @@ function buildChoices(box, choices, current, choose) {
   box.replaceChildren(...Object.entries(choices).map(([code, name]) => {
     const choice = el("input", { type: "radio", name: box.id, value: code, checked: code === current });
     choice.onchange = () => choose(code);
-    return el("label", { lang: choices === LANGUAGES ? code : "" }, choice, el("span", { textContent: name }));
+    return el("label", { ...(choices === LANGUAGES && { lang: code }) }, choice, el("span", { textContent: name }));
   }));
 }
 
+function buildThemeChoices() {
+  buildChoices($("themes"), { light: t("Light"), dark: t("Dark"), system: t("System") }, chosenTheme, setTheme);
+}
+
 function setupSettings() {
+  buildThemeChoices();
+  followScreens();
+  addEventListener("storage", (e) => {  // changed in another tab
+    if (e.key !== THEME_KEY) return;
+    chosenTheme = savedTheme();
+    applyTheme();
+    buildThemeChoices();
+  });
   buildChoices($("languages"), LANGUAGES, language, (code) => {
     setLanguage(code);
     buildHome(pages.groups);
     updateHome();
+    buildThemeChoices();
   });
   buildChoices($("pseudo-languages"), LANGUAGES, pseudoLanguage(), setPseudoLanguage);
   $("settings-open").onclick = openSettings;

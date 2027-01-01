@@ -14,7 +14,8 @@ from webgui.api import HERE, Api, describe_state
 from webgui.tracker import record, replay
 
 STATIC = HERE / "static"
-SAME_IN_ALL = {"Image Processes", "100%", "‹", "F10", "F11", "Shift+F10", "Shift+F11"}
+SAME_IN_ALL = {"Image Processes", "100%", "‹", "F10", "F11", "Shift+F10", "Shift+F11",
+               "hkngunes", "hkngunes/image_process_visualization"}
 
 
 def _load():

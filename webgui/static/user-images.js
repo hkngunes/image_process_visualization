@@ -346,8 +346,8 @@ async function addImage(name, readFile, handle) {
 /* Python forgets older images, and all when the server restarts. Sends those of
    this request again. */
 async function sendAgain(url) {
-  const ids = [...new URLSearchParams(url.split("?")[1]).values()];
-  const images = Object.values(state.images).filter((image) => image.sent && ids.includes(image.id));
+  const query = decodeURIComponent(url.split("?")[1] || "");  // the steps of the lab hold some of the ids
+  const images = Object.values(state.images).filter((image) => image.sent && query.includes(image.id));
   try {
     for (const { sent } of images) await getJson("api/images", { method: "POST", body: sent });
   } catch {

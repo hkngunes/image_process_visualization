@@ -1,6 +1,7 @@
 # Writing a lesson
 
 One file per algorithm and level: `webgui/lessons/<id>/{intro,advanced,professional}.html`.
+`lab` holds the lessons about image processing in general, without the details of single algorithms.
 `canny/intro.html` is the example to follow. `webgui/static/lesson.js` shows the lessons.
 
 ## Voice

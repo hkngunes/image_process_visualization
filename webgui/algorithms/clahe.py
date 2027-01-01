@@ -10,7 +10,8 @@ import numpy as np
 from clahe import clahe
 
 from ..tracker import Snapshot
-from .base import Algorithm, ImageInput, Images, Param, View, finished, scopes, to_uint8
+from .base import (Algorithm, ImageInput, Images, Param, Stage, Stages, View, finished, scopes,
+                   to_uint8)
 
 
 def _run_clahe(images: Images, p: dict) -> np.ndarray:
@@ -93,6 +94,22 @@ def _partial_clahe(name: str, value: np.ndarray, snap: Snapshot):
     return value.reshape(total, -1)[:done], f"{done} of {total} tiles filled"
 
 
+def _stages(images: Images, p: dict, seen: dict, out: np.ndarray) -> list[Stage]:
+    gray = seen["clahe_gray"][0]
+    source = gray["image"]
+    h, w = source.shape
+    rows, cols = (np.arange(h) // gray["tile_h"])[:, None], (np.arange(w) // gray["tile_w"])[None, :]
+    blocky = gray["luts"][rows, cols, source].astype(np.uint8)
+    colour = images["image"].ndim == 3
+    stages = [Stage("Brightness only", "The contrast is changed on the brightness, so that the colours stay true.", source)] if colour else []
+    stages.append(Stage("Each tile on its own", "Every tile of the grid gets its own contrast curve. The borders between the tiles show.", blocky))
+    smooth = "Every pixel mixes the curves of the tiles around it, and the borders disappear."
+    if not colour:
+        return [*stages, Stage("Blend the tiles", smooth, out)]
+    return [*stages, Stage("Blend the tiles", smooth, to_uint8(gray["out"])),
+            Stage("Put the colours back", "The colours return to the new brightness.", out)]
+
+
 ALGORITHM = Algorithm(
     id="clahe",
     short="clahe",
@@ -108,5 +125,6 @@ ALGORITHM = Algorithm(
     ),
     run=_run_clahe,
     view=_view_clahe,
+    stages=Stages({"clahe_gray": ("image", "luts", "tile_h", "tile_w", "out")}, _stages),
     partial=_partial_clahe,
 )

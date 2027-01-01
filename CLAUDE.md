@@ -35,6 +35,12 @@ The home page is `static/home.js`: one full screen per group, moved by
 `move()` while scrolling. A new group needs an entry in `BACKDROPS` there, with
 pictures from `python -m webgui.backdrops`.
 
+The lab (`webgui/lab.py`, `static/lab.js`) is the first card and applies a chain of algorithms. It is
+not in `ALGORITHMS`: `config()` describes it like an algorithm, with `steps`, and the page asks `inLab()`.
+Its tracker shows the few main stages of each algorithm, from `_stages` in `webgui/algorithms/<id>.py`, which
+also reads variables of the source file by name. Its lessons are about image processing in general.
+Check both with `.venv/bin/python -m pytest webgui/test_lab.py -k <id>`.
+
 User images: `static/user-images.js` has two lists, paths on the server
 (`webgui/user_images.py`, only if `onThisComputer()`) and handles or copies in
 IndexedDB. Both can be in use at once. `user_images.py` must never send a file that

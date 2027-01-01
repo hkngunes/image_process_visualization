@@ -391,6 +391,58 @@ header { display: flex; align-items: center; gap: 16px; padding: 8px 12px; }
 .tracking #controls { gap: 6px 16px; padding-bottom: 8px; }
 input[type="range"] { accent-color: var(--slider); }
 
+/* ---------- the lab ----------
+   The steps stay at the left, so that the images beside them never move. */
+@media (min-width: 861px) and (min-height: 501px) {
+  #workspace.lab { grid-template: "params input output" minmax(0, 1fr) / minmax(300px, 350px) minmax(0, 1fr) minmax(0, 1fr); }
+  #workspace.lab.tracking { grid-template: "params output code" minmax(0, 1fr) / minmax(300px, 350px) minmax(0, 1fr) minmax(260px, 380px); }
+  .lab .params { grid-area: params; }
+  .lab .input { grid-area: input; }
+  .lab .output { grid-area: output; }
+  .lab #controls { overflow-y: auto; }
+  .lab .params > .bar { flex-wrap: wrap; }
+  .lab .params > .bar h2 { margin-right: auto; }
+  .lab #error { order: 1; flex: 1 0 100%; }
+  .lab #error:empty { display: none; }
+}
+.lab #controls { display: block; }
+.chain { list-style: none; margin: 0; padding: 0; }
+.step { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding: 9px 0; border-top: 1px solid var(--line); }
+.step .count { flex: none; width: 18px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.step > select {
+  flex: 1 1 0; min-width: 0; height: 34px; padding: 0 6px; font: inherit; color: var(--text); text-overflow: ellipsis;
+  background: var(--well); border: 1px solid var(--line); border-radius: 4px;
+}
+.step > button { flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; }
+.step > button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.step > button:not(.settings) { width: 28px; background: none; border-color: transparent; color: var(--muted); }
+.step > button:not(.settings):hover:not(:disabled) { color: var(--text); border-color: var(--line); }
+.step > .settings[aria-expanded="true"] { color: var(--bg); background: var(--text); border-color: var(--text); }
+.step .about { flex: 1 0 calc(100% - 24px); margin: 0 0 0 24px; width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--muted); }
+.step.full { color: var(--muted); font-size: 13px; }
+.step-settings { flex: 1 0 100%; display: grid; gap: 12px; margin: 6px 0 4px; padding: 12px; background: var(--bg); border-radius: 6px; }
+.lab .step-settings .picker { display: flex; flex-wrap: wrap; height: auto; padding: 0; min-width: 0; }
+.lab .step-settings .picker .label { display: block; flex: 1; width: auto; color: var(--text); }
+.step-settings .images { order: 1; flex: 1 0 100%; width: 0; }
+.step-settings .demo { padding: 3px; min-width: 0; }
+.step-settings .demo span { display: none; }
+.lab.tracking .control p { display: block; }
+
+#stage-list { display: none; }
+.lab #stage-list { display: block; flex: 1; min-height: 0; overflow-y: auto; position: relative; padding: 0 10px 12px; overscroll-behavior: contain; }
+.lab :is(#sheets, #code, #vars, [data-go="over"], [data-go="into"], [data-go="out"], [data-go="run"]),
+#workspace:not(.lab) [data-go="next"] { display: none; }
+#stage-list h3 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 12px 0 6px; font-size: 14px; background: var(--panel); }
+.stage-card {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 6px; padding: 5px; text-align: left; white-space: normal;
+  background: var(--well); border: 2px solid transparent; border-radius: 6px;
+}
+.stage-card:hover { border-color: var(--line); background: var(--well); }
+.stage-card[aria-current] { border-color: var(--now); }
+.stage-card img { flex: none; width: 84px; height: 62px; object-fit: cover; border-radius: 3px; background: var(--surround); }
+.stage-card > span { min-width: 0; display: grid; gap: 1px; }
+.stage-card span span { font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+
 .steps { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px; }
 #timeline { margin: 8px 10px; accent-color: var(--now-slider); }
 #step-count { text-align: right; font-variant-numeric: tabular-nums; }
@@ -782,8 +834,15 @@ dialog .place [role="status"] { color: var(--text); }
   .tracking .tracker, .tracking #phone-views, .tracking[data-pane="settings"] .params { flex: 1 1 0; max-height: none; min-height: 0; }
   .tracker > .bar { display: none; }
   .tracking:not([data-pane="settings"]) :is(.params, #phone-pickers) { display: none; }
-  .tracking:not([data-pane="code"], [data-pane="vars"]) .tracker { display: none; }
+  .tracking:not([data-pane="code"], [data-pane="vars"], [data-pane="stages"]) .tracker { display: none; }
   .tracking[data-pane="code"] #vars, .tracking[data-pane="vars"] :is(#code, #sheets) { display: none; }
+  .lab #pane-tabs :is([data-pane="code"], [data-pane="vars"]), #workspace:not(.lab) [data-pane="stages"] { display: none; }
+  .lab:not(.tracking) .params { max-height: 50%; }
+  .step > select { height: 42px; font-size: 16px; }
+  .step > button { width: 42px; height: 42px; }
+  .step > button:not(.settings) { width: 36px; }
+  .step { padding: 7px 0; }
+  .lab .step-settings .picker .label { width: auto; }
   #sheets { padding: 0 8px; }
   #sheets button { min-height: 36px; }
   .tracking[data-pane="settings"] .picker { display: flex; }

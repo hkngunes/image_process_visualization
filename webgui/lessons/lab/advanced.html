@@ -1,0 +1,384 @@
+<article>
+  <h1 lang="en">Three ways to make a new pixel</h1>
+  <h1 lang="tr">Yeni bir piksel yapmanın üç yolu</h1>
+  <p class="lead" lang="en">There are hundreds of algorithms. Ask one question about each: to calculate a new pixel, which old pixels does it look at? The answers fall into three groups, and they tell you what to expect.</p>
+  <p class="lead" lang="tr">Yüzlerce algoritma var. Her biri için tek bir soru sor: yeni bir pikseli hesaplarken hangi eski piksellere bakıyor? Cevaplar üç gruba ayrılır ve sana ne bekleyeceğini söyler.</p>
+
+  <section>
+    <h2 lang="en">Numbers in layers</h2>
+    <h2 lang="tr">Katman katman sayılar</h2>
+    <p lang="en">A gray image is a table with one number per pixel, from 0 to 255. That makes 256 levels, as many as fit into one byte. A colour image has three such tables, the <b>channels</b> red, green and blue.</p>
+    <p lang="tr">Gri görüntü, her piksel için 0 ile 255 arasında bir sayı tutan bir tablodur. Bu 256 düzey eder, yani tam bir bayta sığan kadar. Renkli görüntüde böyle üç tablo vardır: kırmızı, yeşil ve mavi <b>kanallar</b>.</p>
+    <figure class="row">
+      <img data-figure="red_part" alt="The red channel | Kırmızı kanal"/>
+      <img data-figure="green_part" alt="The green channel | Yeşil kanal"/>
+      <img data-figure="blue_part" alt="The blue channel | Mavi kanal"/>
+      <figcaption lang="en">The three channels of the coffee photo, each drawn as a gray image. The red saucer is bright in the first and almost black in the others. The white cup is bright in all three.</figcaption>
+      <figcaption lang="tr">Kahve fotoğrafının üç kanalı, her biri gri bir görüntü olarak. Kırmızı tabak ilkinde açık, diğerlerinde neredeyse siyah. Beyaz fincan üçünde de açık.</figcaption>
+    </figure>
+    <p lang="en">The photo has 600 × 400 pixels with 3 numbers each: 720,000 numbers. Many algorithms first reduce the three to one, the <b>brightness</b>, because shapes can be seen without colour.</p>
+    <p lang="tr">Fotoğrafta 600 × 400 piksel ve her birinde 3 sayı var: toplam 720.000 sayı. Birçok algoritma önce bu üçünü bire indirir: <b>parlaklık</b>. Çünkü şekiller renk olmadan da görülür.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">One, some, or all</h2>
+    <h2 lang="tr">Biri, birkaçı ya da hepsi</h2>
+    <figure>
+      <svg viewBox="0 0 360 236" role="img" aria-label="Which pixels decide about a new pixel: one, its neighbours, or all | Yeni pikseli hangi pikseller belirler: bir tanesi, komşuları ya da hepsi">
+        <rect class="panel" x="20" y="12" width="16" height="16"/>
+        <rect class="panel" x="36" y="12" width="16" height="16"/>
+        <rect class="panel" x="52" y="12" width="16" height="16"/>
+        <rect class="panel" x="68" y="12" width="16" height="16"/>
+        <rect class="panel" x="84" y="12" width="16" height="16"/>
+        <rect class="panel" x="20" y="28" width="16" height="16"/>
+        <rect class="panel" x="36" y="28" width="16" height="16"/>
+        <rect class="panel" x="52" y="28" width="16" height="16"/>
+        <rect class="panel" x="68" y="28" width="16" height="16"/>
+        <rect class="panel" x="84" y="28" width="16" height="16"/>
+        <rect class="panel" x="20" y="44" width="16" height="16"/>
+        <rect class="panel" x="36" y="44" width="16" height="16"/>
+        <rect class="hot" x="52" y="44" width="16" height="16"/>
+        <rect class="panel" x="68" y="44" width="16" height="16"/>
+        <rect class="panel" x="84" y="44" width="16" height="16"/>
+        <rect class="panel" x="20" y="60" width="16" height="16"/>
+        <rect class="panel" x="36" y="60" width="16" height="16"/>
+        <rect class="panel" x="52" y="60" width="16" height="16"/>
+        <rect class="panel" x="68" y="60" width="16" height="16"/>
+        <rect class="panel" x="84" y="60" width="16" height="16"/>
+        <rect class="panel" x="20" y="76" width="16" height="16"/>
+        <rect class="panel" x="36" y="76" width="16" height="16"/>
+        <rect class="panel" x="52" y="76" width="16" height="16"/>
+        <rect class="panel" x="68" y="76" width="16" height="16"/>
+        <rect class="panel" x="84" y="76" width="16" height="16"/>
+        <path class="line" d="M60 100V126M54 119L60 127L66 119"/>
+        <rect class="panel" x="20" y="138" width="16" height="16"/>
+        <rect class="panel" x="36" y="138" width="16" height="16"/>
+        <rect class="panel" x="52" y="138" width="16" height="16"/>
+        <rect class="panel" x="68" y="138" width="16" height="16"/>
+        <rect class="panel" x="84" y="138" width="16" height="16"/>
+        <rect class="panel" x="20" y="154" width="16" height="16"/>
+        <rect class="panel" x="36" y="154" width="16" height="16"/>
+        <rect class="panel" x="52" y="154" width="16" height="16"/>
+        <rect class="panel" x="68" y="154" width="16" height="16"/>
+        <rect class="panel" x="84" y="154" width="16" height="16"/>
+        <rect class="panel" x="20" y="170" width="16" height="16"/>
+        <rect class="panel" x="36" y="170" width="16" height="16"/>
+        <rect class="hot" x="52" y="170" width="16" height="16"/>
+        <rect class="panel" x="68" y="170" width="16" height="16"/>
+        <rect class="panel" x="84" y="170" width="16" height="16"/>
+        <rect class="panel" x="20" y="186" width="16" height="16"/>
+        <rect class="panel" x="36" y="186" width="16" height="16"/>
+        <rect class="panel" x="52" y="186" width="16" height="16"/>
+        <rect class="panel" x="68" y="186" width="16" height="16"/>
+        <rect class="panel" x="84" y="186" width="16" height="16"/>
+        <rect class="panel" x="20" y="202" width="16" height="16"/>
+        <rect class="panel" x="36" y="202" width="16" height="16"/>
+        <rect class="panel" x="52" y="202" width="16" height="16"/>
+        <rect class="panel" x="68" y="202" width="16" height="16"/>
+        <rect class="panel" x="84" y="202" width="16" height="16"/>
+        <text x="60" y="232" class="small mid" lang="en">one pixel</text>
+        <text x="60" y="232" class="small mid" lang="tr">tek piksel</text>
+        <rect class="panel" x="140" y="12" width="16" height="16"/>
+        <rect class="panel" x="156" y="12" width="16" height="16"/>
+        <rect class="panel" x="172" y="12" width="16" height="16"/>
+        <rect class="panel" x="188" y="12" width="16" height="16"/>
+        <rect class="panel" x="204" y="12" width="16" height="16"/>
+        <rect class="panel" x="140" y="28" width="16" height="16"/>
+        <rect class="hot" x="156" y="28" width="16" height="16"/>
+        <rect class="hot" x="172" y="28" width="16" height="16"/>
+        <rect class="hot" x="188" y="28" width="16" height="16"/>
+        <rect class="panel" x="204" y="28" width="16" height="16"/>
+        <rect class="panel" x="140" y="44" width="16" height="16"/>
+        <rect class="hot" x="156" y="44" width="16" height="16"/>
+        <rect class="hot" x="172" y="44" width="16" height="16"/>
+        <rect class="hot" x="188" y="44" width="16" height="16"/>
+        <rect class="panel" x="204" y="44" width="16" height="16"/>
+        <rect class="panel" x="140" y="60" width="16" height="16"/>
+        <rect class="hot" x="156" y="60" width="16" height="16"/>
+        <rect class="hot" x="172" y="60" width="16" height="16"/>
+        <rect class="hot" x="188" y="60" width="16" height="16"/>
+        <rect class="panel" x="204" y="60" width="16" height="16"/>
+        <rect class="panel" x="140" y="76" width="16" height="16"/>
+        <rect class="panel" x="156" y="76" width="16" height="16"/>
+        <rect class="panel" x="172" y="76" width="16" height="16"/>
+        <rect class="panel" x="188" y="76" width="16" height="16"/>
+        <rect class="panel" x="204" y="76" width="16" height="16"/>
+        <path class="line" d="M180 100V126M174 119L180 127L186 119"/>
+        <rect class="panel" x="140" y="138" width="16" height="16"/>
+        <rect class="panel" x="156" y="138" width="16" height="16"/>
+        <rect class="panel" x="172" y="138" width="16" height="16"/>
+        <rect class="panel" x="188" y="138" width="16" height="16"/>
+        <rect class="panel" x="204" y="138" width="16" height="16"/>
+        <rect class="panel" x="140" y="154" width="16" height="16"/>
+        <rect class="panel" x="156" y="154" width="16" height="16"/>
+        <rect class="panel" x="172" y="154" width="16" height="16"/>
+        <rect class="panel" x="188" y="154" width="16" height="16"/>
+        <rect class="panel" x="204" y="154" width="16" height="16"/>
+        <rect class="panel" x="140" y="170" width="16" height="16"/>
+        <rect class="panel" x="156" y="170" width="16" height="16"/>
+        <rect class="hot" x="172" y="170" width="16" height="16"/>
+        <rect class="panel" x="188" y="170" width="16" height="16"/>
+        <rect class="panel" x="204" y="170" width="16" height="16"/>
+        <rect class="panel" x="140" y="186" width="16" height="16"/>
+        <rect class="panel" x="156" y="186" width="16" height="16"/>
+        <rect class="panel" x="172" y="186" width="16" height="16"/>
+        <rect class="panel" x="188" y="186" width="16" height="16"/>
+        <rect class="panel" x="204" y="186" width="16" height="16"/>
+        <rect class="panel" x="140" y="202" width="16" height="16"/>
+        <rect class="panel" x="156" y="202" width="16" height="16"/>
+        <rect class="panel" x="172" y="202" width="16" height="16"/>
+        <rect class="panel" x="188" y="202" width="16" height="16"/>
+        <rect class="panel" x="204" y="202" width="16" height="16"/>
+        <text x="180" y="232" class="small mid" lang="en">neighbours</text>
+        <text x="180" y="232" class="small mid" lang="tr">komşular</text>
+        <rect class="hot" x="260" y="12" width="16" height="16"/>
+        <rect class="hot" x="276" y="12" width="16" height="16"/>
+        <rect class="hot" x="292" y="12" width="16" height="16"/>
+        <rect class="hot" x="308" y="12" width="16" height="16"/>
+        <rect class="hot" x="324" y="12" width="16" height="16"/>
+        <rect class="hot" x="260" y="28" width="16" height="16"/>
+        <rect class="hot" x="276" y="28" width="16" height="16"/>
+        <rect class="hot" x="292" y="28" width="16" height="16"/>
+        <rect class="hot" x="308" y="28" width="16" height="16"/>
+        <rect class="hot" x="324" y="28" width="16" height="16"/>
+        <rect class="hot" x="260" y="44" width="16" height="16"/>
+        <rect class="hot" x="276" y="44" width="16" height="16"/>
+        <rect class="hot" x="292" y="44" width="16" height="16"/>
+        <rect class="hot" x="308" y="44" width="16" height="16"/>
+        <rect class="hot" x="324" y="44" width="16" height="16"/>
+        <rect class="hot" x="260" y="60" width="16" height="16"/>
+        <rect class="hot" x="276" y="60" width="16" height="16"/>
+        <rect class="hot" x="292" y="60" width="16" height="16"/>
+        <rect class="hot" x="308" y="60" width="16" height="16"/>
+        <rect class="hot" x="324" y="60" width="16" height="16"/>
+        <rect class="hot" x="260" y="76" width="16" height="16"/>
+        <rect class="hot" x="276" y="76" width="16" height="16"/>
+        <rect class="hot" x="292" y="76" width="16" height="16"/>
+        <rect class="hot" x="308" y="76" width="16" height="16"/>
+        <rect class="hot" x="324" y="76" width="16" height="16"/>
+        <path class="line" d="M300 100V126M294 119L300 127L306 119"/>
+        <rect class="panel" x="260" y="138" width="16" height="16"/>
+        <rect class="panel" x="276" y="138" width="16" height="16"/>
+        <rect class="panel" x="292" y="138" width="16" height="16"/>
+        <rect class="panel" x="308" y="138" width="16" height="16"/>
+        <rect class="panel" x="324" y="138" width="16" height="16"/>
+        <rect class="panel" x="260" y="154" width="16" height="16"/>
+        <rect class="panel" x="276" y="154" width="16" height="16"/>
+        <rect class="panel" x="292" y="154" width="16" height="16"/>
+        <rect class="panel" x="308" y="154" width="16" height="16"/>
+        <rect class="panel" x="324" y="154" width="16" height="16"/>
+        <rect class="panel" x="260" y="170" width="16" height="16"/>
+        <rect class="panel" x="276" y="170" width="16" height="16"/>
+        <rect class="hot" x="292" y="170" width="16" height="16"/>
+        <rect class="panel" x="308" y="170" width="16" height="16"/>
+        <rect class="panel" x="324" y="170" width="16" height="16"/>
+        <rect class="panel" x="260" y="186" width="16" height="16"/>
+        <rect class="panel" x="276" y="186" width="16" height="16"/>
+        <rect class="panel" x="292" y="186" width="16" height="16"/>
+        <rect class="panel" x="308" y="186" width="16" height="16"/>
+        <rect class="panel" x="324" y="186" width="16" height="16"/>
+        <rect class="panel" x="260" y="202" width="16" height="16"/>
+        <rect class="panel" x="276" y="202" width="16" height="16"/>
+        <rect class="panel" x="292" y="202" width="16" height="16"/>
+        <rect class="panel" x="308" y="202" width="16" height="16"/>
+        <rect class="panel" x="324" y="202" width="16" height="16"/>
+        <text x="300" y="232" class="small mid" lang="en">all pixels</text>
+        <text x="300" y="232" class="small mid" lang="tr">tüm pikseller</text>
+      </svg>
+      <figcaption lang="en">Top: the old pixels that are read. Bottom: the one new pixel they decide about.</figcaption>
+      <figcaption lang="tr">Üstte okunan eski pikseller, altta onların belirlediği tek yeni piksel.</figcaption>
+    </figure>
+    <ul>
+      <li lang="en"><b>Point operations</b> look only at the pixel itself. Brightening and thresholds are of this kind. They can change levels, but they know nothing about shapes.</li>
+      <li lang="tr"><b>Nokta işlemleri</b> yalnızca pikselin kendisine bakar. Aydınlatma ve eşikleme böyledir. Düzeyleri değiştirebilirler ama şekillerden haberleri yoktur.</li>
+      <li lang="en"><b>Neighbourhood operations</b> look at a small window around it. Blurring, sharpening and finding edges need this, because an edge is a difference between neighbours.</li>
+      <li lang="tr"><b>Komşuluk işlemleri</b> pikselin çevresindeki küçük bir pencereye bakar. Bulanıklaştırma, keskinleştirme ve kenar bulma bunu gerektirir, çünkü kenar, komşular arasındaki farktır.</li>
+      <li lang="en"><b>Global operations</b> use the whole image, for example to count its levels, to group its colours or to split it into waves.</li>
+      <li lang="tr"><b>Genel işlemler</b> görüntünün tamamını kullanır. Örneğin düzeyleri saymak, renkleri gruplamak ya da görüntüyü dalgalara ayırmak için.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 lang="en">The same pixel, three answers</h2>
+    <h2 lang="tr">Aynı piksel, üç cevap</h2>
+    <p lang="en">Take nine pixels. The one in the middle is a bright speck.</p>
+    <p lang="tr">Dokuz piksel al. Ortadaki, parlak bir benek.</p>
+    <figure>
+      <table class="pixels">
+        <tr><td>50</td><td>52</td><td>54</td></tr>
+        <tr><td>50</td><td class="mark">200</td><td>54</td></tr>
+        <tr><td>50</td><td>52</td><td>54</td></tr>
+      </table>
+      <figcaption lang="en">What becomes of the 200 depends on which pixels are asked.</figcaption>
+      <figcaption lang="tr">200 değerinin ne olacağı, hangi piksellere sorulduğuna bağlıdır.</figcaption>
+    </figure>
+    <ul>
+      <li lang="en">Point: add 40 to every pixel. The speck becomes 240, its neighbours about 90. It is as visible as before.</li>
+      <li lang="tr">Nokta: her piksele 40 ekle. Benek 240, komşuları 90 civarı olur. Benek eskisi kadar belirgindir.</li>
+      <li lang="en">Neighbourhood: take the average. The sum is 616, and 616 / 9 is about 68. The speck has almost melted away, but it has also made its surroundings a little brighter.</li>
+      <li lang="tr">Komşuluk: ortalamasını al. Toplam 616, 616 / 9 ise yaklaşık 68. Benek neredeyse erimiştir, ama çevresini de biraz aydınlatmıştır.</li>
+      <li lang="en">Global: suppose 200 is the brightest level of the whole image. Stretching the levels to the full range turns it into 255. The answer depends on pixels that are far away.</li>
+      <li lang="tr">Genel: 200 tüm görüntünün en parlak düzeyi olsun. Düzeyleri tüm aralığa germek onu 255 yapar. Cevap, çok uzaktaki piksellere bağlıdır.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 lang="en">What is lost stays lost</h2>
+    <h2 lang="tr">Kaybolan geri gelmez</h2>
+    <p lang="en">Levels end at 0 and 255. A result outside is set to the nearest end, which is called <b>clipping</b>. Add 100 to three pixels, then subtract 100 again:</p>
+    <p lang="tr">Düzeyler 0 ile 255 arasındadır. Dışarı taşan sonuç en yakın uca çekilir. Buna <b>kırpma</b> denir. Üç piksele 100 ekle, sonra yine 100 çıkar:</p>
+    <figure>
+      <table class="data">
+        <tr>
+          <td>          <th lang="en">step</th>
+          <th lang="tr">adım</th>
+</td>
+          <th>A</th>
+          <th>B</th>
+          <th>C</th>
+        </tr>
+        <tr>
+          <td>          <td lang="en">start</td>
+          <td lang="tr">başlangıç</td>
+</td>
+          <td>50</td>
+          <td>170</td>
+          <td>210</td>
+        </tr>
+        <tr>
+          <td>          <td lang="en">add 100</td>
+          <td lang="tr">100 ekle</td>
+</td>
+          <td>150</td>
+          <td>255</td>
+          <td>255</td>
+        </tr>
+        <tr>
+          <td>          <td lang="en">subtract 100</td>
+          <td lang="tr">100 çıkar</td>
+</td>
+          <td>50</td>
+          <td>155</td>
+          <td>155</td>
+        </tr>
+      </table>
+      <figcaption lang="en">A comes back unharmed. B and C were different and are now equal. No later step can tell them apart again.</figcaption>
+      <figcaption lang="tr">A zarar görmeden geri döner. B ile C farklıydı, şimdi aynı. Sonraki hiçbir adım onları yeniden ayıramaz.</figcaption>
+    </figure>
+    <p lang="en">Subtract first and add afterwards, and other pixels suffer: everything below 100 becomes 100. So the order decides <b>what</b> is lost. Blurring loses too: fine detail that was averaged away does not come back by sharpening.</p>
+    <p lang="tr">Önce çıkarıp sonra eklersen bu kez başka pikseller zarar görür: 100 altındaki her şey 100 olur. Yani sıra, <b>neyin</b> kaybolacağını belirler. Bulanıklaştırma da kaybettirir: ortalamada eriyen ince ayrıntı, keskinleştirmeyle geri gelmez.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">A chain with a plan</h2>
+    <h2 lang="tr">Planlı bir zincir</h2>
+    <p lang="en">Most real programs follow the same plan, from pixels to an answer.</p>
+    <p lang="tr">Gerçek programların çoğu, piksellerden bir cevaba giden aynı planı izler.</p>
+    <figure>
+      <table class="data">
+        <tr>
+          <td>          <th lang="en">stage</th>
+          <th lang="tr">aşama</th>
+</td>
+          <td>          <th lang="en">question</th>
+          <th lang="tr">soru</th>
+</td>
+          <td>          <th lang="en">example: counting coins</th>
+          <th lang="tr">örnek: para saymak</th>
+</td>
+        </tr>
+        <tr>
+          <td>          <td lang="en">prepare</td>
+          <td lang="tr">hazırla</td>
+</td>
+          <td>          <td lang="en">Can I see everything?</td>
+          <td lang="tr">Her şeyi görebiliyor muyum?</td>
+</td>
+          <td>          <td lang="en">even out the light</td>
+          <td lang="tr">ışığı dengele</td>
+</td>
+        </tr>
+        <tr>
+          <td>          <td lang="en">clean</td>
+          <td lang="tr">temizle</td>
+</td>
+          <td>          <td lang="en">What disturbs?</td>
+          <td lang="tr">Ne rahatsız ediyor?</td>
+</td>
+          <td>          <td lang="en">blur away scratches</td>
+          <td lang="tr">çizikleri bulanıklaştır</td>
+</td>
+        </tr>
+        <tr>
+          <td>          <td lang="en">find</td>
+          <td lang="tr">bul</td>
+</td>
+          <td>          <td lang="en">What belongs together?</td>
+          <td lang="tr">Ne birbirine ait?</td>
+</td>
+          <td>          <td lang="en">separate coins from the table</td>
+          <td lang="tr">paraları masadan ayır</td>
+</td>
+        </tr>
+        <tr>
+          <td>          <td lang="en">repair</td>
+          <td lang="tr">onar</td>
+</td>
+          <td>          <td lang="en">What went wrong?</td>
+          <td lang="tr">Ne yanlış gitti?</td>
+</td>
+          <td>          <td lang="en">fill small holes</td>
+          <td lang="tr">küçük delikleri doldur</td>
+</td>
+        </tr>
+        <tr>
+          <td>          <td lang="en">measure</td>
+          <td lang="tr">ölç</td>
+</td>
+          <td>          <td lang="en">How many, how large?</td>
+          <td lang="tr">Kaç tane, ne kadar büyük?</td>
+</td>
+          <td>          <td lang="en">count the pieces</td>
+          <td lang="tr">parçaları say</td>
+</td>
+        </tr>
+      </table>
+      <figcaption lang="en">The image gets simpler from stage to stage, until only the answer is left.</figcaption>
+      <figcaption lang="tr">Görüntü her aşamada sadeleşir, sonunda geriye yalnızca cevap kalır.</figcaption>
+    </figure>
+    <p lang="en">You can rebuild this in the lab with the image Coins. Look at the result after each step, and change one thing at a time. Otherwise you will not know what helped.</p>
+    <p lang="tr">Bunu laboratuvarda Madeni paralar görüntüsüyle kurabilirsin. Her adımdan sonra sonuca bak ve her seferinde tek bir şeyi değiştir. Yoksa neyin işe yaradığını bilemezsin.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">When does it go wrong?</h2>
+    <h2 lang="tr">Ne zaman ters gider?</h2>
+    <p lang="en">Settings that fit one photo may fail on the next, because the light, the noise or the size of things is different. So test a chain on several images. Every step also has a price: stronger cleaning removes more detail. Use the weakest setting that does the job, and leave out steps that change nothing you need.</p>
+    <p lang="tr">Bir fotoğrafa uyan ayarlar bir sonrakinde işe yaramayabilir, çünkü ışık, gürültü ya da nesnelerin boyu farklıdır. Bu yüzden zinciri birkaç görüntüde dene. Her adımın bir bedeli de var: daha güçlü temizlik daha çok ayrıntı siler. İşi gören en hafif ayarı kullan, sana gerekeni değiştirmeyen adımları çıkar.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">You want to find edges. Can a point operation do it?</summary>
+      <summary lang="tr">Kenar bulmak istiyorsun. Nokta işlemi bunu yapabilir mi?</summary>
+      <p lang="en">No. An edge is a difference between neighbours, and a point operation sees only one pixel.</p>
+      <p lang="tr">Hayır. Kenar, komşular arasındaki farktır. Nokta işlemi ise tek bir piksel görür.</p>
+    </details>
+    <details>
+      <summary lang="en">A pixel has the value 230. You add 50, then subtract 50. What is left?</summary>
+      <summary lang="tr">Bir pikselin değeri 230. 50 ekleyip 50 çıkarırsan ne kalır?</summary>
+      <p lang="en">205. Adding gives 280, which is clipped to 255, and 255 − 50 = 205.</p>
+      <p lang="tr">205 kalır. Ekleyince 280 çıkar, 255 değerine kırpılır ve 255 − 50 = 205 olur.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">A new pixel comes from one pixel, from its neighbours, or from the whole image.</li>
+      <li lang="tr">Yeni piksel; tek pikselden, komşulardan ya da tüm görüntüden gelir.</li>
+      <li lang="en">Steps can lose information for good, and the order decides which.</li>
+      <li lang="tr">Adımlar bilgiyi kalıcı olarak kaybettirebilir. Hangisinin kaybolacağını sıra belirler.</li>
+      <li lang="en">A good chain goes from preparing to measuring, and changes one thing at a time.</li>
+      <li lang="tr">İyi bir zincir hazırlamaktan ölçmeye gider ve denerken tek bir şeyi değiştirir.</li>
+    </ul>
+  </section>
+</article>

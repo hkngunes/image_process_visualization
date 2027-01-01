@@ -110,6 +110,7 @@
 
   <div id="phone-pickers"></div>
   <div id="pane-tabs" class="tabs" role="tablist" aria-label="Tracker">
+    <button type="button" role="tab" data-pane="stages">Stages</button>
     <button type="button" role="tab" data-pane="code">Code</button>
     <button type="button" role="tab" data-pane="vars">Variables</button>
     <button type="button" role="tab" data-pane="views">Views</button>
@@ -136,6 +137,7 @@
     <div class="steps">
       <button type="button" data-go="start" title="Back to the first step">Restart</button>
       <button type="button" data-go="back" title="Shift+F10"><span class="wide">Step </span>back</button>
+      <button type="button" data-go="next" title="F10">Next</button>
       <button type="button" data-go="over" title="F10"><span class="wide">Step </span>over</button>
       <button type="button" data-go="into" title="F11"><span class="wide">Step </span>into</button>
       <button type="button" data-go="out" title="Shift+F11"><span class="wide">Step </span>out</button>
@@ -146,6 +148,7 @@
       <button type="button" role="tab" aria-controls="code" data-sheet="pseudo">Pseudo</button>
       <button type="button" role="tab" aria-controls="code" data-sheet="code"></button>
     </div>
+    <div id="stage-list"></div>
     <div id="code" tabindex="0" aria-label="Source code"></div>
     <div id="vars">
       <div id="stack"></div>
@@ -264,6 +267,7 @@
 <script src="home.js"></script>
 <script src="saved.js"></script>
 <script src="save-image.js"></script>
+<script src="lab.js"></script>
 <script src="lesson.js"></script>
 <script src="user-images.js"></script>
 <script src="zip.js"></script>

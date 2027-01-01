@@ -8,7 +8,7 @@ from html.parser import HTMLParser
 import numpy as np
 import pytest
 
-from webgui.algorithms import ALGORITHMS, GROUPS
+from webgui.algorithms import ALGORITHMS
 from webgui.algorithms.base import Choice
 from webgui.api import HERE, Api, describe_state
 from webgui.tracker import record, replay
@@ -80,7 +80,7 @@ def test_page():
 
 
 def test_descriptions():
-    texts = set(GROUPS)
+    texts = {group["title"] for group in Api().config()["groups"]}
     for alg in (a for group in Api().config()["groups"] for a in group["algorithms"]):
         texts |= {alg["title"], alg["summary"]}
         texts |= {i["label"] for i in alg["inputs"]} | {d["title"] for i in alg["inputs"] for d in i["demos"]}

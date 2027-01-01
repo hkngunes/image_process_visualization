@@ -11,7 +11,8 @@ from gamma_contrast import gamma_contrast
 from gamma_contrast.gamma_contrast import _luma
 
 from ..tracker import Snapshot
-from .base import Algorithm, ImageInput, Images, Param, Plot, View, finished, scopes, to_uint8
+from .base import (Algorithm, ImageInput, Images, Param, Plot, Stage, Stages, View, finished,
+                   scopes, to_uint8)
 
 BLUE, ORANGE = (60, 120, 255), (255, 140, 0)
 
@@ -80,6 +81,17 @@ def _view_gamma(images: Images, snap: Snapshot) -> View:
     return View(picture, caption, panels=(*panels, Plot("Curve: output for each input", curve, marker)))
 
 
+def _stages(images: Images, p: dict, seen: dict, out: np.ndarray) -> list[Stage]:
+    top, image = seen["gamma_contrast"][0], images["image"]
+    black, white = int(top["black"]), int(top["white"])
+    stretched = to_uint8((image.astype(float) - black) * 255 / (white - black))
+    return [
+        Stage("Stretch the contrast", f"Level {black} becomes black and level {white} white. Everything between spreads out evenly.",
+              stretched, (Plot("Pixels per level, with cuts", top["hist"], (black, white)),)),
+        Stage("Bend the midtones", "Gamma brightens or darkens the middle levels. Black and white stay in place.",
+              out, (Plot("Curve: output for each input", top["curve"]),))]
+
+
 ALGORITHM = Algorithm(
     id="gamma_contrast",
     short="gamma",
@@ -97,5 +109,6 @@ ALGORITHM = Algorithm(
     ),
     run=_run_gamma,
     view=_view_gamma,
+    stages=Stages({"gamma_contrast": ("hist", "black", "white", "curve")}, _stages),
     histograms=True,
 )

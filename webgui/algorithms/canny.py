@@ -11,8 +11,8 @@ from canny import canny
 from canny.canny import _track
 
 from ..tracker import Snapshot
-from .base import (Algorithm, ImageInput, Images, Param, Picture, Plot, View, finished, scopes,
-                   to_uint8)
+from .base import (Algorithm, ImageInput, Images, Param, Picture, Plot, Stage, Stages, View,
+                   finished, scopes, to_uint8)
 
 WHITE, GREEN, ORANGE = (255, 255, 255), (60, 230, 90), (255, 140, 0)
 # One colour per gradient direction, in the order of STEPS in canny.py.
@@ -138,6 +138,23 @@ def _view_canny(images: Images, snap: Snapshot) -> View:
     return View(picture, caption, panels=(Plot("Blur weights", top["kernel"], marker),))
 
 
+def _stages(images: Images, p: dict, seen: dict, out: np.ndarray) -> list[Stage]:
+    top = seen["canny"][0]
+    strong, weak = top["strong"], top["weak"]
+    gain, counts = _gain(top["strength"]), (_strength_panel(top),)
+    candidates = np.zeros((*strong.shape, 3), np.uint8)
+    candidates[strong], candidates[weak] = WHITE, ORANGE
+    return [
+        Stage("Gaussian blur", "Noise and fine texture are softened, so that they do not become edges.", to_uint8(top["blurred"])),
+        Stage("Edge strength", "The faster the brightness changes, the brighter the pixel. The edges are still wide.",
+              to_uint8(top["strength"] * gain)),
+        Stage("Non-maximum suppression", "Only the strongest pixel across each edge stays, so edges become one pixel thin.",
+              to_uint8(top["thin"] * gain)),
+        Stage("High threshold", "Pixels above the high threshold are certainly edges.", to_uint8(strong * 255), counts),
+        Stage("Low threshold", "Pixels between the two thresholds (orange) are candidates, not edges yet.", candidates, counts),
+        Stage("Edge tracking", "Candidates that touch a certain edge join it. The others are dropped.", out)]
+
+
 ALGORITHM = Algorithm(
     id="canny",
     short="canny",
@@ -155,4 +172,5 @@ ALGORITHM = Algorithm(
     ),
     run=_run_canny,
     view=_view_canny,
+    stages=Stages({"canny": ("blurred", "strength", "thin", "strong", "weak", "low", "high")}, _stages),
 )

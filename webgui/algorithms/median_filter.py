@@ -10,7 +10,8 @@ import numpy as np
 from median_filter import median_filter
 
 from ..tracker import Snapshot
-from .base import Algorithm, ImageInput, Images, Param, Picture, Plot, View, finished, scopes
+from .base import (Algorithm, ImageInput, Images, Param, Picture, Plot, Stage, Stages, View,
+                   finished, scopes)
 
 
 def _run_median(images: Images, p: dict) -> np.ndarray:
@@ -71,6 +72,10 @@ def _view_median(images: Images, snap: Snapshot) -> View:
     ))
 
 
+def _stages(images: Images, p: dict, seen: dict, out: np.ndarray) -> list[Stage]:
+    return [Stage("Take the middle value", "Each pixel becomes the middle value of its sorted neighbourhood, so single specks vanish.", out)]
+
+
 ALGORITHM = Algorithm(
     id="median_filter",
     short="median",
@@ -84,4 +89,5 @@ ALGORITHM = Algorithm(
     ),
     run=_run_median,
     view=_view_median,
+    stages=Stages({}, _stages),
 )

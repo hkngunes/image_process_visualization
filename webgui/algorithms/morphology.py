@@ -10,7 +10,8 @@ import numpy as np
 from morphology import morphology
 
 from ..tracker import Snapshot
-from .base import Algorithm, Choice, ImageInput, Images, Param, Picture, View, finished, scopes
+from .base import (Algorithm, Choice, ImageInput, Images, Param, Picture, Stage, Stages, View,
+                   finished, scopes)
 
 # The passes each operation makes, in order.
 _PASSES = {
@@ -88,6 +89,24 @@ def _view_morphology(images: Images, snap: Snapshot) -> View:
     return View(images["image"], "Nothing changed yet: still the input")
 
 
+def _stages(images: Images, p: dict, seen: dict, out: np.ndarray) -> list[Stage]:
+    top = seen["morphology"][0]
+    element = (_element_panel(top["element"], {}),)
+    erode = ("Erosion", "Each pixel takes the darkest value under the element, so bright shapes shrink.")
+    dilate = ("Dilation", "Each pixel takes the brightest value under the element, so bright shapes grow.")
+    operation = p["operation"]
+    if operation == "gradient":
+        return [Stage(*dilate, top["dilated"], element), Stage(*erode, top["eroded"], element),
+                Stage("Subtract", "Grown minus shrunken image: only the outlines are left.", out, element)]
+    if operation == "open":
+        return [Stage(*erode, top["eroded"], element),
+                Stage("Dilation", "What is left grows back to its size. Small bright details are gone.", out, element)]
+    if operation == "close":
+        return [Stage(*dilate, top["dilated"], element),
+                Stage("Erosion", "The shapes shrink back to their size. Small dark gaps stay closed.", out, element)]
+    return [Stage(*(erode if operation == "erode" else dilate), out, element)]
+
+
 ALGORITHM = Algorithm(
     id="morphology",
     short="morph",
@@ -107,4 +126,5 @@ ALGORITHM = Algorithm(
     ),
     run=_run_morphology,
     view=_view_morphology,
+    stages=Stages({"morphology": ("element", "eroded", "dilated")}, _stages),
 )

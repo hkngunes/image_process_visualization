@@ -10,7 +10,8 @@ import numpy as np
 from histogram_equalization import equalize_histogram
 
 from ..tracker import Snapshot
-from .base import Algorithm, Choice, ImageInput, Images, Param, Plot, View, finished, scopes, to_uint8
+from .base import (Algorithm, Choice, ImageInput, Images, Param, Plot, Stage, Stages, View,
+                   finished, level_counts, scopes, to_uint8)
 
 
 def _run_equalization(images: Images, p: dict) -> np.ndarray:
@@ -69,6 +70,22 @@ def _view_equalization(images: Images, snap: Snapshot) -> View:
     return View(picture, f"{('Red', 'Green', 'Blue')[top['c']]} channel. {caption}", None, panels)
 
 
+def _stages(images: Images, p: dict, seen: dict, out: np.ndarray) -> list[Stage]:
+    image, channels = images["image"], seen["_equalize_channel"]
+    after = Plot("Histogram afterwards", level_counts(out))
+    stages = [Stage("Count the levels", "The histogram says how many pixels each brightness level has. The image is unchanged.",
+                    image, (Plot("Brightness histogram", level_counts(image)),))]
+    if image.ndim == 3 and p["mode"] == "luma":
+        stages += [
+            Stage("Spread the brightness", "Crowded levels move apart, so the brightness alone uses the full range.",
+                  to_uint8(channels[0]["out"]), (Plot("New level for each level", channels[0]["mapping"]),)),
+            Stage("Put the colours back", "Every pixel becomes as much brighter or darker as its brightness did.", out, (after,))]
+    else:
+        stages.append(Stage("Spread the levels", "Crowded levels move apart, so that the full range is used.", out,
+                            (*(Plot("New level for each level", c["mapping"]) for c in channels[:1]), after)))
+    return stages
+
+
 ALGORITHM = Algorithm(
     id="histogram_equalization",
     short="hist_eq",
@@ -84,5 +101,6 @@ ALGORITHM = Algorithm(
     ),
     run=_run_equalization,
     view=_view_equalization,
+    stages=Stages({"_equalize_channel": ("mapping", "out")}, _stages),
     histograms=True,
 )

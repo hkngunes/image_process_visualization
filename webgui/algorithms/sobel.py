@@ -11,8 +11,8 @@ from sobel import sobel
 from sobel.sobel import DISPLAY_GAIN, KERNEL_X, KERNEL_Y, _direction_colours
 
 from ..tracker import Snapshot
-from .base import (Algorithm, Choice, ImageInput, Images, Param, Picture, Plot, View, finished,
-                   scopes, to_uint8)
+from .base import (Algorithm, Choice, ImageInput, Images, Param, Picture, Plot, Stage, Stages, View,
+                   finished, scopes, to_uint8)
 
 NEIGHBOURS = (("upper left", "upper", "upper right"),
               ("left", "pixel itself", "right"),
@@ -103,6 +103,19 @@ def _view_sobel(images: Images, snap: Snapshot) -> View:
                 panels=panels)
 
 
+def _stages(images: Images, p: dict, seen: dict, out: np.ndarray) -> list[Stage]:
+    top = seen["sobel"][0]
+    last = ("Colour the directions", "The colour shows on which side an edge is brighter. Edges weaker than the threshold turn black."
+            ) if p["output"] == "direction" else ("Drop weak edges", "Edges weaker than the threshold turn black.")
+    return [
+        Stage("Change from left to right", "Gray means no change, white gets brighter and black gets darker.",
+              _signed(top["dx"]), _kernel_panels()[:1]),
+        Stage("Change from top to bottom", "The same measurement in the other direction.", _signed(top["dy"]), _kernel_panels()[1:]),
+        Stage("Edge strength", "Both directions together tell how sharply the brightness changes.",
+              to_uint8(top["strength"] * DISPLAY_GAIN)),
+        Stage(*last, out, _strength_panels(top))]
+
+
 ALGORITHM = Algorithm(
     id="sobel",
     short="sobel",
@@ -118,4 +131,5 @@ ALGORITHM = Algorithm(
     ),
     run=_run_sobel,
     view=_view_sobel,
+    stages=Stages({"sobel": ("dx", "dy", "strength", "threshold", "output")}, _stages),
 )

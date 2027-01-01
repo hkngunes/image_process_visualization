@@ -10,7 +10,8 @@ import numpy as np
 from bilateral_filter import bilateral_filter
 
 from ..tracker import Snapshot
-from .base import Algorithm, ImageInput, Images, Param, Picture, View, finished, scopes, to_uint8
+from .base import (Algorithm, ImageInput, Images, Param, Picture, Stage, Stages, View, finished,
+                   scopes, to_uint8)
 
 BLOCK = 8  # pixels, for finding an edge despite noise
 
@@ -100,6 +101,10 @@ def _view_bilateral(images: Images, snap: Snapshot) -> View:
     return View(picture, caption, tile, panels)
 
 
+def _stages(images: Images, p: dict, seen: dict, out: np.ndarray) -> list[Stage]:
+    return [Stage("Average similar neighbours", "Each pixel is averaged with near neighbours of a similar colour, so edges stay sharp.", out)]
+
+
 ALGORITHM = Algorithm(
     id="bilateral_filter",
     short="bilateral",
@@ -115,4 +120,5 @@ ALGORITHM = Algorithm(
     ),
     run=_run_bilateral,
     view=_view_bilateral,
+    stages=Stages({}, _stages),
 )

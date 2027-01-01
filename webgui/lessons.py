@@ -1,4 +1,4 @@
-"""The lessons about the algorithms, in three levels.
+"""The lessons about the algorithms and, for the lab, about image processing in general.
 
 ``lessons/<id>/<level>.html`` holds one lesson in all languages, and
 ``lessons/README.md`` explains how to write one. Its pictures are made here,
@@ -23,6 +23,13 @@ import numpy as np
 HERE = Path(__file__).resolve().parent / "lessons"
 LEVELS = ("intro", "advanced", "professional")
 KINDS = ("demo", "run", "figure")
+
+
+def subjects() -> tuple[str, ...]:
+    """Everything there are lessons about: image processing in general, and each algorithm."""
+    from .algorithms import ALGORITHMS
+    from .lab import ID
+    return (ID, *ALGORITHMS)
 
 
 def demo(id_: str) -> np.ndarray:

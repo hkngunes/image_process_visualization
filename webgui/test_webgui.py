@@ -16,7 +16,7 @@ from PIL import Image
 from clahe import clahe
 from histogram_matching import match_histogram
 from webgui import __version__
-from webgui.algorithms import ALGORITHMS, FAILED, GROUPS
+from webgui.algorithms import ALGORITHMS, FAILED
 from webgui.tracker import assigned_names, executable_lines, highlight, record, replay
 from webgui.api import FORMATS, HERE, MAX_UPLOAD_BYTES, describe_state
 from webgui.build import build
@@ -153,7 +153,7 @@ def test_browser_build(tmp_path):
     site = tmp_path / "site"
     config = json.loads((site / "config.json").read_text())
     algorithms = [a for g in config["groups"] for a in g["algorithms"]]
-    assert len(algorithms) == len(ALGORITHMS)
+    assert [a["id"] for a in algorithms] == ["lab", *ALGORITHMS]
     assert config["version"] == __version__
     demos = [d for a in algorithms for i in a["inputs"] for d in i["demos"]]
     files = [a[k] for a in algorithms for k in ("before", "after")] + [d[k] for d in demos for k in ("src", "thumb")]
@@ -171,7 +171,7 @@ def test_browser_build(tmp_path):
     # The objects behind the home page belong to groups that exist.
     home = (site / "home.js").read_text()
     assert all((site / f"bg-{name}.webp").is_file() for name in re.findall(r'file: "(.+?)"', home))
-    assert set(re.findall(r'^  "(.+?)": \{$', home, re.M)) == set(GROUPS)
+    assert set(re.findall(r'^  "(.+?)": \{$', home, re.M)) == {g["title"] for g in config["groups"]}
 
     # File dates must not make it look new.
     with zipfile.ZipFile(site / "app.zip") as bundle:

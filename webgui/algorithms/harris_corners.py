@@ -10,8 +10,8 @@ import numpy as np
 from harris_corners import harris_corners
 
 from ..tracker import Snapshot
-from .base import (Algorithm, ImageInput, Images, Param, Picture, Plot, View, finished, scopes,
-                   to_uint8)
+from .base import (Algorithm, ImageInput, Images, Param, Picture, Plot, Stage, Stages, View,
+                   finished, scopes, to_uint8)
 
 CORNER = (255, 205, 50)
 EDGE = (60, 130, 255)
@@ -123,6 +123,21 @@ def _view_harris(images: Images, snap: Snapshot) -> View:
     return View(top["out"], f"{drawn} of {len(corners)} corners marked, strongest first", tile, panels)
 
 
+def _stages(images: Images, p: dict, seen: dict, out: np.ndarray) -> list[Stage]:
+    top = seen["harris_corners"][0]
+    change = np.hypot(top["change_x"], top["change_y"])
+    scores = _score_picture(top["score"])
+    picked = scores.copy()
+    for y, x in top["corners"]:
+        picked[max(0, y - 2):y + 3, max(0, x - 2):x + 3] = 255
+    return [
+        Stage("Measure the change", "Bright where the brightness changes, in any direction.",
+              to_uint8(255 * change / max(np.percentile(change, 99), 1.0))),
+        Stage("Score the corners", "Change in two directions is a corner (yellow), change in one is an edge (blue).", scores),
+        Stage("Pick the highest", "Only the highest score of each neighbourhood counts, if it is above the threshold (white).", picked),
+        Stage("Mark the corners", "A circle around every corner that was picked.", out)]
+
+
 ALGORITHM = Algorithm(
     id="harris_corners",
     short="harris",
@@ -140,4 +155,5 @@ ALGORITHM = Algorithm(
     ),
     run=_run_harris,
     view=_view_harris,
+    stages=Stages({"harris_corners": ("change_x", "change_y", "score", "corners")}, _stages),
 )

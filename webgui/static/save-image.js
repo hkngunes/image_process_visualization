@@ -12,10 +12,12 @@ const withoutEnding = (name) => name.replace(ENDING, "");
 /* Without the characters that some systems do not allow in file names. */
 const cleanName = (name) => name.trim().replace(/[\\/:*?"<>|\s\u0000-\u001f]+/g, "_").replace(/^\.+/, "");
 
+const paramsInName = (alg, params) => alg.params.flatMap((p) => [p.short, String(params[p.name]).replace(".", "_")]);
+
 function suggestedName() {
   const { alg, images, params } = state;
   const [input, ...others] = alg.inputs.map(({ name }) => cleanName(withoutEnding(images[name].file)).slice(0, 60) || "image");
-  const parts = [input, alg.short, ...others, ...alg.params.flatMap((p) => [p.short, String(params[p.name]).replace(".", "_")])];
+  const parts = inLab() ? [input, stepsInName() || alg.short] : [input, alg.short, ...others, ...paramsInName(alg, params)];
   return `${parts.join("_")}.${saving.ending}`;
 }
 

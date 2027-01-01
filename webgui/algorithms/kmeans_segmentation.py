@@ -10,7 +10,8 @@ import numpy as np
 from kmeans_segmentation import kmeans_segmentation
 
 from ..tracker import Snapshot
-from .base import Algorithm, ImageInput, Images, Param, Picture, Plot, View, finished, scopes, to_uint8
+from .base import (Algorithm, ImageInput, Images, Param, Picture, Plot, Stage, Stages, View,
+                   finished, scopes, to_uint8)
 
 BACKGROUND = 70  # of the panels, so that dark colours stay visible
 PLANE = 256      # side of the colour plane, one pixel per level
@@ -127,6 +128,22 @@ def _view_kmeans(images: Images, snap: Snapshot) -> View:
     return View(picture, _caption(top, active), panels=panels)
 
 
+def _stages(images: Images, p: dict, seen: dict, out: np.ndarray) -> list[Stage]:
+    top, image = seen["kmeans_segmentation"][0], images["image"]
+    start, centres = top["start"], top["centres"]
+    pixels = image.reshape(*image.shape[:2], -1).astype(np.float32)
+    nearest, labels = np.full(image.shape[:2], np.inf, np.float32), np.zeros(image.shape[:2], int)
+    for c, colour in enumerate(start):
+        distance = ((pixels - colour)**2).sum(axis=2)
+        closer = distance < nearest
+        nearest[closer], labels[closer] = distance[closer], c
+    return [
+        Stage("Starting colours", "A few colours of the image that differ a lot. Every pixel takes the nearest one.",
+              to_uint8(start)[labels].reshape(image.shape), (_palette(start, labels),)),
+        Stage("Adjust the colours", f"Rounds: {top['r'] + 1}. Each colour moves to the average of its pixels, then all pixels choose again.",
+              out, (_palette(centres, top["labels"]), Plot("Total error per round", top["errors"][:top["r"] + 1])))]
+
+
 ALGORITHM = Algorithm(
     id="kmeans_segmentation",
     short="kmeans",
@@ -142,4 +159,5 @@ ALGORITHM = Algorithm(
     ),
     run=_run_kmeans,
     view=_view_kmeans,
+    stages=Stages({"kmeans_segmentation": ("pixels", "start", "centres", "labels", "errors", "r")}, _stages),
 )

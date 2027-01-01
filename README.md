@@ -60,7 +60,7 @@ NumPy only, one self-contained file each.
 
 | Folder | What it does |
 | --- | --- |
-| [`webgui/`](webgui/) | Web GUI: live parameters and a step-by-step tracker |
+| [`webgui/`](webgui/) | Web GUI: live parameters, a step-by-step tracker and a lab for chains of algorithms |
 | [`visualize/`](visualize/) | Puts images or before/after results on one sheet |
 
 Every algorithm folder except `clahe` and `histogram_matching`, which are described
@@ -149,6 +149,11 @@ Turkish, chosen separately for the page and the pseudocode. Both start as the
 one of the device. The theme is light, dark or that of the system. **About** shows the
 version and where the app comes from. The objects
 behind the groups were made with the algorithms of each group (`webgui/backdrops.py`).
+The first card, **Image Lab**, applies several algorithms one after another: each list
+adds a step, the button beside it opens the settings of that step, and steps can be
+moved up or removed. Its tracker shows the main stages of every step instead of the code,
+such as the blur, the thinning and the two thresholds of Canny, and its lessons are an
+introduction to image processing in general.
 On an algorithm's page, pick demo images or upload your own, and move the
 parameters to see the output update. Your own images stay in the list beside the
 demo images, which scrolls sideways (also with the wheel and the arrow keys), and
@@ -194,8 +199,8 @@ stays in memory. Images
 larger than 1280 px are shrunk. Restart it after editing an algorithm.
 
 To add an algorithm, define `ALGORITHM` in `webgui/algorithms/<id>.py` and put
-its id in a group in `webgui/algorithms/__init__.py`. `webgui/test_algorithms.py`
-then checks it like all the others.
+its id in a group in `webgui/algorithms/__init__.py`. `webgui/test_algorithms.py` and
+`webgui/test_lab.py` then check it like all the others.
 
 ### On a phone, without a server
 

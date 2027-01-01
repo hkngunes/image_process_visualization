@@ -10,7 +10,8 @@ import numpy as np
 from unsharp_mask import unsharp_mask
 
 from ..tracker import Snapshot
-from .base import Algorithm, ImageInput, Images, Param, Picture, Plot, View, finished, scopes, to_uint8
+from .base import (Algorithm, ImageInput, Images, Param, Picture, Plot, Stage, Stages, View,
+                   finished, scopes, to_uint8)
 
 INPUT, BLURRED, RESULT = (165, 165, 165), (70, 140, 255), (255, 175, 45)  # curve colours
 PROFILE = 32  # pixels of one image row in the profile
@@ -121,6 +122,15 @@ def _view_unsharp(images: Images, snap: Snapshot) -> View:
         Picture("Difference around mid gray", around_gray), _profile(curves, gray[stretch])))
 
 
+def _stages(images: Images, p: dict, seen: dict, out: np.ndarray) -> list[Stage]:
+    top = seen["unsharp_mask"][0]
+    return [
+        Stage("Blur a copy", "A blurred copy of the brightness loses the fine detail.", to_uint8(top["blurred"])),
+        Stage("Find the detail", "The image minus the blurred copy leaves only the detail. Mid gray means no difference.",
+              to_uint8(128 + 2 * top["difference"])),
+        Stage("Add the detail", "The detail is added to the image once more, and edges look sharper.", out)]
+
+
 ALGORITHM = Algorithm(
     id="unsharp_mask",
     short="unsharp",
@@ -138,4 +148,5 @@ ALGORITHM = Algorithm(
     ),
     run=_run_unsharp,
     view=_view_unsharp,
+    stages=Stages({"unsharp_mask": ("blurred", "difference")}, _stages),
 )

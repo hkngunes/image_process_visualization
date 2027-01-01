@@ -10,7 +10,8 @@ import numpy as np
 from otsu_threshold import otsu_threshold
 
 from ..tracker import Snapshot
-from .base import Algorithm, ImageInput, Images, Param, Plot, View, finished, scopes, to_uint8
+from .base import (Algorithm, ImageInput, Images, Param, Plot, Stage, Stages, View, finished,
+                   scopes, to_uint8)
 
 
 def _run_otsu(images: Images, p: dict) -> np.ndarray:
@@ -94,6 +95,15 @@ def _view_otsu(images: Images, snap: Snapshot) -> View:
     return View(gray, "Pixels counted per brightness level, no threshold tried yet", panels=(histogram(),))
 
 
+def _stages(images: Images, p: dict, seen: dict, out: np.ndarray) -> list[Stage]:
+    top = seen["otsu_threshold"][0]
+    return [
+        Stage("Brightness only", "Only the brightness of each pixel counts, and the histogram shows how often each level occurs.",
+              top["gray"], (Plot("Brightness histogram", top["hist"]),)),
+        Stage("Split the levels", f"Split at {_numbers(top['thresholds'])}, where the classes differ the most. Each class gets one shade.",
+              out, (Plot("Brightness histogram", top["hist"], tuple(top["thresholds"])),))]
+
+
 ALGORITHM = Algorithm(
     id="otsu_threshold",
     short="otsu",
@@ -107,4 +117,5 @@ ALGORITHM = Algorithm(
     ),
     run=_run_otsu,
     view=_view_otsu,
+    stages=Stages({"otsu_threshold": ("gray", "hist", "thresholds")}, _stages),
 )

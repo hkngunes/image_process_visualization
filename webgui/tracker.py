@@ -97,6 +97,37 @@ def replay(source: Path, call: Callable[[], Any], step: int,
     raise IndexError(f"step {step} is outside the run (0-{count - 1})")
 
 
+def watch(source: Path, call: Callable[[], Any], wanted: dict[str, tuple[str, ...]]) -> tuple[Any, dict[str, list[dict]]]:
+    """Run ``call`` and keep copies of some variables of the functions in ``source``.
+
+    ``wanted`` maps a function to names of its variables. Returns the result,
+    and for each function one dict per call, with the values as it returned.
+    """
+    filename = str(source)
+    seen: dict[str, list[dict]] = {name: [] for name in wanted}
+
+    def local(frame, event, arg):
+        if event == "return":
+            values = frame.f_locals
+            seen[frame.f_code.co_name].append({
+                name: values[name].copy() if hasattr(values[name], "copy") else values[name]
+                for name in wanted[frame.f_code.co_name] if name in values})
+        return local
+
+    def enter(frame, event, arg):
+        if frame.f_code.co_filename != filename or frame.f_code.co_name not in wanted:
+            return None
+        frame.f_trace_lines = False  # only the end matters, so this costs almost no time
+        return local
+
+    previous = sys.gettrace()
+    sys.settrace(enter)
+    try:
+        return call(), seen
+    finally:
+        sys.settrace(previous)
+
+
 def executable_lines(source: Path) -> list[int]:
     """Lines inside functions that can hold a breakpoint."""
     found: set[int] = set()

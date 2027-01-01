@@ -108,6 +108,34 @@ class View:
     panels: tuple[Picture | Plot, ...] = ()
 
 
+@dataclass
+class Stage:
+    """What the image looks like after one large part of an algorithm.
+
+    ``title`` names the part in a few words and ``text`` explains it in a
+    sentence, for someone who does not know the algorithm.
+    """
+
+    title: str
+    text: str
+    image: np.ndarray
+    panels: tuple[Picture | Plot, ...] = ()
+
+
+@dataclass(frozen=True)
+class Stages:
+    """Splits a run into its few main parts, for the workshop (``webgui/workshop.py``).
+
+    ``reads`` maps functions of the source file to the variables needed from
+    them. ``make(images, params, seen, out)`` gets these as ``seen[function][call][variable]``,
+    as they were when the function returned, and lists the stages. The image of
+    the last one is ``out``.
+    """
+
+    reads: dict[str, tuple[str, ...]]
+    make: Callable[[Images, dict, dict[str, list[dict]], np.ndarray], list[Stage]]
+
+
 @dataclass(frozen=True)
 class Algorithm:
     id: str
@@ -121,6 +149,7 @@ class Algorithm:
     run: Callable[[Images, dict], np.ndarray]
     # Picks the picture that best represents a paused run.
     view: Callable[[Images, Snapshot], View]
+    stages: Stages
     # For arrays filled in gradually: (valid part, note), or None if complete.
     partial: Callable[[str, np.ndarray, Snapshot], tuple[np.ndarray, str] | None] = lambda *_: None
     # Shows a histogram under every image, with the target's outline on the output.
@@ -136,6 +165,15 @@ class Algorithm:
 
 def to_uint8(a: np.ndarray) -> np.ndarray:
     return np.clip(np.round(a), 0, 255).astype(np.uint8)
+
+
+def as_gray(image: np.ndarray) -> np.ndarray:
+    """The brightness of an image, as the algorithms compute it."""
+    return image if image.ndim == 2 else to_uint8(image @ np.array([0.299, 0.587, 0.114]))
+
+
+def level_counts(image: np.ndarray) -> np.ndarray:
+    return np.bincount(as_gray(image).ravel(), minlength=256)
 
 
 def scopes(snap: Snapshot) -> dict[str, dict]:

@@ -191,7 +191,7 @@ async function openLesson(alg, wanted) {
   page.dataset.level = level;
   page.hidden = false;
   $("lesson-level").value = level;
-  $("lesson-name").textContent = ta(alg.title);
+  $("lesson-name").textContent = ta(alg.lesson || alg.title);
   $("lesson-back").href = $("lesson-try").href = `#${alg.slug}`;
   const next = Object.keys(LEVELS)[Object.keys(LEVELS).indexOf(level) + 1];
   $("lesson-next").hidden = !next;

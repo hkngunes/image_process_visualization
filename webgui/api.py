@@ -15,20 +15,21 @@ import sys
 import threading
 import time
 from collections import OrderedDict
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qsl, urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 import numpy as np
 from PIL import Image, ImageOps
 
 from visualize.visualize import to_display
 
-from . import __version__
+from . import __version__, lab
 from .algorithms import ALGORITHMS, GROUPS, Algorithm, Images
-from .algorithms.base import Picture, Plot, finished
-from .lessons import HERE as LESSONS, LEVELS, picture, render
+from .algorithms.base import Picture, Plot, Stage, finished
+from .lessons import HERE as LESSONS, LEVELS, picture, render, subjects
 from .pseudocode import LANGUAGES, load
 from .tracker import Snapshot, assigned_names, executable_lines, highlight, record, replay
 
@@ -290,6 +291,7 @@ def _language(query: dict) -> str | None:
 class Api:
     def __init__(self) -> None:
         self.store = ImageStore()
+        self.lab = lab.Lab(self.store.get)
 
     def handle(self, method: str, target: str, body: bytes = b"") -> Reply:
         """Answer one request, e.g. ``handle("GET", "api/clahe/run?image=moon")``."""
@@ -311,6 +313,8 @@ class Api:
             return reply_json(self.config())
         if method == "GET" and (match := re.fullmatch(r"api/images/(\w+)", path)):
             return Reply(encode_png(self.store.get(match[1])), "image/png")
+        if method == "GET" and (match := re.fullmatch(rf"api/{lab.ID}/(run|stages|stage)", path)):
+            return self._lab(match[1], query)
         if method == "GET" and (match := re.fullmatch(r"api/(\w+)/(run|source|trace|state|variable)", path)):
             alg = ALGORITHMS.get(match[1])
             if alg is None:
@@ -322,7 +326,7 @@ class Api:
 
     def _lesson(self, id_: str, name: str, kind: str) -> Reply:
         """A lesson, or one of the pictures made by its ``figures.py``."""
-        if id_ not in ALGORITHMS or (kind == "html" and not (name in LEVELS and (LESSONS / id_ / f"{name}.html").exists())):
+        if id_ not in subjects() or (kind == "html" and not (name in LEVELS and (LESSONS / id_ / f"{name}.html").exists())):
             raise RequestError(404, "Not found")
         if kind == "png":
             return Reply(encode_png(picture(id_, "figure", name)), "image/png")
@@ -330,7 +334,7 @@ class Api:
         return Reply(render(id_, name, lambda kind, value: address[kind].format(value)).encode(), "text/html; charset=utf-8")
 
     def config(self) -> dict:
-        return {"groups": [
+        return {"groups": [{"title": lab.GROUP, "algorithms": [self._describe_lab()]}] + [
             {"title": title,
              "algorithms": [self._describe(ALGORITHMS[i]) for i in ids if i in ALGORITHMS]}
             for title, ids in GROUPS.items()], "formats": list(FORMATS), "version": __version__}
@@ -345,6 +349,40 @@ class Api:
                 "before": info["inputs"][0]["demos"][0]["src"],
                 "after": f"api/{alg.id}/run?{first}"}
 
+    def _describe_lab(self) -> dict:
+        """Like an algorithm without parameters. ``steps`` is the chain it starts with."""
+        steps = lab.start_steps()
+        query = urlencode({"image": lab.DEMOS[0], "steps": json.dumps(steps)})
+        demos = [self.store.demo(id_) for id_ in lab.DEMOS]
+        return {"id": lab.ID, "slug": lab.ID, "short": lab.ID, "title": lab.TITLE, "summary": lab.SUMMARY,
+                "lesson": lab.LESSON, "file": "", "histograms": False, "params": [],
+                "inputs": [{"name": "image", "label": "Input", "demos": demos}],
+                "steps": steps, "max_steps": lab.MAX_STEPS,
+                "before": demos[0]["src"], "after": f"api/{lab.ID}/run?{query}"}
+
+    def _lab(self, wanted: str, query: dict) -> Reply:
+        image = query.get("image", "")
+        try:
+            steps = lab.parse_steps(query.get("steps", "[]"))
+            number = int(query.get("number", 0))
+        except ValueError as exc:
+            raise RequestError(400, str(exc)) from exc
+        if wanted == "run":
+            return self._picture(lambda: self.lab.run(image, steps), query)
+        start = Stage("Input", "The image before the first step.", self.store.get(image))
+        groups = self.lab.stages(image, steps)
+        if wanted == "stages":
+            describe = lambda s: {"title": s.title, "text": s.text, "thumb": _picture(s.image, 160)["thumb"]}
+            titles = ["Input", *(step.alg.title for step in steps)]
+            return reply_json({"steps": [{"title": title, "stages": [describe(s) for s in stages]}
+                                         for title, stages in zip(titles, [[start], *groups])]})
+        stages = [start, *(s for group in groups for s in group)]
+        if not 0 <= number < len(stages):
+            raise RequestError(400, f"stage {number} is outside the run (0-{len(stages) - 1})")
+        stage = stages[number]
+        return reply_json({"image": data_url(stage.image), "caption": stage.text,
+                           "panels": [describe_panel(p) for p in stage.panels]})
+
     def _inputs(self, alg: Algorithm, query: dict) -> tuple[Images, dict]:
         images = {i.name: self.store.get(query.get(i.name, "")) for i in alg.inputs}
         try:
@@ -354,8 +392,12 @@ class Api:
 
     def _run(self, alg: Algorithm, query: dict) -> Reply:
         images, params = self._inputs(alg, query)
+        return self._picture(lambda: alg.run(images, params), query)
+
+    def _picture(self, run: Callable[[], np.ndarray], query: dict) -> Reply:
+        """The output as an image file, in the wanted format."""
         start = time.perf_counter()
-        out = alg.run(images, params)
+        out = run()
         ms = (time.perf_counter() - start) * 1000
         headers = {"X-Compute-Ms": f"{ms:.0f}"}
         if "format" not in query:

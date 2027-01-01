@@ -10,8 +10,8 @@ import numpy as np
 from gaussian_blur import gaussian_blur
 
 from ..tracker import Snapshot
-from .base import (Algorithm, ImageInput, Images, Param, Picture, Plot, View, finished, scopes,
-                   to_uint8)
+from .base import (Algorithm, ImageInput, Images, Param, Picture, Plot, Stage, Stages, View,
+                   finished, scopes, to_uint8)
 
 
 def _run_blur(images: Images, p: dict) -> np.ndarray:
@@ -77,6 +77,15 @@ def _view_blur(images: Images, snap: Snapshot) -> View:
     return View(image, "Weights ready, still the input", None, panels)
 
 
+def _stages(images: Images, p: dict, seen: dict, out: np.ndarray) -> list[Stage]:
+    top = seen["gaussian_blur"][0]
+    panels = _panels(top["weights"], None, None)
+    return [
+        Stage("Blur sideways", "Each pixel becomes a weighted average of the pixels to its left and right.",
+              to_uint8(top["sideways"]).reshape(out.shape), panels),
+        Stage("Blur up and down", "The same with the pixels above and below. Together it is a round blur.", out, panels)]
+
+
 ALGORITHM = Algorithm(
     id="gaussian_blur",
     short="gauss",
@@ -92,4 +101,5 @@ ALGORITHM = Algorithm(
     ),
     run=_run_blur,
     view=_view_blur,
+    stages=Stages({"gaussian_blur": ("weights", "sideways")}, _stages),
 )

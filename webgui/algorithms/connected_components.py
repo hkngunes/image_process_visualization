@@ -11,8 +11,8 @@ from connected_components import label_components
 from connected_components.connected_components import _distinct_colours
 
 from ..tracker import Snapshot
-from .base import (
-    Algorithm, Choice, ImageInput, Images, Param, Picture, Plot, View, finished, scopes, to_uint8)
+from .base import (Algorithm, Choice, ImageInput, Images, Param, Picture, Plot, Stage, Stages, View,
+                   finished, scopes, to_uint8)
 
 CLOSE_UP = (40, 24)  # width and height in pixels
 MAX_BARS = 512
@@ -140,6 +140,19 @@ def _view_components(images: Images, snap: Snapshot) -> View:
     return View(_paint(regions, label_count), "Counting the pixels of each region", None, panels)
 
 
+def _stages(images: Images, p: dict, seen: dict, out: np.ndarray) -> list[Stage]:
+    top = seen["label_components"][0]
+    histogram = Plot("Brightness and threshold", np.bincount(top["brightness"].ravel(), minlength=256), p["threshold"])
+    return [
+        Stage("Split by brightness", "Pixels at least as bright as the threshold turn white, the others black.",
+              to_uint8(top["foreground"] * 255), (histogram,)),
+        Stage("Number row by row", "From top to bottom, pixels get the number of the piece above them. One shape can still have several.",
+              _paint(top["labels"][1:, 1:-1], top["label_count"])),
+        Stage("Join what touches", "Numbers that touch become one, so each connected shape has one colour.",
+              _paint(top["regions"], top["label_count"])),
+        Stage("Drop small regions", "Regions below the minimum area turn black, the others get clear colours.", out)]
+
+
 ALGORITHM = Algorithm(
     id="connected_components",
     short="components",
@@ -157,4 +170,5 @@ ALGORITHM = Algorithm(
     ),
     run=_run_components,
     view=_view_components,
+    stages=Stages({"label_components": ("brightness", "foreground", "labels", "label_count", "regions")}, _stages),
 )

@@ -1,0 +1,105 @@
+<article>
+  <h1 lang="en">What is image processing?</h1>
+  <h1 lang="tr">Görüntü işleme nedir?</h1>
+  <p class="lead" lang="en">You brighten a dark photo, your phone finds a face, a doctor looks at a clearer X-ray. Behind all of these is one idea: a picture is made of numbers, and numbers can be changed.</p>
+  <p class="lead" lang="tr">Karanlık bir fotoğrafı aydınlatırsın, telefonun bir yüzü bulur, doktor daha net bir röntgene bakar. Hepsinin arkasında tek bir fikir var: görüntü sayılardan oluşur, sayılar da değiştirilebilir.</p>
+
+  <section>
+    <h2 lang="en">A picture is a grid of numbers</h2>
+    <h2 lang="tr">Görüntü bir sayı tablosudur</h2>
+    <p lang="en">Go very close to a photo and it falls apart into small squares. Each square is a <b>pixel</b>, and it has a single colour.</p>
+    <p lang="tr">Bir fotoğrafa çok yaklaşırsan küçük karelere ayrılır. Bu karelerin her birine <b>piksel</b> denir ve her birinin tek bir rengi vardır.</p>
+    <figure class="row">
+      <img data-demo="demo_4" alt="A cat | Bir kedi"/>
+      <img class="pixels" data-figure="cat_eye" alt="Its eye | Gözü"/>
+      <img class="pixels" data-figure="eye_pixels" alt="A few pixels of the eye | Gözün birkaç pikseli"/>
+      <figcaption lang="en">The same cat, closer and closer. In the last picture there are only 20 × 20 pixels, and the eye is gone. Only colours are left.</figcaption>
+      <figcaption lang="tr">Aynı kedi, gittikçe daha yakından. Son resimde yalnızca 20 × 20 piksel var ve göz artık görünmüyor. Geriye yalnızca renkler kalmış.</figcaption>
+    </figure>
+    <p lang="en">The computer writes each colour as numbers. In a gray picture one number is enough: 0 is black, 255 is white, and the grays lie between. A colour needs three numbers: how much red, green and blue light it has.</p>
+    <p lang="tr">Bilgisayar her rengi sayılarla yazar. Gri bir görüntüde tek sayı yeter: 0 siyah, 255 beyazdır, griler ikisinin arasındadır. Renk için üç sayı gerekir: ne kadar kırmızı, ne kadar yeşil, ne kadar mavi ışık olduğu.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Processing means making new numbers</h2>
+    <h2 lang="tr">İşlemek, yeni sayılar üretmektir</h2>
+    <p lang="en"><b>Image processing</b> takes these numbers, follows a rule, and writes new ones. The simplest rule you can think of: make every number larger. The picture gets brighter.</p>
+    <p lang="tr"><b>Görüntü işleme</b> bu sayıları alır, bir kurala uyar ve yenilerini yazar. Aklına gelebilecek en basit kural: her sayıyı büyüt. Görüntü aydınlanır.</p>
+    <figure class="compare">
+      <img data-demo="demo_1" alt="A dark photo of a cup | Bir fincanın karanlık fotoğrafı"/>
+      <img data-figure="table_brighter" alt="The same photo, brighter | Aynı fotoğraf, daha aydınlık"/>
+      <figcaption lang="en">Drag the line. Nothing was added to the photo. What you see on the brighter side was already in the numbers, only too dark for your eyes.</figcaption>
+      <figcaption lang="tr">Çizgiyi sürükle. Fotoğrafa hiçbir şey eklenmedi. Aydınlık tarafta gördüklerin zaten sayıların içindeydi, yalnızca gözün için fazla karanlıktı.</figcaption>
+    </figure>
+    <p lang="en">Such a rule, written down step by step so that a computer can follow it, is called an <b>algorithm</b>.</p>
+    <p lang="tr">Bilgisayarın uyabilmesi için adım adım yazılmış böyle bir kurala <b>algoritma</b> denir.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">What do we want from a picture?</h2>
+    <h2 lang="tr">Görüntüden ne isteriz?</h2>
+    <p lang="en">There are many algorithms, but only a few wishes behind them. Some make a picture <b>better to look at</b>. Some <b>remove</b> what disturbs. Others <b>look for</b> something and leave everything else out.</p>
+    <p lang="tr">Algoritma çok, ama arkalarındaki istekler azdır. Kimi görüntüyü <b>göze daha hoş</b> yapar. Kimi rahatsız edeni <b>siler</b>. Kimi de bir şey <b>arar</b> ve geri kalan her şeyi dışarıda bırakır.</p>
+    <figure class="slides">
+      <img data-demo="demo_5" alt="A cup of coffee | Bir fincan kahve" data-label="The photo | Fotoğraf"/>
+      <img data-figure="coffee_brighter" alt="Brighter | Daha aydınlık" data-label="Brighter | Daha aydınlık"/>
+      <img data-figure="coffee_soft" alt="Softer | Daha yumuşak" data-label="Softer | Daha yumuşak"/>
+      <img data-figure="coffee_outlines" alt="Only outlines | Yalnızca dış çizgiler" data-label="Only outlines | Yalnızca çizgiler"/>
+      <img data-figure="coffee_regions" alt="Four colours | Dört renk" data-label="Few colours | Az renk"/>
+      <figcaption lang="en">One photo, four wishes. The last two are less beautiful, but simpler. A program finds a cup more easily in them.</figcaption>
+      <figcaption lang="tr">Bir fotoğraf, dört istek. Son ikisi daha az güzel ama daha sade. Bir program fincanı onlarda daha kolay bulur.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 lang="en">One step after another</h2>
+    <h2 lang="tr">Birbiri ardına adımlar</h2>
+    <p lang="en">A single step is rarely enough. Usually several follow each other, and each works on the result of the one before.</p>
+    <p lang="tr">Tek bir adım nadiren yeter. Çoğunlukla birkaçı art arda gelir ve her biri bir öncekinin sonucu üzerinde çalışır.</p>
+    <aside>
+      <p lang="en">Think of cooking. You wash the vegetables, cut them, then cook them. Each step gets what the last one left. Cook first and wash later, and you get a different meal.</p>
+      <p lang="tr">Yemek yapmayı düşün. Sebzeyi yıkarsın, doğrarsın, sonra pişirirsin. Her adım bir öncekinin bıraktığını alır. Önce pişirip sonra yıkarsan başka bir yemek çıkar.</p>
+    </aside>
+    <figure class="row">
+      <img data-demo="demo_12" alt="A photo full of white and black dots | Beyaz ve siyah noktalarla dolu bir fotoğraf"/>
+      <img data-figure="clean_then_sharpen" alt="Cleaned, then sharpened | Önce temizlendi, sonra keskinleştirildi"/>
+      <img data-figure="sharpen_then_clean" alt="Sharpened, then cleaned | Önce keskinleştirildi, sonra temizlendi"/>
+      <figcaption lang="en">First the photo with its dots. Then a part of it, cleaned and after that sharpened. Last, the same two steps in the other order. The sharpening made the dots stronger, and the sky stays stained.</figcaption>
+      <figcaption lang="tr">İlk resim, noktalarıyla fotoğraf. İkincisi onun bir parçası: önce temizlendi, sonra keskinleştirildi. Üçüncüde aynı iki adım ters sırayla yapıldı. Keskinleştirme noktaları güçlendirdi, gökyüzü lekeli kaldı.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 lang="en">Your turn</h2>
+    <h2 lang="tr">Sıra sende</h2>
+    <p lang="en">In the lab you build such a chain yourself. Choose an image, add steps, change their order and their settings. <b>Tracker</b> shows what the picture looks like after every stage.</p>
+    <p lang="tr">Laboratuvarda böyle bir zinciri kendin kurarsın. Bir görüntü seç, adımlar ekle, sıralarını ve ayarlarını değiştir. <b>Takip</b>, görüntünün her aşamadan sonraki hâlini gösterir.</p>
+    <p lang="en">There is no wrong order that could break anything. Try something, look, and ask yourself: what got better, and what was lost?</p>
+    <p lang="tr">Bir şeyi bozacak yanlış bir sıra yok. Bir şey dene, bak ve kendine sor: ne iyileşti, ne kayboldu?</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">Why does a gray picture need fewer numbers than a colour picture?</summary>
+      <summary lang="tr">Gri bir görüntü neden renkliden daha az sayı ister?</summary>
+      <p lang="en">One number per pixel says how bright it is. A colour needs three: red, green and blue.</p>
+      <p lang="tr">Piksel başına tek sayı ne kadar parlak olduğunu söyler. Renk için üç sayı gerekir: kırmızı, yeşil ve mavi.</p>
+    </details>
+    <details>
+      <summary lang="en">Can you swap two steps without changing the result?</summary>
+      <summary lang="tr">Sonuç değişmeden iki adımın yerini değiştirebilir misin?</summary>
+      <p lang="en">Usually not. The second step works on what the first one left, so the order matters.</p>
+      <p lang="tr">Çoğunlukla hayır. İkinci adım birincinin bıraktığıyla çalışır, bu yüzden sıra önemlidir.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">A picture is a grid of pixels, and each pixel is one or three numbers.</li>
+      <li lang="tr">Görüntü bir piksel tablosudur, her piksel bir ya da üç sayıdır.</li>
+      <li lang="en">Processing follows a rule that turns these numbers into new ones.</li>
+      <li lang="tr">İşlemek, bir kurala uyarak bu sayılardan yenilerini üretmektir.</li>
+      <li lang="en">Steps build on each other, so their order matters.</li>
+      <li lang="tr">Adımlar birbirinin üzerine kurulur, bu yüzden sıra önemlidir.</li>
+    </ul>
+  </section>
+</article>

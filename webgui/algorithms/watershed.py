@@ -11,7 +11,8 @@ from watershed import watershed
 from watershed.watershed import DRY, TOP, _paint, _region_colours
 
 from ..tracker import Snapshot
-from .base import Algorithm, ImageInput, Images, Param, Picture, Plot, View, finished, scopes, to_uint8
+from .base import (Algorithm, ImageInput, Images, Param, Picture, Plot, Stage, Stages, View,
+                   finished, scopes, to_uint8)
 
 
 def _run_watershed(images: Images, p: dict) -> np.ndarray:
@@ -119,6 +120,20 @@ def _view_watershed(images: Images, snap: Snapshot) -> View:
     return View(image, "Nothing changed yet: still the input")
 
 
+def _stages(images: Images, p: dict, seen: dict, out: np.ndarray) -> list[Stage]:
+    top, image = seen["watershed"][0], images["image"]
+    height, labels = top["height"], top["labels"]
+    return [
+        Stage("Smooth the image", "Texture is blurred away, so that it does not split regions.", to_uint8(top["smooth"])),
+        Stage("Build a landscape", "Edge strength becomes height: edges are bright ridges, flat areas are dark valleys.",
+              _landscape(height)),
+        Stage("Mark the valleys", "Flat ground that is connected becomes one marker, each with its own colour.",
+              _flooded(image, height, top["markers"])),
+        Stage("Flood the landscape", "Water rises from the markers until the regions meet.",
+              _paint(image, labels, np.zeros(labels.shape, bool))),
+        Stage("Draw the borders", "Where two regions meet there is a white border.", out)]
+
+
 ALGORITHM = Algorithm(
     id="watershed",
     short="watershed",
@@ -135,4 +150,5 @@ ALGORITHM = Algorithm(
     ),
     run=_run_watershed,
     view=_view_watershed,
+    stages=Stages({"watershed": ("smooth", "height", "is_marker", "markers", "labels")}, _stages),
 )

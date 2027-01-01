@@ -1,7 +1,7 @@
 "use strict";
 
 /* The home page: one screen per group, with objects floating behind it that
-   webgui/backdrops.py made with the algorithms of that group.
+   webgui/backdrops.py made with the algorithms of that group. The lab shows some of every group.
 
    Scrolling drives all movement: see move(). It sets the styles of each part
    directly, because a CSS variable on the whole screen made every frame slow. */
@@ -10,6 +10,17 @@
    side. depth: how far it moves while scrolling, negative for the far ones.
    Those with front are drawn over the cards. */
 const BACKDROPS = {
+  "Lab": {
+    accent: "240 190 70",
+    objects: [
+      { file: "segmentation-heap", x: 48, y: 72, size: 140, depth: -28, opacity: .28 },
+      { file: "filtering-ring", x: 88, y: 15, size: 54, depth: 40, opacity: .9 },
+      { file: "histogram-cube", x: 4, y: 48, size: 44, depth: 80, opacity: .75 },
+      { file: "frequency-gem", x: 97, y: 66, size: 38, depth: 110, opacity: .75 },
+      { file: "edges-ball", x: 55, y: 7, size: 30, depth: 15, opacity: .65 },
+      { file: "filtering-pill", x: 2, y: 97, size: 34, depth: 170, opacity: .5, front: true },
+    ],
+  },
   "Histogram and intensity": {
     accent: "255 116 84",
     objects: [

@@ -11,8 +11,8 @@ from fourier_filter import fourier_filter
 from fourier_filter.fourier_filter import FORWARD, MID_GRAY
 
 from ..tracker import Snapshot
-from .base import (Algorithm, Choice, ImageInput, Images, Param, Picture, View, finished, scopes,
-                   to_uint8)
+from .base import (Algorithm, Choice, ImageInput, Images, Param, Picture, Stage, Stages, View,
+                   finished, scopes, to_uint8)
 
 DECADES = 4.5  # strengths this many powers of ten below the strongest are black
 
@@ -167,6 +167,18 @@ def _view_fourier(images: Images, snap: Snapshot) -> View:
     return View(picture, f"{done} of 3 colour channels filtered", panels=panels)
 
 
+def _stages(images: Images, p: dict, seen: dict, out: np.ndarray) -> list[Stage]:
+    mask, shape = seen["fourier_filter"][0]["mask"], out.shape[:2]
+    waves = np.mean([np.abs(channel["centred"]) for channel in seen["_filter_channel"]], axis=0)
+    strongest, squeezed = waves.max(), (True, True)
+    return [
+        Stage("Split into waves", "Each point is one wave: slow ones in the centre, fast ones outside, bright if strong.",
+              _fit(_strength(waves, strongest), shape, squeezed)),
+        Stage("Mask the waves", "Waves in the black area are removed.",
+              _fit(_strength(waves * mask, strongest), shape, squeezed), (Picture("Mask (white is kept)", to_uint8(255 * mask)),)),
+        Stage("Back to an image", "The waves that are left add up to the new image.", out)]
+
+
 ALGORITHM = Algorithm(
     id="fourier_filter",
     short="fourier",
@@ -184,4 +196,5 @@ ALGORITHM = Algorithm(
     ),
     run=_run_fourier,
     view=_view_fourier,
+    stages=Stages({"fourier_filter": ("mask",), "_filter_channel": ("centred",)}, _stages),
 )

@@ -5,9 +5,8 @@ import re
 import numpy as np
 import pytest
 
-from webgui.algorithms import ALGORITHMS
 from webgui.api import Api
-from webgui.lessons import KINDS, LEVELS, parse, picture
+from webgui.lessons import KINDS, LEVELS, parse, picture, subjects
 
 CLASSES = {
     "p": {"lead", "formula"}, "ul": {"recap"}, "figure": {"row", "compare", "slides"}, "img": {"pixels"},
@@ -23,7 +22,7 @@ SECTIONS = {"intro": (5, 7), "advanced": (6, 8), "professional": (6, 9)}
 NEUTRAL = {"formula", "pixels", "plain"}
 
 
-@pytest.fixture(params=[(id_, level) for id_ in ALGORITHMS for level in LEVELS], ids="-".join)
+@pytest.fixture(params=[(id_, level) for id_ in subjects() for level in LEVELS], ids="-".join)
 def lesson(request):
     return (*request.param, parse(*request.param))
 

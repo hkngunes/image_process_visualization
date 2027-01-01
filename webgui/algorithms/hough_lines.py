@@ -11,8 +11,8 @@ from hough_lines import hough_lines
 from hough_lines.hough_lines import BAND_ROWS, SMOOTH_PASSES
 
 from ..tracker import Snapshot
-from .base import (Algorithm, ImageInput, Images, Param, Picture, Plot, View, finished, scopes,
-                   to_uint8)
+from .base import (Algorithm, ImageInput, Images, Param, Picture, Plot, Stage, Stages, View,
+                   finished, scopes, to_uint8)
 
 WAITING = (110, 110, 110)   # edge points that have not voted yet
 VOTED = (255, 210, 60)
@@ -128,6 +128,15 @@ def _view_hough(images: Images, snap: Snapshot) -> View:
     return _view_lines(top, snap)
 
 
+def _stages(images: Images, p: dict, seen: dict, out: np.ndarray) -> list[Stage]:
+    edges, votes = seen["hough_lines"][0]["edges"], seen["_collect_votes"][0]["votes"]
+    peak = np.unravel_index(np.argmax(votes), votes.shape) if votes.any() else None
+    return [
+        Stage("Find the edges", "Lines are made of edge points, so these are found first.", to_uint8(edges * 255)),
+        Stage("Vote and draw", "Every edge point votes for all lines through it. The lines with the most votes are drawn.",
+              out, _vote_panels(votes, peak))]
+
+
 ALGORITHM = Algorithm(
     id="hough_lines",
     short="hough",
@@ -145,4 +154,5 @@ ALGORITHM = Algorithm(
     ),
     run=_run_hough,
     view=_view_hough,
+    stages=Stages({"hough_lines": ("edges",), "_collect_votes": ("votes",)}, _stages),
 )

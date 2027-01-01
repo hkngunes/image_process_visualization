@@ -10,7 +10,8 @@ import numpy as np
 from histogram_matching import match_histogram
 
 from ..tracker import Snapshot
-from .base import Algorithm, Choice, ImageInput, Images, Param, View, finished, scopes, to_uint8
+from .base import (Algorithm, Choice, ImageInput, Images, Param, Picture, Plot, Stage, Stages, View,
+                   finished, level_counts, scopes, to_uint8)
 
 
 def _run_matching(images: Images, p: dict) -> np.ndarray:
@@ -56,6 +57,22 @@ def _view_matching(images: Images, snap: Snapshot) -> View:
     return View(picture, f"{('Red', 'Green', 'Blue')[top['c']]} channel. {caption}")
 
 
+def _stages(images: Images, p: dict, seen: dict, out: np.ndarray) -> list[Stage]:
+    image, target, channels = images["image"], images["target"], seen["_match_channel"]
+    goal = Plot("Histogram of the target", level_counts(target))
+    after = Plot("Histogram afterwards", level_counts(out))
+    stages = [Stage("Compare the histograms", "The image should get the brightness levels of the target. It is still unchanged.",
+                    image, (Picture("Target", target), Plot("Brightness histogram", level_counts(image)), goal))]
+    if image.ndim == 3 and len(channels) == 1:
+        stages += [
+            Stage("Match the brightness", "Each level moves to the one with the same rank in the target. Colour is left out for now.",
+                  to_uint8(channels[0]["out"]), (Plot("New level for each level", channels[0]["mapping"]),)),
+            Stage("Put the colours back", "Every pixel becomes as much brighter or darker as its brightness did.", out, (after, goal))]
+    else:
+        stages.append(Stage("Match the levels", "Each level moves to the one with the same rank in the target.", out, (after, goal)))
+    return stages
+
+
 ALGORITHM = Algorithm(
     id="histogram_matching",
     short="hist_match",
@@ -74,5 +91,6 @@ ALGORITHM = Algorithm(
     ),
     run=_run_matching,
     view=_view_matching,
+    stages=Stages({"_match_channel": ("mapping", "out")}, _stages),
     histograms=True,
 )

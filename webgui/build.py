@@ -20,7 +20,7 @@ from PIL import Image
 
 from .algorithms import ALGORITHMS
 from .api import DEMOS, HERE, Api
-from .lessons import HERE as LESSONS, LEVELS, picture, render
+from .lessons import HERE as LESSONS, LEVELS, picture, render, subjects
 
 ROOT = HERE.parent
 SERVER_ONLY = ("build.py", "server.py", "backdrops.py", "local.py",
@@ -64,7 +64,7 @@ def _write_service_worker(out: Path) -> None:
 
 def _write_lessons(out: Path) -> None:
     """The lessons with their pictures, so that reading needs no Python."""
-    for id_ in ALGORITHMS:
+    for id_ in subjects():
         folder = out / "lessons" / id_
         folder.mkdir(parents=True, exist_ok=True)
 

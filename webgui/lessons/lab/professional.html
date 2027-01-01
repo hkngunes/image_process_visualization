@@ -1,0 +1,184 @@
+<article>
+  <h1 lang="en">From light to a result you can trust</h1>
+  <h1 lang="tr">Işıktan güvenilir bir sonuca</h1>
+  <p class="lead" lang="en">Most mistakes in image processing do not come from a clever algorithm. They come from what lies around it: how the image was sampled, which number type was used, what happens at the border, and how the result was judged.</p>
+  <p class="lead" lang="tr">Görüntü işlemede hataların çoğu karmaşık algoritmalardan doğmaz. Algoritmanın çevresinden gelir: görüntü nasıl örneklendi, hangi sayı türü kullanıldı, sınırda ne oluyor ve sonuç nasıl değerlendirildi.</p>
+
+  <section>
+    <h2 lang="en">Sampling: how many pixels?</h2>
+    <h2 lang="tr">Örnekleme: kaç piksel?</h2>
+    <p lang="en">An image is a scene measured at regular points. A pattern can only be recorded if there are more than two samples per period. A finer one does not just vanish. It comes back as a coarse pattern that was never there, which is called <b>aliasing</b>.</p>
+    <p lang="tr">Görüntü, bir sahnenin düzenli aralıklı noktalarda ölçülmüş hâlidir. Bir desen ancak periyodu başına ikiden fazla örnek varsa kaydedilebilir. Daha ince olanı öylece kaybolmaz. Aslında hiç olmayan kaba bir desen olarak geri gelir. Buna <b>örtüşme</b> (aliasing) denir.</p>
+    <figure class="compare">
+      <img data-figure="rings_skipped" alt="Every fourth pixel kept | Her dördüncü piksel alındı"/>
+      <img data-figure="rings_averaged" alt="Blocks of pixels averaged | Piksel bloklarının ortalaması alındı"/>
+      <figcaption lang="en">A picture of rings that only get finer towards the outside, made four times smaller. Left: every fourth pixel was kept, and false rings appear at the edges. Right: each block of 4 × 4 was averaged first. The false rings are much weaker.</figcaption>
+      <figcaption lang="tr">Dışa doğru yalnızca incelen halkaların dört kat küçültülmüş resmi. Solda her dördüncü piksel alındı ve kenarlarda sahte halkalar belirdi. Sağda önce her 4 × 4 blok ortalandı. Sahte halkalar çok daha zayıf.</figcaption>
+    </figure>
+    <p lang="en">So smooth before you shrink. This app shrinks large uploads with a Lanczos filter, which does both in one step. Remember it when you set a size in pixels: after shrinking, the same window covers more of the scene.</p>
+    <p lang="tr">Bu yüzden küçültmeden önce yumuşat. Bu uygulama büyük görüntüleri, ikisini tek adımda yapan Lanczos filtresiyle küçültür. Piksel cinsinden bir boyut ayarlarken bunu unutma: küçültmeden sonra aynı pencere sahnenin daha büyük bir kısmını kaplar.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Levels and number types</h2>
+    <h2 lang="tr">Düzeyler ve sayı türleri</h2>
+    <p lang="en">Eight bits give 256 levels. That is enough for looking, but not always for calculating. Each rounding loses up to half a level, and stretching the contrast later makes the gaps visible.</p>
+    <p lang="tr">Sekiz bit 256 düzey verir. Bu, bakmak için yeterlidir ama hesaplamak için her zaman değil. Her yuvarlama yarım düzeye kadar kaybettirir ve sonradan kontrastı germek boşlukları görünür kılar.</p>
+    <figure class="slides">
+      <img data-demo="demo_8" alt="256 levels | 256 düzey" data-label="256 levels | 256 düzey"/>
+      <img data-figure="sixteen_levels" alt="16 levels | 16 düzey" data-label="16 levels | 16 düzey"/>
+      <img data-figure="four_levels" alt="4 levels | 4 düzey" data-label="4 levels | 4 düzey"/>
+      <figcaption lang="en">With 16 levels the smooth sky breaks into bands, while the grass still looks fine. Texture hides missing levels, smooth areas show them.</figcaption>
+      <figcaption lang="tr">16 düzeyde pürüzsüz gökyüzü bantlara ayrılır, çimen ise hâlâ iyi görünür. Doku eksik düzeyleri gizler, düz alanlar ele verir.</figcaption>
+    </figure>
+    <p lang="en">The type matters even more. In <code>uint8</code> a sum that is too large starts again at 0, without an error:</p>
+    <p lang="tr">Sayı türü daha da önemlidir. <code>uint8</code> türünde fazla büyük bir toplam, hata vermeden 0 değerinden yeniden başlar:</p>
+    <pre>a = np.uint8([200])
+b = np.uint8([100])
+a + b            # [44], not 300
+
+wide = a.astype(float) + b
+out = np.clip(wide, 0, 255)
+out = np.round(out).astype(np.uint8)</pre>
+    <p lang="en">The algorithms here therefore calculate in a wider type, then round, clip and convert once at their end. In the lab each step still hands over 8 bits, so a long chain rounds many times. A program of your own can keep floats until the last step.</p>
+    <p lang="tr">Bu yüzden buradaki algoritmalar daha geniş bir türde hesaplar, en sonda bir kez yuvarlar, kırpar ve dönüştürür. Yine de laboratuvarda her adım sonrakine 8 bit verir, yani uzun bir zincir birçok kez yuvarlar. Kendi programında son adıma kadar ondalıklı sayılarla kalabilirsin.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Brightness is not light</h2>
+    <h2 lang="tr">Parlaklık ışık değildir</h2>
+    <p lang="en">Brightness is usually a weighted sum of the channels:</p>
+    <p lang="tr">Parlaklık genellikle kanalların ağırlıklı toplamıdır:</p>
+    <p class="formula"><var>Y</var> = 0.299 <var>R</var> + 0.587 <var>G</var> + 0.114 <var>B</var></p>
+    <p lang="en">Green counts most, because our eyes are most sensitive to it. Two different colours can have the same <var>Y</var>, and an edge between them is invisible to every algorithm that looks at brightness alone.</p>
+    <p lang="tr">En çok yeşil sayılır, çünkü gözümüz en çok ona duyarlıdır. İki farklı rengin <var>Y</var> değeri aynı olabilir. O zaman aralarındaki kenar, yalnızca parlaklığa bakan her algoritma için görünmezdir.</p>
+    <p lang="en">Stored values are also not proportional to light. Files use a curve (sRGB) that spends more levels on the dark tones. A fine pattern of black and white, seen from far away, sends half the light of white. That corresponds to the stored value 188, not to the average 128. Nearly all simple programs, this one included, average the stored values. That is fine for finding shapes. For realistic blur or resizing, convert to linear light first.</p>
+    <p lang="tr">Saklanan değerler ışıkla orantılı da değildir. Dosyalar, koyu tonlara daha çok düzey ayıran bir eğri (sRGB) kullanır. İnce bir siyah beyaz desen uzaktan bakınca beyazın yarısı kadar ışık gönderir. Bunun saklanan karşılığı 188 değeridir, ortalama olan 128 değil. Bu uygulama da dahil basit programların neredeyse hepsi saklanan değerlerin ortalamasını alır. Şekil bulmak için bu yeterlidir. Gerçekçi bulanıklık ya da boyutlandırma için önce doğrusal ışığa dönüştür.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Linear or not</h2>
+    <h2 lang="tr">Doğrusal mı, değil mi</h2>
+    <p lang="en">Many filters are a <b>convolution</b>: each new pixel is a weighted sum of its neighbours, with the same weights everywhere.</p>
+    <p lang="tr">Birçok filtre bir <b>evrişimdir</b>: her yeni piksel, komşularının ağırlıklı toplamıdır ve ağırlıklar her yerde aynıdır.</p>
+    <p class="formula"><var>g</var>(<var>x</var>, <var>y</var>) = Σ<sub><var>i</var>, <var>j</var></sub> <var>w</var>(<var>i</var>, <var>j</var>) · <var>f</var>(<var>x</var> − <var>i</var>, <var>y</var> − <var>j</var>)</p>
+    <p lang="en"><var>f</var> is the input, <var>g</var> the output and <var>w</var> the weights, the kernel. Apart from rounding and borders, such filters can be swapped with each other or merged into one. That is why two blurs in a row can be replaced by a single wider one.</p>
+    <p lang="tr"><var>f</var> girdi, <var>g</var> çıktı, <var>w</var> ise ağırlıklar, yani çekirdektir. Yuvarlama ve sınırlar dışında böyle filtrelerin sırası değişebilir ya da hepsi tek bir filtrede birleşebilir. Bu yüzden art arda iki bulanıklaştırmanın yerine daha geniş bir tanesi geçebilir.</p>
+    <p lang="en">Thresholds, sorting, clipping and everything that adapts to the image are not linear. For them the order changes the result. This is also where information is lost on purpose: a threshold leaves one bit per pixel. Put such steps late.</p>
+    <p lang="tr">Eşikleme, sıralama, kırpma ve görüntüye uyum sağlayan her şey doğrusal değildir. Onlarda sıra sonucu değiştirir. Bilgi bilerek burada atılır: eşikleme piksel başına tek bit bırakır. Böyle adımları sona yakın koy.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">At the border</h2>
+    <h2 lang="tr">Sınırda</h2>
+    <p lang="en">A window at the edge of the image reaches outside. Something has to stand there, and every choice leaves a trace.</p>
+    <p lang="tr">Görüntünün kenarındaki bir pencere dışarı taşar. Oraya bir şey koymak gerekir ve her seçim bir iz bırakır.</p>
+    <figure>
+      <table class="data">
+        <tr>
+          <td>          <th lang="en">outside is</th>
+          <th lang="tr">dışarısı</th>
+</td>
+          <th>a b c | …</th>
+          <td>          <th lang="en">effect</th>
+          <th lang="tr">etkisi</th>
+</td>
+        </tr>
+        <tr>
+          <td>          <td lang="en">zero</td>
+          <td lang="tr">sıfır</td>
+</td>
+          <td>0 0 | a b c</td>
+          <td>          <td lang="en">dark frame, false edges</td>
+          <td lang="tr">koyu çerçeve, sahte kenarlar</td>
+</td>
+        </tr>
+        <tr>
+          <td>          <td lang="en">the last pixel, repeated</td>
+          <td lang="tr">son pikselin tekrarı</td>
+</td>
+          <td>a a | a b c</td>
+          <td>          <td lang="en">calm, the last pixel counts more</td>
+          <td lang="tr">sakin, son piksel daha çok sayılır</td>
+</td>
+        </tr>
+        <tr>
+          <td>          <td lang="en">mirrored</td>
+          <td lang="tr">ayna görüntüsü</td>
+</td>
+          <td>b a | a b c</td>
+          <td>          <td lang="en">texture goes on naturally</td>
+          <td lang="tr">doku doğal biçimde sürer</td>
+</td>
+        </tr>
+        <tr>
+          <td>          <td lang="en">wrapped around</td>
+          <td lang="tr">karşı kenar</td>
+</td>
+          <td>y z | a b c</td>
+          <td>          <td lang="en">opposite sides mix</td>
+          <td lang="tr">karşılıklı kenarlar karışır</td>
+</td>
+        </tr>
+      </table>
+      <figcaption lang="en">The filters of this app mostly repeat the last pixel. CLAHE and the Fourier filter use a mirror image.</figcaption>
+      <figcaption lang="tr">Bu uygulamadaki filtreler çoğunlukla son pikseli tekrarlar. CLAHE ve Fourier filtresi ise ayna görüntüsü kullanır.</figcaption>
+    </figure>
+    <p lang="en">The wider the window, the wider the strip you should not trust. If measurements matter, leave that strip out of them.</p>
+    <p lang="tr">Pencere ne kadar genişse güvenmemen gereken şerit de o kadar geniştir. Ölçüm önemliyse o şeridi hesaba katma.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">What does it cost?</h2>
+    <h2 lang="tr">Maliyeti ne?</h2>
+    <p lang="en">Let the image have <var>N</var> pixels and the window <var>k</var> × <var>k</var>. A point operation costs about <var>N</var> steps, a window about <var>N</var> · <var>k</var><sup>2</sup>. If the kernel can be split into a horizontal and a vertical pass, only 2 · <var>N</var> · <var>k</var> remain. For <var>k</var> = 31 that is 62 instead of 961 products per pixel. A Fourier transform costs about <var>N</var> log <var>N</var>, whatever the size of the filter.</p>
+    <p lang="tr">Görüntüde <var>N</var> piksel, pencerede <var>k</var> × <var>k</var> değer olsun. Nokta işlemi yaklaşık <var>N</var> adım, pencere ise yaklaşık <var>N</var> · <var>k</var><sup>2</sup> adım ister. Çekirdek bir yatay ve bir dikey geçişe ayrılabiliyorsa geriye 2 · <var>N</var> · <var>k</var> kalır. <var>k</var> = 31 için bu, piksel başına 961 yerine 62 çarpım demektir. Fourier dönüşümü, filtre ne kadar büyük olursa olsun yaklaşık <var>N</var> log <var>N</var> adım ister.</p>
+    <p lang="en">Halving both sides of the image divides <var>N</var> by 4. If the result allows it, a smaller image is the cheapest speed-up. Also keep results in between: when only the last step changes, the others need not run again. The lab does this.</p>
+    <p lang="tr">Görüntünün iki kenarını da yarıya indirmek <var>N</var> sayısını 4 kat azaltır. Sonuç izin veriyorsa en ucuz hızlandırma daha küçük bir görüntüdür. Ara sonuçları da sakla: yalnızca son adım değişiyorsa öncekilerin yeniden çalışması gerekmez. Laboratuvar böyle yapar.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Is it any good?</h2>
+    <h2 lang="tr">Sonuç iyi mi?</h2>
+    <p lang="en">Your eye is a good start, but it gets used to what it sees. If a perfect version <var>f</var> exists, measure the distance of the result <var>g</var> to it, over all <var>N</var> values:</p>
+    <p lang="tr">Gözün iyi bir başlangıçtır ama gördüğüne alışır. Elinde kusursuz bir <var>f</var> varsa, sonucun yani <var>g</var> görüntüsünün ona uzaklığını <var>N</var> değerin hepsi üzerinden ölç:</p>
+    <p class="formula">MSE = (1 / <var>N</var>) Σ (<var>f</var> − <var>g</var>)<sup>2</sup><br/>PSNR = 10 log<sub>10</sub>(255<sup>2</sup> / MSE)</p>
+    <p lang="en">MSE is the mean squared error, and PSNR expresses it in decibels, where higher is better. An MSE of 100 gives about 28.1 dB. Both only compare pixel by pixel: a blurred image can score better than a sharp one that is shifted by one pixel. For finding things, count instead: how many of the hits are right (precision), and how many of the real ones were found (recall)?</p>
+    <p lang="tr">MSE ortalama kare hatadır. PSNR bunu desibel olarak verir, yüksek olan daha iyidir. 100 değerindeki bir MSE yaklaşık 28.1 dB eder. İkisi de yalnızca piksel piksel karşılaştırır: bulanık bir görüntü, bir piksel kaymış keskin bir görüntüden daha iyi puan alabilir. Bir şey arıyorsan bunun yerine say: bulduklarının kaçı doğru (kesinlik), gerçekte var olanların kaçını buldun (duyarlılık)?</p>
+    <aside>
+      <p lang="en">Choose your settings on some images and judge them on others. Settings judged on the images they were tuned for always look better than they are.</p>
+      <p lang="tr">Ayarlarını bazı görüntülerde seç, başka görüntülerde değerlendir. Ayarlandığı görüntülerde değerlendirilen ayarlar hep olduğundan iyi görünür.</p>
+    </aside>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">Why does a picture get false patterns when you keep only every fourth pixel?</summary>
+      <summary lang="tr">Yalnızca her dördüncü pikseli alınca neden sahte desenler oluşur?</summary>
+      <p lang="en">Patterns with a period of less than eight pixels then have fewer than two samples per period, and appear as coarser ones. Smooth first.</p>
+      <p lang="tr">Periyodu sekiz pikselden kısa desenlere periyot başına ikiden az örnek düşer ve bunlar daha kaba desenler gibi görünür. Önce yumuşat.</p>
+    </details>
+    <details>
+      <summary lang="en">Two Gaussian blurs and a threshold: which two may change places?</summary>
+      <summary lang="tr">İki Gauss bulanıklaştırma ve bir eşikleme: hangi ikisi yer değiştirebilir?</summary>
+      <p lang="en">The two blurs, apart from rounding and borders. The threshold is not linear, so it has to keep its place.</p>
+      <p lang="tr">Yuvarlama ve sınırlar dışında iki bulanıklaştırma. Eşikleme doğrusal değildir, yerinde kalmalıdır.</p>
+    </details>
+    <details>
+      <summary lang="en">What is 250 + 10 in uint8?</summary>
+      <summary lang="tr">uint8 türünde 250 + 10 kaçtır?</summary>
+      <p lang="en">4, because counting starts again at 0 after 255. Calculate in a wider type and clip at the end.</p>
+      <p lang="tr">4 eder, çünkü 255 değerinden sonra sayma 0 değerinden yeniden başlar. Daha geniş bir türde hesapla ve sonda kırp.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">Smooth before shrinking, calculate in a wide type, clip once at the end.</li>
+      <li lang="tr">Küçültmeden önce yumuşat, geniş bir türde hesapla, sonda bir kez kırp.</li>
+      <li lang="en">Linear steps can change places, the others cannot.</li>
+      <li lang="tr">Doğrusal adımlar yer değiştirebilir, diğerleri değiştiremez.</li>
+      <li lang="en">Judge a chain on images it was not tuned for.</li>
+      <li lang="tr">Bir zinciri, ayarlanmadığı görüntülerde değerlendir.</li>
+    </ul>
+  </section>
+</article>

@@ -61,9 +61,10 @@ async function refresh() {
   if (refreshing) return;
   refreshing = true;
   while (dirty && state.alg) {
+    await null;  // lets the caller finish its changes first
     dirty = false;
     try {
-      await (state.tracking ? refreshTracker() : refreshOutput());
+      await (!state.tracking ? refreshOutput() : inLab() ? refreshStages() : refreshTracker());
       $("error").textContent = "";
     } catch (err) {
       $("error").textContent = err.message;
@@ -72,10 +73,10 @@ async function refresh() {
   refreshing = false;
 }
 
-const inputQuery = () => new URLSearchParams({
+const inputQuery = () => (inLab() ? labQuery() : new URLSearchParams({
   ...Object.fromEntries(Object.entries(state.images).map(([name, image]) => [name, image.id])),
   ...state.params,
-}).toString();
+}).toString());
 
 /* ---------- images ---------- */
 
@@ -102,7 +103,48 @@ function showTile(tile, image) {
   if (tile) ["x", "y", "width", "height"].forEach((k, n) => rect.setAttribute(k, tile[n]));
 }
 
-/* One panel per image the algorithm needs, placed before the output. */
+/* What belongs to one image the algorithm needs: its panel, and the pictures to choose from. */
+function makeInput(input) {
+  const { histograms } = state.alg;
+  const label = ta(input.label);
+  const ui = {
+    title: el("h2", { textContent: label }),
+    note: el("span", { className: "note" }),
+    upload: el("button", { type: "button", textContent: t("Upload image") }),
+    edit: editButton(),
+    turn: 0,  // counts chosen images, to drop one that took too long to open
+    img: el("img", { alt: t(`${label} image`) }),
+    hist: el("div", { className: "hist", hidden: !histograms }),
+  };
+  ui.upload.onclick = () => chooseImage(input.name);
+  ui.img.onload = () => {
+    ui.shares = histograms ? brightnessShares(ui.img) : null;
+    showHistogram(ui.hist, ui.shares);
+    if (input.name === "target") showOutputHistogram();
+  };
+  const demos = input.demos.map((demo) => {
+    const b = el("button", { type: "button", className: "demo", title: ta(demo.title), ariaLabel: ta(demo.title) },
+      el("img", { src: demo.thumb, alt: "" }), el("span", { textContent: ta(demo.title) }));
+    b.dataset.id = demo.id;
+    b.onclick = () => setImage(input.name, demo);
+    return b;
+  });
+  ui.images = el("div", { className: "images" }, ...demos);
+  setupImages(ui.images);
+  ui.tools = el("div", { className: "tools" }, ui.edit, ui.upload);
+  ui.picker = el("div", { className: "picker" });
+  ui.picker.setAttribute("role", "group");
+  ui.picker.ariaLabel = t(`${label} image`);
+  ui.picker.append(el("span", { className: "label", textContent: label }), ui.images);
+  ui.bar = el("div", { className: "bar" }, ui.title, ui.note, ui.tools);
+  ui.picker.dataset.input = input.name;
+  ui.panel = el("section", { className: "panel input", ariaLabel: label },
+    ui.bar, el("div", { className: "stage" }, ui.img), ui.hist, ui.picker);
+  ui.panel.dataset.input = input.name;
+  return ui;
+}
+
+/* One panel per image, placed before the output. */
 function buildInputs() {
   const { inputs, histograms } = state.alg;
   $("workspace").style.setProperty("--pictures", inputs.length + 1);
@@ -117,43 +159,8 @@ function buildInputs() {
     return tab;
   }));
   for (const input of inputs) {
-    const label = ta(input.label);
-    const ui = {
-      title: el("h2", { textContent: label }),
-      note: el("span", { className: "note" }),
-      upload: el("button", { type: "button", textContent: t("Upload image") }),
-      edit: editButton(),
-      turn: 0,  // counts chosen images, to drop one that took too long to open
-      img: el("img", { alt: t(`${label} image`) }),
-      hist: el("div", { className: "hist", hidden: !histograms }),
-    };
-    ui.upload.onclick = () => chooseImage(input.name);
-    ui.img.onload = () => {
-      ui.shares = histograms ? brightnessShares(ui.img) : null;
-      showHistogram(ui.hist, ui.shares);
-      if (input.name === "target") showOutputHistogram();
-    };
-    const demos = input.demos.map((demo) => {
-      const b = el("button", { type: "button", className: "demo", title: ta(demo.title), ariaLabel: ta(demo.title) },
-        el("img", { src: demo.thumb, alt: "" }), el("span", { textContent: ta(demo.title) }));
-      b.dataset.id = demo.id;
-      b.onclick = () => setImage(input.name, demo);
-      return b;
-    });
-    ui.images = el("div", { className: "images" }, ...demos);
-    setupImages(ui.images);
-    ui.tools = el("div", { className: "tools" }, ui.edit, ui.upload);
-    ui.picker = el("div", { className: "picker" });
-    ui.picker.setAttribute("role", "group");
-    ui.picker.ariaLabel = t(`${label} image`);
-    ui.picker.append(el("span", { className: "label", textContent: label }), ui.images);
-    ui.bar = el("div", { className: "bar" }, ui.title, ui.note, ui.tools);
-    ui.picker.dataset.input = input.name;
-    ui.panel = el("section", { className: "panel input", ariaLabel: label },
-      ui.bar, el("div", { className: "stage" }, ui.img), ui.hist, ui.picker);
-    ui.panel.dataset.input = input.name;
+    const ui = inputUi[input.name] = makeInput(input);
     output.before(ui.panel);
-    inputUi[input.name] = ui;
   }
   showUserImages();
   showPicture("output");
@@ -193,6 +200,7 @@ function arrange() {
   $("tracker-toggle").textContent = on ? t("Close tracker") : t("Tracker");
   $("tracker-pickers").hidden = !on || small;
   for (const ui of Object.values(inputUi)) {
+    if (ui.inStep) continue;  // it stays in the settings of its step
     (small ? $("phone-pickers") : on ? $("tracker-pickers") : ui.panel).append(ui.picker);
     (small || on ? ui.picker : ui.bar).append(ui.tools);
     ui.upload.textContent = small || on ? t("Upload") : t("Upload image");
@@ -393,38 +401,43 @@ function setupZoom() {
 
 /* ---------- parameters ---------- */
 
-function buildControls(values = {}) {
-  $("controls").replaceChildren(...state.alg.params.map((p) => {
-    const initial = values[p.name] ?? p.default;
-    if (p.options) {
-      const select = el("select", { id: `p-${p.name}` },
-        ...p.options.map(([value, name]) => el("option", { value, textContent: ta(name) })));
-      select.value = state.params[p.name] = initial;
-      select.onchange = () => { state.params[p.name] = select.value; refresh(); };
-      return el("div", { className: "control" },
-        el("label", { htmlFor: select.id, textContent: ta(p.label) }), select,
-        el("p", { textContent: ta(p.hint) }));
-    }
-    const limits = { min: p.min, max: p.max, step: p.step };
-    const range = el("input", { type: "range", id: `p-${p.name}`, ...limits });
-    const number = el("input", { type: "number", inputMode: "decimal", ariaLabel: t(`${ta(p.label)} value`), ...limits });
-    const set = (value) => {
-      state.params[p.name] = value;
-      range.value = value;
-      refresh();
-    };
-    range.oninput = () => { number.value = range.value; set(range.valueAsNumber); };
-    number.oninput = () => { if (number.value !== "" && number.validity.valid) set(number.valueAsNumber); };
-    number.onchange = () => {  // out-of-range or empty: settle on a valid value
-      const typed = Number.isNaN(number.valueAsNumber) ? state.params[p.name] : number.valueAsNumber;
-      range.value = typed;
-      number.value = range.value;
-      set(range.valueAsNumber);
-    };
-    range.value = number.value = state.params[p.name] = initial;
+/* One parameter with its slider or list. set(value) is called for every change. */
+function makeControl(p, initial, set) {
+  if (p.options) {
+    const select = el("select", { id: `p-${p.name}` },
+      ...p.options.map(([value, name]) => el("option", { value, textContent: ta(name) })));
+    select.value = initial;
+    select.onchange = () => set(select.value);
     return el("div", { className: "control" },
-      el("label", { htmlFor: range.id, textContent: ta(p.label) }), number, range,
+      el("label", { htmlFor: select.id, textContent: ta(p.label) }), select,
       el("p", { textContent: ta(p.hint) }));
+  }
+  const limits = { min: p.min, max: p.max, step: p.step };
+  const range = el("input", { type: "range", id: `p-${p.name}`, ...limits });
+  const number = el("input", { type: "number", inputMode: "decimal", ariaLabel: t(`${ta(p.label)} value`), ...limits });
+  let current = initial;
+  const change = (value) => {
+    current = range.value = value;
+    set(value);
+  };
+  range.oninput = () => { number.value = range.value; change(range.valueAsNumber); };
+  number.oninput = () => { if (number.value !== "" && number.validity.valid) change(number.valueAsNumber); };
+  number.onchange = () => {  // out-of-range or empty: settle on a valid value
+    range.value = Number.isNaN(number.valueAsNumber) ? current : number.valueAsNumber;
+    number.value = range.value;
+    change(range.valueAsNumber);
+  };
+  range.value = number.value = initial;
+  return el("div", { className: "control" },
+    el("label", { htmlFor: range.id, textContent: ta(p.label) }), number, range,
+    el("p", { textContent: ta(p.hint) }));
+}
+
+function buildControls(values = {}) {
+  if (inLab()) return buildChain(values.steps);
+  $("controls").replaceChildren(...state.alg.params.map((p) => {
+    state.params[p.name] = values[p.name] ?? p.default;
+    return makeControl(p, state.params[p.name], (value) => { state.params[p.name] = value; refresh(); });
   }));
 }
 
@@ -451,12 +464,12 @@ function openSheet(name) {
 
 function setTracking(on) {
   state.tracking = on;
-  if (on) openSheet("pseudo");
+  if (on && !inLab()) openSheet("pseudo");
   closePopup();
   $("workspace").classList.toggle("tracking", on);
   document.querySelector(".tracker").hidden = !on;
   $("tracker-toggle").setAttribute("aria-pressed", on);
-  $("output-title").textContent = on ? t("Image at this step") : t("Output");
+  $("output-title").textContent = on ? (inLab() ? t("Image at this stage") : t("Image at this step")) : t("Output");
   if (on) showPicture("output");
   else showPanels([]);
   arrange();
@@ -788,6 +801,7 @@ function showVariables(now) {
 }
 
 function go(action) {
+  if (inLab()) return goToStage(action);
   if (!track.trace) return;
   const { lines, depths, returns } = track.trace;
   const last = lines.length - 1;
@@ -815,6 +829,7 @@ function leaveAlgorithm() {
   if (state.alg) setTracking(false);
   closeSavedDialogs();
   closeImageDialogs();
+  leaveLab();
   state.visit++;
   state.alg = null;
   state.images = {};
@@ -839,10 +854,12 @@ function openAlgorithm(alg) {
   $("summary").textContent = ta(alg.summary);
   $("sheets").lastElementChild.textContent = alg.file.split("/").pop();
   state.alg = alg;
+  $("workspace").classList.toggle("lab", inLab());
+  $("params-title").textContent = inLab() ? t("Steps") : t("Parameters");
   for (const input of alg.inputs) state.images[input.name] = input.demos[0];
   buildInputs();
   buildControls();
-  showPane("code");
+  showPane(inLab() ? "stages" : "code");
   arrange();
   for (const input of alg.inputs) setImage(input.name, input.demos[0]);
 }
@@ -918,8 +935,9 @@ function setup() {
   };
   $("reset").onclick = () => { buildControls(); refresh(); };
   $("timeline").oninput = () => {
-    if (!track.trace) return;
-    track.step = $("timeline").valueAsNumber;
+    if (inLab()) chain.at = $("timeline").valueAsNumber;
+    else if (!track.trace) return;
+    else track.step = $("timeline").valueAsNumber;
     refresh();
   };
   document.querySelectorAll("[data-go]").forEach((b) => { b.onclick = () => go(b.dataset.go); });

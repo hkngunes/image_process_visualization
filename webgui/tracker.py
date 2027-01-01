@@ -139,7 +139,7 @@ def executable_lines(source: Path) -> list[int]:
                              if n and n != const.co_firstlineno)
                 visit(const)
 
-    visit(compile(source.read_text(), str(source), "exec"))
+    visit(compile(source.read_text(encoding="utf-8"), str(source), "exec"))
     return sorted(found)
 
 
@@ -154,7 +154,7 @@ def assigned_names(source: Path) -> dict[int, list[str]]:
             target = target.value  # luts[i, j] = ... modifies luts
         return [target.id] if isinstance(target, ast.Name) else []
 
-    for node in ast.walk(ast.parse(source.read_text())):
+    for node in ast.walk(ast.parse(source.read_text(encoding="utf-8"))):
         if isinstance(node, ast.Assign):
             targets, last = node.targets, node.end_lineno
         elif isinstance(node, (ast.AugAssign, ast.AnnAssign)):
@@ -170,7 +170,7 @@ def assigned_names(source: Path) -> dict[int, list[str]]:
 
 def highlight(source: Path) -> list[list[tuple[str, str]]]:
     """Split the source into lines of ``(css_class, text)`` pieces."""
-    text = source.read_text()
+    text = source.read_text(encoding="utf-8")
     lines = text.splitlines()
     out: list[list[tuple[str, str]]] = [[] for _ in lines]
     done = [0] * len(lines)  # columns already emitted, per line

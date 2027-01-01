@@ -779,7 +779,10 @@ dialog .place [role="status"] { color: var(--text); }
 
   header { padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left)); gap: 10px; }
   #summary { display: none; }
-  #page-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 16px; }
+  #page-title {  /* long ones take two lines */
+    flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    overflow: hidden; white-space: normal; font-size: 16px; line-height: 1.2;
+  }
 
   #workspace, #workspace.tracking {
     display: flex; flex-direction: column; gap: 0; overflow: hidden;
@@ -870,7 +873,7 @@ dialog .place [role="status"] { color: var(--text); }
   #now-line span { color: var(--muted); font-variant-numeric: tabular-nums; }
   #timeline { display: block; width: calc(100% - 8px); margin: 0 4px; }
   .steps { flex-wrap: nowrap; gap: 5px; padding: 0; }
-  .steps button { flex: 1 1 auto; min-height: 44px; padding: 4px; font-size: 13px; text-transform: capitalize; }
+  .steps button { flex: 1 1 auto; min-height: 44px; padding: 4px; font-size: 13px; }
 
   /* Above the step bar, which keeps working while this is open. */
   #popup { position: fixed; top: auto; bottom: calc(118px + env(safe-area-inset-bottom)); transform: none; height: 46dvh; }

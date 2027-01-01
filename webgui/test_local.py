@@ -10,8 +10,7 @@ from webgui.server import make_server
 
 
 @pytest.fixture
-def ask(tmp_path, monkeypatch):
-    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+def ask():
     server = make_server(port=0)
     threading.Thread(target=server.serve_forever, daemon=True).start()
 

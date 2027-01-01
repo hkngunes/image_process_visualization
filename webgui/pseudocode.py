@@ -116,7 +116,7 @@ def _find_line(source: Path, anchor: str) -> int:
     """The line number of ``function: start of the line #2``."""
     function, _, start = anchor.partition(": ")
     start, _, which = start.partition(" #")
-    text = source.read_text()
+    text = source.read_text(encoding="utf-8")
     for node in ast.walk(ast.parse(text)):
         if isinstance(node, ast.FunctionDef) and node.name == function:
             lines = enumerate(text.splitlines()[node.body[0].lineno - 1:node.end_lineno], node.body[0].lineno)

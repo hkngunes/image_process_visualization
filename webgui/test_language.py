@@ -19,7 +19,7 @@ SAME_IN_ALL = {"Image Processes", "100%", "‹", "F10", "F11", "Shift+F10", "Shi
 
 
 def _load():
-    code = (STATIC / "turkish.js").read_text()
+    code = (STATIC / "turkish.js").read_text(encoding="utf-8")
     twice = []
 
     def unique(pairs):
@@ -70,10 +70,10 @@ class _Texts(HTMLParser):
 
 def test_page():
     parser = _Texts()
-    parser.feed((STATIC / "index.html").read_text())
+    parser.feed((STATIC / "index.html").read_text(encoding="utf-8"))
     texts = parser.found - SAME_IN_ALL
     for file in STATIC.glob("*.js"):
-        calls = re.findall(r'\bt\((?:"([^"]*)"|`([^`]*)`)\)', file.read_text())
+        calls = re.findall(r'\bt\((?:"([^"]*)"|`([^`]*)`)\)', file.read_text(encoding="utf-8"))
         texts |= {plain or re.sub(r"\$\{[^}]*\}", "{}", filled) for plain, filled in calls}
     assert len(texts) > 50
     assert not texts - set(TABLES["page"])
@@ -116,5 +116,5 @@ def test_tracker_texts(alg):
 def test_scripts_share_no_names():
     """They share one scope, where a second function of the same name silently replaces the first."""
     names = [(name, file.name) for file in STATIC.glob("*.js") if file.name not in ("sw.js", "worker.js")
-             for name in re.findall(r"^(?:async )?(?:function|const|let) (\w+)", file.read_text(), re.M)]
+             for name in re.findall(r"^(?:async )?(?:function|const|let) (\w+)", file.read_text(encoding="utf-8"), re.M)]
     assert len(names) == len(dict(names))

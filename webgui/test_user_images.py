@@ -22,9 +22,7 @@ def image(seed=0, format="PNG", shape=(40, 60, 3)):
 
 
 @pytest.fixture
-def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
-    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+def home(tmp_path):
     (tmp_path / "home").mkdir()
     return tmp_path / "home"
 
@@ -64,7 +62,7 @@ def files_below(folder):
 
 
 def test_remembers_the_path_and_no_copy(ask, add, home, data):
-    photo = home / 'Çiçek "1".png'
+    photo = home / ("Çiçek '1'.png" if os.name == "nt" else 'Çiçek "1".png')
     photo.write_bytes(image())
     assert ask("GET", "/api/user-images") == (200, {"images": []})
     status, entry = add(photo)
@@ -81,12 +79,12 @@ def test_remembers_the_path_and_no_copy(ask, add, home, data):
     assert photo.exists() and names(ask) == []
 
 
-def test_picked_again_moves_to_the_front(ask, add, home):
+def test_picked_again_moves_to_the_front(ask, add, home, link):
     for name in "ab":
         (home / f"{name}.png").write_bytes(image())
         assert add(home / f"{name}.png")[0] == 200
     assert names(ask) == ["b.png", "a.png"]
-    (home / "link.png").symlink_to(home / "a.png")
+    link(home / "link.png", home / "a.png")
     add(home / "link.png")
     assert names(ask) == ["link.png", "b.png"]
 
@@ -105,7 +103,8 @@ def test_moved_and_changed_files(ask, add, home):
 
 
 def test_refuses_what_is_no_image(ask, add, home, monkeypatch):
-    os.mkfifo(home / "fifo.png")
+    if hasattr(os, "mkfifo"):
+        os.mkfifo(home / "fifo.png")
     (home / "text.png").write_text("secret")
     (home / "cut.jpg").write_bytes(image(format="JPEG")[:900])
     (home / "photo.heic").write_bytes(b"\0\0\0\x18ftypheic" + b"\0" * 50)
@@ -141,7 +140,8 @@ def test_folders(ask, add, home):
         (home / name).write_bytes(image())
     for name in ("Resimler", ".config", "a.png"):
         (home / name).mkdir()
-    (home / "broken.png").symlink_to(home / "nowhere")
+    if os.name != "nt":  # there, making links needs a right
+        (home / "broken.png").symlink_to(home / "nowhere")
     (home / "odd\udcff.png".encode("utf-8", "surrogateescape").decode("utf-8", "surrogateescape")).write_bytes(image())
     status, reply = ask("POST", "/api/files", {"folder": None})
     assert status == 200 and reply["folder"] == str(home) and reply["parent"] == str(home.parent)
@@ -150,7 +150,8 @@ def test_folders(ask, add, home):
     status, entry = ask("POST", "/api/user-images", {"path": reply["images"][2]["path"]})
     assert status == 200 and ask("GET", f"/api/user-images/{entry['key']}")[1] == image()
 
-    assert ask("POST", "/api/files", {"folder": "/"})[1]["parent"] is None
+    top = ask("POST", "/api/files", {"folder": home.anchor})[1]
+    assert top["parent"] == ("" if os.name == "nt" else None)  # above a drive is the list of drives
     assert ask("POST", "/api/files", {"folder": str(home / "gone")})[0] == 404
     for folder in ("", "relative", 5, "\0", "//"):
         assert ask("POST", "/api/files", {"folder": folder})[0] in (200, 400)
@@ -282,16 +283,15 @@ def test_restoring_hostile_lists(ask, home, data):
     assert (entry["name"], entry["thumb"], entry["path"]) == ("a.png", "", "")
 
 
-def test_failed_restore_keeps_the_old_list(ask, home, monkeypatch):
+def test_failed_restore_keeps_the_old_list(ask, monkeypatch):
     kept, other = (ask("POST", "/api/user-images/copies", image(n))[1] for n in range(2))
     restore(ask, {"name": "kept.png", **kept})
 
     def full(*args):
         raise OSError("No space left on device")
-    monkeypatch.setattr(user_images.os, "replace", full)
-    assert restore(ask, {"name": "b", **other})[0] == 507
-    monkeypatch.undo()
-    monkeypatch.setenv("XDG_DATA_HOME", str(home.parent / "data"))
+    with monkeypatch.context() as patch:
+        patch.setattr(user_images.os, "replace", full)
+        assert restore(ask, {"name": "b", **other})[0] == 507
     assert names(ask) == ["kept.png"]
     assert ask("GET", f"/api/user-images/{kept['copy']}")[1] == image()
 

@@ -58,8 +58,8 @@ def _write_service_worker(out: Path) -> None:
         file.relative_to(out).as_posix(): hashlib.sha256(file.read_bytes()).hexdigest()
         for file in sorted(out.rglob("*")) if file.is_file() and file.name != "sw.js"
     }
-    code = (HERE / "static" / "sw.js").read_text()
-    (out / "sw.js").write_text(f"const FILES = {json.dumps(files, indent=1)};\n\n{code}")
+    code = (HERE / "static" / "sw.js").read_text(encoding="utf-8")
+    (out / "sw.js").write_text(f"const FILES = {json.dumps(files, indent=1)};\n\n{code}", encoding="utf-8")
 
 
 def _write_lessons(out: Path) -> None:
@@ -83,8 +83,8 @@ def build(out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     for file in (HERE / "static").iterdir():
         shutil.copy(file, out)
-    page = (out / "index.html").read_text()
-    (out / "index.html").write_text(page.replace("<html ", '<html data-python="browser" ', 1))
+    page = (out / "index.html").read_text(encoding="utf-8")
+    (out / "index.html").write_text(page.replace("<html ", '<html data-python="browser" ', 1), encoding="utf-8")
     _bundle(out / "app.zip")
 
     # The home page has its pictures ready, so it opens without Python.
@@ -102,7 +102,7 @@ def build(out: Path) -> None:
                 shutil.copy(file, out / "demo")
                 _save_small(file.read_bytes(), out / f"thumbs/{file.stem}.jpg", 120)
                 demo.update(src=f"demo/{file.name}", thumb=f"thumbs/{file.stem}.jpg")
-    (out / "config.json").write_text(json.dumps(config))
+    (out / "config.json").write_text(json.dumps(config), encoding="utf-8")
     _write_lessons(out)
     _write_service_worker(out)
 

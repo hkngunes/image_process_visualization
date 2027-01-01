@@ -94,7 +94,7 @@ def test_matching_view_settles_levels_from_dark_to_bright():
     images = {"image": _image(), "target": _image(seed=1) // 2}
     run = lambda: alg.run(images, {"mode": "rgb", "strength": 1.0})
     lines = record(alg.source, run)["lines"]
-    text = alg.source.read_text().splitlines()
+    text = alg.source.read_text(encoding="utf-8").splitlines()
     line = 1 + next(i for i, t in enumerate(text) if t.strip() == "mapping[level] = match")
     at_level = [i for i, n in enumerate(lines) if n == line][120]
     view = replay(alg.source, run, at_level, lambda s: alg.view(images, s).image)
@@ -126,7 +126,7 @@ def test_pages(url):
 
 
 def test_themes():
-    css = re.sub(r"/\*.*?\*/", "", (HERE / "static" / "style.css").read_text(), flags=re.S)
+    css = re.sub(r"/\*.*?\*/", "", (HERE / "static" / "style.css").read_text(encoding="utf-8"), flags=re.S)
     blocks = {name: re.search(rf"^{re.escape(name)} \{{(.*?)^\s*\}}", css, re.M | re.S)[1]
               for name in (":root", ':root[data-theme="light"]', "#lesson", ':root[data-theme="light"] #lesson')}
     values = [dict(re.findall(r"(--[\w-]+): (.+?);", block)) for block in blocks.values()]
@@ -144,7 +144,7 @@ def test_themes():
     assert "color-scheme: only dark;" in blocks[":root"]
     assert "color-scheme: only light;" in blocks[':root[data-theme="light"]']
 
-    script, page = ((HERE / "static" / name).read_text() for name in ("theme.js", "index.html"))
+    script, page = ((HERE / "static" / name).read_text(encoding="utf-8") for name in ("theme.js", "index.html"))
     assert f'light ? "{light["--bg"]}" : "{dark["--bg"]}"' in script
     assert page.index('"theme-color"') < page.index("theme.js") < page.index("style.css")
 
@@ -242,25 +242,25 @@ def test_too_large_upload(url):
 def test_browser_build(tmp_path):
     build(tmp_path / "site")
     site = tmp_path / "site"
-    config = json.loads((site / "config.json").read_text())
+    config = json.loads((site / "config.json").read_text(encoding="utf-8"))
     algorithms = [a for g in config["groups"] for a in g["algorithms"]]
     assert [a["id"] for a in algorithms] == ["lab", *ALGORITHMS]
     assert config["version"] == __version__
     demos = [d for a in algorithms for i in a["inputs"] for d in i["demos"]]
     files = [a[k] for a in algorithms for k in ("before", "after")] + [d[k] for d in demos for k in ("src", "thumb")]
     assert all((site / f).is_file() for f in files)
-    assert 'data-python="browser"' in (site / "index.html").read_text()
+    assert 'data-python="browser"' in (site / "index.html").read_text(encoding="utf-8")
 
     # Everything is kept on the device, under the version it has now.
-    code = (site / "sw.js").read_text()
+    code = (site / "sw.js").read_text(encoding="utf-8")
     kept = json.loads(code[code.index("{"):code.index("};") + 1])
     assert kept == {f.relative_to(site).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest()
                     for f in site.rglob("*") if f.is_file() and f.name != "sw.js"}
-    pyodide = [re.search(r'PYODIDE = "(.+?)"', (site / f).read_text())[1] for f in ("sw.js", "worker.js")]
+    pyodide = [re.search(r'PYODIDE = "(.+?)"', (site / f).read_text(encoding="utf-8"))[1] for f in ("sw.js", "worker.js")]
     assert pyodide[0] == pyodide[1]
 
     # The objects behind the home page belong to groups that exist.
-    home = (site / "home.js").read_text()
+    home = (site / "home.js").read_text(encoding="utf-8")
     assert all((site / f"bg-{name}.webp").is_file() for name in re.findall(r'file: "(.+?)"', home))
     assert set(re.findall(r'^  "(.+?)": \{$', home, re.M)) == {g["title"] for g in config["groups"]}
 
@@ -319,7 +319,7 @@ def test_enlarged_preview_has_all_the_data(url):
     np.testing.assert_array_equal(np.asarray(picture), moon)
 
     trace = json.load(urlopen(f"{url}/api/clahe/trace?image=demo_2"))
-    line = 1 + next(i for i, t in enumerate(CLAHE.source.read_text().splitlines())
+    line = 1 + next(i for i, t in enumerate(CLAHE.source.read_text(encoding="utf-8").splitlines())
                     if t.strip() == "if clip_limit > 0:")
     expected = np.bincount(moon[:64, :64].ravel(), minlength=256)
     assert get("hist", trace["lines"].index(line))["plot"] == expected.tolist()

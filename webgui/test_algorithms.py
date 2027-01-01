@@ -54,7 +54,7 @@ def test_description(alg):
     assert alg.short.isidentifier() and all(s.isalpha() for s in short) and len(set(short)) == len(short)
     for p in alg.params:
         assert p.parse(str(p.default)) == p.default
-    text = alg.source.read_text().splitlines()
+    text = alg.source.read_text(encoding="utf-8").splitlines()
     assert ["".join(t for _, t in line) for line in highlight(alg.source)] == text
     json.dumps(alg.describe())
 

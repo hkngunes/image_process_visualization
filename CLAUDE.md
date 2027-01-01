@@ -57,7 +57,7 @@ Raise `BACKUP_FORMAT` only when older versions could not read new backups.
 
 Requests that touch files of the computer are answered in `webgui/local.py`, only for the
 app's own page (`from_own_page`), and need the server: the page asks with `onThisComputer()`.
-They never write or delete outside `data_folder()`. Tests set `XDG_DATA_HOME`.
+They never write or delete outside `data_folder()`. `conftest.py` gives every test its own.
 
 Demo images are `webgui/demo/demo_<number>.<png or jpg>`, with their titles in `DEMO_TITLES`
 (`webgui/api.py`). `short` of an algorithm and its parameters goes into the names of saved images.

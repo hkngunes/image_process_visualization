@@ -26,7 +26,6 @@ def make_zip(name="manifest.json", content="{}"):
 
 @pytest.fixture
 def folder(tmp_path, monkeypatch):
-    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
     monkeypatch.setattr("sys.platform", "linux")
     return tmp_path / "data" / "image-processes" / "backups"
 
@@ -96,36 +95,36 @@ def test_posting_to_a_name(ask, folder):
     assert not folder.exists()
 
 
-def test_foreign_files_are_ignored(ask, folder, tmp_path):
+def test_foreign_files_are_ignored(ask, folder, tmp_path, link):
     folder.mkdir(parents=True)
     (folder / "holiday.zip").write_bytes(make_zip())
     (folder / f"{OTHER}.part").write_bytes(b"")
     (folder / OTHER).mkdir()
     secret = tmp_path / "secret"
     secret.write_bytes(b"secret")
-    link = folder / OTHER.replace("0123", "4567")
-    link.symlink_to(secret)
+    linked = folder / OTHER.replace("0123", "4567")
+    link(linked, secret)
     assert ask("GET")[1]["backups"] == []
-    for name in (OTHER, link.name):
+    for name in (OTHER, linked.name):
         assert ask("GET", f"/{name}")[0] == ask("DELETE", f"/{name}")[0] == 404
-    assert link.is_symlink() and secret.read_bytes() == b"secret" and len(list(folder.iterdir())) == 4
+    assert linked.is_symlink() and secret.read_bytes() == b"secret" and len(list(folder.iterdir())) == 4
 
 
 @pytest.mark.parametrize("method, path, body", [("GET", "", None), ("POST", "", make_zip()), ("DELETE", f"/{OTHER}", None), ("GET", f"/{OTHER}", None)])
-def test_folder_that_leads_out(ask, folder, tmp_path, method, path, body):
+def test_folder_that_leads_out(ask, folder, tmp_path, link, method, path, body):
     outside = tmp_path / "outside"
     outside.mkdir()
     (outside / OTHER).write_bytes(b"secret")
     folder.parent.mkdir(parents=True)
-    folder.symlink_to(outside)
+    link(folder, outside)
     assert ask(method, path, body)[0] == 403
     assert [p.name for p in outside.iterdir()] == [OTHER]
 
 
-def test_linked_data_folder(ask, folder, tmp_path):
+def test_linked_data_folder(ask, folder, tmp_path, link):
     """The whole data folder may be on another disk."""
     (tmp_path / "disk").mkdir()
-    (tmp_path / "data").symlink_to(tmp_path / "disk")
+    link(tmp_path / "data", tmp_path / "disk")
     assert ask("POST", body=make_zip())[0] == 200
     assert len(ask("GET")[1]["backups"]) == 1
 
@@ -160,5 +159,5 @@ def test_failed_writing_leaves_nothing(ask, folder, monkeypatch, step):
 
 
 def test_same_limit_in_the_page():
-    code = (backups.Path(backups.__file__).parent / "static" / "zip.js").read_text()
+    code = (backups.Path(backups.__file__).parent / "static" / "zip.js").read_text(encoding="utf-8")
     assert int(re.search(r"bytes: (\d+) \* 2 \*\* 20", code)[1]) * 2**20 == backups.MAX_BODY_BYTES

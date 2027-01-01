@@ -2,15 +2,15 @@
     <h1 lang="en">Giving a dull photo its contrast back</h1>
     <h1 lang="tr">Soluk bir fotoğrafa kontrastını geri vermek</h1>
     <p class="lead" lang="en">A photo taken in a dim room looks flat, yet the details are in it. Histogram equalization spreads them out so that your eye can see them.</p>
-    <p class="lead" lang="tr">Loş bir odada çekilen fotoğraf soluk görünür, oysa ayrıntılar onun içindedir. Histogram eşitleme bu ayrıntıları birbirinden ayırır, gözün de onları görür.</p>
+    <p class="lead" lang="tr">Loş bir odada çekilen fotoğraf soluk görünür, oysa ayrıntılar hâlâ oradadır. Histogram eşitleme bu ayrıntıları birbirinden ayırarak gözle görülür hâle getirir.</p>
 
   <section>
     <h2 lang="en">Crowded into a corner</h2>
-    <h2 lang="tr">Bir köşeye sıkışmış</h2>
+    <h2 lang="tr">Hepsi bir köşeye sıkışmış</h2>
     <p lang="en">To a computer, brightness is a number. 0 is black, 255 is white, and every step between them is a gray <b>level</b>.</p>
-    <p lang="tr">Bilgisayar için parlaklık bir sayıdır. 0 siyah, 255 beyazdır. Aradaki her basamağa gri <b>düzey</b> denir.</p>
+    <p lang="tr">Bilgisayar için parlaklık bir sayıdır: 0 siyah, 255 beyazdır. Aradaki her basamağa da gri <b>düzey</b> denir.</p>
     <p lang="en">Our photo of a dim table uses only the levels 8 to 114. More than half of the range stays empty. Everything is squeezed into the dark end, so neighbouring levels look almost the same.</p>
-    <p lang="tr">Loş masa fotoğrafımız yalnızca 8 ile 114 arasındaki düzeyleri kullanır. Aralığın yarısından fazlası boş kalır. Her şey koyu uca sıkıştığı için yakın düzeyler neredeyse aynı görünür.</p>
+    <p lang="tr">Loş masa fotoğrafımız yalnızca 8 ile 114 arasındaki düzeyleri kullanır, yani aralığın yarısından fazlası boş kalır. Her şey koyu uca sıkıştığı için birbirine yakın düzeyler neredeyse aynı görünür.</p>
     <figure>
       <svg viewBox="0 0 360 84" role="img" aria-label="The used part of the brightness range | Parlaklık aralığının kullanılan kısmı">
         <rect class="panel" x="20" y="30" width="320" height="24" rx="4"/>
@@ -22,7 +22,7 @@
         <text class="small mid" x="30" y="72">8</text><text class="small mid" x="163" y="72">114</text><text class="small end" x="340" y="72">255</text>
       </svg>
     <figcaption lang="en">The range from black to white, and the part that the photo uses.</figcaption>
-    <figcaption lang="tr">Siyahtan beyaza bütün aralık ve fotoğrafın bundan kullandığı kısım.</figcaption>
+    <figcaption lang="tr">Siyahtan beyaza bütün aralık ve fotoğrafın bu aralıkta kullandığı kısım.</figcaption>
     </figure>
   </section>
 
@@ -30,9 +30,9 @@
     <h2 lang="en">Count first</h2>
     <h2 lang="tr">Önce say</h2>
     <p lang="en">The app counts how many pixels have each level. Draw the counts as bars, from dark on the left to bright on the right, and you have a <b>histogram</b>. It does not say where a pixel is, only how many there are.</p>
-    <p lang="tr">Uygulama her düzeyde kaç piksel olduğunu sayar. Bu sayıları solda koyu, sağda parlak olacak şekilde çubuklarla çizersen <b>histogram</b> elde edersin. Histogram bir pikselin nerede durduğunu söylemez, yalnızca kaç tane olduğunu söyler.</p>
+    <p lang="tr">Uygulama her düzeyde kaç piksel olduğunu sayar. Bu sayıları, koyu düzeyler solda, parlak düzeyler sağda olacak şekilde çubuklarla çizersen <b>histogram</b> elde edersin. Histogram piksellerin nerede durduğunu değil, yalnızca kaç tane olduğunu söyler.</p>
     <figure>
-      <svg viewBox="0 0 360 246" role="img" aria-label="Histogram of the dim table before and after | Loş masanın önceki ve sonraki histogramı">
+      <svg viewBox="0 0 360 246" role="img" aria-label="Histogram of the dim table before and after | Loş masanın eşitlemeden önceki ve sonraki histogramı">
         <text class="" x="20" y="18" lang="en">Before</text>
         <text class="" x="20" y="18" lang="tr">Önce</text>
         <path class="cool" d="M20 100V100H30V50H40V72H50V33H60V30H70V77H80V78H90V83H100V90H110V91H120V92H130V96H140V100H150V100H160V100H170V100H180V100H190V100H200V100H210V100H220V100H230V100H240V100H250V100H260V100H270V100H280V100H290V100H300V100H310V100H320V100H330V100H340V100Z"/>
@@ -47,7 +47,7 @@
         <text class="small mid" x="180" y="236" lang="tr">koyudan açığa</text>
       </svg>
     <figcaption lang="en">The dim table. Before, all bars stand on the left. After equalization they fill the whole range, and most are about equally high.</figcaption>
-    <figcaption lang="tr">Loş masanın histogramı. Önce bütün çubuklar solda. Eşitlemeden sonra aralığın tamamına yayılırlar ve çoğunun boyu birbirine yakındır.</figcaption>
+    <figcaption lang="tr">Loş masanın histogramı. Başta bütün çubuklar soldadır. Eşitlemeden sonra çubuklar aralığın tamamına yayılır ve çoğunun boyu birbirine yaklaşır.</figcaption>
     </figure>
   </section>
 
@@ -55,15 +55,15 @@
     <h2 lang="en">The place in the line counts</h2>
     <h2 lang="tr">Önemli olan sıradaki yer</h2>
     <p lang="en">How does it find the new levels?</p>
-    <p lang="tr">Peki yeni düzeyleri nasıl bulur?</p>
+    <p lang="tr">Peki yeni düzeyler nasıl bulunur?</p>
     <aside>
     <p lang="en">Imagine children lined up from shortest to tallest. Now forget their heights and give each child a number for the place in the line. Two children who were almost equally tall are now one full step apart. Children of the same height share a number.</p>
-    <p lang="tr">Boy sırasına girmiş çocukları düşün. Şimdi boylarını unut ve her birine sıradaki yerine göre bir numara ver. Boyları neredeyse aynı olan iki çocuğun arasında artık tam bir adım vardır. Boyu aynı olanlar aynı numarayı paylaşır.</p>
+    <p lang="tr">Boy sırasına girmiş çocukları düşün. Şimdi boylarını unut ve her birine sıradaki yerine göre bir numara ver. Boyları neredeyse aynı olan iki çocuğun arasında artık tam bir adım vardır. Boyları eşit olanlar ise aynı numarayı paylaşır.</p>
     </aside>
     <p lang="en">Equalization does this with pixels. It lines them up from dark to bright. The new level tells how far along the line a pixel stands.</p>
-    <p lang="tr">Eşitleme aynı şeyi piksellerle yapar. Onları koyudan açığa sıraya dizer. Yeni düzey, pikselin sıranın neresinde durduğunu gösterir.</p>
+    <p lang="tr">Eşitleme aynı şeyi piksellerle yapar ve onları koyudan açığa sıraya dizer. Bir pikselin yeni düzeyi, sıranın neresinde durduğunu gösterir.</p>
     <figure>
-      <svg viewBox="0 0 360 160" role="img" aria-label="Six levels before and after spreading | Yayılmadan önce ve sonra altı düzey">
+      <svg viewBox="0 0 360 160" role="img" aria-label="Six levels before and after spreading | Altı düzeyin yayılmadan önceki ve sonraki yerleri">
         <text class="" x="20" y="22" lang="en">Before</text>
         <text class="" x="20" y="22" lang="tr">Önce</text>
         <path class="thin" d="M101 50L30 130"/>
@@ -88,7 +88,7 @@
         <text class="" x="20" y="154" lang="tr">Sonra</text>
       </svg>
     <figcaption lang="en">Six pixels on the way from black to white. The five crowded ones move apart. The wide empty gap shrinks. The order stays the same.</figcaption>
-    <figcaption lang="tr">Siyahtan beyaza giden yolda altı piksel. Sıkışık duran beş tanesi birbirinden uzaklaşır. Geniş boşluk daralır. Sıra ise hiç değişmez.</figcaption>
+    <figcaption lang="tr">Siyahtan beyaza giden yolda altı piksel. Sıkışık duran beş tanesi birbirinden uzaklaşır, geniş boşluk ise daralır. Sıra hiç değişmez.</figcaption>
     </figure>
   </section>
 
@@ -99,25 +99,25 @@
       <img data-demo="demo_1" alt="A dark photo of a cup on a table | Masadaki fincanın karanlık fotoğrafı"/>
       <img data-run="image=demo_1" alt="The same photo after equalization | Aynı fotoğrafın eşitlenmiş hâli"/>
     <figcaption lang="en">Drag the line. The wood grain and the spoon come out of the dark. The colours look paler.</figcaption>
-    <figcaption lang="tr">Çizgiyi sürükle. Tahtanın damarları ve kaşık karanlıktan çıkar. Renkler ise biraz solar.</figcaption>
+    <figcaption lang="tr">Çizgiyi sürükle. Tahtanın damarları ve kaşık karanlıktan çıkar, renkler ise biraz solar.</figcaption>
     </figure>
     <p lang="en">Nothing was invented here. The small differences were already in the photo, and now they are large enough to see. This helps with dark photos and faded writing.</p>
-    <p lang="tr">Burada hiçbir şey uydurulmadı. Küçük farklar fotoğrafta zaten vardı, şimdi görülecek kadar büyüdüler. Karanlık fotoğraflarda ve solmuş yazılarda bu çok işe yarar.</p>
+    <p lang="tr">Burada hiçbir şey uydurulmadı. Küçük farklar fotoğrafta zaten vardı, şimdi ise görülecek kadar büyüdü. Bu, karanlık fotoğraflarda ve solmuş yazılarda işe yarar.</p>
   </section>
 
   <section>
     <h2 lang="en">When it does too much</h2>
     <h2 lang="tr">Fazla kaçtığında</h2>
     <p lang="en">The method does not know what is important. A plain wall with many pixels gets much room too. Then its tiny specks, called <b>noise</b>, grow along with everything else.</p>
-    <p lang="tr">Yöntem neyin önemli olduğunu bilmez. Çok piksel kaplayan düz bir duvara da bol yer ayırır. O zaman duvardaki minik lekeler, yani <b>gürültü</b>, her şeyle birlikte büyür.</p>
+    <p lang="tr">Yöntem neyin önemli olduğunu bilmediği için çok piksel kaplayan düz bir duvara da bol yer ayırır. O zaman duvardaki minik lekeler, yani <b>gürültü</b>, her şeyle birlikte büyür.</p>
     <figure class="compare">
       <img data-demo="demo_15" alt="A chessboard on a plain background | Düz zemin üzerinde bir satranç tahtası"/>
       <img data-run="image=demo_15" alt="The background is full of specks | Zemin lekelerle dolu"/>
     <figcaption lang="en">The smooth light background turns grainy and darker. This picture already had enough contrast.</figcaption>
-    <figcaption lang="tr">Pürüzsüz açık zemin kumlu ve daha koyu olur. Bu görüntünün kontrastı zaten yeterliydi.</figcaption>
+    <figcaption lang="tr">Pürüzsüz, açık renkli zemin kumlanır ve koyulaşır. Oysa bu görüntünün kontrastı zaten yeterliydi.</figcaption>
     </figure>
     <p lang="en">So use it where contrast is missing. If the result is too harsh, lower <b>Strength</b> in the app.</p>
-    <p lang="tr">Bu yüzden onu kontrastın eksik olduğu yerde kullan. Sonuç fazla sert olursa uygulamadaki <b>Güç</b> ayarını düşür.</p>
+    <p lang="tr">Bu yüzden eşitlemeyi kontrastın eksik olduğu yerde kullan. Sonuç fazla sert olursa uygulamadaki <b>Güç</b> ayarını düşür.</p>
   </section>
 
   <section>
@@ -127,21 +127,21 @@
     <summary lang="en">What does a histogram show?</summary>
     <summary lang="tr">Histogram neyi gösterir?</summary>
     <p lang="en">How many pixels have each level. It does not show where they are.</p>
-    <p lang="tr">Her düzeyde kaç piksel olduğunu. Nerede olduklarını göstermez.</p>
+    <p lang="tr">Her düzeyde kaç piksel olduğunu gösterir. Piksellerin nerede olduğunu göstermez.</p>
     </details>
     <details>
     <summary lang="en">One pixel is darker than another. Can it be brighter afterwards?</summary>
-    <summary lang="tr">Bir piksel diğerinden koyu. Sonradan ondan parlak olabilir mi?</summary>
+    <summary lang="tr">Bir piksel diğerinden daha koyu. Eşitlemeden sonra ondan daha parlak olabilir mi?</summary>
     <p lang="en">In a gray photo, no. The order in the line stays. At most, two close levels become the same.</p>
-    <p lang="tr">Gri bir fotoğrafta hayır. Sıra bozulmaz. En fazla, birbirine yakın iki düzey aynı olur.</p>
+    <p lang="tr">Gri bir fotoğrafta olamaz, çünkü sıra bozulmaz. En fazla, birbirine yakın iki düzey aynı düzeye dönüşür.</p>
     </details>
     <ul class="recap">
     <li lang="en">A flat photo crowds its pixels into a few levels.</li>
     <li lang="tr">Soluk bir fotoğrafta pikseller az sayıda düzeye sıkışmıştır.</li>
     <li lang="en">Line the pixels up, and let the place in the line decide the new level.</li>
-    <li lang="tr">Pikselleri sıraya diz, yeni düzeyi sıradaki yer belirlesin.</li>
+    <li lang="tr">Pikselleri sıraya diz, yeni düzeylerini sıradaki yerleri belirlesin.</li>
     <li lang="en">Details become visible, and so does noise.</li>
-    <li lang="tr">Ayrıntılar görünür olur, gürültü de öyle.</li>
+    <li lang="tr">Ayrıntılarla birlikte gürültü de görünür hâle gelir.</li>
     </ul>
   </section>
 </article>

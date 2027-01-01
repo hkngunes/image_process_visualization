@@ -2,22 +2,22 @@
 <h1 lang="en">Waking up a dull photo</h1>
 <h1 lang="tr">Sönük bir fotoğrafı canlandırmak</h1>
 <p class="lead" lang="en">You take a photo at dinner, and it comes out dark and dull. The cup, the spoon and the table are all there. They only need more light and more distance between them.</p>
-<p class="lead" lang="tr">Akşam yemeğinde bir fotoğraf çekiyorsun, karanlık ve sönük çıkıyor. Fincan, kaşık, masa, hepsi orada. Tek eksikleri biraz ışık ve aralarında biraz daha fark.</p>
+<p class="lead" lang="tr">Akşam yemeğinde bir fotoğraf çekiyorsun ama karanlık ve sönük çıkıyor. Fincan, kaşık, masa, hepsi orada. Yalnızca biraz daha ışık ve aralarında biraz daha fark gerekiyor.</p>
 
 <section>
 <h2 lang="en">A photo that uses only a corner of its range</h2>
-<h2 lang="tr">Elindeki aralığın azını kullanan fotoğraf</h2>
+<h2 lang="tr">Aralığın yalnızca bir bölümünü kullanan fotoğraf</h2>
 <p lang="en">A computer stores brightness as numbers. 0 is black, 255 is white, and everything else lies in between.</p>
-<p lang="tr">Bilgisayar parlaklığı sayıyla saklar. 0 siyahtır, 255 beyazdır, geri kalan her şey ikisinin arasındadır.</p>
+<p lang="tr">Bilgisayar parlaklığı sayı olarak saklar. 0 siyah, 255 beyazdır; geri kalan her şey ikisinin arasındadır.</p>
 <p lang="en">In the dark photo below, the darkest pixel has the brightness 8 and the brightest one only 114. More than half of the range is never used. That is why everything looks almost the same: the photo has little <b>contrast</b>, which means little difference between dark and bright.</p>
-<p lang="tr">Aşağıdaki karanlık fotoğrafta en koyu pikselin parlaklığı 8, en parlağınınki ise yalnızca 114. Aralığın yarısından fazlası boş duruyor. Bu yüzden her şey birbirine benziyor. Koyu ile parlak arasındaki farka <b>kontrast</b> denir; bu fotoğrafın kontrastı düşük.</p>
+<p lang="tr">Aşağıdaki karanlık fotoğrafta en koyu pikselin parlaklığı 8, en parlak pikselinki ise yalnızca 114. Aralığın yarısından fazlası hiç kullanılmıyor, bu yüzden her şey birbirine benziyor. Koyu ile parlak arasındaki farka <b>kontrast</b> denir; bu fotoğrafın kontrastı düşüktür.</p>
 </section>
 
 <section>
 <h2 lang="en">Pull the grays apart</h2>
 <h2 lang="tr">Grileri birbirinden uzaklaştır</h2>
 <p lang="en">The cure is simple. Make the darkest gray black, make the brightest gray white, and spread the others evenly between them. This is the <b>contrast stretch</b>.</p>
-<p lang="tr">Çaresi basit. En koyu griyi siyah yap, en parlak griyi beyaz yap, ötekileri de eşit aralıklarla araya dağıt. Buna <b>kontrast germe</b> denir.</p>
+<p lang="tr">Çaresi basit: En koyu griyi siyah, en parlak griyi beyaz yap, ötekileri de bu ikisinin arasına eşit biçimde yay. Buna <b>kontrast germe</b> denir.</p>
 <figure>
 <svg viewBox="0 0 360 212" role="img" aria-label="Five grays close together are spread from black to white | Birbirine yakın beş gri, siyahtan beyaza kadar yayılıyor">
 <text x="24" y="20" lang="en">before</text>
@@ -59,11 +59,11 @@
 <text class="mid" x="180" y="198" lang="tr">sonra</text>
 </svg>
 <figcaption lang="en">Five grays between 20 and 100. After the stretch they reach from 0 to 255, in the same order.</figcaption>
-<figcaption lang="tr">20 ile 100 arasında beş gri. Germeden sonra 0'dan 255'e kadar uzanıyorlar, sıraları ise aynı kalıyor.</figcaption>
+<figcaption lang="tr">20 ile 100 arasında beş gri. Germeden sonra sıraları bozulmadan 0'dan 255'e kadar yayılıyorlar.</figcaption>
 </figure>
 <aside>
 <p lang="en">Draw marks on a rubber band and pull its ends. No mark overtakes another, but the gaps between them grow. Those gaps are the contrast.</p>
-<p lang="tr">Bir paket lastiğinin üzerine işaretler çiz ve iki ucundan çek. Hiçbir işaret ötekini geçmez, ama araları açılır. İşte o aralar kontrasttır.</p>
+<p lang="tr">Bir paket lastiğinin üzerine işaretler çizip lastiği iki ucundan çek. Hiçbir işaret ötekini geçmez ama araları açılır. İşte kontrast bu aralıklardır.</p>
 </aside>
 </section>
 
@@ -72,7 +72,7 @@
 <h2 lang="tr">Aynı fotoğraf, bu kez canlı</h2>
 <figure class="compare">
 <img data-demo="demo_1" alt="A dark photo of a cup on a wooden table | Ahşap masadaki bir fincanın karanlık fotoğrafı"/>
-<img data-run="image=demo_1&amp;gamma=1" alt="The same photo, stretched | Aynı fotoğraf, gerilmiş hâli"/>
+<img data-run="image=demo_1&amp;gamma=1" alt="The same photo, stretched | Aynı fotoğrafın kontrastı gerilmiş hâli"/>
 <figcaption lang="en">Drag the line. The coffee, the spoon and the wood were in the dark photo all along.</figcaption>
 <figcaption lang="tr">Çizgiyi sürükle. Kahve, kaşık ve tahtanın damarları karanlık fotoğrafta da vardı, sadece zor seçiliyordu.</figcaption>
 </figure>
@@ -82,16 +82,16 @@
 <h2 lang="en">A few pixels are given up</h2>
 <h2 lang="tr">Birkaç pikselden vazgeçilir</h2>
 <p lang="en">What if the dark photo contains a single bright lamp? Then white is already in use, and there seems to be nothing left to stretch. One tiny spot would spoil it for the whole photo.</p>
-<p lang="tr">Peki, karanlık fotoğrafta tek bir parlak lamba varsa? O zaman beyaz zaten kullanılmış olur, gerecek yer kalmamış gibi görünür. Ufacık bir nokta bütün fotoğrafın işini bozar.</p>
+<p lang="tr">Peki karanlık fotoğrafta tek bir parlak lamba varsa ne olur? Beyaz zaten kullanıldığı için gerecek yer kalmamış gibi görünür. Ufacık bir nokta yüzünden bütün fotoğraf sönük kalır.</p>
 <p lang="en">So the program may give up a small share of the pixels at each end, normally up to 1 in 100. The very darkest simply become black and the very brightest white. The rest gets the room.</p>
-<p lang="tr">Bu yüzden program iki uçta da piksellerin küçük bir bölümünden vazgeçebilir. Bu pay normalde en çok yüzde 1'dir. En koyular düpedüz siyah, en parlaklar düpedüz beyaz olur. Açılan yer de ötekilere kalır.</p>
+<p lang="tr">Bu yüzden program iki uçta da piksellerin küçük bir bölümünden vazgeçebilir; bu pay normalde en çok %1'dir. En koyu pikseller doğrudan siyah, en parlaklar doğrudan beyaz olur. Açılan yer de ötekilere kalır.</p>
 </section>
 
 <section>
 <h2 lang="en">Gamma: move only the middle</h2>
-<h2 lang="tr">Gama: yalnızca ortayı oynat</h2>
+<h2 lang="tr">Gama: yalnızca ortadakileri kaydır</h2>
 <p lang="en">Sometimes black and white are fine, but the middle is too dark. <b>Gamma</b> is the knob for that. Think of the rubber band again: its two ends are pinned down, and you slide the marks in the middle towards one end.</p>
-<p lang="tr">Bazen siyah da beyaz da yerindedir, ama ortadaki tonlar fazla koyudur. <b>Gama</b> bunun ayarıdır. Yine paket lastiğini düşün: iki ucu sabit, sen ortadaki işaretleri bir uca doğru kaydırıyorsun.</p>
+<p lang="tr">Bazen siyah da beyaz da yerindedir ama ortadaki tonlar fazla koyudur. Bunu <b>gama</b> ile ayarlarsın. Yine paket lastiğini düşün: Bu kez iki ucu sabit, sen yalnızca ortadaki işaretleri bir uca doğru kaydırıyorsun.</p>
 <figure class="slides">
 <img data-run="image=demo_3&amp;gamma=0.5&amp;low_cut=0&amp;high_cut=0" alt="The rocket, darker | Roket, daha karanlık" data-label="Gamma 0.5 | Gama 0.5"/>
 <img data-run="image=demo_3&amp;gamma=1&amp;low_cut=0&amp;high_cut=0" alt="The rocket, unchanged | Roket, değişmemiş" data-label="Gamma 1 | Gama 1"/>
@@ -107,7 +107,7 @@
 <p lang="en">Two pixels with equal brightness are always changed in the same way, wherever they are in the photo. So you cannot brighten a dark corner and leave an equally dark coat alone.</p>
 <p lang="tr">Parlaklığı eşit olan iki piksel, fotoğrafın neresinde olursa olsun hep aynı biçimde değişir. Yani karanlık bir köşeyi aydınlatıp aynı koyuluktaki bir paltoyu olduğu gibi bırakamazsın.</p>
 <p lang="en">It does not invent anything either. Where the camera saw only black, black remains. And if the dark parts are grainy, the grain becomes easier to see too.</p>
-<p lang="tr">Olmayan bir şeyi de ortaya çıkaramaz. Kameranın yalnızca siyah gördüğü yer siyah kalır. Karanlık yerler kumluysa o kumlanma da daha belirgin olur.</p>
+<p lang="tr">Bu yöntem, fotoğrafta olmayan bir şeyi de ortaya çıkaramaz. Kameranın yalnızca siyah gördüğü yerler siyah kalır. Karanlık yerlerde kumlanma varsa o da daha belirgin olur.</p>
 </section>
 
 <section>
@@ -115,15 +115,15 @@
 <h2 lang="tr">Kendini dene</h2>
 <details>
 <summary lang="en">Two things in a photo have exactly the same gray. Can a stretch separate them?</summary>
-<summary lang="tr">Fotoğraftaki iki şeyin grisi tıpatıp aynı. Germe onları ayırabilir mi?</summary>
+<summary lang="tr">Fotoğraftaki iki nesnenin grisi tıpatıp aynı. Germe bunları birbirinden ayırabilir mi?</summary>
 <p lang="en">No. Equal grays stay equal. Only a difference that is already there can grow.</p>
-<p lang="tr">Hayır. Eşit griler eşit kalır. Yalnızca zaten var olan bir fark büyüyebilir.</p>
+<p lang="tr">Hayır. Eşit griler eşit kalır. Germe yalnızca zaten var olan farkları büyütebilir.</p>
 </details>
 <details>
 <summary lang="en">Black and white are right, but the faces are too dark. What do you change?</summary>
 <summary lang="tr">Siyah ve beyaz yerinde, ama yüzler fazla koyu. Neyi değiştirirsin?</summary>
 <p lang="en">Gamma. A value above 1 brightens the middle and leaves black and white where they are.</p>
-<p lang="tr">Gamayı. 1'in üstündeki bir değer ortadaki tonları aydınlatır, siyahla beyaza dokunmaz.</p>
+<p lang="tr">Gamayı. 1'in üstündeki bir değer ortadaki tonları aydınlatır, siyah ile beyazı ise yerinde bırakır.</p>
 </details>
 <ul class="recap">
 <li lang="en">The stretch spreads the grays of a photo from black to white.</li>

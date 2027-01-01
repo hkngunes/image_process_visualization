@@ -1,8 +1,8 @@
 <article>
     <h1 lang="en">A level map built from the cumulative histogram</h1>
-    <h1 lang="tr">Kümülatif histogramdan düzey tablosu</h1>
+    <h1 lang="tr">Kümülatif histogramdan çıkan düzey tablosu</h1>
     <p class="lead" lang="en">One table with 256 entries is the whole method. The interesting part is why this table, what it cannot do, and what happens to the colours.</p>
-    <p class="lead" lang="tr">Yöntemin tamamı 256 satırlık bir tablodur. Asıl merak edilecek şey neden bu tablonun kullanıldığı, neyi yapamadığı ve renklere ne olduğudur.</p>
+    <p class="lead" lang="tr">Yöntemin tamamı 256 satırlık bir tablodan ibarettir. Asıl ilginç olan, neden bu tablonun kullanıldığı, tablonun neyi yapamadığı ve renklere ne olduğudur.</p>
 
   <section>
     <h2 lang="en">The formula</h2>
@@ -10,36 +10,36 @@
     <p class="formula"><var>s</var> = (<var>C</var>(<var>v</var>) − <var>C</var><sub>min</sub>) / (<var>N</var> − <var>C</var><sub>min</sub>)<br/><var>T</var>(<var>v</var>) = round(255 · <var>s</var>)</p>
     <ul>
     <li lang="en"><var>v</var> is an old level, <var>T</var>(<var>v</var>) its new one, and <var>s</var> its place between 0 and 1.</li>
-    <li lang="tr"><var>v</var> eski düzey, <var>T</var>(<var>v</var>) onun yeni değeri, <var>s</var> ise 0 ile 1 arasındaki yeridir.</li>
+    <li lang="tr"><var>v</var> eski düzey, <var>T</var>(<var>v</var>) yeni düzey, <var>s</var> ise düzeyin 0 ile 1 arasındaki yeridir.</li>
     <li lang="en"><var>N</var> is the number of pixels.</li>
     <li lang="tr"><var>N</var> piksel sayısıdır.</li>
     <li lang="en"><var>C</var>(<var>v</var>) is the cumulative histogram: the number of pixels at level <var>v</var> or below.</li>
-    <li lang="tr"><var>C</var>(<var>v</var>) kümülatif histogramdır: düzeyi <var>v</var> ya da daha düşük olan piksellerin sayısı.</li>
+    <li lang="tr"><var>C</var>(<var>v</var>) kümülatif histogramdır, yani düzeyi <var>v</var> ya da daha düşük olan piksellerin sayısıdır.</li>
     <li lang="en"><var>C</var><sub>min</sub> is the count of the darkest level in use. Below that level the code sets the result to 0.</li>
     <li lang="tr"><var>C</var><sub>min</sub>, kullanılan en koyu düzeydeki piksel sayısıdır. Kod, bu düzeyin altında sonucu 0 yapar.</li>
     </ul>
     <p lang="en">Why subtract <var>C</var><sub>min</sub>? If half of an image is black, <var>C</var>(0) / <var>N</var> is 0.5, and black would become 128. With the subtraction, the darkest level always lands on 0 and the whole range is used.</p>
-    <p lang="tr"><var>C</var><sub>min</sub> neden çıkarılır? Görüntünün yarısı siyahsa <var>C</var>(0) / <var>N</var> değeri 0.5 olur ve siyah, 128'e çıkardı. Çıkarma sayesinde en koyu düzey hep 0'a gelir, aralığın tamamı kullanılır.</p>
+    <p lang="tr"><var>C</var><sub>min</sub> neden çıkarılır? Çıkarılmasaydı, yarısı siyah olan bir görüntüde <var>C</var>(0) / <var>N</var> değeri 0.5 olur, siyah da 128'e dönüşürdü. Çıkarma sayesinde en koyu düzey her zaman 0'a gelir ve aralığın tamamı kullanılır.</p>
   </section>
 
   <section>
     <h2 lang="en">Why the running total flattens</h2>
     <h2 lang="tr">Kümülatif toplam neden düzleştirir?</h2>
     <p lang="en">Pretend for a moment that levels are continuous. Let <var>p</var>(<var>v</var>) be the share of pixels per unit of level. Around <var>v</var>, the map stretches the axis by its slope <var>T</var>′(<var>v</var>). The same pixels are spread over more room, so their density <var>q</var> is divided by that slope.</p>
-    <p lang="tr">Düzeylerin sürekli olduğunu varsayalım. <var>p</var>(<var>v</var>), birim düzey başına düşen piksel oranı olsun. Dönüşüm, <var>v</var> çevresinde ekseni eğimi kadar, yani <var>T</var>′(<var>v</var>) kadar gerer. Aynı pikseller daha geniş yere yayıldığı için yoğunlukları <var>q</var>, eğime bölünür.</p>
+    <p lang="tr">Bir an için düzeylerin sürekli olduğunu varsayalım. <var>p</var>(<var>v</var>), birim düzey başına düşen piksel oranı olsun. Dönüşüm, <var>v</var> çevresinde ekseni kendi eğimi, yani <var>T</var>′(<var>v</var>) oranında gerer. Aynı pikseller daha geniş bir yere yayıldığı için yeni yoğunluk <var>q</var>, eski yoğunluğun bu eğime bölümüdür.</p>
     <p class="formula"><var>q</var> = <var>p</var>(<var>v</var>) / <var>T</var>′(<var>v</var>)</p>
     <p lang="en">We want the same <var>q</var> everywhere on a range of length 255, so <var>q</var> = 1/255. Then the slope has to be 255 · <var>p</var>(<var>v</var>). A function whose slope is <var>p</var> is the running total of <var>p</var>. That is the cumulative histogram, and no other increasing map gives a flat result.</p>
-    <p lang="tr">Uzunluğu 255 olan aralığın her yerinde aynı <var>q</var> olsun istiyoruz, yani <var>q</var> = 1/255. O zaman eğim 255 · <var>p</var>(<var>v</var>) olmalıdır. Eğimi <var>p</var> olan fonksiyon, <var>p</var>'nin kümülatif toplamıdır. Bu da kümülatif histogramdır. Düz sonuç veren başka bir artan dönüşüm yoktur.</p>
+    <p lang="tr">Uzunluğu 255 olan aralığın her yerinde aynı <var>q</var> değerini istiyoruz, yani <var>q</var> = 1/255. O zaman eğim 255 · <var>p</var>(<var>v</var>) olmalıdır. Eğimi <var>p</var> olan fonksiyon, <var>p</var>'nin kümülatif toplamı, yani kümülatif histogramdır. Düz sonuç veren başka bir artan dönüşüm yoktur.</p>
   </section>
 
   <section>
     <h2 lang="en">Real levels come in lumps</h2>
     <h2 lang="tr">Gerçek düzeyler bölünmez</h2>
     <p lang="en">Pixels of one level always stay together. So a full level cannot be divided. It can only get distance. The gap in front of level <var>v</var> depends on its count <var>n</var>(<var>v</var>), apart from rounding.</p>
-    <p lang="tr">Aynı düzeydeki pikseller hep bir arada kalır. Bu yüzden kalabalık bir düzey bölünemez, yalnızca çevresi açılır. <var>v</var> düzeyinin önündeki boşluğu, yuvarlama dışında, piksel sayısı <var>n</var>(<var>v</var>) belirler.</p>
+    <p lang="tr">Aynı düzeydeki pikseller hep bir arada kalır. Bu yüzden kalabalık bir düzey bölünemez, yalnızca komşularından uzaklaşabilir. <var>v</var> düzeyinin önündeki boşluğu, yuvarlama dışında, bu düzeydeki piksel sayısı <var>n</var>(<var>v</var>) belirler.</p>
     <p class="formula"><var>T</var>(<var>v</var>) − <var>T</var>(<var>v</var>−1) ≈ 255 · <var>n</var>(<var>v</var>) / (<var>N</var> − <var>C</var><sub>min</sub>)</p>
     <figure>
-      <svg viewBox="0 0 360 246" role="img" aria-label="Histogram of the brick photo before and after | Tuğla fotoğrafının önceki ve sonraki histogramı">
+      <svg viewBox="0 0 360 246" role="img" aria-label="Histogram of the brick photo before and after | Tuğla fotoğrafının eşitlemeden önceki ve sonraki histogramı">
         <text class="" x="20" y="18" lang="en">Before</text>
         <text class="" x="20" y="18" lang="tr">Önce</text>
         <path class="cool" d="M20 100V100H25V100H30V100H35V100H40V100H45V100H50V100H55V100H60V100H65V100H70V100H75V100H80V100H85V100H90V100H95V100H100V100H105V100H110V100H115V99H120V99H125V98H130V97H135V78H140V30H145V54H150V80H155V95H160V97H165V98H170V98H175V98H180V98H185V98H190V98H195V98H200V97H205V97H210V97H215V97H220V97H225V97H230V97H235V97H240V97H245V98H250V98H255V99H260V99H265V100H270V100H275V100H280V100H285V100H290V100H295V100H300V100H305V100H310V100H315V100H320V100H325V100H330V100H335V100H340V100Z"/>
@@ -54,51 +54,51 @@
         <text class="small mid" x="180" y="236" lang="tr">koyudan açığa</text>
       </svg>
     <figcaption lang="en">The demo image Brick, four levels per bar, each histogram scaled to its own highest bar. The result is not flat: high bars stand with empty gaps between them. Only the average over a wider stretch is even.</figcaption>
-    <figcaption lang="tr">Tuğla örneği, her çubukta dört düzey var ve her histogram kendi en yüksek çubuğuna göre ölçekli. Sonuç düz değil: yüksek çubukların arasında boşluklar duruyor. Yalnızca geniş aralıkların ortalaması dengeli.</figcaption>
+    <figcaption lang="tr">Tuğla örneği. Her çubuk dört düzeyi kapsar ve her histogram kendi en yüksek çubuğuna göre ölçeklenmiştir. Sonuç düz değildir: Yüksek çubukların arasında boşluklar kalır. Yalnızca geniş aralıkların ortalaması dengelidir.</figcaption>
     </figure>
     <p lang="en">Level 98 alone holds 22727 of the 262144 pixels, so it is moved 22 levels away from 97. At the other end, a level with fewer than about 1028 pixels is worth less than one step and may merge with its neighbour. Brick goes in with 145 levels and comes out with 87. The map never adds levels, and merged ones cannot be separated again.</p>
-    <p lang="tr">262144 pikselin 22727'si tek başına 98 düzeyindedir, bu yüzden 98 ile 97'nin arası 22 düzey açılır. Öbür uçta, yaklaşık 1028'den az pikseli olan bir düzey bir basamak bile etmez ve komşusuyla birleşebilir. Tuğla 145 düzeyle girer, 87 düzeyle çıkar. Tablo hiçbir zaman yeni düzey eklemez, birleşenler de bir daha ayrılamaz.</p>
+    <p lang="tr">262144 pikselin 22727'si yalnızca 98 düzeyindedir, bu yüzden 98 düzeyi 97'den 22 düzey uzağa taşınır. Öbür uçta, yaklaşık 1028'den az pikseli olan bir düzeye bir basamak bile düşmez ve bu düzey komşusuyla birleşebilir. Tuğla görüntüsünün 145 düzeyi vardır, çıktıda 87 düzey kalır. Tablo hiçbir zaman yeni düzey eklemez, birleşen düzeyler de bir daha ayrılamaz.</p>
     <figure class="compare">
       <img data-demo="demo_14" alt="A gray brick pavement | Gri tuğla döşeme"/>
       <img data-run="image=demo_14" alt="The same pavement with strong contrast | Aynı döşeme, yüksek kontrastla"/>
     <figcaption lang="en">Fewer levels, yet more to see: the stains on the bricks were only a few levels apart before.</figcaption>
-    <figcaption lang="tr">Düzey sayısı azaldı, ama görülen arttı: tuğlaların üzerindeki lekeler önceden yalnızca birkaç düzey farklıydı.</figcaption>
+    <figcaption lang="tr">Düzey sayısı azaldı, ama görülebilen ayrıntı arttı: Tuğlaların üzerindeki lekeler arasında önceden yalnızca birkaç düzey fark vardı.</figcaption>
     </figure>
   </section>
 
   <section>
     <h2 lang="en">Colour: shift or scale</h2>
-    <h2 lang="tr">Renk: kaydır ya da çarp</h2>
+    <h2 lang="tr">Renk: Kaydırmak mı, çarpmak mı?</h2>
     <p lang="en">The mode <code>luma</code> equalizes the brightness <var>Y</var> and adds the change to all three channels:</p>
-    <p lang="tr"><code>luma</code> modu <var>Y</var> parlaklığını eşitler ve değişimi üç kanala da ekler:</p>
+    <p lang="tr"><code>luma</code> modu <var>Y</var> parlaklığını eşitler ve parlaklıktaki değişimi üç kanala da ekler:</p>
     <p class="formula"><var>Y</var> = 0.299<var>R</var> + 0.587<var>G</var> + 0.114<var>B</var><br/><var>R</var>′ = <var>R</var> + (<var>Y</var>′ − <var>Y</var>), <var>G</var>′, <var>B</var>′</p>
     <p lang="en">The differences between the channels stay, and with them the hue. But the same difference weighs less on a brighter pixel, so colours look paler. Scaling all channels by <var>Y</var>′ / <var>Y</var> keeps their ratios instead, and the colours stay rich. Our code does not do this. The price is clipping: a sky pixel (52, 68, 104) goes from <var>Y</var> = 67 to 174. Shifted, it becomes (159, 175, 211). Scaled, its blue would be 270 and is cut to 255.</p>
-    <p lang="tr">Kanallar arasındaki farklar korunur, renk tonu da onlarla birlikte korunur. Ama aynı fark, daha parlak bir pikselde daha az yer tutar, bu yüzden renkler solar. Bütün kanalları <var>Y</var>′ / <var>Y</var> ile çarpmak ise oranları korur ve renkler canlı kalır. Bizim kodumuz bunu yapmaz. Bedeli kırpmadır: (52, 68, 104) değerli bir gökyüzü pikselinde <var>Y</var>, 67'den 174'e çıkar. Kaydırınca (159, 175, 211) olur. Çarpınca mavisi 270 olurdu, 255'te kesilir.</p>
+    <p lang="tr">Kanallar arasındaki farklar, dolayısıyla renk tonu da korunur. Ama aynı fark daha parlak bir pikselde görece küçük kaldığı için renkler solar. Bütün kanalları <var>Y</var>′ / <var>Y</var> ile çarpmak ise kanalların oranlarını korur ve renkler canlı kalır. Bizim kodumuz bunu yapmaz. Çarpmanın bedeli kırpmadır: (52, 68, 104) değerli bir gökyüzü pikselinde <var>Y</var>, 67'den 174'e çıkar. Kaydırınca piksel (159, 175, 211) olur. Çarpınca ise mavi kanal 270'e çıkar ve 255'te kesilir.</p>
     <figure class="slides">
       <img data-demo="demo_3" alt="A rocket at dusk | Alacakaranlıkta bir roket" data-label="Input | Girdi"/>
-      <img data-run="image=demo_3" alt="Equalized by shifting, with a pale sky | Kaydırarak eşitlenmiş, gökyüzü soluk" data-label="Shifted (our code) | Kaydırılmış (bizim kod)"/>
+      <img data-run="image=demo_3" alt="Equalized by shifting, with a pale sky | Kaydırarak eşitlenmiş, gökyüzü soluk" data-label="Shifted (our code) | Kaydırılmış (kodumuz)"/>
       <img data-figure="rocket_scaled" alt="Equalized by scaling, with a vivid blue sky | Çarparak eşitlenmiş, gökyüzü canlı mavi" data-label="Scaled | Çarpılmış"/>
     <figcaption lang="en">Both aim at the same new brightness. Shifting gives a pale sky, scaling a vivid blue one.</figcaption>
-    <figcaption lang="tr">İkisinin de hedefi aynı yeni parlaklık. Kaydırma soluk, çarpma ise canlı mavi bir gökyüzü verir.</figcaption>
+    <figcaption lang="tr">İkisi de aynı yeni parlaklığı hedefler. Kaydırma soluk, çarpma ise canlı mavi bir gökyüzü verir.</figcaption>
     </figure>
     <p lang="en">Shifting clips too: in this photo, 14.5% of the pixels have a channel that would leave the range of 0 to 255. There the hue moves slightly. With scaling it is about 30%. The mode <code>rgb</code> uses three independent maps and keeps neither differences nor ratios.</p>
-    <p lang="tr">Kaydırma da kırpar: bu fotoğrafta piksellerin %14.5'inde en az bir kanal 0 ile 255 arasının dışına çıkardı. Oralarda renk tonu biraz kayar. Çarpmada bu oran yaklaşık %30'dur. <code>rgb</code> modu ise üç bağımsız tablo kullanır, ne farkları ne oranları korur.</p>
+    <p lang="tr">Kaydırma da kırpmaya yol açar: Bu fotoğrafta piksellerin %14.5'inde en az bir kanal 0 ile 255 aralığının dışına taşar. Bu piksellerde renk tonu biraz kayar. Çarpmada bu oran yaklaşık %30'dur. <code>rgb</code> modu ise üç bağımsız tablo kullandığı için ne farkları ne de oranları korur.</p>
   </section>
 
   <section>
     <h2 lang="en">Cost, and what our code could save</h2>
-    <h2 lang="tr">Maliyet ve kodda kısılabilecekler</h2>
+    <h2 lang="tr">Maliyet ve kodda yapılabilecek tasarruf</h2>
     <p lang="en">Counting and replacing each visit every pixel once, and the loop over the levels always has 256 rounds. So the time grows linearly with the number of pixels. There is no window and no radius to pay for. In a colour image, <code>luma</code> does the work once and <code>rgb</code> three times. On our small server, one million random colour pixels took about 0.3 s and 0.5 s.</p>
-    <p lang="tr">Sayma ve değiştirme her piksele birer kez uğrar, düzeyler üzerindeki döngü de hep 256 tur döner. Yani süre piksel sayısıyla doğru orantılı artar. Hesaba giren bir pencere ya da yarıçap yoktur. Renkli görüntüde <code>luma</code> bu işi bir kez, <code>rgb</code> üç kez yapar. Küçük sunucumuzda bir milyon rastgele renkli piksel yaklaşık 0.3 ve 0.5 saniye sürdü.</p>
+    <p lang="tr">Sayma ve değiştirme her piksele birer kez uğrar, düzeyler üzerindeki döngü de her zaman 256 tur döner. Yani süre piksel sayısıyla doğru orantılı artar. Maliyeti büyütecek bir pencere ya da yarıçap yoktur. Renkli görüntüde <code>luma</code> bu işi bir kez, <code>rgb</code> üç kez yapar. Küçük sunucumuzda bir milyon rastgele renkli piksel sırasıyla yaklaşık 0.3 ve 0.5 saniye sürdü.</p>
     <p lang="en">The code is written to be read. It blends input and result pixel by pixel, in arrays with 8 bytes per pixel. The blend depends only on the level, so it fits into the table as well:</p>
-    <p lang="tr">Kod, okunsun diye yazıldı. Girdiyle sonucu piksel piksel, piksel başına 8 bayt tutan dizilerde karıştırır. Karışım yalnızca düzeye bağlı olduğundan o da tabloya sığar:</p>
+    <p lang="tr">Kod, kolay okunsun diye yazıldı. Girdiyle sonucu her piksel için ayrı ayrı, piksel başına 8 bayt tutan dizilerde karıştırır. Oysa karışım yalnızca düzeye bağlı olduğundan tablonun içinde de yapılabilir:</p>
 <pre>w = strength
 v = np.arange(256)
 t = (1 - w) * v + w * mapping
 table = np.round(t).astype(np.uint8)
 out = table[channel]</pre>
     <p lang="en">The output is the same, without the large intermediate arrays.</p>
-    <p lang="tr">Çıktı aynıdır, büyük ara diziler ise ortadan kalkar.</p>
+    <p lang="tr">Çıktı aynı kalır, büyük ara dizilere ise gerek olmaz.</p>
   </section>
 
   <section>
@@ -108,13 +108,13 @@ out = table[channel]</pre>
     <li lang="en"><b>One level:</b> <var>N</var> − <var>C</var><sub>min</sub> is 0. The code returns the image unchanged instead of dividing.</li>
     <li lang="tr"><b>Tek düzey:</b> <var>N</var> − <var>C</var><sub>min</sub> sıfır olur. Kod bölme yapmaz, görüntüyü değiştirmeden döndürür.</li>
     <li lang="en"><b>Two levels:</b> they become 0 and 255, however close they were. A page with levels 100 and 101 turns black and white.</li>
-    <li lang="tr"><b>İki düzey:</b> ne kadar yakın olurlarsa olsunlar 0 ve 255 olurlar. Yalnızca 100 ve 101 içeren bir sayfa siyah beyaza döner.</li>
+    <li lang="tr"><b>İki düzey:</b> Birbirine ne kadar yakın olurlarsa olsunlar 0 ve 255'e dönüşürler. Yalnızca 100 ve 101 düzeylerini içeren bir sayfa siyah beyaz olur.</li>
     <li lang="en"><b>Image borders:</b> no special care is needed, because the position of a pixel plays no role. Shuffle the pixels and the map is the same.</li>
-    <li lang="tr"><b>Görüntünün sınırı:</b> özel bir önlem gerekmez, çünkü pikselin yeri hesaba girmez. Pikselleri karıştırsan da tablo aynı kalır.</li>
+    <li lang="tr"><b>Görüntünün sınırı:</b> Özel bir önlem gerekmez, çünkü pikselin yeri hesaba girmez. Pikselleri karıştırsan da tablo aynı kalır.</li>
     <li lang="en"><b>A second pass:</b> it has almost nothing left to do. In seven demo images it changed the brightness by at most one level.</li>
-    <li lang="tr"><b>İkinci geçiş:</b> yapacak işi pek kalmaz. Denediğimiz yedi örnek görüntüde parlaklık en fazla bir düzey değişti.</li>
+    <li lang="tr"><b>İkinci geçiş:</b> Yapacak pek iş kalmaz. Denediğimiz yedi örnek görüntüde parlaklık en fazla bir düzey değişti.</li>
     <li lang="en"><b>Data type:</b> only <code>uint8</code> is accepted. 16-bit images would need a longer table.</li>
-    <li lang="tr"><b>Veri türü:</b> yalnızca <code>uint8</code> kabul edilir. 16 bitlik görüntüler daha uzun bir tablo isterdi.</li>
+    <li lang="tr"><b>Veri türü:</b> Yalnızca <code>uint8</code> kabul edilir. 16 bitlik görüntüler için daha uzun bir tablo gerekirdi.</li>
     </ul>
   </section>
 
@@ -145,15 +145,15 @@ out = table[channel]</pre>
           <td lang="en">one fixed exponent</td>
           <td lang="tr">sabit bir üs</td>
           <td lang="en">many images must be treated alike</td>
-          <td lang="tr">çok sayıda görüntü aynı işlemi görecekse</td>
+          <td lang="tr">çok sayıda görüntüye aynı işlem uygulanacaksa</td>
         </tr>
         <tr>
           <td lang="en">Equalization</td>
           <td lang="tr">Eşitleme</td>
           <td lang="en">counts of all levels</td>
-          <td lang="tr">bütün düzeylerin sayıları</td>
+          <td lang="tr">bütün düzeylerin piksel sayıları</td>
           <td lang="en">detail matters more than mood</td>
-          <td lang="tr">ayrıntı, atmosferden önemliyse</td>
+          <td lang="tr">ayrıntı atmosferden daha önemliyse</td>
         </tr>
         <tr>
           <td lang="en">Histogram Matching</td>
@@ -161,22 +161,22 @@ out = table[channel]</pre>
           <td lang="en">histogram of a target image</td>
           <td lang="tr">hedef görüntünün histogramı</td>
           <td lang="en">a photo should resemble another</td>
-          <td lang="tr">bir fotoğraf diğerine benzesin isteniyorsa</td>
+          <td lang="tr">bir fotoğraf başka bir fotoğrafa benzetilecekse</td>
         </tr>
         <tr>
           <td lang="en">CLAHE</td>
           <td lang="tr">CLAHE</td>
           <td lang="en">counts per tile, with a limit</td>
-          <td lang="tr">karo başına sayılar, bir sınırla</td>
+          <td lang="tr">her karonun sınırlandırılmış piksel sayıları</td>
           <td lang="en">light differs across the image</td>
-          <td lang="tr">ışık görüntü içinde değişiyorsa</td>
+          <td lang="tr">ışık görüntünün her yerinde aynı değilse</td>
         </tr>
       </table>
     <figcaption lang="en">The first four use one map for the whole image. CLAHE uses one per tile and blends between them.</figcaption>
-    <figcaption lang="tr">İlk dördü bütün görüntüye tek tablo uygular. CLAHE her karoya ayrı tablo çıkarır ve aralarını yumuşatır.</figcaption>
+    <figcaption lang="tr">İlk dört yöntem bütün görüntüye tek tablo uygular. CLAHE ise her karo için ayrı bir tablo çıkarır ve tablolar arasında yumuşak geçiş yapar.</figcaption>
     </figure>
     <p lang="en">Equalization has no target for how strong the contrast should be. If you process many photos in a row, each gets a different map. For a video this can flicker, so smooth the map over time there.</p>
-    <p lang="tr">Eşitlemede kontrastın ne kadar güçlü olacağını söyleyen bir hedef yoktur. Art arda işlenen her fotoğraf ayrı bir tablo alır. Videoda bu titremeye yol açabilir, orada tabloyu zaman içinde yumuşatmak gerekir.</p>
+    <p lang="tr">Eşitlemede kontrastın ne kadar güçlü olacağını söyleyen bir hedef yoktur. Art arda çok sayıda fotoğraf işlersen her biri için ayrı bir tablo çıkar. Bu durum videoda titremeye yol açabileceği için orada tabloyu zaman içinde yumuşat.</p>
   </section>
 
   <section>
@@ -190,23 +190,23 @@ out = table[channel]</pre>
     </details>
     <details>
     <summary lang="en">A dark red pixel gets much brighter in <code>luma</code> mode. What happens to its hue and its saturation?</summary>
-    <summary lang="tr">Koyu kırmızı bir piksel <code>luma</code> modunda çok parlıyor. Renk tonuna ve doygunluğuna ne olur?</summary>
+    <summary lang="tr">Koyu kırmızı bir piksel <code>luma</code> modunda çok daha parlak oluyor. Renk tonuna ve doygunluğuna ne olur?</summary>
     <p lang="en">The hue stays as long as no channel is clipped. The saturation falls, because the same differences now sit on larger values.</p>
-    <p lang="tr">Hiçbir kanal kırpılmadıkça ton aynı kalır. Doygunluk düşer, çünkü aynı farklar artık daha büyük değerlerin üzerindedir.</p>
+    <p lang="tr">Hiçbir kanal kırpılmadıkça renk tonu aynı kalır. Doygunluk ise düşer, çünkü aynı farklar artık daha büyük değerlerin yanında küçük kalır.</p>
     </details>
     <details>
     <summary lang="en">Does shuffling all pixels change the map?</summary>
     <summary lang="tr">Bütün pikselleri karıştırmak tabloyu değiştirir mi?</summary>
     <p lang="en">No. The map comes from the counts alone.</p>
-    <p lang="tr">Hayır. Tablo yalnızca sayılardan çıkar.</p>
+    <p lang="tr">Hayır. Tablo yalnızca düzeylerin piksel sayılarına bağlıdır.</p>
     </details>
     <ul class="recap">
     <li lang="en">The slope of the map follows the histogram. That is why the result is even on average.</li>
-    <li lang="tr">Tablonun eğimi histogramı izler. Sonucun ortalamada dengeli olması bundandır.</li>
+    <li lang="tr">Tablonun eğimi histogramı izler. Sonuç bu yüzden ortalamada dengelidir.</li>
     <li lang="en">Levels can merge, and new ones never appear.</li>
-    <li lang="tr">Düzeyler birleşebilir, yenisi ise hiç oluşmaz.</li>
+    <li lang="tr">Düzeyler birleşebilir, ama yeni düzey hiç oluşmaz.</li>
     <li lang="en">Shifting the channels keeps the hue and costs saturation.</li>
-    <li lang="tr">Kanalları kaydırmak renk tonunu korur, doygunluktan götürür.</li>
+    <li lang="tr">Kanalları kaydırmak renk tonunu korur, ama doygunluğu azaltır.</li>
     <li lang="en">The time depends on the number of pixels alone.</li>
     <li lang="tr">Süreyi yalnızca piksel sayısı belirler.</li>
     </ul>

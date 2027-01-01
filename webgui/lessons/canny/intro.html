@@ -2,13 +2,13 @@
   <h1 lang="en">Drawing the outline of a photo</h1>
   <h1 lang="tr">Bir fotoğrafın dış çizgilerini çizmek</h1>
   <p class="lead" lang="en">Give a child a photo of a cup and a pencil, and you get a few clean lines. Canny does the same: it turns a photo into a line drawing.</p>
-  <p class="lead" lang="tr">Bir çocuğa bir fincan fotoğrafı ve bir kalem ver; sana birkaç temiz çizgi çizer. Canny de aynısını yapar: fotoğrafı çizgi resme çevirir.</p>
+  <p class="lead" lang="tr">Bir çocuğa bir fincan fotoğrafıyla bir kalem ver; sana birkaç temiz çizgi çizer. Canny de aynısını yapar: Fotoğrafı çizgi resme çevirir.</p>
 
   <section>
     <h2 lang="en">What is an edge?</h2>
     <h2 lang="tr">Kenar nedir?</h2>
     <p lang="en">To a computer, a photo is a grid of numbers. In a gray photo, 0 is black and 255 is white. An <b>edge</b> is simply a place where neighbouring numbers jump.</p>
-    <p lang="tr">Bilgisayar için fotoğraf, sayılardan oluşan bir ızgaradır. Gri bir fotoğrafta 0 siyah, 255 beyazdır. <b>Kenar</b>, yan yana duran sayıların birden sıçradığı yerdir.</p>
+    <p lang="tr">Bilgisayar için fotoğraf, sayılardan oluşan bir ızgaradır. Gri bir fotoğrafta 0 siyah, 255 beyazdır. <b>Kenar</b>, yan yana duran sayılar arasında ani bir sıçrama olan yerdir.</p>
     <figure>
       <table class="pixels">
         <tr><td>40</td><td>42</td><td class="mark">41</td><td class="mark">200</td><td>203</td><td>201</td></tr>
@@ -16,23 +16,23 @@
         <tr><td>41</td><td>40</td><td class="mark">42</td><td class="mark">199</td><td>201</td><td>203</td></tr>
       </table>
       <figcaption lang="en">Dark on the left, bright on the right. The edge is where 41 meets 200.</figcaption>
-      <figcaption lang="tr">Solda koyu, sağda parlak. Kenar, 41 ile 200'ün buluştuğu yerdedir.</figcaption>
+      <figcaption lang="tr">Sol taraf koyu, sağ taraf parlak. Kenar, 41 ile 200'ün yan yana geldiği yerdedir.</figcaption>
     </figure>
     <p lang="en">The small differences, such as 40 and 42, are not edges. They are only tiny specks that every camera adds.</p>
-    <p lang="tr">40 ile 42 gibi küçük farklar kenar değildir. Onlar, her kameranın eklediği minik lekelerdir.</p>
+    <p lang="tr">40 ile 42 arasındaki gibi küçük farklar kenar değildir. Bunlar, her kameranın fotoğrafa kattığı minik lekelerdir.</p>
   </section>
 
   <section>
     <h2 lang="en">First, squint a little</h2>
     <h2 lang="tr">Önce gözlerini biraz kıs</h2>
     <p lang="en">When you squint, small details melt away and the large shapes stay. Canny starts the same way: it blurs the photo a little, so that specks do not pass for edges.</p>
-    <p lang="tr">Gözlerini kıstığında küçük ayrıntılar erir, büyük şekiller kalır. Canny de böyle başlar: fotoğrafı biraz bulanıklaştırır, böylece lekeler kenar sanılmaz.</p>
+    <p lang="tr">Gözlerini kıstığında küçük ayrıntılar kaybolur, büyük şekiller kalır. Canny de böyle başlar: Lekeler kenar sanılmasın diye fotoğrafı biraz bulanıklaştırır.</p>
     <figure class="slides">
-      <img data-run="image=demo_5&amp;sigma=0" alt="Edges without blur | Bulanıklık olmadan kenarlar" data-label="No blur | Bulanıklık yok"/>
-      <img data-run="image=demo_5&amp;sigma=1.4" alt="Edges with a little blur | Az bulanıklıkla kenarlar" data-label="A little blur | Az bulanıklık"/>
-      <img data-run="image=demo_5&amp;sigma=4" alt="Edges with much blur | Çok bulanıklıkla kenarlar" data-label="Much blur | Çok bulanıklık"/>
+      <img data-run="image=demo_5&amp;sigma=0" alt="Edges without blur | Bulanıklaştırmadan bulunan kenarlar" data-label="No blur | Bulanıklık yok"/>
+      <img data-run="image=demo_5&amp;sigma=1.4" alt="Edges with a little blur | Biraz bulanıklaştırınca bulunan kenarlar" data-label="A little blur | Az bulanıklık"/>
+      <img data-run="image=demo_5&amp;sigma=4" alt="Edges with much blur | Çok bulanıklaştırınca bulunan kenarlar" data-label="Much blur | Çok bulanıklık"/>
       <figcaption lang="en">Move the slider. Without blur, the wood grain fills the drawing. With too much, the spoon disappears.</figcaption>
-      <figcaption lang="tr">Sürgüyü oynat. Bulanıklık yokken tahtanın damarları çizimi doldurur. Fazlası kaşığı da siler.</figcaption>
+      <figcaption lang="tr">Sürgüyü oynat. Bulanıklık yokken çizim tahtanın damarlarıyla dolar. Bulanıklık fazla olunca da kaşık kaybolur.</figcaption>
     </figure>
   </section>
 
@@ -40,7 +40,7 @@
     <h2 lang="en">Walk over the hill</h2>
     <h2 lang="tr">Tepenin üzerinden yürü</h2>
     <p lang="en">Next, Canny measures how steeply the brightness changes at every pixel. Draw that steepness as a line, and each edge becomes a small hill. Canny keeps only the top of the hill, so the line is one pixel thin.</p>
-    <p lang="tr">Sonra Canny, her pikselde parlaklığın ne kadar hızlı değiştiğini ölçer. Bu hızı çizgiyle gösterirsen her kenar küçük bir tepeye dönüşür. Canny yalnızca tepenin zirvesini tutar, böylece çizgi bir piksel inceliğinde olur.</p>
+    <p lang="tr">Sonra Canny, her pikselde parlaklığın ne kadar hızlı değiştiğini ölçer. Bu hızı bir çizgiyle gösterirsen her kenar küçük bir tepeye dönüşür. Canny tepenin yalnızca zirvesini tuttuğu için geriye bir piksel inceliğinde bir çizgi kalır.</p>
     <figure>
       <svg viewBox="0 0 360 170" role="img" aria-label="A hill with its top marked | Zirvesi işaretli bir tepe">
         <path class="thin" d="M20 140H340"/>
@@ -53,7 +53,7 @@
         <text class="small mid" x="180" y="160" lang="tr">kenarın bir yanından öbürüne</text>
       </svg>
       <figcaption lang="en">The higher the line, the faster the brightness changes.</figcaption>
-      <figcaption lang="tr">Çizgi ne kadar yüksekse parlaklık o kadar hızlı değişir.</figcaption>
+      <figcaption lang="tr">Çizgi ne kadar yüksekse parlaklık o kadar hızlı değişiyor demektir.</figcaption>
     </figure>
   </section>
 
@@ -61,7 +61,7 @@
     <h2 lang="en">Sure, maybe, no</h2>
     <h2 lang="tr">Kesin, belki, hayır</h2>
     <p lang="en">Some hills are high, some are low. Which ones are real edges? Canny sorts them into three groups.</p>
-    <p lang="tr">Bazı tepeler yüksek, bazıları alçaktır. Hangileri gerçek kenar? Canny onları üç gruba ayırır.</p>
+    <p lang="tr">Bazı tepeler yüksek, bazıları alçaktır. Peki hangileri gerçek kenardır? Canny tepeleri üç gruba ayırır.</p>
     <ul>
       <li lang="en"><b>High:</b> surely an edge.</li>
       <li lang="tr"><b>Yüksek:</b> kesinlikle kenar.</li>
@@ -78,7 +78,7 @@
 
   <section>
     <h2 lang="en">The finished drawing</h2>
-    <h2 lang="tr">Biten çizim</h2>
+    <h2 lang="tr">Bitmiş çizim</h2>
     <figure class="compare">
       <img data-demo="demo_5" alt="A cup of coffee | Bir fincan kahve"/>
       <img data-run="image=demo_5" alt="Its edges, white on black | Kenarları, siyah üzerine beyaz"/>
@@ -86,7 +86,7 @@
       <figcaption lang="tr">Çizgiyi sürükleyerek fotoğrafı kenarlarıyla karşılaştır.</figcaption>
     </figure>
     <p lang="en">Why is this useful? With only the outlines left, a program can find a road, read a sign or count objects much more easily.</p>
-    <p lang="tr">Bu ne işe yarar? Geriye yalnızca çizgiler kalınca bir program yolu bulmakta, tabelayı okumakta ya da nesneleri saymakta çok daha az zorlanır.</p>
+    <p lang="tr">Peki bu ne işe yarar? Geriye yalnızca çizgiler kalınca bir programın yolu bulması, tabelayı okuması ya da nesneleri sayması çok kolaylaşır.</p>
   </section>
 
   <section>
@@ -100,15 +100,15 @@
     </details>
     <details>
       <summary lang="en">A faint line starts at a clear one. Does it stay?</summary>
-      <summary lang="tr">Silik bir çizgi, belirgin bir çizgiden başlıyor. Kalır mı?</summary>
+      <summary lang="tr">Silik bir çizgi, belirgin bir çizgiden başlıyor. Bu çizgi kalır mı?</summary>
       <p lang="en">Yes, if it is not too faint. It is connected to a sure edge.</p>
-      <p lang="tr">Çok silik değilse evet. Çünkü kesin bir kenara bağlı.</p>
+      <p lang="tr">Çok silik değilse evet, çünkü kesin bir kenara bağlıdır.</p>
     </details>
     <ul class="recap">
       <li lang="en">An edge is a sudden jump in brightness.</li>
       <li lang="tr">Kenar, parlaklıktaki ani sıçramadır.</li>
       <li lang="en">Blur, find the hilltops, keep the sure ones and what is tied to them.</li>
-      <li lang="tr">Bulanıklaştır, zirveleri bul, kesin olanları ve onlara bağlı olanları tut.</li>
+      <li lang="tr">Bulanıklaştır, zirveleri bul, kesin olanlarla onlara bağlı olanları tut.</li>
     </ul>
   </section>
 </article>

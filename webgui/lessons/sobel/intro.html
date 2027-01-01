@@ -2,26 +2,26 @@
   <h1 lang="en">Finding where brightness jumps</h1>
   <h1 lang="tr">Parlaklığın sıçradığı yeri bulmak</h1>
   <p class="lead" lang="en">You see at once where a coat ends and the sky begins. A computer sees only numbers. Sobel gives it a simple way to notice the same place: compare the pixels on both sides.</p>
-  <p class="lead" lang="tr">Bir paltonun nerede bitip gökyüzünün nerede başladığını hemen görürsün. Bilgisayar ise yalnızca sayıları görür. Sobel ona aynı yeri bulmanın basit bir yolunu verir: iki yandaki pikselleri karşılaştırmak.</p>
+  <p class="lead" lang="tr">Bir paltonun nerede bitip gökyüzünün nerede başladığını hemen görürsün. Bilgisayarın gördüğü ise yalnızca sayılardır. Sobel, aynı yeri bulması için ona basit bir yol gösterir: iki yandaki pikselleri karşılaştırmak.</p>
 
   <section>
     <h2 lang="en">A photo is a landscape</h2>
     <h2 lang="tr">Fotoğraf bir arazidir</h2>
     <p lang="en">A photo is made of tiny squares, the <b>pixels</b>. In a gray photo each one has a number for its brightness: 0 is black, 255 is white.</p>
-    <p lang="tr">Fotoğraf, <b>piksel</b> denen minik karelerden oluşur. Gri bir fotoğrafta her pikselin parlaklığını söyleyen bir sayısı vardır: 0 siyah, 255 beyazdır.</p>
+    <p lang="tr">Fotoğraf, <b>piksel</b> denen minik karelerden oluşur. Gri bir fotoğrafta her pikselin parlaklığı bir sayıyla gösterilir: 0 siyah, 255 beyaz demektir.</p>
     <aside>
       <p lang="en">Now read each number as a height. Dark areas become valleys, bright areas become high plains. Walk across with your eyes closed. On flat ground you notice nothing. On a slope your feet tell you two things: how steep it is, and which way is up.</p>
-      <p lang="tr">Şimdi her sayıyı bir yükseklik gibi düşün. Koyu yerler vadi, parlak yerler yüksek ova olur. Gözlerin kapalı yürü. Düzlükte bir şey fark etmezsin. Yokuşta ise ayakların sana iki şey söyler: yokuş ne kadar dik ve yukarısı ne tarafta.</p>
+      <p lang="tr">Şimdi her sayıyı bir yükseklik olarak düşün: Koyu yerler vadi, parlak yerler yüksek düzlük olur. Bu arazide gözlerin kapalı yürüdüğünü hayal et. Düzlükte bir şey fark etmezsin. Yokuşta ise ayakların sana iki şey söyler: yokuşun ne kadar dik olduğunu ve yukarının ne tarafta kaldığını.</p>
     </aside>
     <p lang="en">A steep place, where brightness changes quickly, is called an <b>edge</b>. Sobel finds out these two things at every pixel.</p>
-    <p lang="tr">Parlaklığın hızla değiştiği böyle dik bir yere <b>kenar</b> denir. Sobel her pikselde işte bu iki şeyi öğrenir.</p>
+    <p lang="tr">Parlaklığın hızla değiştiği böyle dik yerlere <b>kenar</b> denir. Sobel her pikselde işte bu iki şeyi bulur.</p>
   </section>
 
   <section>
     <h2 lang="en">Ask left, ask right</h2>
     <h2 lang="tr">Soluna sor, sağına sor</h2>
     <p lang="en">How do you feel a slope with numbers? Take the pixel on the right, and subtract the pixel on the left. If both are equal, the ground is flat and the answer is 0. If they differ a lot, you are standing on an edge.</p>
-    <p lang="tr">Yokuş sayılarla nasıl hissedilir? Sağdaki pikselden soldakini çıkar. İkisi eşitse zemin düzdür, sonuç 0 olur. Aralarındaki fark büyükse bir kenarın üzerindesin.</p>
+    <p lang="tr">Bir yokuş sayılarla nasıl hissedilir? Sağdaki pikselden soldakini çıkar. İkisi eşitse zemin düzdür ve sonuç 0 olur. Aralarındaki fark büyükse bir kenarın üzerindesin demektir.</p>
     <figure>
       <svg viewBox="0 0 360 200" role="img" aria-label="Six pixels, and below each the difference of its neighbours | Altı piksel ve her birinin altında komşularının farkı">
         <text class="small mid" x="180" y="16" lang="en">brightness of six pixels</text>
@@ -51,23 +51,23 @@
         <text class="small mid" x="180" y="188" lang="tr">sağ komşu eksi sol komşu</text>
       </svg>
       <figcaption lang="en">Only the two pixels at the jump have neighbours that differ: 200 − 80 = 120. Everywhere else the answer is 0.</figcaption>
-      <figcaption lang="tr">Yalnızca sıçramanın iki yanındaki piksellerin komşuları farklıdır: 200 − 80 = 120. Öbür yerlerde sonuç 0'dır.</figcaption>
+      <figcaption lang="tr">Yalnızca sıçramanın iki yanındaki piksellerde sol ve sağ komşu birbirinden farklıdır: 200 − 80 = 120. Diğer piksellerde sonuç 0'dır.</figcaption>
     </figure>
     <p lang="en">Sobel also asks the neighbours one row above and one row below. So a single odd pixel does not decide alone.</p>
-    <p lang="tr">Sobel bir üst ve bir alt satırdaki komşulara da sorar. Böylece tek bir bozuk piksel, sonucu tek başına belirlemez.</p>
+    <p lang="tr">Sobel bir üst ve bir alt satırdaki komşulara da sorar. Böylece tek bir bozuk piksel, sonucu tek başına belirleyemez.</p>
   </section>
 
   <section>
     <h2 lang="en">Once sideways, once downwards</h2>
-    <h2 lang="tr">Bir yana doğru, bir aşağı doğru</h2>
+    <h2 lang="tr">Bir kez yana, bir kez aşağı doğru</h2>
     <p lang="en">Comparing left and right has a blind spot. Walk exactly along a hillside and your path stays level, although the hill is steep. So Sobel measures twice: from left to right, and from top to bottom.</p>
-    <p lang="tr">Yalnızca sol ile sağı karşılaştırmanın kör bir noktası var. Bir yamaçta hep aynı yükseklikte yürürsen yolun düz gider, oysa yamaç diktir. Bu yüzden Sobel iki kez ölçer: soldan sağa ve yukarıdan aşağıya.</p>
+    <p lang="tr">Yalnızca sol ile sağı karşılaştırmanın bir kör noktası vardır. Bir yamaçta hep aynı yükseklikte yürürsen, yamaç dik olduğu hâlde yolun düz gider. Bu yüzden Sobel iki kez ölçer: soldan sağa ve yukarıdan aşağıya.</p>
     <figure class="row">
       <img data-demo="demo_14" alt="A brick floor | Tuğla döşeme"/>
       <img data-figure="brick_sideways" alt="Change from left to right | Soldan sağa değişim"/>
       <img data-figure="brick_downwards" alt="Change from top to bottom | Yukarıdan aşağıya değişim"/>
       <figcaption lang="en">A brick floor and its two measurements. Left to right brings out the long upright joints. Top to bottom brings out the short joints between them. Each joint shows as two lines, because it has an edge on both sides.</figcaption>
-      <figcaption lang="tr">Bir tuğla döşeme ve iki ölçümü. Soldan sağa ölçüm, dik uzanan uzun derzleri ortaya çıkarır. Yukarıdan aşağıya ölçüm ise aradaki kısa derzleri gösterir. Her derz iki çizgi olur, çünkü iki yanında da birer kenar vardır.</figcaption>
+      <figcaption lang="tr">Bir tuğla döşeme ve iki ölçümün sonucu. Soldan sağa ölçüm, dikey uzanan uzun derzleri ortaya çıkarır. Yukarıdan aşağıya ölçüm ise bunların arasındaki kısa derzleri gösterir. Her derzin iki yanında da birer kenar olduğu için derzler çift çizgi olarak görünür.</figcaption>
     </figure>
   </section>
 
@@ -75,27 +75,27 @@
     <h2 lang="en">Both together: how steep?</h2>
     <h2 lang="tr">İkisi birlikte: ne kadar dik?</h2>
     <p lang="en">From the two measurements Sobel works out one number, the <b>edge strength</b>. It says how steep the place is, whichever way the edge runs. A strong edge is drawn bright, a weak one dark, and flat areas stay black.</p>
-    <p lang="tr">Sobel bu iki ölçümden tek bir sayı bulur: <b>kenar gücü</b>. Kenar hangi yöne uzanırsa uzansın, bu sayı o yerin ne kadar dik olduğunu söyler. Güçlü kenar parlak, zayıf kenar koyu çizilir, düz alanlar siyah kalır.</p>
+    <p lang="tr">Sobel bu iki ölçümden tek bir sayı hesaplar: <b>kenar gücü</b>. Kenar hangi yöne uzanırsa uzansın, bu sayı o yerin ne kadar dik olduğunu söyler. Güçlü kenarlar parlak, zayıf kenarlar koyu çizilir, düz alanlar ise siyah kalır.</p>
     <figure class="compare">
-      <img data-demo="demo_8" alt="A man with a film camera | Film kamerasıyla bir adam"/>
+      <img data-demo="demo_8" alt="A man with a film camera | Film kamerasının başında bir adam"/>
       <img data-run="image=demo_8" alt="Its edge strength | Kenar gücü"/>
       <figcaption lang="en">Drag the line. The dark coat against the bright sky gives a bright line. The smooth sky turns black. The grass becomes a fine sprinkle, because it is full of small changes.</figcaption>
-      <figcaption lang="tr">Çizgiyi sürükle. Koyu palto ile parlak gökyüzünün arasında parlak bir çizgi oluşur. Pürüzsüz gökyüzü siyaha döner. Çimen ise ince ince serpilmiş noktalara dönüşür, çünkü küçük değişimlerle doludur.</figcaption>
+      <figcaption lang="tr">Çizgiyi sürükle. Koyu palto ile parlak gökyüzü arasında parlak bir çizgi oluşur. Pürüzsüz gökyüzü siyaha döner. Çimen ise küçük değişimlerle dolu olduğu için ince ince serpilmiş noktalara dönüşür.</figcaption>
     </figure>
     <p lang="en">If the sprinkle bothers you, raise the <b>Threshold</b>. Everything weaker than it becomes black.</p>
-    <p lang="tr">Bu noktalar seni rahatsız ediyorsa <b>Eşik</b> değerini yükselt. Ondan zayıf olan her şey siyah olur.</p>
+    <p lang="tr">Bu noktalar seni rahatsız ediyorsa <b>Eşik</b> değerini yükselt. Gücü bu değerin altında kalan her şey siyah olur.</p>
   </section>
 
   <section>
     <h2 lang="en">And which way is up?</h2>
     <h2 lang="tr">Peki yukarısı ne tarafta?</h2>
     <p lang="en">Your feet also knew the way uphill. Set <b>Show</b> to <b>Direction</b>, and the colour of each edge tells you on which side it is brighter. Red means: brighter on the right. Cyan, a light blue, means: brighter on the left.</p>
-    <p lang="tr">Ayakların yokuşun ne tarafa çıktığını da biliyordu. <b>Göster</b> ayarını <b>Yön</b> yaparsan her kenarın rengi, hangi tarafın daha parlak olduğunu söyler. Kırmızı, sağ taraf daha parlak demektir. Açık bir mavi olan camgöbeği ise sol taraf daha parlak demektir.</p>
+    <p lang="tr">Ayakların, yokuşun ne tarafa çıktığını da biliyordu. <b>Göster</b> ayarını <b>Yön</b> yaparsan her kenarın rengi, hangi tarafın daha parlak olduğunu söyler. Kırmızı kenarların sağ tarafı daha parlaktır. Açık bir mavi olan camgöbeği kenarların ise sol tarafı daha parlaktır.</p>
     <figure class="compare">
       <img data-demo="demo_15" alt="A chessboard and three shapes | Satranç tahtası ve üç şekil"/>
-      <img data-run="image=demo_15&amp;output=direction&amp;threshold=30" alt="Its edges, coloured by direction | Yöne göre renklendirilmiş kenarları"/>
+      <img data-run="image=demo_15&amp;output=direction&amp;threshold=30" alt="Its edges, coloured by direction | Aynı görüntünün yöne göre renklendirilmiş kenarları"/>
       <figcaption lang="en">Along one row of the board, red and cyan take turns: the brightness goes up, then down, then up again.</figcaption>
-      <figcaption lang="tr">Tahtanın bir sırası boyunca kırmızı ile camgöbeği birbirini izler: parlaklık önce artar, sonra azalır, sonra yine artar.</figcaption>
+      <figcaption lang="tr">Tahtanın bir sırası boyunca kırmızı ile camgöbeği birbirini izler: Parlaklık önce artar, sonra azalır, sonra yine artar.</figcaption>
     </figure>
   </section>
 
@@ -103,7 +103,7 @@
     <h2 lang="en">What is it good for?</h2>
     <h2 lang="tr">Ne işe yarar?</h2>
     <p lang="en">Edges show where things begin and end. A program can use them to check whether a photo is sharp, to find the lines of a road or to measure a part in a factory. Many larger methods start with this step. Canny, for example, turns these broad bright bands into thin lines.</p>
-    <p lang="tr">Kenarlar, nesnelerin nerede başlayıp nerede bittiğini gösterir. Bir program onlara bakarak fotoğrafın keskin olup olmadığını anlayabilir, yol çizgilerini bulabilir ya da fabrikada bir parçayı ölçebilir. Daha büyük yöntemlerin çoğu bu adımla başlar. Örneğin Canny, bu kalın parlak şeritleri ince çizgilere dönüştürür.</p>
+    <p lang="tr">Kenarlar, nesnelerin nerede başlayıp nerede bittiğini gösterir. Bir program kenarlara bakarak fotoğrafın keskin olup olmadığını anlayabilir, yol çizgilerini bulabilir ya da fabrikada bir parçayı ölçebilir. Daha kapsamlı birçok yöntem de bu adımla başlar. Örneğin Canny, buradaki kalın ve parlak şeritleri ince çizgilere dönüştürür.</p>
   </section>
 
   <section>
@@ -111,19 +111,19 @@
     <h2 lang="tr">Kendini dene</h2>
     <details>
       <summary lang="en">The left and right neighbours are both 90. What does the sideways measurement say?</summary>
-      <summary lang="tr">Soldaki ve sağdaki komşuların hepsi 90. Yana doğru ölçüm ne verir?</summary>
+      <summary lang="tr">Soldaki ve sağdaki komşuların hepsi 90. Yana doğru ölçümün sonucu kaç olur?</summary>
       <p lang="en">0, because 90 − 90 = 0. There may still be an edge from top to bottom, so Sobel measures that way too.</p>
-      <p lang="tr">0 verir, çünkü 90 − 90 = 0. Yine de yukarıdan aşağıya bir kenar olabilir. Sobel bu yüzden o yönde de ölçer.</p>
+      <p lang="tr">0 olur, çünkü 90 − 90 = 0. Ama yukarıdan aşağıya doğru yine de bir kenar olabilir. Sobel bu yüzden o yönde de ölçer.</p>
     </details>
     <details>
       <summary lang="en">Why is the sky black in the result, although it is bright in the photo?</summary>
-      <summary lang="tr">Gökyüzü fotoğrafta parlakken sonuçta neden siyah?</summary>
+      <summary lang="tr">Gökyüzü fotoğrafta parlak olduğu hâlde sonuçta neden siyah?</summary>
       <p lang="en">Sobel does not show how bright a place is, but how much it changes. The sky hardly changes.</p>
       <p lang="tr">Sobel bir yerin ne kadar parlak olduğunu değil, ne kadar değiştiğini gösterir. Gökyüzü ise neredeyse hiç değişmez.</p>
     </details>
     <ul class="recap">
       <li lang="en">An edge is a steep place in the brightness.</li>
-      <li lang="tr">Kenar, parlaklığın dikleştiği yerdir.</li>
+      <li lang="tr">Kenar, parlaklığın hızla değiştiği dik bir yerdir.</li>
       <li lang="en">Sobel compares neighbours sideways and downwards.</li>
       <li lang="tr">Sobel komşuları hem yana hem aşağı doğru karşılaştırır.</li>
       <li lang="en">It tells how strong each edge is, and which side is brighter.</li>

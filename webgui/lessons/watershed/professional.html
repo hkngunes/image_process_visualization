@@ -1,24 +1,24 @@
 <article>
   <h1 lang="en">Watershed as a building block</h1>
-  <h1 lang="tr">Bir yapı taşı olarak watershed</h1>
+  <h1 lang="tr">Bir yapı taşı olarak su havzası</h1>
   <p class="lead" lang="en">The flood itself is simple and has hardly any choices. The quality comes from two things you supply: the height map and the markers.</p>
-  <p class="lead" lang="tr">Suyun yükselmesi basittir, pek seçenek de bırakmaz. Sonucun iyi olup olmadığını senin verdiğin iki şey belirler: yükseklik haritası ve işaretler.</p>
+  <p class="lead" lang="tr">Su havzası (watershed) yönteminde suyun yükselmesi basittir, seçilecek pek bir şey de yoktur. Sonucun kalitesini senin verdiğin iki şey belirler: yükseklik haritası ve işaretler.</p>
   
   <section>
     <h2 lang="en">The height map</h2>
     <h2 lang="tr">Yükseklik haritası</h2>
     <p lang="en">Let <var>B</var> be the blurred brightness. Central differences give the gradient, and its length is scaled to whole percents:</p>
-    <p lang="tr"><var>B</var>, bulanıklaştırılmış parlaklık olsun. Gradyanı merkezi farklar verir. Uzunluğu tam sayı yüzdelere çevrilir:</p>
+    <p lang="tr"><var>B</var>, bulanıklaştırılmış parlaklık olsun. Gradyan merkezi farklarla bulunur, uzunluğu da tam sayı yüzdelere çevrilir:</p>
     <p class="formula"><var>d<sub>x</sub></var> = <var>B</var>(<var>x</var>+1, <var>y</var>) − <var>B</var>(<var>x</var>−1, <var>y</var>)<br/><var>H</var> = round(100 · √(<var>d<sub>x</sub></var><sup>2</sup> + <var>d<sub>y</sub></var><sup>2</sup>) / <var>S</var>)</p>
     <p lang="en"><var>d<sub>y</sub></var> is the same for the rows above and below. <var>S</var> is the largest gradient length in the image, but at least 1. Without this lower limit, rounding errors of the blur would turn a flat image into mountains.</p>
-    <p lang="tr"><var>d<sub>y</sub></var>, alttaki ve üstteki satırla aynı biçimde bulunur. <var>S</var>, görüntüdeki en büyük gradyan uzunluğudur, ama en az 1'dir. Bu alt sınır olmasaydı bulanıklaştırmanın yuvarlama hataları düz bir görüntüyü dağlık araziye çevirirdi.</p>
+    <p lang="tr"><var>d<sub>y</sub></var>, alttaki ve üstteki satırdan aynı biçimde bulunur. <var>S</var>, görüntüdeki en büyük gradyan uzunluğudur, ama en az 1'dir. Bu alt sınır olmasaydı bulanıklaştırmanın yuvarlama hataları düz bir görüntüyü dağlık araziye çevirirdi.</p>
     <p lang="en">Because of <var>S</var>, the scale is relative. That is convenient, since one threshold suits dim and bright images. It is also a trap: one strong edge anywhere lowers all the others.</p>
-    <p lang="tr"><var>S</var> yüzünden ölçek görelidir. Bu kullanışlıdır, çünkü aynı eşik hem karanlık hem aydınlık görüntüye uyar. Ama bir tuzağı da var: Görüntünün herhangi bir yerindeki tek bir güçlü kenar, bütün öbür kenarları alçaltır.</p>
+    <p lang="tr"><var>S</var> yüzünden ölçek görelidir. Bu kullanışlıdır, çünkü aynı eşik hem karanlık hem aydınlık görüntülere uyar. Ama aynı zamanda bir tuzaktır: Görüntünün herhangi bir yerindeki tek bir güçlü kenar, öbür kenarların hepsini alçaltır.</p>
     <figure class="compare">
       <img data-run="image=demo_8" alt="Cameraman as one region, the sky as another | Kameraman bir bölge, gökyüzü başka bir bölge"/>
       <img data-figure="camera_patched" alt="Cameraman, sky and lawn in one colour, a small patch at the top left | Kameraman, gökyüzü ve çim aynı renkte, sol üstte küçük bir yama"/>
       <figcaption lang="en">Drag the line. The photo and the parameters are the same, but in the second result a black and white patch of 30 × 30 pixels was added at the top left. It raises S from 58.2 to 66.1, and the man flows into the sky.</figcaption>
-      <figcaption lang="tr">Çizgiyi sürükle. Fotoğraf da parametreler de aynı. Yalnızca ikincisinde sol üst köşeye 30 × 30 piksellik siyah beyaz bir yama eklendi. S değeri 58.2'den 66.1'e çıktı, adam gökyüzüyle birleşti.</figcaption>
+      <figcaption lang="tr">Çizgiyi sürükle. Fotoğraf da parametreler de aynı, yalnızca ikinci sonuçta sol üst köşeye 30 × 30 piksellik siyah beyaz bir yama eklendi. Bu yama S değerini 58.2'den 66.1'e çıkarır ve adam gökyüzüyle birleşir.</figcaption>
     </figure>
   </section>
   
@@ -26,20 +26,20 @@
     <h2 lang="en">How wide is a ridge?</h2>
     <h2 lang="tr">Bir sırt ne kadar geniş?</h2>
     <p lang="en">A sharp straight step, blurred with a Gaussian of width σ, has a bell-shaped gradient. If it is the strongest edge, the strip that stays above threshold <var>T</var> is about this wide:</p>
-    <p lang="tr">Keskin ve düz bir basamak, σ genişliğinde bir Gauss ile bulanıklaşınca gradyanı çan biçimini alır. Görüntünün en güçlü kenarı buysa, <var>T</var> eşiğinin üzerinde kalan şeridin genişliği yaklaşık şudur:</p>
+    <p lang="tr">Keskin ve düz bir basamak, σ genişliğinde bir Gauss çekirdeğiyle bulanıklaştırılınca gradyanı çan biçimini alır. Görüntünün en güçlü kenarı buysa, <var>T</var> eşiğinin üzerinde kalan şeridin genişliği yaklaşık şudur:</p>
     <p class="formula"><var>w</var> ≈ 2<var>σ</var> · √(2 · ln(100 / <var>T</var>))</p>
     <p lang="en">For σ = 3 and <var>T</var> = 20 this gives 10.8 pixels, and the code leaves 10 pixels unmarked. The flood has to decide only this strip. Details closer together than that merge into one ridge system and may shift the border.</p>
-    <p lang="tr">σ = 3 ve <var>T</var> = 20 için sonuç 10.8 pikseldir, kod da 10 pikseli işaretsiz bırakır. Su yükselirken yalnızca bu şerit paylaşılır. Birbirine bundan daha yakın ayrıntıların sırtları iç içe geçer ve sınır kayabilir.</p>
+    <p lang="tr">σ = 3 ve <var>T</var> = 20 için sonuç 10.8 pikseldir, kod da 10 pikseli işaretsiz bırakır. Yükselen suyun paylaştırdığı tek yer bu şerittir. Birbirine bundan daha yakın ayrıntıların sırtları iç içe geçer ve sınır kayabilir.</p>
   </section>
   
   <section>
     <h2 lang="en">What the flood computes</h2>
     <h2 lang="tr">Su aslında neyi hesaplar?</h2>
     <p lang="en">Take every route from a marker to a pixel <var>p</var>, and note the highest point of each route. The water reaches <var>p</var> by the route <var>π</var> whose highest point is lowest:</p>
-    <p lang="tr">İşaretlerden bir <var>p</var> pikseline giden bütün yolları al, her yolun en yüksek noktasını not et. Su, en yüksek noktası en alçak olan <var>π</var> yolundan gelir:</p>
+    <p lang="tr">İşaretlerden bir <var>p</var> pikseline giden bütün yolları düşün ve her yolun en yüksek noktasını not et. Su, bu piksele en yüksek noktası en alçak olan <var>π</var> yolundan gelir:</p>
     <p class="formula"><var>f</var>(<var>p</var>) = min<sub><var>π</var></sub> max<sub><var>q</var> ∈ <var>π</var></sub> <var>H</var>(<var>q</var>)</p>
     <p lang="en"><var>f</var>(<var>p</var>) is the water level at which <var>p</var> gets wet, if it lies outside the markers. Distance counts only among routes with equally low passes: there, the water that needs fewer steps at that level wins.</p>
-    <p lang="tr"><var>p</var> bir işaretin içinde değilse <var>f</var>(<var>p</var>), pikselin ıslandığı su düzeyidir. Uzaklık ancak geçitler aynı yükseklikteyse önem kazanır: O zaman bu düzeyde daha az adımla gelen su kazanır.</p>
+    <p lang="tr"><var>p</var> bir işaretin içinde değilse <var>f</var>(<var>p</var>), pikselin ıslandığı su düzeyidir. Uzaklık yalnızca geçitleri aynı yükseklikte olan yollar arasında önemlidir: O zaman bu düzeyde daha az adımla gelen su kazanır.</p>
     <figure>
       <svg viewBox="0 0 360 190" role="img" aria-label="Water from the left valley has crossed a low pass into the middle valley | Soldaki vadinin suyu alçak geçitten ortadaki vadiye taşmış">
         <rect class="hot" x="10" y="78" width="240" height="90"/><rect class="cool" x="250" y="78" width="100" height="90"/>
@@ -58,24 +58,24 @@
         <text class="small mid" x="185" y="186" lang="tr">işaret yok</text>
       </svg>
       <figcaption lang="en">The middle valley has no marker of its own. It is filled from the side with the lower pass and joins region 1.</figcaption>
-      <figcaption lang="tr">Ortadaki vadinin kendi işareti yok. Su ona alçak geçidin olduğu yandan dolar, böylece 1. bölgeye katılır.</figcaption>
+      <figcaption lang="tr">Ortadaki vadinin kendi işareti yoktur. Bu vadi, alçak geçidin olduğu yandan dolar ve 1. bölgeye katılır.</figcaption>
     </figure>
     <p lang="en">This is why markers matter so much. The classic method starts at every local minimum, and noise alone creates many of them. With markers, you decide how many regions there will be.</p>
-    <p lang="tr">İşaretlerin önemi buradan gelir. Klasik yöntem her yerel en alçak noktadan başlar. Yalnızca gürültü bile böyle birçok nokta üretir. İşaret kullanınca bölge sayısına sen karar verirsin.</p>
+    <p lang="tr">İşaretler bu yüzden çok önemlidir. Klasik yöntem her yerel minimumdan başlar, oysa yalnızca gürültü bile bunlardan pek çok oluşturur. İşaret kullanınca kaç bölge olacağına sen karar verirsin.</p>
   </section>
   
   <section>
     <h2 lang="en">How our code floods</h2>
     <h2 lang="tr">Kodumuz suyu nasıl yükseltir?</h2>
     <p lang="en">A textbook version takes pixels one by one from a priority queue. We use NumPy, so we handle whole <b>rings</b>: all pixels that get wet in the same step.</p>
-    <p lang="tr">Ders kitaplarındaki sürüm, pikselleri bir öncelik kuyruğundan tek tek alır. Biz NumPy kullandığımız için bütün bir <b>halkayı</b> birden işleriz: aynı adımda ıslanan piksellerin hepsini.</p>
+    <p lang="tr">Ders kitaplarındaki sürüm, pikselleri bir öncelik kuyruğundan tek tek alır. Biz NumPy kullandığımız için bütün bir <b>halkayı</b>, yani aynı adımda ıslanan piksellerin hepsini birden işleriz.</p>
     <ol>
       <li lang="en">Sort all pixels by height once. The pixels of a level are then a slice.</li>
       <li lang="tr">Bütün pikselleri bir kez yüksekliğe göre sırala. Böylece bir düzeyin pikselleri tek bir dilim olur.</li>
       <li lang="en">Of the dry pixels of this level, flood those that touch water.</li>
       <li lang="tr">Bu düzeyin kuru piksellerinden suya değenleri ıslat.</li>
       <li lang="en">Their dry neighbours, if not higher than the level, are the next ring. Repeat until the ring is empty.</li>
-      <li lang="tr">Onların kuru komşularından bu düzeyi aşmayanlar sonraki halkadır. Halka boşalana dek sürdür.</li>
+      <li lang="tr">Bunların kuru komşularından bu düzeyi aşmayanlar sonraki halkayı oluşturur. Halka boş kalana dek bunu tekrarla.</li>
     </ol>
     <pre>smooth = _blur(_luma(image), 3.0)
 height = _edge_height(smooth)
@@ -83,14 +83,14 @@ low = height &lt;= 20
 markers = _number_markers(low)
 labels = _flood(height, markers, 20)</pre>
     <p lang="en">The public function returns a picture. To count or measure, use these five lines from <code>watershed.py</code>: <code>labels</code> holds the region number of every pixel.</p>
-    <p lang="tr">Dışa açık fonksiyon bir resim döndürür. Saymak ya da ölçmek istiyorsan <code>watershed.py</code> içindeki bu beş satırı kullan: <code>labels</code> her pikselin bölge numarasını tutar.</p>
+    <p lang="tr">Dışa açık fonksiyon bir resim döndürür. Saymak ya da ölçmek istiyorsan <code>watershed.py</code> içindeki bu beş satırı kullan: <code>labels</code>, her pikselin bölge numarasını tutar.</p>
   </section>
   
   <section>
     <h2 lang="en">Cost</h2>
     <h2 lang="tr">Maliyet</h2>
     <p lang="en">CPU time in milliseconds on one core of our test machine, σ = 3, threshold 20. The larger image is the smaller one tiled 2 × 2.</p>
-    <p lang="tr">Test bilgisayarımızın tek çekirdeğinde, milisaniye olarak işlemci süresi. σ = 3, eşik 20. Büyük görüntü, küçüğün 2 × 2 döşenmiş hâlidir.</p>
+    <p lang="tr">Tablo, test bilgisayarımızın tek çekirdeğinde σ = 3 ve eşik 20 ile ölçülen işlemci sürelerini milisaniye olarak gösteriyor. Büyük görüntü, küçüğün 2 × 2 döşenmiş hâlidir.</p>
     <figure>
       <table class="data">
         <tr>
@@ -115,7 +115,7 @@ labels = _flood(height, markers, 20)</pre>
         </tr>
         <tr>
           <td lang="en">Flood</td>
-          <td lang="tr">Su</td>
+          <td lang="tr">Suyu yükseltme</td>
           <td>12</td><td>52</td>
         </tr>
         <tr>
@@ -125,10 +125,10 @@ labels = _flood(height, markers, 20)</pre>
         </tr>
       </table>
       <figcaption lang="en">Four times the pixels take a little more than four times as long. Numbering the markers is the largest part.</figcaption>
-      <figcaption lang="tr">Piksel sayısı dört katına çıkınca süre dört katı biraz aşıyor. En büyük pay, işaretleri numaralandırmanın.</figcaption>
+      <figcaption lang="tr">Piksel sayısı dört katına çıkınca süre dört kattan biraz fazla artar. En çok zamanı işaretlerin numaralandırılması alır.</figcaption>
     </figure>
     <p lang="en">The sort costs <var>N</var> log <var>N</var> for <var>N</var> pixels. After it, each pixel is flooded at most once. Numbering works in passes that join touching groups, and the number of passes depends on their shapes. This photo needed three.</p>
-    <p lang="tr"><var>N</var> piksel için sıralamanın maliyeti <var>N</var> log <var>N</var> ile büyür. Ondan sonra her piksel en çok bir kez ıslanır. Numaralandırma, birbirine değen grupları geçiş geçiş birleştirir. Geçiş sayısı grupların biçimine bağlıdır, bu fotoğrafta üç geçiş yetti.</p>
+    <p lang="tr"><var>N</var> piksel için sıralamanın maliyeti <var>N</var> log <var>N</var> ile büyür. Ondan sonra her piksel en çok bir kez ıslanır. Numaralandırma, birbirine değen grupları tur tur birleştirir. Tur sayısı grupların biçimine bağlıdır, bu fotoğrafta üç tur yetti.</p>
   </section>
   
   <section>
@@ -136,11 +136,11 @@ labels = _flood(height, markers, 20)</pre>
     <h2 lang="tr">Beraberlik, sınır, özel durumlar</h2>
     <ul>
       <li lang="en"><b>Ties.</b> Whole percents create plateaus. Rings cross them evenly, so the waters meet in the middle. If both reach the same pixel, the higher number wins. A plateau of 5 pixels is split 2 to 3.</li>
-      <li lang="tr"><b>Beraberlik.</b> Tam sayı yüzdeler düzlükler oluşturur. Halkalar iki yandan eşit hızla ilerler, sular ortada buluşur. İkisi aynı piksele varırsa büyük numara kazanır. 5 piksellik bir düzlük 2'ye 3 paylaşılır.</li>
+      <li lang="tr"><b>Beraberlik.</b> Yükseklikler tam sayı yüzdeler olduğu için düzlükler oluşur. Halkalar düzlükte iki yandan eşit hızla ilerler ve sular ortada buluşur. İkisi aynı piksele birlikte varırsa büyük numara kazanır. 5 piksellik bir düzlük 2'ye 3 paylaşılır.</li>
       <li lang="en"><b>White line.</b> A pixel turns white if its right or lower neighbour has another number. The line is part of the picture only. In <code>labels</code> those pixels keep their region.</li>
-      <li lang="tr"><b>Beyaz çizgi.</b> Sağındaki ya da altındaki komşunun numarası farklıysa piksel beyaz olur. Bu çizgi yalnızca resimdedir. O pikseller <code>labels</code> içinde bölgelerinin numarasını korur.</li>
+      <li lang="tr"><b>Beyaz çizgi.</b> Sağındaki ya da altındaki komşunun numarası farklıysa piksel beyaz olur. Bu çizgi yalnızca resimdedir, <code>labels</code> içinde o pikseller bölge numaralarını korur.</li>
       <li lang="en"><b>Margin of the image.</b> Blur and gradient repeat the last pixel. The flood adds a frame of height 101, which no water reaches.</li>
-      <li lang="tr"><b>Görüntünün sınırı.</b> Bulanıklık ve gradyan son pikseli tekrarlar. Su için çevreye 101 yüksekliğinde bir çerçeve eklenir, su oraya ulaşamaz.</li>
+      <li lang="tr"><b>Görüntünün sınırı.</b> Bulanıklaştırma ve gradyan, son pikseli tekrarlar. Su yükselirken görüntünün çevresinde 101 yüksekliğinde bir çerçeve bulunur ve su bu yüksekliğe hiç ulaşmaz.</li>
       <li lang="en"><b>Nothing is flat enough.</b> If every height is above the threshold, the lowest pixels become the markers.</li>
       <li lang="tr"><b>Yeterince düz yer yoksa.</b> Bütün yükseklikler eşiğin üzerindeyse en alçak pikseller işaret olur.</li>
     </ul>
@@ -150,17 +150,17 @@ labels = _flood(height, markers, 20)</pre>
     <h2 lang="en">Other landscapes, other methods</h2>
     <h2 lang="tr">Başka araziler, başka yöntemler</h2>
     <p lang="en">The height need not be a gradient. Touching objects of equal brightness have no edge between them. Use the distance to the background instead: the deeper inside, the lower the ground.</p>
-    <p lang="tr">Yükseklik gradyan olmak zorunda değildir. Aynı parlaklıkta, birbirine değen nesnelerin arasında kenar yoktur. Onun yerine arka plana uzaklığı kullan: Ne kadar içerideyse zemin o kadar alçak olsun.</p>
+    <p lang="tr">Yükseklik gradyan olmak zorunda değildir. Birbirine değen, aynı parlaklıktaki nesnelerin arasında kenar yoktur. Bu durumda gradyan yerine arka plana uzaklığı kullan: Bir piksel ne kadar içerideyse zemin orada o kadar alçak olur.</p>
     <figure class="slides">
-      <img data-figure="discs_plain" data-label="Normal output | Normal çıktı" alt="Two overlapping discs as one region | Üst üste binen iki daire tek bölge"/>
+      <img data-figure="discs_plain" data-label="Normal output | Normal çıktı" alt="Two overlapping discs as one region | Üst üste binen iki daire tek bir bölge olmuş"/>
       <img data-figure="discs_bowls" data-label="Distance as height | Yükseklik: uzaklık" alt="Two dark bowls joined by a low pass | Alçak bir geçitle birleşen iki koyu çukur"/>
       <img data-figure="discs_split" data-label="Flooded | Su altında" alt="The discs as two regions with a straight border | Düz bir sınırla ayrılmış iki daire"/>
       <figcaption lang="en">Move the slider. Our normal output is one region. Next comes the distance as a landscape, dark is low. The pass between the bowls is at 41, so markers up to 35 are separate, and the same flood cuts at the waist.</figcaption>
-      <figcaption lang="tr">Sürgüyü oynat. Normal çıktımız tek bölge. Sonra uzaklıktan oluşan arazi gelir, koyu yer alçaktır. Çukurların arasındaki geçit 41'de. Bu yüzden 35'e kadarki işaretler ayrı kalır ve aynı su, daireleri belinden ayırır.</figcaption>
+      <figcaption lang="tr">Sürgüyü oynat. Normal çıktımız tek bölgedir. Ardından uzaklıktan oluşan arazi gelir, koyu yerler alçaktır. Çukurların arasındaki geçidin yüksekliği 41 olduğu için 35'e kadarki zeminden oluşan işaretler ayrı kalır. Aynı yöntemle yükselen su da daireleri en dar yerden ayırır.</figcaption>
     </figure>
     <ul>
       <li lang="en"><b>Markers from a user or a detector</b> replace step three. The flood stays the same.</li>
-      <li lang="tr"><b>Kullanıcının ya da bir algılayıcının koyduğu işaretler</b> üçüncü adımın yerini alır. Su aynı biçimde yükselir.</li>
+      <li lang="tr"><b>Kullanıcının ya da bir algılayıcının koyduğu işaretler</b> üçüncü adımın yerini alır. Su yine aynı biçimde yükselir.</li>
       <li lang="en"><b>Merging afterwards:</b> join neighbouring regions with the lowest pass between them until enough remain.</li>
       <li lang="tr"><b>Sonradan birleştirme:</b> Aralarındaki geçit en alçak olan komşu bölgeleri, istediğin sayıya inene dek birleştir.</li>
       <li lang="en"><b>Connected components</b> are enough when a brightness threshold already separates the objects.</li>
@@ -173,29 +173,29 @@ labels = _flood(height, markers, 20)</pre>
     <h2 lang="tr">Kendini dene</h2>
     <details>
       <summary lang="en">You crop an image, and the regions inside the crop change. Why?</summary>
-      <summary lang="tr">Bir görüntüyü kırptın, kalan parçadaki bölgeler değişti. Neden?</summary>
+      <summary lang="tr">Bir görüntüyü kırptın ve kalan parçadaki bölgeler değişti. Neden?</summary>
       <p lang="en">The strongest edge may have been cut off. Then S is smaller, and all heights and markers change.</p>
-      <p lang="tr">En güçlü kenar dışarıda kalmış olabilir. O zaman S küçülür, bütün yükseklikler ve işaretler değişir.</p>
+      <p lang="tr">En güçlü kenar kesilip atılmış olabilir. O zaman S küçülür, bütün yükseklikler ve işaretler değişir.</p>
     </details>
     <details>
       <summary lang="en">A marker is closer to a pixel than another, yet loses it. How?</summary>
-      <summary lang="tr">Bir işaret piksele ötekinden daha yakın, ama pikseli öteki alıyor. Nasıl?</summary>
+      <summary lang="tr">Bir işaret piksele ötekinden daha yakın, ama pikseli öteki alıyor. Bu nasıl olur?</summary>
       <p lang="en">The route from the other marker has a lower highest point. Height decides first, distance only between equals.</p>
-      <p lang="tr">Öteki işaretten gelen yolun en yüksek noktası daha alçaktır. Önce yükseklik belirler, uzaklık ancak eşitlikte devreye girer.</p>
+      <p lang="tr">Öteki işaretten gelen yolun en yüksek noktası daha alçaktır. Önce yüksekliğe bakılır, uzaklık ancak eşitlikte devreye girer.</p>
     </details>
     <details>
       <summary lang="en">Why not count the colours in the output picture?</summary>
       <summary lang="tr">Neden çıktı resmindeki renkleri saymıyoruz?</summary>
       <p lang="en">Each tint is mixed with the image, so one region has many colours. Count the numbers in labels.</p>
-      <p lang="tr">Her renk görüntüyle karıştırılır, bu yüzden tek bir bölgede birçok renk bulunur. Bunun yerine labels içindeki numaraları say.</p>
+      <p lang="tr">Bölge renkleri görüntüyle karıştırıldığı için tek bir bölgede birçok renk bulunur. Bunun yerine labels içindeki numaraları say.</p>
     </details>
     <ul class="recap">
       <li lang="en">Heights are relative to the strongest edge of the image.</li>
-      <li lang="tr">Yükseklikler görüntünün en güçlü kenarına göredir.</li>
+      <li lang="tr">Yükseklikler, görüntünün en güçlü kenarına göre hesaplanır.</li>
       <li lang="en">The flood picks the route with the lowest pass, then the fewest steps.</li>
-      <li lang="tr">Su önce en alçak geçidi, sonra en az adımı seçer.</li>
+      <li lang="tr">Su önce geçidi en alçak olan yolu, eşitlikte ise en az adımlı yolu seçer.</li>
       <li lang="en">Change the height map or the markers to solve a new task. The flood can stay.</li>
-      <li lang="tr">Yeni bir iş için yükseklik haritasını ya da işaretleri değiştir. Su kısmı aynı kalabilir.</li>
+      <li lang="tr">Yeni bir iş için yükseklik haritasını ya da işaretleri değiştir. Suyu yükselten bölüm aynı kalabilir.</li>
     </ul>
   </section>
 </article>

@@ -2,7 +2,7 @@
   <h1 lang="en">Unsharp masking as a filter</h1>
   <h1 lang="tr">Filtre olarak keskinleştirme maskesi</h1>
   <p class="lead" lang="en">One line of arithmetic, yet it explains halos, noise and colour fringes. Here is what the line does, what our code decides around it, and when to take something else.</p>
-  <p class="lead" lang="tr">Tek satırlık bir işlem, ama haleleri de gürültüyü de renkli saçakları da açıklar. Bu satırın ne yaptığına, kodumuzun onun çevresinde neleri seçtiğine ve ne zaman başka bir yöntem gerektiğine bakalım.</p>
+  <p class="lead" lang="tr">Tek satırlık bir işlem haleleri de gürültüyü de renkli saçakları da açıklar. Bu satırın ne yaptığına, kodumuzun ona hangi kararları eklediğine ve ne zaman başka bir yöntem seçmek gerektiğine bakalım.</p>
 
   <section>
     <h2 lang="en">The formulas</h2>
@@ -17,17 +17,17 @@
       <li lang="en"><var>G<sub>σ</sub></var> ∗: Gaussian blur, where σ is the Radius.</li>
       <li lang="tr"><var>G<sub>σ</sub></var> ∗: Gauss bulanıklığı. σ, Yarıçap ayarıdır.</li>
       <li lang="en"><var>a</var>, <var>T</var>: Amount and Threshold. The bracket is 1 where the condition holds, otherwise 0.</li>
-      <li lang="tr"><var>a</var>, <var>T</var>: Miktar ve Eşik. Köşeli ayraç, koşul sağlanıyorsa 1, yoksa 0'dır.</li>
+      <li lang="tr"><var>a</var>, <var>T</var>: Miktar ve Eşik. Köşeli ayracın değeri, koşul sağlanıyorsa 1, sağlanmıyorsa 0'dır.</li>
     </ul>
     <p lang="en">For a small σ, <var>D</var> is close to −(σ²/2) times the Laplacian, the sum of the second derivatives. So classic Laplacian sharpening is the same idea with a tiny radius.</p>
-    <p lang="tr">σ küçükken <var>D</var>, Laplasyenin (ikinci türevlerin toplamının) yaklaşık −(σ²/2) katıdır. Yani klasik Laplasyen keskinleştirme, aynı fikrin çok küçük yarıçaplı hâlidir.</p>
+    <p lang="tr">σ küçükken <var>D</var>, Laplasyenin, yani ikinci türevler toplamının, yaklaşık −(σ²/2) katıdır. Demek ki klasik Laplasyen keskinleştirme, aynı fikrin çok küçük yarıçaplı hâlidir.</p>
   </section>
 
   <section>
     <h2 lang="en">Which patterns grow</h2>
     <h2 lang="tr">Hangi desenler güçlenir?</h2>
     <p lang="en">Ignore threshold and clipping for a moment. Then the filter is linear, and it multiplies every wave pattern of frequency <var>f</var> (waves per pixel) by a fixed gain:</p>
-    <p lang="tr">Eşiği ve kırpmayı bir an için unutalım. O zaman filtre doğrusaldır: frekansı <var>f</var> olan (piksel başına dalga sayısı) her dalga desenini sabit bir kazançla çarpar.</p>
+    <p lang="tr">Eşiği ve kırpmayı bir an için unutalım. O zaman filtre doğrusaldır ve frekansı (piksel başına dalga sayısı) <var>f</var> olan her dalga desenini sabit bir kazançla çarpar:</p>
     <p class="formula"><var>H</var>(<var>f</var>) = 1 + <var>a</var> (1 − e<sup>−2π²σ² f²</sup>)</p>
     <figure>
       <svg viewBox="0 0 360 200" role="img" aria-label="Gain over frequency for two radii | İki yarıçap için frekansa göre kazanç">
@@ -49,37 +49,37 @@
         <text class="small end" x="345" y="190" lang="tr">ince desenler</text>
       </svg>
       <figcaption lang="en">Gain <var>H</var> for <var>a</var> = 2. Flat areas keep gain 1, the finest patterns approach 1 + <var>a</var> = 3. A larger σ pulls coarser patterns in.</figcaption>
-      <figcaption lang="tr"><var>a</var> = 2 için <var>H</var> kazancı. Düz alanlarda kazanç 1'dir, en ince desenlerde 1 + <var>a</var> = 3'e yaklaşır. σ büyüdükçe daha kaba desenler de güçlenir.</figcaption>
+      <figcaption lang="tr"><var>a</var> = 2 için <var>H</var> kazancı. Kazanç düz alanlarda 1'dir, en ince desenlerde ise 1 + <var>a</var> = 3'e yaklaşır. σ büyüdükçe daha kaba desenler de güçlenir.</figcaption>
     </figure>
     <p lang="en">A pattern that repeats every 10 pixels (<var>f</var> = 0.1) is multiplied by 2.09 with σ = 2, but only by 1.36 with σ = 1. Noise that is independent in each pixel has mostly high frequencies. With <var>a</var> = 2 and σ = 2 its standard deviation grows 2.93 times.</p>
-    <p lang="tr">10 pikselde bir tekrarlanan desen (<var>f</var> = 0.1), σ = 2 ile 2.09 katına, σ = 1 ile ise yalnızca 1.36 katına çıkar. Her pikselde bağımsız olan gürültü çoğunlukla yüksek frekanslıdır. <var>a</var> = 2 ve σ = 2 iken standart sapması 2.93 katına çıkar.</p>
+    <p lang="tr">10 pikselde bir tekrarlanan bir desen (<var>f</var> = 0.1), σ = 2 iken 2.09 katına, σ = 1 iken ise yalnızca 1.36 katına çıkar. Her pikselde bağımsız olan gürültü, çoğunlukla yüksek frekanslardan oluşur. Bu gürültünün standart sapması, <var>a</var> = 2 ve σ = 2 iken 2.93 katına çıkar.</p>
   </section>
 
   <section>
     <h2 lang="en">How high the halo is</h2>
     <h2 lang="tr">Hale ne kadar yüksek olur?</h2>
     <p lang="en">At an ideal step of height <var>s</var>, the pixel next to the edge overshoots by</p>
-    <p lang="tr">Yüksekliği <var>s</var> olan ideal bir basamakta, kenara bitişik pikselin taşması şudur:</p>
+    <p lang="tr">Yüksekliği <var>s</var> olan ideal bir basamakta, kenara bitişik piksel şu kadar taşar:</p>
     <p class="formula"><var>a</var> · <var>s</var> · (1 − <var>w</var><sub>0</sub>) / 2</p>
     <p lang="en">where <var>w</var><sub>0</sub> is the middle weight of the one-dimensional kernel. With growing σ it tends to 0, so the factor tends to one half.</p>
-    <p lang="tr">Burada <var>w</var><sub>0</sub>, tek boyutlu çekirdeğin ortadaki ağırlığıdır. σ büyüdükçe 0'a yaklaşır, çarpan da yarıma yaklaşır.</p>
+    <p lang="tr">Burada <var>w</var><sub>0</sub>, tek boyutlu çekirdeğin ortadaki ağırlığıdır. σ büyüdükçe bu ağırlık 0'a, dolayısıyla çarpan da yarıma yaklaşır.</p>
     <figure>
       <table class="data">
         <tr><th>σ</th><th>0.5</th><th>1</th><th>2</th><th>5</th><th>10</th></tr>
         <tr><th>(1 − <var>w</var><sub>0</sub>) / 2</th><td>0.11</td><td>0.30</td><td>0.40</td><td>0.46</td><td>0.48</td></tr>
       </table>
       <figcaption lang="en">From σ = 2 on, the height grows little. A larger σ mainly makes the halo wider.</figcaption>
-      <figcaption lang="tr">σ = 2'den sonra yükseklik az artar. Daha büyük σ en çok halenin genişliğini etkiler.</figcaption>
+      <figcaption lang="tr">σ = 2'den sonra yükseklik pek artmaz. Daha büyük bir σ, asıl olarak haleyi genişletir.</figcaption>
     </figure>
     <p lang="en">With the defaults (2, 2, 2), an edge of 50 levels overshoots by 2 × 50 × 0.40 = 40 levels on each side.</p>
-    <p lang="tr">Varsayılan ayarlarla (2, 2, 2) 50 düzeylik bir kenar, iki yanda da 2 × 50 × 0.40 = 40 düzey taşar.</p>
+    <p lang="tr">Varsayılan ayarlarda (2, 2, 2), 50 düzeylik bir kenar her iki yanda 2 × 50 × 0.40 = 40 düzey taşar.</p>
   </section>
 
   <section>
     <h2 lang="en">A threshold with a jump</h2>
-    <h2 lang="tr">Sıçrayan eşik</h2>
+    <h2 lang="tr">Sıçramalı bir eşik</h2>
     <p lang="en">Our threshold is <b>hard</b>: a difference either counts fully or not at all. Just above <var>T</var> the change jumps from 0 to <var>a</var>·<var>T</var>, which is 4 levels with the defaults.</p>
-    <p lang="tr">Eşiğimiz <b>serttir</b>: bir fark ya bütünüyle sayılır ya da hiç sayılmaz. <var>T</var> aşıldığı anda değişim 0'dan <var>a</var>·<var>T</var> değerine sıçrar. Varsayılan ayarlarda bu 4 düzeydir.</p>
+    <p lang="tr">Eşiğimiz <b>serttir</b>: Bir fark ya bütünüyle sayılır ya da hiç sayılmaz. <var>T</var> aşıldığı anda değişim 0'dan <var>a</var>·<var>T</var> değerine sıçrar. Bu değer, varsayılan ayarlarda 4 düzeydir.</p>
     <figure>
       <svg viewBox="0 0 360 200" role="img" aria-label="Change over difference, hard and soft threshold | Farka göre değişim, sert ve yumuşak eşik">
         <path class="thin" d="M20 100H340M180 14V186"/>
@@ -96,33 +96,33 @@
         <text class="small end" x="172" y="24" lang="tr">değişim</text>
       </svg>
       <figcaption lang="en">Solid: our code. Dashed: a soft threshold, which starts from 0 and has no jump.</figcaption>
-      <figcaption lang="tr">Düz çizgi: kodumuz. Kesikli çizgi: yumuşak eşik. 0'dan başlar, sıçramaz.</figcaption>
+      <figcaption lang="tr">Düz çizgi: kodumuz. Kesikli çizgi: 0'dan başlayan, sıçramasız yumuşak eşik.</figcaption>
     </figure>
     <p lang="en">The hard form keeps the full effect on strong edges and is easy to explain. Its weakness is noise around <var>T</var>: some pixels pass and others do not, which leaves single specks. The soft form <var>a</var> · sign(<var>D</var>) · max(|<var>D</var>| − <var>T</var>, 0) avoids the jump but weakens every edge by <var>a</var>·<var>T</var>.</p>
-    <p lang="tr">Sert eşik, güçlü kenarlarda etkiyi tam korur ve anlatması kolaydır. Zayıf yanı, <var>T</var> dolayındaki gürültüdür: bazı pikseller eşiği geçer, bazıları geçemez, geriye tek tük lekeler kalır. Yumuşak biçim, <var>a</var> · sign(<var>D</var>) · max(|<var>D</var>| − <var>T</var>, 0), sıçramaz ama her kenarın etkisini <var>a</var>·<var>T</var> kadar azaltır.</p>
+    <p lang="tr">Sert eşik, güçlü kenarlarda etkiyi tam olarak korur ve kolay anlatılır. Zayıf yanı, <var>T</var> dolayındaki gürültüdür: Bazı pikseller eşiği geçip bazıları geçemediği için geriye tek tük benekler kalır. Yumuşak eşik, yani <var>a</var> · sign(<var>D</var>) · max(|<var>D</var>| − <var>T</var>, 0), sıçramayı önler ama her kenardaki etkiyi <var>a</var>·<var>T</var> kadar azaltır.</p>
   </section>
 
   <section>
     <h2 lang="en">One change for all colours</h2>
-    <h2 lang="tr">Bütün renklere tek değişim</h2>
+    <h2 lang="tr">Bütün renklere aynı değişim</h2>
     <p lang="en">We measure <var>D</var> on the brightness and add the same change to red, green and blue. Their differences stay as they were, unless a channel is clipped. Sharpening each channel alone exaggerates colour differences at edges.</p>
-    <p lang="tr"><var>D</var>'yi parlaklıkta ölçer, kırmızıya, yeşile ve maviye aynı değişimi ekleriz. Bir kanal kırpılmadıkça aralarındaki farklar aynı kalır. Her kanalı ayrı ayrı keskinleştirmek ise kenarlardaki renk farklarını abartır.</p>
+    <p lang="tr"><var>D</var>'yi parlaklık üzerinden hesaplar, aynı değişimi kırmızıya, yeşile ve maviye ekleriz. Bir kanal kırpılmadıkça kanallar arasındaki farklar korunur. Her kanalı ayrı ayrı keskinleştirmek ise kenarlardaki renk farklarını abartır.</p>
     <figure class="slides">
       <img class="pixels" data-figure="road" alt="Road with yellow marks | Sarı şeritli yol" data-label="Input | Girdi"/>
-      <img class="pixels" data-figure="road_together" alt="One change for all: pale marks with black rims | Hepsine tek değişim: çevresi siyah, soluk şeritler" data-label="One change for all | Hepsine tek değişim"/>
+      <img class="pixels" data-figure="road_together" alt="One change for all: pale marks with black rims | Hepsine aynı değişim: çevresi siyah, soluk şeritler" data-label="One change for all | Hepsine aynı değişim"/>
       <img class="pixels" data-figure="road_apart" alt="Each colour alone: yellow marks with blue rims | Her renk ayrı: çevresi mavi, sarı şeritler" data-label="Each colour alone | Her renk ayrı"/>
       <figcaption lang="en">Move the slider. Our code gives one change to all colours: no fringes, but the yellow turns pale. With each colour alone, blue fringes appear around the marks.</figcaption>
-      <figcaption lang="tr">Sürgüyü oynat. Kodumuz bütün renklere tek değişim ekler: saçak oluşmaz ama sarı solar. Her renk ayrı keskinleşince şeritlerin çevresinde mavi saçaklar belirir.</figcaption>
+      <figcaption lang="tr">Sürgüyü oynat. Kodumuz bütün renklere aynı değişimi ekler: Saçak oluşmaz ama sarı solar. Her renk ayrı ayrı keskinleştirilince şeritlerin çevresinde mavi saçaklar belirir.</figcaption>
     </figure>
     <p lang="en">The pale yellow comes from clipping. Red is already near 255 and can hardly rise, while blue still can: on average the marks go from (241, 207, 81) to (255, 253, 184). Another limit: two colours of equal brightness give <var>D</var> = 0, so the edge between them is not sharpened at all.</p>
-    <p lang="tr">Sarının solması kırpmadan gelir. Kırmızı zaten 255'e yakındır, pek artamaz. Mavi ise artabilir: şeritlerin ortalaması (241, 207, 81) iken (255, 253, 184) olur. Bir sınır daha var: parlaklığı eşit iki renk arasında <var>D</var> = 0'dır, oradaki kenar hiç keskinleşmez.</p>
+    <p lang="tr">Sarı, kırpma yüzünden solar. Kırmızı zaten 255'e yakın olduğu için pek artamaz, mavi ise artabilir: Şeritlerin ortalaması (241, 207, 81) iken (255, 253, 184) olur. Yöntemin bir sınırı daha var: Parlaklığı eşit iki renk arasında <var>D</var> = 0 olduğu için oradaki kenar hiç keskinleşmez.</p>
   </section>
 
   <section>
     <h2 lang="en">What it costs</h2>
     <h2 lang="tr">Maliyeti</h2>
     <p lang="en">Nearly all the work that depends on σ is in the blur. The kernel is cut at three sigma and has <var>n</var> = 2⌈3σ⌉ + 1 weights. A Gaussian is <b>separable</b>: blurring along the rows and then along the columns gives the same as one <var>n</var> × <var>n</var> kernel.</p>
-    <p lang="tr">σ'ya bağlı olan iş bulanıklaştırmadadır. Çekirdek üç sigmada kesilir ve <var>n</var> = 2⌈3σ⌉ + 1 ağırlığı vardır. Gauss çekirdeği <b>ayrılabilir</b>: önce satırlar, sonra sütunlar boyunca bulanıklaştırmak, tek bir <var>n</var> × <var>n</var> çekirdekle aynı sonucu verir.</p>
+    <p lang="tr">σ'ya bağlı işin neredeyse tamamı bulanıklaştırmadadır. Çekirdek üç sigmada kesilir ve <var>n</var> = 2⌈3σ⌉ + 1 ağırlıktan oluşur. Gauss çekirdeği <b>ayrılabilir</b>: Önce satırlar, sonra sütunlar boyunca bulanıklaştırmak, tek bir <var>n</var> × <var>n</var> çekirdekle aynı sonucu verir.</p>
     <figure>
       <table class="data">
         <tr><th>σ</th><th>1</th><th>2</th><th>5</th><th>10</th></tr>
@@ -134,7 +134,7 @@
       <figcaption lang="tr">Piksel başına çarpma sayısı: iki geçişte 2<var>n</var>, kare çekirdekle <var>n</var>².</figcaption>
     </figure>
     <p lang="en">The code loops over the weights, not over pixels. Each round adds one shifted copy of the whole image, and NumPy does that in compiled code. For a very large σ, a few box blurs cost the same at any radius.</p>
-    <p lang="tr">Kod pikselleri değil ağırlıkları dolaşır. Her turda bütün görüntünün kaydırılmış bir kopyası eklenir, bunu da NumPy derlenmiş kodla yapar. Çok büyük σ için art arda birkaç kutu bulanıklığı düşünülebilir. Onun maliyeti yarıçapa bağlı değildir.</p>
+    <p lang="tr">Koddaki döngü pikselleri değil, ağırlıkları dolaşır. Her turda bütün görüntünün kaydırılmış bir kopyası eklenir, NumPy bunu derlenmiş kodla yapar. Çok büyük σ için art arda birkaç kutu bulanıklığı (box blur) düşünülebilir, çünkü bunların maliyeti yarıçapa bağlı değildir.</p>
   </section>
 
   <section>
@@ -148,26 +148,26 @@ out[rows] = np.clip(
     0, 255)</pre>
     <ul>
       <li lang="en"><b>Border:</b> the outermost pixels are repeated outwards. With zeros outside, the blur would be too dark there and the margin of the photo would become too bright.</li>
-      <li lang="tr"><b>Sınır:</b> en dıştaki pikseller dışarı doğru tekrarlanır. Dışarısı sıfırla doldurulsaydı bulanık kopya orada fazla koyu, sonuç da fazla parlak çıkardı.</li>
+      <li lang="tr"><b>Sınır:</b> En dıştaki pikseller dışarı doğru tekrarlanır. Dışarısı sıfırla doldurulsaydı bulanık kopya sınırda fazla koyu olur, bu yüzden fotoğrafın kıyıları fazla parlak çıkardı.</li>
       <li lang="en"><b>Order:</b> round, clip, then convert to <code>uint8</code>. Without the clip, 260 would wrap around to 4.</li>
-      <li lang="tr"><b>Sıra:</b> önce yuvarla, sonra kırp, en son <code>uint8</code> yap. Kırpılmasaydı 260 başa dönüp 4 olurdu.</li>
+      <li lang="tr"><b>Sıra:</b> Önce yuvarla, sonra kırp, en son <code>uint8</code> türüne çevir. Kırpma olmasaydı 260 başa dönüp 4 olurdu.</li>
       <li lang="en"><b>Equality:</b> |<var>D</var>| = <var>T</var> is ignored. The test uses <var>D</var> before the Amount multiplies it.</li>
-      <li lang="tr"><b>Eşitlik:</b> |<var>D</var>| = <var>T</var> ise fark yok sayılır. Karşılaştırma, <var>D</var> Miktar ile çarpılmadan önce yapılır.</li>
+      <li lang="tr"><b>Eşitlik:</b> |<var>D</var>| = <var>T</var> ise fark yok sayılır. Karşılaştırmada <var>D</var>'nin Miktar ile çarpılmadan önceki değeri kullanılır.</li>
       <li lang="en"><b>Blocks:</b> the rows are written in about 40 blocks, so that the Tracker can show progress. The result does not depend on it.</li>
-      <li lang="tr"><b>Bloklar:</b> satırlar, Takip ekranı ilerlemeyi gösterebilsin diye yaklaşık 40 blok hâlinde yazılır. Sonuç buna bağlı değildir.</li>
+      <li lang="tr"><b>Bloklar:</b> Takip ekranı ilerlemeyi gösterebilsin diye satırlar yaklaşık 40 blok hâlinde yazılır. Sonuç buna bağlı değildir.</li>
     </ul>
   </section>
 
   <section>
     <h2 lang="en">Variants and alternatives</h2>
-    <h2 lang="tr">Çeşitleri ve alternatifleri</h2>
+    <h2 lang="tr">Çeşitleri ve başka yöntemler</h2>
     <ul>
       <li lang="en"><b>Blur that respects edges:</b> with a bilateral filter instead of the Gaussian, strong edges hardly enter <var>D</var>. Halos shrink, at a higher cost.</li>
-      <li lang="tr"><b>Kenarları koruyan bulanıklık:</b> Gauss yerine iki yönlü filtre kullanılırsa güçlü kenarlar <var>D</var>'ye pek girmez. Haleler küçülür, maliyet artar.</li>
+      <li lang="tr"><b>Kenarları koruyan bulanıklık:</b> Gauss çekirdeği yerine iki yönlü filtre kullanılırsa güçlü kenarlar <var>D</var>'ye pek girmez. Haleler küçülür ama maliyet artar.</li>
       <li lang="en"><b>Limited overshoot:</b> keep each result between the smallest and largest input value nearby. No halo, but a less crisp look.</li>
-      <li lang="tr"><b>Sınırlı taşma:</b> her sonucu, yakınındaki en küçük ve en büyük girdi değerinin arasında tut. Hale kalmaz ama görüntü o kadar keskin durmaz.</li>
+      <li lang="tr"><b>Sınırlı taşma:</b> Her sonucu, yakınındaki en küçük ve en büyük girdi değerleri arasında tut. Hale oluşmaz ama görüntü de o kadar keskin görünmez.</li>
       <li lang="en"><b>Deconvolution:</b> if you know how the photo was blurred, try to undo exactly that. It can recover more, and it is more sensitive to noise and to a wrong guess.</li>
-      <li lang="tr"><b>Ters konvolüsyon:</b> fotoğrafın nasıl bulanıklaştığını biliyorsan doğrudan onu geri almayı dene. Daha çok ayrıntı kurtarabilir ama gürültüye ve yanlış tahmine daha duyarlıdır.</li>
+      <li lang="tr"><b>Ters evrişim (deconvolution):</b> Fotoğrafın nasıl bulanıklaştığını biliyorsan tam olarak o işlemi geri almayı dene. Bu yöntem daha çok ayrıntı kurtarabilir ama gürültüye ve yanlış tahmine karşı daha duyarlıdır.</li>
     </ul>
   </section>
 
@@ -176,23 +176,23 @@ out[rows] = np.clip(
     <h2 lang="tr">Kendini dene</h2>
     <details>
       <summary lang="en">You run the filter twice with <var>a</var> = 2 and no threshold. How much can the finest patterns grow, before clipping?</summary>
-      <summary lang="tr">Filtreyi <var>a</var> = 2 ile, eşiksiz, iki kez çalıştırdın. Kırpma olmasa en ince desenler kaç katına çıkabilir?</summary>
+      <summary lang="tr">Filtreyi <var>a</var> = 2 ile, eşik kullanmadan iki kez çalıştırdın. Kırpmadan önce en ince desenler en çok kaç katına çıkabilir?</summary>
       <p lang="en">Up to 3 × 3 = 9 times, because the gains multiply. That equals one run with <var>a</var> = 8 for those patterns.</p>
-      <p lang="tr">3 × 3 = 9 katına kadar, çünkü kazançlar çarpılır. Bu desenler için <var>a</var> = 8 ile tek bir geçişe denktir.</p>
+      <p lang="tr">En çok 3 × 3 = 9 katına, çünkü kazançlar çarpılır. Bu, o desenler için <var>a</var> = 8 ile yapılan tek bir geçişe denktir.</p>
     </details>
     <details>
       <summary lang="en">σ = 2 and <var>T</var> = 10. Is a clean step of 20 levels sharpened?</summary>
-      <summary lang="tr">σ = 2 ve <var>T</var> = 10. 20 düzeylik temiz bir basamak keskinleşir mi?</summary>
+      <summary lang="tr">σ = 2 ve <var>T</var> = 10 iken 20 düzeylik temiz bir basamak keskinleşir mi?</summary>
       <p lang="en">No. The largest difference is 20 × 0.40 = 8, below the threshold. The step must be about 25 or more.</p>
-      <p lang="tr">Hayır. En büyük fark 20 × 0.40 = 8'dir ve eşiğin altında kalır. Basamağın yaklaşık 25 ya da daha yüksek olması gerekir.</p>
+      <p lang="tr">Hayır. En büyük fark 20 × 0.40 = 8'dir ve eşiğin altında kalır. Basamak en az 25 düzey dolayında olmalıdır.</p>
     </details>
     <ul class="recap">
       <li lang="en">Gain runs from 1 for flat areas to 1 + <var>a</var> for the finest patterns, noise included.</li>
-      <li lang="tr">Kazanç, düz alanlarda 1'dir, en ince desenlerde 1 + <var>a</var> olur. Gürültü de buna dahildir.</li>
+      <li lang="tr">Kazanç düz alanlarda 1'dir, en ince desenlerde 1 + <var>a</var> değerine çıkar. Gürültü de bu desenler arasındadır.</li>
       <li lang="en">Amount sets the height of halos, σ their width.</li>
       <li lang="tr">Halenin yüksekliğini Miktar, genişliğini σ belirler.</li>
       <li lang="en">One change for all channels avoids colour fringes, except for shifts by clipping.</li>
-      <li lang="tr">Bütün kanallara tek değişim eklemek renkli saçakları önler. Renk ancak kırpma olursa kayar.</li>
+      <li lang="tr">Bütün kanallara aynı değişimi eklemek renkli saçakları önler. Renkler ancak kırpma olursa kayar.</li>
     </ul>
   </section>
 </article>

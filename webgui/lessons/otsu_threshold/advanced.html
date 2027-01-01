@@ -2,7 +2,7 @@
   <h1 lang="en">Scoring every possible threshold</h1>
   <h1 lang="tr">Her eşiğe bir puan</h1>
   <p class="lead" lang="en">You could move a threshold by hand until the picture looks right. Otsu's method replaces your eye with a score, and a score can be computed for every threshold there is.</p>
-  <p class="lead" lang="tr">Eşiği elle oynatıp görüntü güzel görünene kadar deneyebilirsin. Otsu yöntemi senin gözünün yerine bir puan koyar. Puan ise her eşik için hesaplanabilir.</p>
+  <p class="lead" lang="tr">Görüntü gözüne doğru görünene kadar eşiği elle değiştirebilirsin. Otsu yöntemi ise gözünün yerine bir puan koyar ve bu puan, olabilecek her eşik için hesaplanabilir.</p>
 
   <section>
     <h2 lang="en">Two classes, one rule</h2>
@@ -10,27 +10,27 @@
     <p lang="en">A <b>threshold</b> is a gray level. Pixels up to and including it form the dark <b>class</b>, pixels above it the bright class. In the output, the dark class is black and the bright class is white.</p>
     <p lang="tr"><b>Eşik</b> bir gri düzeydir. Değeri eşiğe eşit ya da eşikten küçük olan pikseller koyu <b>sınıfı</b>, daha büyük olanlar açık sınıfı oluşturur. Çıktıda koyu sınıf siyah, açık sınıf beyaz olur.</p>
     <p lang="en">A colour photo is first reduced to its brightness. Where a pixel lies does not matter. Only its value counts.</p>
-    <p lang="tr">Renkli fotoğraf önce parlaklığına indirgenir. Pikselin nerede durduğu önemli değildir, yalnızca değerine bakılır.</p>
+    <p lang="tr">Renkli bir fotoğrafın önce parlaklığı hesaplanır. Pikselin nerede durduğu önemli değildir, yalnızca değerine bakılır.</p>
   </section>
 
   <section>
     <h2 lang="en">What makes a split good?</h2>
     <h2 lang="tr">İyi bir bölme nasıl olur?</h2>
     <p lang="en">A good split puts pixels into groups that differ clearly. So look at the distance between the average of the dark class and the average of the bright class.</p>
-    <p lang="tr">İyi bir bölme, birbirinden belirgin biçimde farklı gruplar verir. O zaman koyu sınıfın ortalaması ile açık sınıfın ortalaması arasındaki uzaklığa bak.</p>
+    <p lang="tr">İyi bir bölmede gruplar birbirinden belirgin biçimde farklıdır. Bu yüzden önce koyu sınıfın ortalaması ile açık sınıfın ortalaması arasındaki uzaklığa bak.</p>
     <p lang="en">Distance alone is not enough. One single white speck against all the rest may give a large distance, yet it is a useless split. That is why the size of both classes counts too:</p>
-    <p lang="tr">Tek başına uzaklık yetmez. Tek bir beyaz noktayı geri kalan her şeyden ayırmak da büyük bir uzaklık verebilir, ama böyle bir bölme işe yaramaz. Bu yüzden iki sınıfın büyüklüğü de hesaba katılır:</p>
+    <p lang="tr">Ama uzaklık tek başına yetmez. Bir tek beyaz beneği geri kalan her şeyden ayırmak da büyük bir uzaklık verebilir, oysa böyle bir bölme işe yaramaz. Bu yüzden iki sınıfın büyüklüğü de hesaba katılır:</p>
     <p class="formula" lang="en">score = dark share × bright share × distance²</p>
     <p class="formula" lang="tr">puan = koyu payı × açık payı × uzaklık²</p>
     <p lang="en">The share is the part of all pixels that is in a class. The score has a name: <b>between-class variance</b>. The app shows its curve under that name in the Tracker.</p>
-    <p lang="tr">Pay, bütün piksellerin ne kadarının o sınıfta olduğudur. Bu puanın bir adı var: <b>sınıflar arası varyans</b>. Uygulamada Takip ekranı, eğrisini bu adla gösterir.</p>
+    <p lang="tr">Pay, bütün piksellerin ne kadarının o sınıfta olduğunu gösterir. Bu puanın bir adı da var: <b>sınıflar arası varyans</b>. Uygulamanın Takip ekranında puan eğrisini bu adla görürsün.</p>
   </section>
 
   <section>
     <h2 lang="en">Ten pixels by hand</h2>
-    <h2 lang="tr">On pikseli elle hesapla</h2>
+    <h2 lang="tr">On pikselle elle hesap</h2>
     <p lang="en">Take this tiny image and try the threshold 20.</p>
-    <p lang="tr">Şu küçücük görüntüyü al ve 20 eşiğini dene.</p>
+    <p lang="tr">Şu küçücük görüntüyü al ve eşik olarak 20'yi dene.</p>
     <figure>
       <table class="pixels">
         <tr><td>10</td><td>10</td><td>20</td><td class="mark">80</td><td class="mark">100</td></tr>
@@ -43,12 +43,12 @@
       <li lang="en">Dark class: 6 of 10 pixels, so the share is 0.6. Their average is 90 / 6 = 15.</li>
       <li lang="tr">Koyu sınıf: 10 pikselin 6'sı, yani payı 0.6. Ortalaması 90 / 6 = 15.</li>
       <li lang="en">Bright class: 4 of 10 pixels, share 0.4. Their average is 400 / 4 = 100.</li>
-      <li lang="tr">Açık sınıf: 10 pikselin 4'ü, payı 0.4. Ortalaması 400 / 4 = 100.</li>
+      <li lang="tr">Açık sınıf: 10 pikselin 4'ü, yani payı 0.4. Ortalaması 400 / 4 = 100.</li>
       <li lang="en">Score: 0.6 × 0.4 × (100 − 15)² = 0.24 × 7225 = 1734.</li>
       <li lang="tr">Puan: 0.6 × 0.4 × (100 − 15)² = 0.24 × 7225 = 1734.</li>
     </ol>
     <p lang="en">Now the same for the other places where the split changes:</p>
-    <p lang="tr">Şimdi aynı hesabı, bölmenin değiştiği öbür yerler için yap:</p>
+    <p lang="tr">Şimdi aynı hesabı, bölmenin değiştiği öbür eşikler için yap:</p>
     <figure>
       <table class="data">
         <tr><th lang="en">Threshold</th><th lang="tr">Eşik</th><th lang="en">Dark: share, average</th><th lang="tr">Koyu: pay, ortalama</th><th lang="en">Bright: share, average</th><th lang="tr">Açık: pay, ortalama</th><th lang="en">Score</th><th lang="tr">Puan</th></tr>
@@ -58,17 +58,17 @@
         <tr><td>100</td><td>0.9, 41.1</td><td>0.1, 120</td><td>560</td></tr>
       </table>
       <figcaption lang="en">Threshold 20 wins. At 100 the single bright pixel is far from the rest, but its share is too small.</figcaption>
-      <figcaption lang="tr">20 eşiği kazanır. Eşik 100 iken açık sınıfta tek piksel kalır. Ötekilerden uzaktır ama payı çok küçüktür.</figcaption>
+      <figcaption lang="tr">En yüksek puanı 20 alır. Eşik 100 iken açık sınıfta kalan tek piksel ötekilerden uzaktır, ama payı çok küçüktür.</figcaption>
     </figure>
     <p lang="en">What about 50? There is no pixel between 20 and 80, so every threshold from 20 to 79 gives the same split and the same score. The app keeps the first one, 20.</p>
-    <p lang="tr">Peki ya 50? 20 ile 80 arasında hiç piksel yok. Bu yüzden 20'den 79'a kadar her eşik aynı bölmeyi ve aynı puanı verir. Uygulama ilkini, yani 20'yi tutar.</p>
+    <p lang="tr">Peki ya 50? Değeri 20 ile 80 arasında olan hiç piksel yok. Bu yüzden 20'den 79'a kadar her eşik aynı bölmeyi ve aynı puanı verir. Uygulama bunların ilkini, yani 20'yi seçer.</p>
   </section>
 
   <section>
     <h2 lang="en">The same with a real photo</h2>
-    <h2 lang="tr">Gerçek bir fotoğrafta</h2>
+    <h2 lang="tr">Aynı hesap gerçek bir fotoğrafta</h2>
     <p lang="en">A photo has far more pixels, but still only 256 levels. So the pixels are counted once, level by level. This list of counts is the <b>histogram</b>. All shares and averages can then be taken from it, without looking at the photo again.</p>
-    <p lang="tr">Bir fotoğrafta çok daha fazla piksel vardır, ama düzey sayısı yine 256'dır. Bu yüzden pikseller bir kez, düzey düzey sayılır. Bu sayıların listesine <b>histogram</b> denir. Bütün paylar ve ortalamalar artık buradan hesaplanır, fotoğrafa yeniden bakmak gerekmez.</p>
+    <p lang="tr">Bir fotoğrafta çok daha fazla piksel vardır, ama düzey sayısı yine 256'dır. Bu yüzden her düzeyde kaç piksel olduğu bir kez sayılır. Bu sayıların listesine <b>histogram</b> denir. Bütün paylar ve ortalamalar histogramdan hesaplanabildiği için fotoğrafa yeniden bakmak gerekmez.</p>
     <figure>
       <svg viewBox="0 0 360 275" role="img" aria-label="Histogram of the photo Camera and the score of each threshold | Kameraman fotoğrafının histogramı ve her eşiğin puanı">
         <path class="fill" d="M40 120.0L42 116.7L46 71.7L50 102.4L55 104.7L59 99.5L64 77.4L68 30.0L72 39.1L77 87.2L81 104.3L86 110.1L90 110.8L94 112.4L99 113.8L103 114.4L108 115.5L112 115.9L116 116.5L121 116.3L125 116.7L129 116.8L134 116.7L138 116.7L143 116.7L147 116.1L151 115.6L156 115.6L160 114.8L165 113.6L169 111.3L173 109.6L178 106.4L182 102.7L187 98.3L191 93.6L195 86.5L200 77.0L204 71.9L209 64.3L213 62.8L217 67.6L222 80.8L226 95.4L231 104.5L235 108.5L239 111.4L244 113.3L248 107.1L252 84.7L257 50.7L261 47.7L266 48.3L270 48.3L274 72.5L279 104.7L283 107.2L288 116.6L292 115.3L296 116.8L301 118.5L305 118.6L310 119.1L314 118.8L318 116.0L320 120.0Z"/>
@@ -85,26 +85,26 @@
         <text class="small mid" x="320" y="268">255</text>
       </svg>
       <figcaption lang="en">Top: the histogram of the demo photo "Camera". Bottom: the score of each threshold. It is highest at 102, between the dark coat on the left and the grass and sky on the right.</figcaption>
-      <figcaption lang="tr">Üstte örnek fotoğraf "Kameraman"ın histogramı, altta her eşiğin puanı var. En yüksek puan 102'de. Solundaki tepe koyu palto, sağındakiler çimen ve gökyüzü.</figcaption>
+      <figcaption lang="tr">Üstte örnek fotoğraf “Kameraman”ın histogramı, altta her eşiğin puanı var. Puan en yüksek değerine 102'de ulaşır. Bu eşiğin solundaki tepe koyu paltoya, sağındakiler çimene ve gökyüzüne aittir.</figcaption>
     </figure>
     <p lang="en">Notice how flat the top of the curve is. At 75 and at 120 the score is only about 1% lower. In this photo few pixels lie there, so a slightly different threshold changes little.</p>
-    <p lang="tr">Eğrinin tepesi ne kadar düz, gördün mü? 75'te de 120'de de puan yalnızca %1 kadar düşüktür. Bu fotoğrafta o aralıkta az piksel vardır. Eşik biraz kaysa da sonuç pek değişmez.</p>
+    <p lang="tr">Eğrinin tepesinin ne kadar düz olduğuna dikkat et. 75'te de 120'de de puan, en yüksek değerden yalnızca %1 kadar düşüktür. Bu fotoğrafta o aralıkta az piksel bulunduğu için eşik biraz kaysa da sonuç pek değişmez.</p>
   </section>
 
   <section>
     <h2 lang="en">More than two classes</h2>
     <h2 lang="tr">İkiden fazla sınıf</h2>
     <p lang="en">The only parameter is <b>Classes</b>, from 2 to 4. Three classes need two thresholds, four need three. Each class gets one shade, evenly spaced from black to white. The score now measures how far all class averages lie from the average of the whole image, each weighted by its share.</p>
-    <p lang="tr">Tek parametre <b>Sınıf sayısı</b>dır, 2 ile 4 arasında seçilir. Üç sınıf için iki eşik, dört sınıf için üç eşik gerekir. Her sınıf tek bir ton alır, tonlar siyahtan beyaza eşit aralıklarla dizilir. Puan bu kez, sınıf ortalamalarının bütün görüntünün ortalamasından ne kadar uzak olduğunu ölçer. Her sınıf payı kadar sayılır.</p>
+    <p lang="tr">Tek parametre olan <b>Sınıf sayısı</b>, 2 ile 4 arasında seçilir. Üç sınıf için iki, dört sınıf için üç eşik gerekir. Her sınıf tek bir ton alır, tonlar siyahtan beyaza eşit aralıklarla dizilir. Puan bu kez, sınıf ortalamalarının bütün görüntünün ortalamasından ne kadar uzak olduğunu ölçer. Her sınıf bu puanı payı oranında etkiler.</p>
     <figure class="slides">
       <img data-run="image=demo_8" alt="Black and white | Siyah beyaz" data-label="2 classes: 102 | 2 sınıf: 102"/>
       <img data-run="image=demo_8&amp;classes=3" alt="Three shades | Üç ton" data-label="3 classes: 87, 176 | 3 sınıf: 87, 176"/>
       <img data-run="image=demo_8&amp;classes=4" alt="Four shades | Dört ton" data-label="4 classes: 69, 134, 180 | 4 sınıf: 69, 134, 180"/>
       <figcaption lang="en">With 2 classes, grass and sky are both white. With 3, the grass becomes gray and separates from the sky. With 4, the face gets a second gray, but the grass becomes more speckled.</figcaption>
-      <figcaption lang="tr">2 sınıfta çimen de gökyüzü de beyazdır. 3 sınıfta çimen gri olur, gökyüzünden ayrılır. 4 sınıfta yüz ikinci bir gri kazanır, ama çimen daha benekli görünür.</figcaption>
+      <figcaption lang="tr">2 sınıfta çimen de gökyüzü de beyazdır. 3 sınıfta çimen gri olur ve gökyüzünden ayrılır. 4 sınıfta adamın yüzünde ikinci bir gri ton belirir, ama çimen daha benekli görünür.</figcaption>
     </figure>
     <p lang="en">All thresholds are chosen together. Going from 2 to 3 classes does not keep 102 and add one more. It finds a new best pair.</p>
-    <p lang="tr">Bütün eşikler birlikte seçilir. 2 sınıftan 3 sınıfa geçince 102 yerinde kalıp yanına bir eşik daha eklenmez. En iyi çift baştan bulunur.</p>
+    <p lang="tr">Bütün eşikler birlikte seçilir. 2 sınıftan 3 sınıfa geçince 102 korunup yanına bir eşik daha eklenmez, en iyi çift baştan bulunur.</p>
   </section>
 
   <section>
@@ -114,15 +114,15 @@
       <img data-demo="demo_3" alt="A rocket in front of an evening sky | Akşam göğünün önünde bir roket"/>
       <img data-run="image=demo_3" alt="The sky is cut into a black and a white part | Gökyüzü siyah ve beyaz diye ikiye bölünmüş"/>
       <figcaption lang="en">The sky gets slowly brighter towards the ground. The threshold cuts it in two, and the line follows no real object.</figcaption>
-      <figcaption lang="tr">Gökyüzü aşağıya doğru yavaş yavaş aydınlanır. Eşik onu ikiye böler. Ortaya çıkan sınır gerçek bir nesneye ait değildir.</figcaption>
+      <figcaption lang="tr">Gökyüzü yere doğru yavaş yavaş aydınlanır. Eşik, gökyüzünü ikiye böler, ama ortaya çıkan sınır gerçek bir nesneye ait değildir.</figcaption>
     </figure>
     <ul>
       <li lang="en"><b>Uneven light:</b> one threshold for the whole image cannot follow a shadow or a glow.</li>
-      <li lang="tr"><b>Eşit olmayan ışık:</b> Bütün görüntü için tek eşik vardır, gölgeye ya da aydınlığa göre değişemez.</li>
+      <li lang="tr"><b>Eşit olmayan ışık:</b> Bütün görüntü için seçilen tek bir eşik, gölgeli ya da aydınlık bölgelere uyum sağlayamaz.</li>
       <li lang="en"><b>A very small object:</b> if it covers only a few percent, its share is small, and the threshold may split the background instead.</li>
-      <li lang="tr"><b>Çok küçük nesne:</b> Görüntünün yalnızca yüzde birkaçını kaplıyorsa payı küçük kalır. Eşik onun yerine arka planı bölebilir.</li>
+      <li lang="tr"><b>Çok küçük nesne:</b> Görüntünün yalnızca yüzde birkaçını kaplıyorsa payı küçük kalır ve eşik, nesneyi ayırmak yerine arka planı bölebilir.</li>
       <li lang="en"><b>Noise:</b> each pixel is judged alone, so a noisy one can land in the wrong class. Blurring a little beforehand helps.</li>
-      <li lang="tr"><b>Gürültü:</b> Her piksele tek başına karar verilir, bu yüzden gürültülü bir piksel yanlış sınıfa düşebilir. Önceden biraz bulanıklaştırmak işe yarar.</li>
+      <li lang="tr"><b>Gürültü:</b> Her piksel tek başına değerlendirilir, bu yüzden gürültülü bir piksel yanlış sınıfa düşebilir. Önceden biraz bulanıklaştırmak işe yarar.</li>
     </ul>
     <aside>
       <p lang="en">A hint: look at the histogram first. Two clear hills with a valley between them promise a good result.</p>
@@ -149,7 +149,7 @@
       <summary lang="en">Grass and sky both turn white. What can you try?</summary>
       <summary lang="tr">Çimen de gökyüzü de beyaz oldu. Ne deneyebilirsin?</summary>
       <p lang="en">Set Classes to 3, so that a second threshold can fall between them.</p>
-      <p lang="tr">Sınıf sayısını 3 yap. Böylece ikinci bir eşik ikisinin arasına girebilir.</p>
+      <p lang="tr">Sınıf sayısını 3 yap. Böylece ikinci bir eşik, çimen ile gökyüzünün arasına düşebilir.</p>
     </details>
     <ul class="recap">
       <li lang="en">The score is high when both classes are large and their averages lie far apart.</li>

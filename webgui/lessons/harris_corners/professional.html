@@ -1,27 +1,27 @@
 <article>
   <h1 lang="en">Harris as a matrix, and what our code makes of it</h1>
-  <h1 lang="tr">Matris olarak Harris ve kodumuzun ondan yaptığı</h1>
+  <h1 lang="tr">Matris olarak Harris ve kodumuzdaki hâli</h1>
   <p class="lead" lang="en">The score is a short formula about a 2×2 matrix. Knowing where it comes from tells you which images it suits, and which choices are yours.</p>
-  <p class="lead" lang="tr">Puan, 2×2'lik bir matris üzerine kısa bir formüldür. Nereden geldiğini bilirsen hangi görüntülere uyduğunu ve hangi kararların sana kaldığını da bilirsin.</p>
+  <p class="lead" lang="tr">Puan, 2×2'lik bir matristen hesaplanan kısa bir formüldür. Nereden geldiğini bilirsen hangi görüntülere uyduğunu ve hangi kararların sana kaldığını da bilirsin.</p>
 
   <section>
     <h2 lang="en">From a shift to a matrix</h2>
-    <h2 lang="tr">Kaydırmadan matrise</h2>
+    <h2 lang="tr">Kaymadan matrise</h2>
     <p lang="en">Shift a window by (<var>u</var>, <var>v</var>) and add up the squared differences of brightness, with weights <var>w</var>:</p>
     <p lang="tr">Pencereyi (<var>u</var>, <var>v</var>) kadar kaydır ve parlaklık farklarının karelerini <var>w</var> ağırlıklarıyla topla:</p>
     <p class="formula"><var>E</var>(<var>u</var>, <var>v</var>) = Σ <var>w</var> · (<var>I</var>(<var>x</var>+<var>u</var>, <var>y</var>+<var>v</var>) − <var>I</var>(<var>x</var>, <var>y</var>))²</p>
     <p lang="en">For a small shift, the difference is close to <var>u</var>·<var>I</var><sub>x</sub> + <var>v</var>·<var>I</var><sub>y</sub>. <var>I</var><sub>x</sub> and <var>I</var><sub>y</sub> are the gradient, the change per pixel to the right and downwards. Squared and summed, this gives:</p>
-    <p lang="tr">Kayma küçükse fark yaklaşık <var>u</var>·<var>I</var><sub>x</sub> + <var>v</var>·<var>I</var><sub>y</sub> olur. <var>I</var><sub>x</sub> ve <var>I</var><sub>y</sub> gradyandır, yani sağa ve aşağı doğru piksel başına değişim. Karesini alıp toplayınca şu çıkar:</p>
+    <p lang="tr">Kayma küçükse fark yaklaşık <var>u</var>·<var>I</var><sub>x</sub> + <var>v</var>·<var>I</var><sub>y</sub> olur. <var>I</var><sub>x</sub> ve <var>I</var><sub>y</sub> gradyanı oluşturur, yani sağa ve aşağı doğru piksel başına değişimi verir. Farkın karesini alıp toplayınca şunu elde ederiz:</p>
     <p class="formula"><var>E</var> ≈ <var>A</var><var>u</var>² + 2<var>C</var><var>u</var><var>v</var> + <var>B</var><var>v</var>²<br/><var>A</var> = Σ<var>w</var><var>I</var><sub>x</sub>², <var>B</var> = Σ<var>w</var><var>I</var><sub>y</sub>², <var>C</var> = Σ<var>w</var><var>I</var><sub>x</sub><var>I</var><sub>y</sub></p>
     <p lang="en">The matrix <var>M</var> = [[<var>A</var>, <var>C</var>], [<var>C</var>, <var>B</var>]] is called the structure tensor. It holds the answer for every small shift at once, so no window has to be moved.</p>
-    <p lang="tr"><var>M</var> = [[<var>A</var>, <var>C</var>], [<var>C</var>, <var>B</var>]] matrisine yapı tensörü denir. Bütün küçük kaymaların yanıtını birden taşır, bu yüzden pencereyi gerçekten kaydırmak gerekmez.</p>
+    <p lang="tr"><var>M</var> = [[<var>A</var>, <var>C</var>], [<var>C</var>, <var>B</var>]] matrisine yapı tensörü denir. Bütün küçük kaymalar için gereken bilgiyi bir arada içerir, bu yüzden pencereyi gerçekten kaydırmak gerekmez.</p>
   </section>
 
   <section>
     <h2 lang="en">Two eigenvalues, one score</h2>
     <h2 lang="tr">İki özdeğer, tek puan</h2>
     <p lang="en">The eigenvalues λ<sub>1</sub> and λ<sub>2</sub> of <var>M</var> are the largest and the smallest <var>E</var> for a shift of length 1. Both large: corner. One large: edge. Their product is the determinant and their sum is the trace, so neither has to be computed on its own:</p>
-    <p lang="tr"><var>M</var> matrisinin λ<sub>1</sub> ve λ<sub>2</sub> özdeğerleri, 1 uzunluğundaki bir kaymanın verebileceği en büyük ve en küçük <var>E</var> değeridir. İkisi de büyükse köşe, biri büyükse kenar. Çarpımları determinant, toplamları izdir. Bu yüzden onları tek tek hesaplamak gerekmez:</p>
+    <p lang="tr"><var>M</var> matrisinin λ<sub>1</sub> ve λ<sub>2</sub> özdeğerleri, 1 uzunluğundaki bir kaymanın verebileceği en büyük ve en küçük <var>E</var> değeridir. İkisi de büyükse orası köşe, yalnızca biri büyükse kenardır. Özdeğerlerin çarpımı determinanta, toplamı ize eşit olduğu için onları tek tek hesaplamak gerekmez:</p>
     <p class="formula"><var>R</var> = <var>A</var><var>B</var> − <var>C</var>² − <var>k</var>(<var>A</var> + <var>B</var>)²<br/>= λ<sub>1</sub>λ<sub>2</sub> − <var>k</var>(λ<sub>1</sub> + λ<sub>2</sub>)²</p>
     <figure>
       <svg viewBox="0 0 360 352" role="img" aria-label="The plane of the two eigenvalues, with the region of corners in the middle | İki özdeğerin düzlemi, ortada köşe bölgesi">
@@ -42,10 +42,10 @@
         <text class="end" x="28" y="170">λ₂</text>
       </svg>
       <figcaption lang="en">Three places of the demo image Chessboard, in either order of the eigenvalues. The shaded region passes the default settings (<var>k</var> = 0.05, threshold 0.03). Dashed: where the score is zero with <var>k</var> = 0.2.</figcaption>
-      <figcaption lang="tr">Satranç tahtası örnek görüntüsünden üç nokta. Özdeğerlerin sırası önemsizdir. Gölgeli bölge varsayılan ayarları geçer (<var>k</var> = 0.05, eşik 0.03). Kesik çizgiler: <var>k</var> = 0.2 iken puanın sıfır olduğu yer.</figcaption>
+      <figcaption lang="tr">Satranç tahtası örnek görüntüsünden üç nokta. Özdeğerlerin sırası önemsizdir. Gölgeli bölgedeki noktalar varsayılan ayarlarda (<var>k</var> = 0.05, eşik 0.03) eşiği geçer. Kesik çizgiler, <var>k</var> = 0.2 iken puanın sıfır olduğu yerleri gösterir.</figcaption>
     </figure>
     <p lang="en">So <var>k</var> sets a limit for the ratio of the eigenvalues. <var>R</var> is positive up to a ratio of 17.9 with <var>k</var> = 0.05, and only up to 2.6 with 0.2. At 0.25 even two equal eigenvalues give zero, which is why the code refuses it.</p>
-    <p lang="tr">Demek ki <var>k</var>, özdeğerlerin oranına sınır koyar. <var>k</var> = 0.05 iken <var>R</var>, 17.9 orana kadar artıdır; 0.2 iken yalnızca 2.6'ya kadar. 0.25'te eşit iki özdeğer bile sıfır verir. Kod bu değeri bu yüzden kabul etmez.</p>
+    <p lang="tr">Demek ki <var>k</var>, özdeğerlerin oranına bir sınır koyar. <var>R</var>, <var>k</var> = 0.05 iken oran 17.9'a ulaşana kadar artıdır, 0.2 iken ise yalnızca 2.6'ya ulaşana kadar artı kalır. 0.25'te ise iki özdeğer eşit olsa bile puan sıfır çıkar. Kod bu değeri bu yüzden kabul etmez.</p>
   </section>
 
   <section>
@@ -53,13 +53,13 @@
     <h2 lang="tr">Kodumuzda gradyan ve pencere</h2>
     <ul>
       <li lang="en"><b>Gradient:</b> 3×3 Sobel, divided by 8, so that a ramp of 1 level per pixel gives exactly 1. There is no blur before it, so strong noise goes straight into the products.</li>
-      <li lang="tr"><b>Gradyan:</b> 3×3 Sobel, 8'e bölünür. Böylece piksel başına 1 düzeylik bir rampa tam 1 verir. Öncesinde bulanıklaştırma yoktur, güçlü gürültü doğrudan çarpımlara girer.</li>
+      <li lang="tr"><b>Gradyan:</b> 3×3 Sobel kullanılır ve sonuç 8'e bölünür. Böylece piksel başına 1 düzey artan bir rampa tam 1 verir. Öncesinde bulanıklaştırma yapılmadığı için güçlü gürültü doğrudan çarpımlara girer.</li>
       <li lang="en"><b>Colour:</b> only brightness counts. A green (0, 102, 0) corner on red (200, 0, 0) has almost the same brightness and is not found.</li>
-      <li lang="tr"><b>Renk:</b> Yalnızca parlaklık sayılır. Kırmızı (200, 0, 0) üzerindeki yeşil (0, 102, 0) bir köşenin parlaklığı neredeyse aynıdır ve bulunmaz.</li>
+      <li lang="tr"><b>Renk:</b> Yalnızca parlaklık hesaba katılır. Kırmızı (200, 0, 0) zemindeki yeşil (0, 102, 0) bir köşe, parlaklığı neredeyse aynı olduğu için bulunmaz.</li>
       <li lang="en"><b>Window:</b> Gaussian weights with radius ⌈3σ⌉, adding up to 1. Unlike a plain square window, it treats all directions alike.</li>
-      <li lang="tr"><b>Pencere:</b> Yarıçapı ⌈3σ⌉ olan, toplamı 1 eden Gauss ağırlıkları. Düz bir kare pencereden farklı olarak bütün yönlere eşit davranır.</li>
+      <li lang="tr"><b>Pencere:</b> Yarıçapı ⌈3σ⌉, toplamı 1 olan Gauss ağırlıkları kullanılır. Bu pencere, düz bir kare pencereden farklı olarak bütün yönlere eşit davranır.</li>
       <li lang="en"><b>Position:</b> a larger σ pulls the peak into the corner. On an ideal bright square it lies at the tip with σ = 1.5, 1 pixel further in, both ways, with 3, and 2 pixels with 5.</li>
-      <li lang="tr"><b>Konum:</b> σ büyüdükçe tepe köşenin içine kayar. İdeal, açık renkli bir karede σ = 1.5 iken tam uçtadır. 3 iken iki eksende de 1 piksel, 5 iken 2 piksel içeridedir.</li>
+      <li lang="tr"><b>Konum:</b> σ büyüdükçe puanın tepesi köşenin içine doğru kayar. Açık renkli, ideal bir karede tepe σ = 1.5 iken tam uçtadır. 3 iken iki eksende de 1 piksel, 5 iken 2 piksel içeridedir.</li>
     </ul>
   </section>
 
@@ -67,22 +67,22 @@
     <h2 lang="en">A threshold that depends on the image</h2>
     <h2 lang="tr">Görüntüye bağlı bir eşik</h2>
     <p lang="en">The products are squares and the score multiplies them again. So <var>R</var> grows with the fourth power of contrast: half the contrast, a sixteenth of the score. A fixed limit would not survive a change of light. The code uses a share of the best score instead, and scaling all contrast leaves the choice almost untouched. But one strong corner now raises the bar for all others.</p>
-    <p lang="tr">Çarpımlar zaten karedir, puan onları bir kez daha çarpar. Bu yüzden <var>R</var>, kontrastın dördüncü kuvvetiyle büyür: Kontrast yarıya inince puan on altıda birine iner. Sabit bir sınır, ışık değişince işe yaramaz. Kod bunun yerine en iyi puanın bir payını kullanır. Bütün kontrast aynı oranda değişirse seçim neredeyse aynı kalır. Ama artık tek bir güçlü köşe, çıtayı herkes için yükseltir.</p>
+    <p lang="tr">Çarpımlar zaten ikinci derecedendir, puan hesabında birbirleriyle bir kez daha çarpılırlar. Bu yüzden <var>R</var>, kontrastın dördüncü kuvvetiyle büyür: Kontrast yarıya inince puan on altıda birine iner. Sabit bir sınır, ışık değişince işe yaramaz hâle gelirdi. Kod bunun yerine en iyi puanın belli bir oranını sınır alır. Böylece bütün kontrast aynı oranda değişirse seçim neredeyse aynı kalır. Buna karşılık tek bir güçlü köşe, çıtayı bütün öteki köşeler için yükseltir.</p>
     <figure class="compare">
-      <img data-figure="brick" alt="Bricks with many rings | Çok sayıda halkalı tuğlalar"/>
-      <img data-figure="brick_with_sign" alt="The same bricks with a black and white square, and rings only there | Siyah beyaz bir kare eklenmiş aynı tuğlalar, halkalar yalnızca orada"/>
+      <img data-figure="brick" alt="Bricks with many rings | Üzerinde çok sayıda halka olan tuğlalar"/>
+      <img data-figure="brick_with_sign" alt="The same bricks with a black and white square, and rings only there | Siyah beyaz bir kare eklenmiş aynı tuğlalar, halkalar yalnızca karenin çevresinde"/>
       <figcaption lang="en">Left: 89 corners. Right: a black and white square is added. The limit rises from about 1786 to 376 342, and only 7 corners at the square remain.</figcaption>
-      <figcaption lang="tr">Solda 89 köşe var. Sağda siyah beyaz bir kare eklendi. Sınır yaklaşık 1786'dan 376 342'ye çıktı ve yalnızca karenin çevresindeki 7 köşe kaldı.</figcaption>
+      <figcaption lang="tr">Solda 89 köşe var. Sağda ise görüntüye siyah beyaz bir kare eklendi. Sınır yaklaşık 1786'dan 376 342'ye çıktığı için yalnızca karenin çevresindeki 7 köşe kaldı.</figcaption>
     </figure>
     <p lang="en">If that hurts, cut the image into tiles and pick the best corners of each.</p>
-    <p lang="tr">Bu seni rahatsız ediyorsa görüntüyü karolara böl ve her karonun en iyi köşelerini seç.</p>
+    <p lang="tr">Bu senin için sorunsa görüntüyü karolara böl ve her karonun en iyi köşelerini ayrı ayrı seç.</p>
   </section>
 
   <section>
     <h2 lang="en">One ring per corner</h2>
-    <h2 lang="tr">Köşe başına bir halka</h2>
+    <h2 lang="tr">Her köşeye tek halka</h2>
     <p lang="en">A pixel stays if its score equals the maximum of the square with reach ⌈2σ⌉. Two neighbours with exactly the same score would both pass. So the code walks through the peaks, best first, and every accepted corner blocks its square:</p>
-    <p lang="tr">Bir pikselin puanı, ⌈2σ⌉ uzanımlı karenin en büyük değerine eşitse piksel kalır. Puanı tıpatıp aynı olan iki komşu birlikte geçerdi. Bu yüzden kod tepeleri en iyiden başlayarak dolaşır ve kabul edilen her köşe kendi karesini kapatır:</p>
+    <p lang="tr">Bir pikselin puanı, her yana ⌈2σ⌉ piksel uzanan karedeki en yüksek puana eşitse piksel kalır. Ama puanı tıpatıp aynı olan iki komşu varsa ikisi de bu koşulu sağlar. Bu yüzden kod tepeleri en iyiden başlayarak dolaşır ve kabul edilen her köşe, çevresindeki kareyi kapatır:</p>
     <pre>for i in order:
     y, x = peak_y[i], peak_x[i]
     if blocked[y, x]:
@@ -90,14 +90,14 @@
     corners.append((y, x))
     blocked[...] = True</pre>
     <p lang="en">The list ends at 300 corners, <code>MAX_CORNERS</code>. The function returns only the image with rings. If you need positions, call <code>_pick_corners</code>, which returns them as (<var>y</var>, <var>x</var>), or return its list from your copy.</p>
-    <p lang="tr">Liste 300 köşede biter (<code>MAX_CORNERS</code>). Fonksiyon yalnızca halkalı görüntüyü döndürür. Konumlar gerekiyorsa onları (<var>y</var>, <var>x</var>) olarak veren <code>_pick_corners</code> fonksiyonunu çağır ya da kendi kopyanda bu listeyi döndür.</p>
+    <p lang="tr">Listeye en çok 300 köşe alınır (<code>MAX_CORNERS</code>). Fonksiyon yalnızca halkaların çizildiği görüntüyü döndürür. Köşelerin konumları gerekiyorsa bunları (<var>y</var>, <var>x</var>) olarak veren <code>_pick_corners</code> fonksiyonunu çağır ya da kodun sendeki kopyasını bu listeyi döndürecek biçimde değiştir.</p>
   </section>
 
   <section>
     <h2 lang="en">Cost</h2>
     <h2 lang="tr">Maliyet</h2>
     <p lang="en">The two-dimensional window splits into an up-down pass and a sideways pass. With radius <var>r</var>, that is 2(2<var>r</var> + 1) multiplications per pixel instead of (2<var>r</var> + 1)², for each of the three products. The work grows with σ, not with its square.</p>
-    <p lang="tr">İki boyutlu pencere, biri dikey biri yatay iki geçişe ayrılır. Yarıçap <var>r</var> ise üç çarpımın her biri için piksel başına (2<var>r</var> + 1)² yerine 2(2<var>r</var> + 1) çarpma yapılır. İş, σ'nın karesiyle değil, kendisiyle büyür.</p>
+    <p lang="tr">İki boyutlu pencere, biri dikey biri yatay iki geçişe ayrılır. Yarıçap <var>r</var> ise üç çarpımın her biri için piksel başına (2<var>r</var> + 1)² yerine 2(2<var>r</var> + 1) çarpma yapılır. Böylece iş yükü σ'nın karesiyle değil, kendisiyle orantılı büyür.</p>
     <figure>
       <table class="data">
         <tr><th>σ</th><th lang="en">two passes</th><th lang="tr">iki geçiş</th><th lang="en">full window</th><th lang="tr">tam pencere</th><th lang="en">time</th><th lang="tr">süre</th></tr>
@@ -106,45 +106,45 @@
         <tr><td>5</td><td>62</td><td>961</td><td>55 ms</td></tr>
       </table>
       <figcaption lang="en">Multiplications per pixel and product, and the processor time of one whole run on a 480×320 image, measured on our computer.</figcaption>
-      <figcaption lang="tr">Piksel ve çarpım başına çarpma sayısı ile 480×320'lik bir görüntüde bütün algoritmanın işlemci süresi. Süreler bizim bilgisayarımızda ölçüldü.</figcaption>
+      <figcaption lang="tr">Her çarpım için piksel başına yapılan çarpma sayısı ve algoritmanın 480×320'lik bir görüntüde baştan sona kullandığı işlemci süresi. Süreler bizim bilgisayarımızda ölçüldü.</figcaption>
     </figure>
     <p lang="en">The local maximum also goes by rows and then columns. Each of its passes compares 2⌈2σ⌉ + 1 shifted copies.</p>
-    <p lang="tr">Yerel en büyük değer de önce satır, sonra sütun yönünde aranır. Her geçişte 2⌈2σ⌉ + 1 kaydırılmış kopya karşılaştırılır.</p>
+    <p lang="tr">Yerel en büyük değer de önce satır, sonra sütun yönünde aranır. Her geçişte puanların 2⌈2σ⌉ + 1 kaydırılmış kopyası karşılaştırılır.</p>
   </section>
 
   <section>
     <h2 lang="en">Borders and special cases</h2>
     <h2 lang="tr">Sınırlar ve özel durumlar</h2>
     <p lang="en">Outside the image, gradient and window repeat the last row or column. An edge that meets the border at a right angle simply goes on. A slanted one seems to bend there, and a bend is a corner.</p>
-    <p lang="tr">Görüntünün dışında hem gradyan hem pencere son satırı ya da sütunu tekrarlar. Sınıra dik gelen kenar olduğu gibi sürer. Eğik gelen kenar ise orada bükülmüş gibi görünür. Bükülme de köşe demektir.</p>
+    <p lang="tr">Görüntünün dışına taşan yerlerde hem gradyan hem pencere son satırı ya da sütunu tekrarlar. Sınıra dik gelen bir kenar olduğu gibi sürer. Eğik gelen bir kenar ise orada bükülüyormuş gibi görünür, bükülme de köşe demektir.</p>
     <figure>
       <img data-figure="slanted" alt="A slanted edge with a ring at the top and the bottom border | Üst ve alt sınırda birer halkası olan eğik bir kenar" class="pixels"/>
       <figcaption lang="en">A straight edge without any corner. Both rings come from the repeated rows at the border. Ignore corners there if it matters.</figcaption>
-      <figcaption lang="tr">Hiç köşesi olmayan düz bir kenar. İki halka da sınırda tekrarlanan satırlardan doğar. Önemliyse oradaki köşeleri dikkate alma.</figcaption>
+      <figcaption lang="tr">Hiç köşesi olmayan düz bir kenar. İki halka da sınırda tekrarlanan satırlardan kaynaklanır. Bu senin için önemliyse sınırdaki köşeleri dikkate alma.</figcaption>
     </figure>
     <p lang="en"><code>MIN_SCORE</code> = 1 keeps rounding errors in a flat image from becoming corners. Its price: with the default settings, the corner of a square that is only 4 levels brighter than its surroundings scores 0.76 and is lost. With 5 levels it is found.</p>
-    <p lang="tr"><code>MIN_SCORE</code> = 1, düz bir görüntüdeki yuvarlama hatalarının köşe olmasını önler. Bedeli de var: Varsayılan ayarlarla, çevresinden yalnızca 4 düzey parlak bir karenin köşesi 0.76 puan alır ve kaybolur. 5 düzey fark olunca bulunur.</p>
+    <p lang="tr"><code>MIN_SCORE</code> = 1, düz bir görüntüdeki yuvarlama hatalarının köşe sanılmasını önler. Ama bunun bir bedeli var: Varsayılan ayarlarda, çevresinden yalnızca 4 düzey daha parlak olan bir karenin köşesi 0.76 puan aldığı için elenir. Fark 5 düzeye çıkınca köşe bulunur.</p>
   </section>
 
   <section>
     <h2 lang="en">What survives, and what else there is</h2>
-    <h2 lang="tr">Neler sonucu değiştirir, başka ne var?</h2>
+    <h2 lang="tr">Sonucu neler değiştirir, başka hangi yöntemler var?</h2>
     <p lang="en">Turning the image turns the eigenvectors of <var>M</var> but keeps its eigenvalues. So the score hardly cares about rotation. Scale is different: enlarge a slightly round corner enough, and a window of the same size sees only an edge.</p>
-    <p lang="tr">Görüntüyü döndürmek <var>M</var> matrisinin özvektörlerini döndürür, özdeğerlerini değiştirmez. Bu yüzden puan dönmeden pek etkilenmez. Ölçek öyle değildir: Hafif yuvarlak bir köşeyi yeterince büyütürsen aynı boydaki pencere orada yalnızca kenar görür.</p>
+    <p lang="tr">Görüntüyü döndürmek <var>M</var> matrisinin özvektörlerini de döndürür ama özdeğerlerini değiştirmez. Bu yüzden döndürme, puanı pek etkilemez. Ölçekte ise durum farklıdır: Hafifçe yuvarlak bir köşeyi yeterince büyütürsen aynı boyuttaki pencere orada yalnızca bir kenar görür.</p>
     <figure>
-      <img data-figure="turned" alt="The chessboard turned by 30 degrees, with rings on its corners | 30 derece döndürülmüş satranç tahtası, köşelerinde halkalarla"/>
+      <img data-figure="turned" alt="The chessboard turned by 30 degrees, with rings on its corners | 30 derece döndürülmüş satranç tahtası, köşelerinde halkalar var"/>
       <figcaption lang="en">Turned by 30 degrees: all 58 corners are found again, at most 1.1 pixels from where they should be.</figcaption>
-      <figcaption lang="tr">30 derece döndürülünce 58 köşenin hepsi yine bulunur, olmaları gereken yerden en çok 1.1 piksel uzakta.</figcaption>
+      <figcaption lang="tr">Tahta 30 derece döndürülünce 58 köşenin hepsi yine bulunur. Köşeler, olmaları gereken yerden en çok 1.1 piksel uzaktadır.</figcaption>
     </figure>
     <ul>
       <li lang="en"><b>Shi-Tomasi:</b> uses the smaller eigenvalue as the score. No <var>k</var>, but a square root.</li>
-      <li lang="tr"><b>Shi-Tomasi:</b> Puan olarak küçük özdeğeri alır. <var>k</var> yoktur, karekök vardır.</li>
+      <li lang="tr"><b>Shi-Tomasi:</b> Puan olarak küçük özdeğeri kullanır. <var>k</var> gerekmez ama karekök almak gerekir.</li>
       <li lang="en"><b>Harris-Laplace:</b> repeats the search with several window sizes and so finds the scale as well.</li>
-      <li lang="tr"><b>Harris-Laplace:</b> Aramayı birkaç pencere boyuyla yineler, böylece ölçeği de bulur.</li>
+      <li lang="tr"><b>Harris-Laplace:</b> Aramayı birkaç pencere boyutuyla yineler, böylece ölçeği de bulur.</li>
       <li lang="en"><b>FAST:</b> compares a pixel with a circle of 16 pixels around it. No gradient, no window sums, made for video.</li>
-      <li lang="tr"><b>FAST:</b> Pikseli, çevresindeki 16 piksellik bir çemberle karşılaştırır. Gradyan da pencere toplamı da yoktur, video için tasarlanmıştır.</li>
+      <li lang="tr"><b>FAST:</b> Bir pikseli, çevresindeki 16 piksellik çemberle karşılaştırır. Gradyan da pencere toplamı da hesaplamaz, video için tasarlanmıştır.</li>
       <li lang="en"><b>Sub-pixel position:</b> fit a parabola through the peak and its neighbours. Our code stops at whole pixels.</li>
-      <li lang="tr"><b>Piksel altı konum:</b> Tepeden ve komşularından bir parabol geçir. Bizim kodumuz tam piksellerde kalır.</li>
+      <li lang="tr"><b>Piksel altı konum:</b> Tepeden ve komşularından geçen bir parabol bul. Bizim kodumuz tam piksellerle yetinir.</li>
     </ul>
   </section>
 
@@ -153,29 +153,29 @@
     <h2 lang="tr">Kendini dene</h2>
     <details>
       <summary lang="en">λ<sub>1</sub> = 300 and λ<sub>2</sub> = 100. Is R positive with k = 0.05? And with k = 0.2?</summary>
-      <summary lang="tr">λ<sub>1</sub> = 300, λ<sub>2</sub> = 100. k = 0.05 iken R artı mıdır? Ya k = 0.2 iken?</summary>
+      <summary lang="tr">λ<sub>1</sub> = 300, λ<sub>2</sub> = 100. k = 0.05 iken R artı mıdır? Peki k = 0.2 iken?</summary>
       <p lang="en">With 0.05: 30 000 − 0.05 · 160 000 = 22 000, positive. With 0.2: 30 000 − 32 000 = −2000, negative. The ratio 3 is above 2.6.</p>
-      <p lang="tr">0.05 ile 30 000 − 0.05 · 160 000 = 22 000, yani artı. 0.2 ile 30 000 − 32 000 = −2000, yani eksi. 3 oranı 2.6'nın üstündedir.</p>
+      <p lang="tr">0.05 ile 30 000 − 0.05 · 160 000 = 22 000, yani artı. 0.2 ile 30 000 − 32 000 = −2000, yani eksi. Özdeğerlerin oranı olan 3, 2.6'nın üstündedir.</p>
     </details>
     <details>
       <summary lang="en">All corners vanish once a logo is printed on the photo. Why?</summary>
       <summary lang="tr">Fotoğrafa bir logo basılınca bütün köşeler kayboluyor. Neden?</summary>
       <p lang="en">The logo has more contrast. Its corners set the best score, and the threshold is a share of it.</p>
-      <p lang="tr">Logonun kontrastı daha yüksektir. En iyi puanı onun köşeleri belirler, eşik de bu puanın bir payıdır.</p>
+      <p lang="tr">Logonun kontrastı daha yüksek olduğu için en iyi puanı onun köşeleri belirler. Eşik de bu puanın bir oranıdır.</p>
     </details>
     <details>
       <summary lang="en">Why does the code not need eigenvalues?</summary>
-      <summary lang="tr">Kod özdeğerlere neden gerek duymaz?</summary>
+      <summary lang="tr">Kod neden özdeğerlere gerek duymaz?</summary>
       <p lang="en">Determinant and trace give their product and sum directly from A, B and C.</p>
-      <p lang="tr">Çarpımlarını determinant, toplamlarını iz verir. İkisi de A, B ve C'den doğrudan çıkar.</p>
+      <p lang="tr">Özdeğerlerin çarpımını determinant, toplamını iz verir. İkisi de doğrudan A, B ve C'den hesaplanır.</p>
     </details>
     <ul class="recap">
       <li lang="en"><var>M</var> describes the change for every small shift. Its eigenvalues tell corner, edge and flat area apart.</li>
-      <li lang="tr"><var>M</var>, her küçük kaymadaki değişimi anlatır. Özdeğerleri köşeyi, kenarı ve düz alanı ayırır.</li>
+      <li lang="tr"><var>M</var>, her küçük kaymadaki değişimi anlatır. Özdeğerleri köşeyi, kenarı ve düz alanı birbirinden ayırır.</li>
       <li lang="en"><var>k</var> limits the ratio of the eigenvalues, the threshold compares with the best corner.</li>
-      <li lang="tr"><var>k</var>, özdeğerlerin oranını sınırlar. Eşik ise en iyi köşeyle karşılaştırır.</li>
+      <li lang="tr"><var>k</var>, özdeğerlerin oranını sınırlar. Eşik ise puanı en iyi köşeninkiyle karşılaştırır.</li>
       <li lang="en">Rotation and contrast hardly change the result, scale does.</li>
-      <li lang="tr">Dönme ve kontrast sonucu pek değiştirmez, ölçek değiştirir.</li>
+      <li lang="tr">Döndürme ve kontrast sonucu pek değiştirmez, ölçek ise değiştirir.</li>
     </ul>
   </section>
 

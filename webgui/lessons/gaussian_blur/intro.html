@@ -2,13 +2,13 @@
   <h1 lang="en">Making a photo soft</h1>
   <h1 lang="tr">Bir fotoğrafı yumuşatmak</h1>
   <p class="lead" lang="en">Breathe on a window and the street behind it turns soft. Shapes and colours stay, small details go. Gaussian blur does this to a photo, with nothing but averages.</p>
-  <p class="lead" lang="tr">Pencere camına hohla; arkasındaki sokak yumuşar. Şekiller ve renkler kalır, küçük ayrıntılar gider. Gauss bulanıklaştırma bunu fotoğrafa yapar. Kullandığı tek şey ortalamadır.</p>
+  <p class="lead" lang="tr">Pencere camına hohlarsan arkasındaki sokak yumuşak görünür: Şekiller ve renkler kalır, küçük ayrıntılar kaybolur. Gauss bulanıklaştırma aynı şeyi bir fotoğrafa yapar ve bunun için yalnızca ortalama alır.</p>
 
   <section>
     <h2 lang="en">Mix each pixel with its neighbours</h2>
     <h2 lang="tr">Her pikseli komşularıyla karıştır</h2>
     <p lang="en">A photo is a grid of small dots, the <b>pixels</b>. Each one is a number: 0 is black, 255 is white. Here is one bright pixel in a dark area.</p>
-    <p lang="tr">Fotoğraf, <b>piksel</b> denen küçük noktalardan oluşan bir ızgaradır. Her piksel bir sayıdır: 0 siyah, 255 beyaz. Aşağıda koyu bir alanda tek bir parlak piksel var.</p>
+    <p lang="tr">Fotoğraf, <b>piksel</b> denen küçük noktalardan oluşan bir ızgaradır. Her piksel bir sayıdır: 0 siyah, 255 beyaz demektir. Aşağıda koyu bir alanda tek bir parlak piksel var.</p>
     <figure>
       <table class="pixels">
         <tr><td>20</td><td>20</td><td>20</td><td>20</td><td>20</td></tr>
@@ -21,7 +21,7 @@
       <figcaption lang="tr">Önce: 220, çevresindeki 20'lerden keskin biçimde ayrılıyor.</figcaption>
     </figure>
     <p lang="en">Blurring replaces every pixel by an average of itself and the pixels around it. The bright one gets darker, and its neighbours get a little brighter.</p>
-    <p lang="tr">Bulanıklaştırırken her pikselin yerine, kendisinin ve çevresindekilerin ortalaması konur. Parlak piksel koyulaşır, komşuları biraz aydınlanır.</p>
+    <p lang="tr">Bulanıklaştırma, her pikselin yerine kendisinin ve çevresindekilerin ortalamasını koyar. Böylece parlak piksel koyulaşır, komşuları ise biraz aydınlanır.</p>
     <figure>
       <table class="pixels">
         <tr><td>21</td><td>23</td><td>24</td><td>23</td><td>21</td></tr>
@@ -31,15 +31,15 @@
         <tr><td>21</td><td>23</td><td>24</td><td>23</td><td>21</td></tr>
       </table>
       <figcaption lang="en">After: the sharp dot has become a soft, round spot.</figcaption>
-      <figcaption lang="tr">Sonra: keskin nokta, yumuşak ve yuvarlak bir lekeye dönüştü.</figcaption>
+      <figcaption lang="tr">Sonra: Keskin nokta, yumuşak ve yuvarlak bir lekeye dönüştü.</figcaption>
     </figure>
   </section>
 
   <section>
     <h2 lang="en">Near ones count more</h2>
-    <h2 lang="tr">Yakındaki daha çok sayılır</h2>
+    <h2 lang="tr">Yakındakilerin payı daha büyük</h2>
     <p lang="en">The average is not a fair vote. The pixel itself counts most, its direct neighbours a little less, and far ones hardly at all. How much a pixel counts is called its <b>weight</b>.</p>
-    <p lang="tr">Bu ortalamada herkes eşit değildir. En çok pikselin kendisi sayılır. Hemen yanındakiler biraz daha az, uzaktakiler ise neredeyse hiç sayılmaz. Bir pikselin ne kadar sayıldığına <b>ağırlık</b> denir.</p>
+    <p lang="tr">Bu ortalamada her pikselin payı aynı değildir. En büyük pay pikselin kendisinindir. Hemen yanındaki komşuların payı biraz daha küçüktür, uzaktakiler ise neredeyse hiç hesaba katılmaz. Bir pikselin ortalamadaki payına <b>ağırlık</b> denir.</p>
     <figure>
       <svg viewBox="0 0 360 200" role="img" aria-label="Dots that shrink with the distance from the middle | Ortadan uzaklaştıkça küçülen noktalar">
       <rect class="panel" x="90" y="10" width="36" height="36"/>
@@ -94,27 +94,27 @@
       <circle class="cool" cx="252" cy="172" r="2.2"/>
       </svg>
       <figcaption lang="en">The larger the dot, the more that pixel counts for the one in the middle.</figcaption>
-      <figcaption lang="tr">Nokta ne kadar büyükse o piksel, ortadaki için o kadar çok sayılır.</figcaption>
+      <figcaption lang="tr">Nokta ne kadar büyükse o piksel, ortadaki pikselin yeni değerini o kadar çok etkiler.</figcaption>
     </figure>
     <aside>
       <p lang="en">Think of a room full of people talking. The voice next to you is loud, the one across the room is faint. What reaches your ear is a mix of all of them, and the nearest shape it most.</p>
-      <p lang="tr">Herkesin konuştuğu bir oda düşün. Yanındakinin sesi yüksek, odanın öbür ucundakinin sesi kısık gelir. Kulağına hepsinin karışımı ulaşır; onu en çok yakındakiler belirler.</p>
+      <p lang="tr">Herkesin konuştuğu bir oda düşün. Yanındakinin sesi yüksek, odanın öbür ucundakinin sesi kısık gelir. Kulağına hepsinin karışımı ulaşır, ama bu karışımı en çok yakındakiler belirler.</p>
     </aside>
     <p lang="en">Seen from the side, these weights form a hill shaped like a bell. It carries the name of the mathematician Gauss, and so does the blur.</p>
-    <p lang="tr">Ağırlıklara yandan bakarsan çan biçiminde bir tepe görürsün. Bu çan eğrisi adını matematikçi Gauss'tan alır, bulanıklaştırma da öyle.</p>
+    <p lang="tr">Bu ağırlıklara yandan bakarsan çan biçiminde bir tepe görürsün. Çan eğrisi de bulanıklaştırma da adını matematikçi Gauss'tan alır.</p>
   </section>
 
   <section>
     <h2 lang="en">A little or a lot</h2>
     <h2 lang="tr">Az mı, çok mu?</h2>
     <p lang="en">A wider bell listens to pixels from farther away, so the photo gets softer. In the app, <b>Sigma</b> sets this width, and <b>Kernel size</b> says how many pixels may take part.</p>
-    <p lang="tr">Çan genişledikçe daha uzaktaki pikseller de karışıma girer ve fotoğraf daha çok yumuşar. Uygulamada bu genişliği <b>Sigma</b> belirler. <b>Çekirdek boyutu</b> ise karışıma en çok kaç pikselin gireceğini söyler.</p>
+    <p lang="tr">Çan genişledikçe daha uzaktaki pikseller de ortalamaya girer ve fotoğraf daha çok yumuşar. Uygulamada bu genişliği <b>Sigma</b> belirler. <b>Çekirdek boyutu</b> ise ortalamaya en çok kaç pikselin girebileceğini söyler.</p>
     <figure class="slides">
       <img data-demo="demo_3" alt="A rocket between metal towers at dusk | Alacakaranlıkta metal kulelerin arasında bir roket" data-label="No blur | Bulanıklık yok"/>
       <img data-run="image=demo_3&amp;size=19&amp;sigma=3" alt="The rocket with some blur | Roket, biraz bulanık" data-label="Sigma 3 | Sigma 3"/>
       <img data-run="image=demo_3&amp;size=49&amp;sigma=8" alt="The rocket with much blur | Roket, çok bulanık" data-label="Sigma 8 | Sigma 8"/>
       <figcaption lang="en">Move the slider. First the thin bars of the towers melt, then the towers themselves. The rays of the lamps shrink to round glows.</figcaption>
-      <figcaption lang="tr">Sürgüyü oynat. Önce kulelerin ince demirleri erir, sonra kulelerin kendisi. Lambaların ışınları yuvarlak birer parıltıya döner.</figcaption>
+      <figcaption lang="tr">Sürgüyü oynat. Önce kulelerin ince demirleri, sonra kulelerin kendisi eriyip gider. Lambaların ışınları da küçülüp yuvarlak birer parıltıya dönüşür.</figcaption>
     </figure>
   </section>
 
@@ -122,24 +122,24 @@
     <h2 lang="en">What it is good for</h2>
     <h2 lang="tr">Ne işe yarar?</h2>
     <p lang="en">Photos taken in the dark are often full of random specks, called <b>noise</b>. One speck is too bright, the next too dark. In an average, they largely cancel out.</p>
-    <p lang="tr">Karanlıkta çekilen fotoğraflar çoğu zaman rastgele beneklerle doludur. Buna <b>gürültü</b> denir. Beneklerin biri fazla parlak, öbürü fazla koyudur. Ortalama alınca büyük ölçüde birbirlerini götürürler.</p>
+    <p lang="tr">Karanlıkta çekilen fotoğraflar çoğu zaman <b>gürültü</b> denen rastgele beneklerle doludur. Beneklerin kimi fazla parlak, kimi fazla koyudur. Bu yüzden ortalama alınca birbirlerini büyük ölçüde götürürler.</p>
     <figure class="compare">
-      <img data-demo="demo_10" alt="A cat with coloured specks | Üzeri renkli benekli bir kedi"/>
+      <img data-demo="demo_10" alt="A cat with coloured specks | Üzeri renkli beneklerle kaplı bir kedi"/>
       <img data-run="image=demo_10&amp;size=13&amp;sigma=2" alt="The same cat, smooth and softer | Aynı kedi, pürüzsüz ve daha yumuşak"/>
       <figcaption lang="en">Drag the line. The specks are gone, but the whiskers and the fur are softer too.</figcaption>
       <figcaption lang="tr">Çizgiyi sürükle. Benekler gitti, ama bıyıklar ve tüyler de yumuşadı.</figcaption>
     </figure>
     <p lang="en">Blur also calms a busy background behind a text. And many programs blur a photo a little before they search it for shapes, so that specks do not confuse them.</p>
-    <p lang="tr">Bulanıklaştırma, bir yazının arkasındaki karmaşık zemini de sakinleştirir. Birçok program da fotoğrafta şekil aramadan önce onu biraz bulanıklaştırır, böylece benekler programı şaşırtmaz.</p>
+    <p lang="tr">Bulanıklaştırma, bir yazının arkasındaki karmaşık zemini de sakinleştirir. Ayrıca birçok program, bir fotoğrafta şekil aramadan önce beneklere aldanmamak için onu biraz bulanıklaştırır.</p>
   </section>
 
   <section>
     <h2 lang="en">What it cannot do</h2>
-    <h2 lang="tr">Ne yapamaz?</h2>
+    <h2 lang="tr">Neyi yapamaz?</h2>
     <p lang="en">The blur does not know what is noise and what is a whisker. It softens both, and it smears every sharp border between dark and bright. So use only as much as you need.</p>
-    <p lang="tr">Bulanıklaştırma neyin gürültü, neyin bıyık olduğunu bilmez, ikisini de yumuşatır. Koyu ile parlak arasındaki her keskin sınırı da dağıtır. Bu yüzden yalnızca gerektiği kadar kullan.</p>
+    <p lang="tr">Bulanıklaştırma neyin gürültü, neyin bıyık olduğunu bilmez, ikisini de yumuşatır. Koyu ile parlak arasındaki bütün keskin sınırları da dağıtır. Bu yüzden onu yalnızca gerektiği kadar kullan.</p>
     <p lang="en">Keep the original, too. Once fine details are averaged away, the blurred photo no longer shows what they looked like.</p>
-    <p lang="tr">Orijinal fotoğrafı da sakla. İnce ayrıntılar ortalamada bir kez eridi mi, bulanık fotoğrafa bakarak nasıl göründüklerini bilemezsin.</p>
+    <p lang="tr">Orijinal fotoğrafı da sakla. İnce ayrıntılar ortalamanın içinde eridikten sonra, bulanık fotoğrafa bakarak onların nasıl göründüğünü bilemezsin.</p>
   </section>
 
   <section>
@@ -147,13 +147,13 @@
     <h2 lang="tr">Kendini dene</h2>
     <details>
       <summary lang="en">A white dot lies on black paper. What does blurring make of it?</summary>
-      <summary lang="tr">Siyah kâğıdın üzerinde beyaz bir nokta var. Bulanıklaştırınca ne olur?</summary>
+      <summary lang="tr">Siyah bir kâğıdın üzerinde beyaz bir nokta var. Bulanıklaştırınca bu nokta neye dönüşür?</summary>
       <p lang="en">A soft gray spot that is larger and darker than the dot, brightest in the middle.</p>
-      <p lang="tr">Noktadan daha büyük ve daha koyu, yumuşak gri bir leke olur. En parlak yeri ortasıdır.</p>
+      <p lang="tr">Noktadan daha büyük ve daha koyu, yumuşak, gri bir lekeye dönüşür. Lekenin en parlak yeri ortasıdır.</p>
     </details>
     <details>
       <summary lang="en">What happens to a wall that has the same colour everywhere?</summary>
-      <summary lang="tr">Her yeri aynı renk olan bir duvara ne olur?</summary>
+      <summary lang="tr">Her yeri aynı renk olan bir duvarı bulanıklaştırınca ne olur?</summary>
       <p lang="en">Nothing. The average of equal numbers is the same number.</p>
       <p lang="tr">Hiçbir şey. Eşit sayıların ortalaması yine aynı sayıdır.</p>
     </details>
@@ -161,9 +161,9 @@
       <li lang="en">Every pixel becomes an average of itself and its neighbours.</li>
       <li lang="tr">Her piksel, kendisinin ve komşularının ortalamasına dönüşür.</li>
       <li lang="en">The nearer a neighbour, the more it counts.</li>
-      <li lang="tr">Komşu ne kadar yakınsa o kadar çok sayılır.</li>
+      <li lang="tr">Komşu ne kadar yakınsa payı o kadar büyüktür.</li>
       <li lang="en">Noise fades, but fine detail fades with it.</li>
-      <li lang="tr">Gürültü azalır, ama ince ayrıntı da onunla birlikte gider.</li>
+      <li lang="tr">Gürültü azalır, ama ince ayrıntılar da onunla birlikte silikleşir.</li>
     </ul>
   </section>
 </article>

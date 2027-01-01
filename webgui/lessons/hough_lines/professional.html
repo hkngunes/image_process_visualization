@@ -2,39 +2,39 @@
   <h1 lang="en">The Hough transform as an engineer sees it</h1>
   <h1 lang="tr">Bir mühendisin gözüyle Hough dönüşümü</h1>
   <p class="lead" lang="en">The idea is a histogram over all lines. Whether it works well depends on the size of its cells, on how a found line is removed, and on how many points are allowed to vote.</p>
-  <p class="lead" lang="tr">İşin özü, bütün doğrular üzerinde bir histogramdır. İyi çalışıp çalışmaması hücrelerin boyuna, bulunan doğrunun nasıl silindiğine ve kaç noktanın oy verdiğine bağlıdır.</p>
+  <p class="lead" lang="tr">Yöntemin özü, bütün doğrular üzerinden çıkarılan bir histogramdır. İyi çalışıp çalışmaması hücrelerin boyutuna, bulunan doğrunun nasıl silindiğine ve kaç noktanın oy verdiğine bağlıdır.</p>
   <section>
     <h2 lang="en">Why angle and distance?</h2>
     <h2 lang="tr">Neden açı ve uzaklık?</h2>
     <p lang="en">The school form <var>y</var> = <var>m</var><var>x</var> + <var>b</var> is a poor choice for a table: for upright lines the slope <var>m</var> grows without limit. The <b>normal form</b> has no such gap:</p>
-    <p lang="tr">Okuldaki <var>y</var> = <var>m</var><var>x</var> + <var>b</var> biçimi tablo için uygun değildir: dik doğrularda <var>m</var> eğimi sınırsız büyür. <b>Normal biçim</b> ise bu sorunu yaşamaz:</p>
+    <p lang="tr">Okulda öğrenilen <var>y</var> = <var>m</var><var>x</var> + <var>b</var> biçimi tablo için uygun değildir, çünkü doğru dikleştikçe <var>m</var> eğimi sınırsız büyür. <b>Normal biçimde</b> ise böyle bir sorun yoktur:</p>
     <p class="formula"><var>ρ</var> = <var>x</var> cos <var>θ</var> + <var>y</var> sin <var>θ</var></p>
     <p lang="en"><var>θ</var> is the direction of the normal, the line at a right angle to ours. <var>ρ</var> is the signed distance from the image centre. Because <var>ρ</var> may be negative, angles from 0° up to, but not including, 180° cover every line exactly once.</p>
-    <p lang="tr"><var>θ</var>, normalin yönüdür; normal, doğrumuza dik olan doğrudur. <var>ρ</var> ise görüntünün merkezine işaretli uzaklıktır. <var>ρ</var> eksi olabildiği için 0°'den başlayıp 180°'ye varmayan açılar her doğruyu tam bir kez kapsar.</p>
+    <p lang="tr"><var>θ</var> normalin, yani doğrumuza dik olan doğrunun yönüdür. <var>ρ</var> ise görüntünün merkezine olan işaretli uzaklıktır. <var>ρ</var> eksi değer de alabildiği için 0°'den başlayıp 180°'ye ulaşmayan açılar her doğruyu tam bir kez kapsar.</p>
     <p lang="en">No pixel is further from the centre than half the diagonal. Measured from a corner instead, distances would reach the whole diagonal. With <var>H</var> rows and <var>W</var> columns in the image, the table has</p>
-    <p lang="tr">Hiçbir piksel merkeze yarım köşegenden daha uzak değildir. Bir köşeden ölçseydik uzaklıklar tam köşegene kadar çıkardı. Görüntüde <var>H</var> satır ve <var>W</var> sütun varsa tablonun satır sayısı şudur:</p>
+    <p lang="tr">Hiçbir pikselin merkeze uzaklığı köşegenin yarısını aşmaz. Merkez yerine bir köşeden ölçseydik uzaklıklar köşegenin tamamına kadar çıkardı. Görüntüde <var>H</var> satır ve <var>W</var> sütun varsa tablonun satır sayısı şudur:</p>
     <p class="formula">2 (⌈½ √(<var>H</var>² + <var>W</var>²)⌉ + 1) + 1</p>
     <p lang="en">rows, one pixel each. ⌈ ⌉ means rounding up. An image of 480 × 320 gives 581 rows, and with a step of 1° there are 180 columns.</p>
-    <p lang="tr">Her satır bir piksel genişliğindedir. ⌈ ⌉ yukarı yuvarlama demektir. 480 × 320'lik bir görüntü 581 satır verir, 1°'lik adımla da 180 sütun olur.</p>
+    <p lang="tr">Her satır bir piksellik uzaklığa karşılık gelir. ⌈ ⌉ yukarı yuvarlama demektir. 480 × 320'lik bir görüntüde tablo 581 satırlı, 1°'lik adımla da 180 sütunlu olur.</p>
   </section>
   <section>
     <h2 lang="en">Choosing the voters</h2>
-    <h2 lang="tr">Oy verecekleri seçmek</h2>
+    <h2 lang="tr">Oy verecek noktaları seçmek</h2>
     <p lang="en"><code>_find_edges</code> smooths twice with the weights 1 2 1 in both directions, then takes the brightness changes with the Sobel kernels. A pixel stays if it is a maximum across the edge, looking left and right or up and down, whichever change is larger.</p>
-    <p lang="tr"><code>_find_edges</code> iki yönde 1 2 1 ağırlıklarıyla iki kez yumuşatır, sonra Sobel çekirdekleriyle parlaklık değişimini bulur. Bir piksel, kenarı kesen yönde iki komşusuna göre tepe noktasıysa kalır. Hangi yöndeki değişim büyükse o yöne, yani sağa sola ya da yukarı aşağı bakılır.</p>
+    <p lang="tr"><code>_find_edges</code> görüntüyü her iki yönde 1 2 1 ağırlıklarıyla iki kez yumuşatır, sonra Sobel çekirdekleriyle parlaklık değişimlerini bulur. Bir piksel, kenarı kesen yönde en büyük değeri taşıyorsa kalır. Bunun için değişimin daha büyük olduğu yöndeki iki komşuya, yani sağa ve sola ya da yukarı ve aşağı bakılır.</p>
     <p lang="en">Thinning matters here. An edge three pixels wide would fill three neighbouring cells with almost the same line. The comparison is ≥ on one side and &gt; on the other, so that of two equally strong pixels one stays, not both or none.</p>
-    <p lang="tr">İnceltme burada önemlidir. Üç piksel genişliğinde bir kenar, yan yana üç hücreyi neredeyse aynı doğruyla doldururdu. Karşılaştırma bir yanda ≥, öbür yanda &gt; ile yapılır. Böylece eşit güçteki iki pikselden ikisi birden ya da hiçbiri değil, tam biri kalır.</p>
+    <p lang="tr">İnceltme burada önemlidir, çünkü üç piksel genişliğinde bir kenar, yan yana üç hücreyi neredeyse aynı doğruyla doldururdu. Karşılaştırma bir yanda ≥, öbür yanda &gt; ile yapılır. Böylece eşit güçteki iki pikselin ikisi birden kalmaz ya da elenmez, tam olarak biri kalır.</p>
     <p lang="en">The limit of 20 percent is relative to the strongest edge of this image. One very hard edge can therefore silence weak ones. There is no second threshold as in Canny: stray points cost little, since they rarely agree on a line.</p>
-    <p lang="tr">Yüzde 20'lik sınır, o görüntünün en güçlü kenarına göredir. Bu yüzden çok sert tek bir kenar, zayıf olanları susturabilir. Canny'deki gibi ikinci bir eşik yoktur: başıboş noktaların zararı azdır, çünkü aynı doğruda nadiren buluşurlar.</p>
+    <p lang="tr">%20'lik sınır, o görüntünün en güçlü kenarına göre hesaplanır. Bu yüzden çok sert tek bir kenar, zayıf kenarların elenmesine yol açabilir. Canny'deki gibi ikinci bir eşik yoktur, çünkü başıboş noktalar aynı doğruda nadiren buluştuğu için pek zarar vermez.</p>
   </section>
   <section>
     <h2 lang="en">Cells that are too coarse</h2>
     <h2 lang="tr">Fazla kaba hücreler</h2>
     <p lang="en">Suppose the nearest angle in the table misses the real one by <var>ε</var>. Along the line, the distance then drifts out of its one-pixel cell. The best cell gets about</p>
-    <p lang="tr">Tablodaki en yakın açı, gerçek açıdan <var>ε</var> kadar sapsın. O zaman doğru boyunca ilerledikçe uzaklık, bir piksellik hücresinden dışarı kayar. En iyi hücrenin aldığı oy yaklaşık şu kadardır:</p>
+    <p lang="tr">Tablodaki en yakın açı, gerçek açıdan <var>ε</var> kadar sapsın. Bu durumda doğru boyunca ilerledikçe hesaplanan uzaklık değişir ve bir piksellik hücrenin dışına kayar. En iyi hücre yaklaşık şu kadar oy alır:</p>
     <p class="formula"><var>n</var> ≈ max(|cos <var>θ</var>|, |sin <var>θ</var>|) / sin <var>ε</var></p>
     <p lang="en">votes, however long the line is. The maximum is there because a thin edge has one point per row or per column, not one per pixel of length.</p>
-    <p lang="tr">Üstelik doğru ne kadar uzun olursa olsun bu sayı değişmez. Formüldeki max şundan gelir: ince bir kenarda nokta sayısı uzunluk kadar değil, satır ya da sütun başına birdir.</p>
+    <p lang="tr">Doğru ne kadar uzun olursa olsun bu sayı değişmez. Formülde max bulunmasının nedeni, ince bir kenarda uzunluğun her pikseli için değil, her satır ya da her sütun için bir nokta olmasıdır.</p>
     <figure>
       <svg viewBox="0 0 360 155" role="img" aria-label="A tilted line inside a cell one pixel wide | Bir piksel genişliğindeki hücrenin içinden eğik geçen doğru">
         <rect class="panel" x="20" y="62" width="320" height="36"/>
@@ -58,33 +58,33 @@
         <tr><td>5°</td><td>2.5°</td><td>18</td><td>20</td></tr>
       </table>
       <figcaption lang="en">The strip is one cell. Below, a real run: an edge of 400 points at 37.5°, with four angle steps. The three larger steps miss this angle, and the votes collapse.</figcaption>
-      <figcaption lang="tr">Şerit bir hücredir. Altta gerçek bir deneme var: 37.5°'de 400 noktalı bir kenar ve dört açı adımı. Büyük olan üç adım bu açıyı ıskalar ve oylar birden düşer.</figcaption>
+      <figcaption lang="tr">Şerit, tek bir hücreyi gösterir. Altta gerçek bir denemenin sonuçları var: 37.5°'de 400 noktalı bir kenar, dört farklı açı adımıyla arandı. Büyük olan üç adım bu açıyı tutturamaz ve oylar birden düşer.</figcaption>
     </figure>
     <p lang="en">At a step of 1° the error is at most 0.5°. In this worst case a long line stops at 81 to 115 votes, depending on its direction. The default threshold of 80 lies just below. A finer step raises the cap, but costs voting time and memory in proportion.</p>
-    <p lang="tr">1°'lik adımda hata en çok 0.5°'dir. Bu en kötü durumda uzun bir doğru, yönüne göre 81 ile 115 oy arasında takılır. Varsayılan eşik olan 80 bunun hemen altındadır. Daha ince adım bu tavanı yükseltir, ama oylama süresi ve bellek de aynı oranda artar.</p>
+    <p lang="tr">1°'lik adımda hata en çok 0.5° olur. Bu en kötü durumda uzun bir doğru, yönüne göre en çok 81 ile 115 arasında oy alabilir. Varsayılan eşik olan 80, bu aralığın hemen altındadır. Daha küçük bir adım bu tavanı yükseltir, ama oylama süresini ve bellek kullanımını da aynı oranda artırır.</p>
   </section>
   <section>
     <h2 lang="en">Removing a found line</h2>
     <h2 lang="tr">Bulunan doğruyu silmek</h2>
     <p lang="en">A true line leaves a whole cloud of high cells. One could keep only local maxima of the table, but then the size of the neighbourhood must be chosen in degrees and pixels. Our code takes the votes back instead: every point within 3 pixels of the line leaves, with all its votes. The table then holds exactly the votes of the points that remain.</p>
-    <p lang="tr">Gerçek bir doğru, arkasında bir küme yüksek hücre bırakır. Tablonun yalnızca yerel tepeleri tutulabilirdi, ama o zaman komşuluğun boyunu derece ve piksel olarak seçmek gerekir. Bizim kodumuz bunun yerine oyları geri alır: doğruya en çok 3 piksel uzaktaki her nokta, bütün oylarıyla birlikte çekilir. Tabloda tam olarak geride kalan noktaların oyları kalır.</p>
+    <p lang="tr">Gerçek bir doğru, tabloda tek bir hücre değil, yüksek oylu bir hücre kümesi oluşturur. Tablonun yalnızca yerel tepeleri tutulabilirdi, ama o zaman komşuluğun boyutunu derece ve piksel cinsinden seçmek gerekirdi. Bizim kodumuz bunun yerine oyları geri alır: Doğruya en çok 3 piksel uzaktaki her nokta, bütün oylarıyla birlikte çekilir. Böylece tabloda yalnızca geride kalan noktaların oyları bulunur.</p>
     <figure class="slides">
       <img data-figure="road_cells_0" alt="Cells of the vote space, before | Oy uzayının hücreleri, önce" data-label="Before | Önce" class="pixels"/>
       <img data-figure="road_cells_1" alt="Cells of the vote space, after line 1 | Oy uzayının hücreleri, 1. çizgiden sonra" data-label="After line 1 | 1. çizgiden sonra" class="pixels"/>
       <img data-figure="road_cells_3" alt="Cells of the vote space, after line 3 | Oy uzayının hücreleri, 3. çizgiden sonra" data-label="After line 3 | 3. çizgiden sonra" class="pixels"/>
       <figcaption lang="en">Close-up of the vote space of the demo “Road”: angles 38° to 62° across, distances −36 to −14 down. First the cell at 49°, −23 with 175 votes goes dark, then the one at 50°, −26 with 124.</figcaption>
-      <figcaption lang="tr">“Yol” örneğinin oy uzayından yakın plan: yatayda 38° ile 62° arası açılar, dikeyde −36 ile −14 arası uzaklıklar. Önce 49°, −23 hücresi (175 oy), sonra 50°, −26 hücresi (124 oy) kararır.</figcaption>
+      <figcaption lang="tr">“Yol” örneğinin oy uzayından yakın plan: yatayda 38° ile 62° arası açılar, dikeyde −36 ile −14 arası uzaklıklar. Önce 49° ve −23'teki 175 oylu hücre, sonra 50° ve −26'daki 124 oylu hücre kararır.</figcaption>
     </figure>
     <p lang="en">These two are the two sides of one white stripe, more than 3 pixels apart over much of its length. The first line had 175 votes, but 261 points left with it: the others were near enough, though in neighbouring cells.</p>
-    <p lang="tr">Bu ikisi, tek bir beyaz şeridin iki yanıdır ve şeridin büyük bölümünde araları 3 pikselden fazladır. İlk çizginin 175 oyu vardı, ama onunla 261 nokta çekildi: kalanlar komşu hücrelerdeydi, yine de yeterince yakındılar.</p>
+    <p lang="tr">Bu iki hücre, tek bir beyaz şeridin iki kenarına karşılık gelir. Şeridin büyük bölümünde kenarların arası 3 pikselden fazladır. İlk çizginin 175 oyu vardı, ama onunla birlikte 261 nokta çekildi. Aradaki farkı oluşturan noktalar komşu hücrelere oy vermişti, ama çizgiye yeterince yakındı.</p>
     <p lang="en">The price: where another line crosses at the angle <var>φ</var>, it loses the points on a stretch of 6 / sin <var>φ</var> pixels. At 30° that is 12.</p>
-    <p lang="tr">Bunun bir bedeli var: <var>φ</var> açısıyla kesişen başka bir doğru, 6 / sin <var>φ</var> piksellik bir parçadaki noktalarını yitirir. 30°'de bu 12 piksel eder.</p>
+    <p lang="tr">Bunun bir bedeli var: Silinen doğruyu <var>φ</var> açısıyla kesen başka bir doğru, 6 / sin <var>φ</var> piksellik bir parçadaki noktalarını yitirir. Bu parça 30°'de 12 pikseldir.</p>
   </section>
   <section>
     <h2 lang="en">Cost and speed</h2>
     <h2 lang="tr">Maliyet ve hız</h2>
     <p lang="en">With <var>N</var> edge points and <var>A</var> angles there are <var>N</var> · <var>A</var> votes. Each line found adds one search through the whole table, one drawing over all pixels and the votes of its points once more.</p>
-    <p lang="tr"><var>N</var> kenar noktası ve <var>A</var> açı varsa <var>N</var> · <var>A</var> oy verilir. Bulunan her doğru için tablo baştan sona bir kez daha aranır, çizgi bütün piksellere bakılarak çizilir ve noktalarının oyları bir kez daha işlenir.</p>
+    <p lang="tr"><var>N</var> kenar noktası ve <var>A</var> açı varsa <var>N</var> · <var>A</var> oy verilir. Bulunan her doğru buna üç iş ekler: Tablonun tamamı bir kez taranır, çizgi bütün piksellere bakılarak çizilir ve doğrunun noktalarının oyları bir kez daha işlenir.</p>
     <figure>
       <table class="data">
         <tr><th lang="en">Demo</th><th lang="tr">Örnek</th><th lang="en">Edge points</th><th lang="tr">Kenar noktası</th><th lang="en">Votes</th><th lang="tr">Oy</th><th lang="en">Seconds</th><th lang="tr">Saniye</th></tr>
@@ -92,53 +92,53 @@
         <tr><td lang="en">Brick, 512 × 512</td><td lang="tr">Tuğla, 512 × 512</td><td>18 830</td><td>3 389 400</td><td>0.28</td></tr>
       </table>
       <figcaption lang="en">Default settings, best of ten runs on one processor core. The brick pavement has far more edge points, and so more votes.</figcaption>
-      <figcaption lang="tr">Varsayılan ayarlar, tek işlemci çekirdeğinde on denemenin en iyisi. Tuğla döşemede çok daha fazla kenar noktası, dolayısıyla daha çok oy var.</figcaption>
+      <figcaption lang="tr">Varsayılan ayarlarla, tek işlemci çekirdeğinde yapılan on denemenin en iyisi. Tuğla döşemede çok daha fazla kenar noktası, dolayısıyla çok daha fazla oy var.</figcaption>
     </figure>
     <p lang="en">Counting is the delicate part. Many points vote for the same cell, and <code>votes[row, col] += 1</code> would count such a cell only once. So the cells are numbered and counted as in a histogram:</p>
-    <p lang="tr">İşin nazik yeri saymadır. Birçok nokta aynı hücreye oy verir, <code>votes[row, col] += 1</code> ise böyle bir hücreyi yalnızca bir kez sayardı. Bu yüzden hücreler numaralanır ve histogramdaki gibi sayılır:</p>
+    <p lang="tr">En çok dikkat isteyen iş, oyları saymaktır. Birçok nokta aynı hücreye oy verir, oysa <code>votes[row, col] += 1</code> böyle bir hücreyi yalnızca bir kez artırırdı. Bu yüzden hücreler numaralanır ve histogramdaki gibi sayılır:</p>
     <pre>cols = len(angles)
 cell = row * cols + np.arange(cols)
 counts = np.bincount(
     cell.ravel(),
     minlength=votes.size)</pre>
     <p lang="en">The points vote in bands of 4 image rows. This keeps the arrays in between small and lets the Tracker show the progress. It is not faster: each band adds a full table. One single pass took 13 instead of 45 ms on the road.</p>
-    <p lang="tr">Noktalar, görüntünün 4 satırlık bantları hâlinde oy verir. Böylece ara diziler küçük kalır ve Takip ekranı ilerlemeyi gösterebilir. Bu, hız kazandırmaz: her bant koca bir tabloyu toplar. Yol örneğinde tek geçiş 45 yerine 13 ms sürdü.</p>
+    <p lang="tr">Noktalar, görüntünün 4 satırlık bantları hâlinde oy verir. Böylece ara diziler küçük kalır ve Takip ekranı ilerlemeyi gösterebilir. Ama bu, hız kazandırmaz, çünkü her bant için koca bir tablo toplanır. “Yol” örneğinde bütün noktalar tek geçişte oy verince süre 45 ms yerine 13 ms oldu.</p>
   </section>
   <section>
     <h2 lang="en">Choosing the threshold</h2>
     <h2 lang="tr">Eşiği seçmek</h2>
     <p lang="en">How many votes does a cell get by pure chance? If <var>N</var> points are spread evenly, a line that runs <var>L</var> pixels through the image collects about</p>
-    <p lang="tr">Bir hücre sırf rastlantıyla kaç oy alır? <var>N</var> nokta görüntüye eşit dağılmışsa görüntünün içinden <var>L</var> piksel boyunca geçen bir doğru yaklaşık şu kadar oy toplar:</p>
+    <p lang="tr">Bir hücre sırf rastlantı sonucu kaç oy alır? <var>N</var> nokta görüntüye eşit dağılmışsa, görüntünün içinden <var>L</var> piksel boyunca geçen bir doğru yaklaşık şu kadar oy toplar:</p>
     <p class="formula"><var>N</var> · <var>L</var> / (<var>W</var> · <var>H</var>)</p>
     <p lang="en">For the demo “Brick” and an upright line that is 18 830 · 512 / 512² ≈ 37 votes. For “Road” and 400 pixels it is about 5. A threshold must lie clearly above this, and real texture is clumped, so leave room.</p>
-    <p lang="tr">“Tuğla” örneğinde dik bir doğru için bu, 18 830 · 512 / 512² ≈ 37 oydur. “Yol” örneğinde 400 piksel için 5 dolayındadır. Eşik bunun belirgin biçimde üstünde olmalı. Gerçek dokuda noktalar öbek öbek durduğu için biraz da pay bırak.</p>
+    <p lang="tr">“Tuğla” örneğindeki dikey bir doğru için sonuç 18 830 · 512 / 512² ≈ 37 oydur. “Yol” örneğinde 400 piksellik bir doğru ise yaklaşık 5 oy alır. Eşik bu değerin belirgin biçimde üstünde olmalıdır. Gerçek dokuda noktalar öbek öbek durduğu için ayrıca biraz pay bırak.</p>
     <p lang="en">The threshold is an absolute count. Shrink “Road” to half its size, and its best line falls from 175 to 81 votes: with the default 80, just one line is left. If your images vary in size, scale the threshold with them.</p>
-    <p lang="tr">Eşik mutlak bir sayıdır. “Yol” görüntüsünü yarıya küçültürsen en iyi çizgisi 175 oydan 81'e düşer ve varsayılan 80 ile geriye tek çizgi kalır. Görüntülerinin boyu değişiyorsa eşiği de aynı oranda değiştir.</p>
+    <p lang="tr">Eşik mutlak bir sayıdır, görüntünün boyutuna göre değişmez. “Yol” görüntüsünü yarıya küçültürsen en iyi çizginin oyu 175'ten 81'e düşer ve varsayılan eşik olan 80 ile geriye tek çizgi kalır. Görüntülerinin boyutları farklıysa eşiği de aynı oranda değiştir.</p>
   </section>
   <section>
     <h2 lang="en">Special cases and variants</h2>
-    <h2 lang="tr">Özel durumlar ve çeşitler</h2>
+    <h2 lang="tr">Özel durumlar ve yöntemin çeşitleri</h2>
     <ul>
       <li lang="en"><b>Flat image.</b> The edge limit is at least 1, so rounding errors do not become edges. No points, no votes, no lines.</li>
-      <li lang="tr"><b>Düz görüntü.</b> Kenar sayılmak için gereken güç en az 1'dir, böylece yuvarlama hataları kenar olmaz. Nokta yoksa oy da çizgi de yoktur.</li>
+      <li lang="tr"><b>Düz görüntü.</b> Kenar sınırı en az 1 olduğu için yuvarlama hataları kenar sayılmaz. Nokta olmayınca oy da çizgi de olmaz.</li>
       <li lang="en"><b>Image border.</b> Border pixels are repeated outwards before smoothing and Sobel, so the border itself is no edge.</li>
-      <li lang="tr"><b>Görüntünün sınırı.</b> Yumuşatma ve Sobel'den önce sınırdaki pikseller dışa doğru yinelenir, yani sınırın kendisi kenar sayılmaz.</li>
+      <li lang="tr"><b>Görüntünün sınırı.</b> Yumuşatma ve Sobel'den önce sınırdaki pikseller dışa doğru yinelenir, bu sayede sınırın kendisi kenar sayılmaz.</li>
       <li lang="en"><b>Equal votes.</b> The first cell in the table wins: the smallest distance, then the smallest angle.</li>
-      <li lang="tr"><b>Eşit oy.</b> Tablodaki ilk hücre kazanır: önce en küçük uzaklık, sonra en küçük açı.</li>
+      <li lang="tr"><b>Eşit oy.</b> Tablodaki ilk hücre kazanır: Önce uzaklığı en küçük olana, sonra açısı en küçük olana bakılır.</li>
       <li lang="en"><b>Output.</b> Always RGB, also for gray input. The red lines overwrite pixels, and the angles are not returned.</li>
-      <li lang="tr"><b>Çıktı.</b> Girdi gri olsa bile hep RGB'dir. Kırmızı çizgiler piksellerin üzerine yazılır, açılar ayrıca döndürülmez.</li>
+      <li lang="tr"><b>Çıktı.</b> Girdi gri olsa bile çıktı her zaman RGB'dir. Kırmızı çizgiler piksellerin üzerine yazılır, açılar ise döndürülmez.</li>
     </ul>
     <p lang="en">Useful changes to the method:</p>
-    <p lang="tr">Yöntemin işe yarar değişik biçimleri:</p>
+    <p lang="tr">Yöntemde yapılabilecek yararlı değişiklikler:</p>
     <ul>
       <li lang="en"><b>Vote along the gradient.</b> Our code knows the direction of each edge, but does not use it. If each point votes only near that angle, there are far fewer votes and less clutter.</li>
-      <li lang="tr"><b>Gradyan yönünde oy.</b> Kodumuz her kenarın yönünü bilir ama kullanmaz. Her nokta yalnızca o açının yakınına oy verirse oy sayısı da karmaşa da çok azalır.</li>
+      <li lang="tr"><b>Gradyan yönünde oy.</b> Kodumuz her kenarın yönünü bilir, ama bu bilgiyi kullanmaz. Her nokta yalnızca bu yöne yakın açılara oy verirse oy sayısı çok azalır, tablo da daha az karışık olur.</li>
       <li lang="en"><b>Probabilistic Hough.</b> Takes points in random order, follows each line found along the edge points, and returns segments with two ends.</li>
-      <li lang="tr"><b>Olasılıksal Hough.</b> Noktaları rastgele sırayla alır, bulduğu doğruyu kenar noktaları boyunca izler ve iki ucu belli parçalar verir.</li>
+      <li lang="tr"><b>Olasılıksal Hough.</b> Noktaları rastgele sırayla alır, bulduğu doğruyu kenar noktaları boyunca izler ve iki ucu belli doğru parçaları döndürür.</li>
       <li lang="en"><b>Circles.</b> Centre and radius are three numbers, so the table gets a third dimension and grows quickly.</li>
-      <li lang="tr"><b>Çemberler.</b> Merkez ve yarıçap üç sayıdır. Tabloya üçüncü bir boyut eklenir ve tablo hızla büyür.</li>
+      <li lang="tr"><b>Çemberler.</b> Merkez ve yarıçap birlikte üç sayı eder. Bu yüzden tabloya üçüncü bir boyut eklenir ve tablo hızla büyür.</li>
       <li lang="en"><b>RANSAC.</b> Guesses lines from random pairs of points. It needs no table and no angle step, but suits cases with few lines and few stray points.</li>
-      <li lang="tr"><b>RANSAC.</b> Rastgele seçtiği nokta çiftlerinden doğru tahmin eder. Tablo da açı adımı da gerekmez, ama az doğrulu ve az başıboş noktalı durumlara uygundur.</li>
+      <li lang="tr"><b>RANSAC.</b> Doğruları, rastgele seçtiği nokta çiftlerinden tahmin eder. Tabloya da açı adımına da gerek duymaz, ama doğruların ve başıboş noktaların az olduğu durumlara uygundur.</li>
     </ul>
   </section>
   <section>
@@ -146,31 +146,31 @@ counts = np.bincount(
     <h2 lang="tr">Kendini dene</h2>
     <details>
       <summary lang="en">Why can doubling the length of a line leave its best cell unchanged?</summary>
-      <summary lang="tr">Bir doğrunun boyu iki katına çıkınca en iyi hücresi neden aynı kalabilir?</summary>
+      <summary lang="tr">Bir doğrunun uzunluğu iki katına çıktığında en iyi hücresinin oyu neden aynı kalabilir?</summary>
       <p lang="en">If its angle lies between two columns, only the part that stays inside one cell counts. That part depends on the error of the angle, not on the length.</p>
-      <p lang="tr">Açısı iki sütunun arasına düşüyorsa yalnızca tek hücrenin içinde kalan bölümü sayılır. O bölümün boyunu doğrunun uzunluğu değil, açı hatası belirler.</p>
+      <p lang="tr">Doğrunun açısı iki sütunun arasına düşüyorsa yalnızca tek bir hücrenin içinde kalan bölümü sayılır. Bu bölümün boyunu doğrunun uzunluğu değil, açı hatası belirler.</p>
     </details>
     <details>
       <summary lang="en">Why do more points take back votes than the line had?</summary>
-      <summary lang="tr">Neden çizginin oyundan daha çok nokta oyunu geri alır?</summary>
+      <summary lang="tr">Oylarını geri alan noktaların sayısı neden çizginin oy sayısından fazladır?</summary>
       <p lang="en">Votes count points in one cell, half a pixel to each side. The removal takes all points up to 3 pixels away.</p>
-      <p lang="tr">Oylar tek bir hücredeki, yani iki yana yarımşar piksel içindeki noktaları sayar. Silme ise 3 piksele kadar olan bütün noktaları alır.</p>
+      <p lang="tr">Oy sayısı yalnızca tek bir hücredeki, yani doğrunun iki yanında yarımşar piksel içindeki noktaları gösterir. Silme işlemi ise 3 piksele kadar uzaktaki bütün noktaları kapsar.</p>
     </details>
     <details>
       <summary lang="en">You halve the angle step. What happens to the cost?</summary>
       <summary lang="tr">Açı adımını yarıya indirdin. Maliyet ne olur?</summary>
       <p lang="en">Twice the angles, so twice the votes and twice the table. Finding the edges costs the same as before.</p>
-      <p lang="tr">Açı sayısı iki katına çıkar, oylar ve tablo da öyle. Kenarları bulmanın maliyeti değişmez.</p>
+      <p lang="tr">Açı sayısı iki katına çıkar, bu yüzden oy sayısı ve tablonun boyutu da iki katına çıkar. Kenarları bulmanın maliyeti değişmez.</p>
     </details>
     <ul class="recap">
       <li lang="en">The transform is a histogram over angle and signed distance.</li>
-      <li lang="tr">Bu dönüşüm, açı ve işaretli uzaklık üzerinde bir histogramdır.</li>
+      <li lang="tr">Hough dönüşümü, açı ve işaretli uzaklık üzerinden çıkarılan bir histogramdır.</li>
       <li lang="en">The angle step caps the votes of long lines.</li>
-      <li lang="tr">Açı adımı, uzun doğruların alabileceği oya tavan koyar.</li>
+      <li lang="tr">Açı adımı, uzun doğruların alabileceği oy sayısını sınırlar.</li>
       <li lang="en">Taking votes back keeps the table true to the remaining points.</li>
-      <li lang="tr">Oyları geri almak, tabloyu kalan noktalarla uyumlu tutar.</li>
+      <li lang="tr">Oylar geri alınınca tablo, kalan noktaların oylarını doğru göstermeyi sürdürür.</li>
       <li lang="en">The threshold must rise above chance and grow with the image.</li>
-      <li lang="tr">Eşik rastlantının üstünde kalmalı ve görüntüyle birlikte büyümelidir.</li>
+      <li lang="tr">Eşik, rastlantıyla toplanan oyların üstünde kalmalı ve görüntüyle birlikte büyümelidir.</li>
     </ul>
   </section>
 </article>

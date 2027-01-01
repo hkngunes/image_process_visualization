@@ -6,18 +6,18 @@
 
   <section>
     <h2 lang="en">What does "the same place" mean?</h2>
-    <h2 lang="tr">"Aynı sırada" ne demek?</h2>
+    <h2 lang="tr">“Aynı sırada” ne demek?</h2>
     <p lang="en">A gray image has levels from 0, black, to 255, white. Its <b>histogram</b> counts how many pixels have each level.</p>
     <p lang="tr">Gri bir görüntüde düzeyler 0'dan (siyah) 255'e (beyaz) kadar gider. <b>Histogram</b>, her düzeyde kaç piksel olduğunu sayar.</p>
     <p lang="en">Two images can have different sizes, so counts cannot be compared directly. Shares can. For each level, ask: what share of the pixels is at this level or darker? This is the <b>cumulative share</b>. It starts low and climbs to 1 at level 255.</p>
-    <p lang="tr">İki görüntünün boyutu farklı olabilir, bu yüzden sayılar doğrudan karşılaştırılamaz. Oranlar karşılaştırılabilir. Her düzey için şunu sor: Piksellerin ne kadarı bu düzeyde ya da daha koyu? Buna <b>kümülatif oran</b> denir. Düşük başlar, 255. düzeyde 1'e ulaşır.</p>
+    <p lang="tr">İki görüntünün boyutu farklı olabilir. Bu yüzden piksel sayıları doğrudan karşılaştırılamaz, ama oranlar karşılaştırılabilir. Her düzey için şunu sor: Piksellerin ne kadarı bu düzeyde ya da daha koyu? Yanıta <b>kümülatif oran</b> denir. Bu oran düşük bir değerden başlar ve 255. düzeyde 1'e ulaşır.</p>
     <p lang="en">A level with share 0.6 has 60% of the pixels at or below it. Its partner in the target is the level where the target also reaches 60%.</p>
-    <p lang="tr">Oranı 0.6 olan bir düzeyde, piksellerin %60'ı o düzeyde ya da altındadır. Bu düzeyin hedefteki eşi, hedefin de %60'a ulaştığı düzeydir.</p>
+    <p lang="tr">Bir düzeyin oranı 0.6 ise piksellerin %60'ı o düzeyde ya da altındadır. Bu düzeyin hedefteki eşi, oranın hedefte de %60'a ulaştığı düzeydir.</p>
   </section>
 
   <section>
     <h2 lang="en">Ten pixels by hand</h2>
-    <h2 lang="tr">On pikselle elde hesap</h2>
+    <h2 lang="tr">On pikseli elle hesaplamak</h2>
     <p lang="en">Take a tiny image and a tiny target, ten pixels each.</p>
     <p lang="tr">Onar piksellik küçücük bir görüntü ile küçücük bir hedef alalım.</p>
     <figure>
@@ -34,7 +34,7 @@
       <figcaption lang="tr">Üstte girdi, altta hedef.</figcaption>
     </figure>
     <p lang="en">The target's cumulative shares are 0.1 at level 30, 0.3 at 100, 0.7 at 150, 0.9 at 200 and 1 at 250. Now each input level looks for <b>the first target level whose share is at least as large</b> as its own.</p>
-    <p lang="tr">Hedefin kümülatif oranları 30'da 0.1, 100'de 0.3, 150'de 0.7, 200'de 0.9, 250'de 1'dir. Şimdi girdideki her düzey, <b>oranı kendi oranından küçük olmayan ilk hedef düzeyini</b> arar.</p>
+    <p lang="tr">Hedefin kümülatif oranları 30 düzeyinde 0.1, 100'de 0.3, 150'de 0.7, 200'de 0.9, 250'de 1'dir. Şimdi girdideki her düzey, <b>oranı en az kendi oranı kadar olan ilk hedef düzeyini</b> arar.</p>
     <figure>
       <table class="data">
         <tr><th lang="en">Input level</th><th lang="tr">Girdi düzeyi</th><th lang="en">Pixels</th><th lang="tr">Piksel</th><th lang="en">Share</th><th lang="tr">Oran</th><th lang="en">New level</th><th lang="tr">Yeni düzey</th></tr>
@@ -44,10 +44,10 @@
         <tr><td>160</td><td>2</td><td>1.0</td><td>250</td></tr>
       </table>
       <figcaption lang="en">Level 40 has share 0.2. In the target, level 30 reaches only 0.1. Level 100 reaches 0.3, so 40 becomes 100.</figcaption>
-      <figcaption lang="tr">40 düzeyinin oranı 0.2. Hedefte 30 düzeyi yalnızca 0.1'e, 100 düzeyi ise 0.3'e ulaşıyor. Demek ki 40, 100 olur.</figcaption>
+      <figcaption lang="tr">40 düzeyinin oranı 0.2. Hedefte 30 düzeyi yalnızca 0.1'e, 100 düzeyi ise 0.3'e ulaşıyor. Bu yüzden 40'ın yeni değeri 100 olur.</figcaption>
     </figure>
     <p lang="en">All four pixels of level 80 become 150 together. A level is never split. That is why the output does not copy the target exactly: it has no pixel at 30, and two at 250 instead of one.</p>
-    <p lang="tr">80 düzeyindeki dört piksel hep birlikte 150 olur. Bir düzey asla bölünmez. Çıktının hedefi birebir tutturamaması bundandır: 30'da hiç piksel yoktur, 250'de ise bir yerine iki piksel vardır.</p>
+    <p lang="tr">80 düzeyindeki dört piksel hep birlikte 150 olur, çünkü bir düzey asla bölünmez. Çıktının hedefe birebir uymaması da bundandır: 30'da hiç piksel yoktur, 250'de ise bir yerine iki piksel vardır.</p>
   </section>
 
   <section>
@@ -78,10 +78,10 @@
         <text class="small mid" x="180" y="207" lang="tr">düzeyler</text>
       </svg>
       <figcaption lang="en">The ten pixels again. Level 80 reaches share 0.6. In the target, the step at 150 is the first to pass that height.</figcaption>
-      <figcaption lang="tr">Yine aynı on piksel. 80 düzeyi 0.6 oranına ulaşıyor. Hedefte bu yüksekliği ilk geçen basamak 150'de.</figcaption>
+      <figcaption lang="tr">Yine aynı on piksel. 80 düzeyi 0.6 oranına ulaşıyor. Hedefte bu yüksekliği geçen ilk basamak 150 düzeyinde.</figcaption>
     </figure>
     <p lang="en">Both curves only climb. So a brighter input level never gets a darker partner, and the order of the levels is kept. Each of the 256 levels needs one partner, which is then used for every pixel of that level.</p>
-    <p lang="tr">İki eğri de hiç inmez. Bu yüzden daha parlak bir düzeye daha koyu bir eş düşmez, düzeylerin sırası bozulmaz. 256 düzeyin her birine bir eş bulunur ve o düzeydeki bütün pikseller bu eşi alır.</p>
+    <p lang="tr">İki eğri de hiç alçalmaz. Bu yüzden daha parlak bir girdi düzeyine hiçbir zaman daha koyu bir eş düşmez ve düzeylerin sırası bozulmaz. 256 düzeyin her biri için bir eş bulunur, sonra o düzeydeki bütün piksellere bu eş verilir.</p>
   </section>
 
   <section>
@@ -91,31 +91,31 @@
     <p lang="tr">Renkli bir görüntünün üç kanalı vardır: kırmızı, yeşil ve mavi. Neyin eşleneceğini <b>Eşle</b> parametresi belirler.</p>
     <ul>
       <li lang="en"><b>Each colour channel</b> treats the three channels as three gray images. The target's colours come along.</li>
-      <li lang="tr"><b>Her renk kanalı:</b> Üç kanal, üç ayrı gri görüntü gibi işlenir. Hedefin renkleri de gelir.</li>
+      <li lang="tr"><b>Her renk kanalı:</b> Üç kanal, üç ayrı gri görüntü gibi işlenir. Böylece hedefin renkleri de aktarılır.</li>
       <li lang="en"><b>Brightness only</b> matches one brightness value per pixel, then adds the change equally to red, green and blue.</li>
-      <li lang="tr"><b>Yalnızca parlaklık:</b> Her pikselin tek bir parlaklık değeri eşlenir. Aradaki fark kırmızıya, yeşile ve maviye eşit miktarda eklenir.</li>
+      <li lang="tr"><b>Yalnızca parlaklık:</b> Her pikselin tek bir parlaklık değeri eşlenir. Sonra aradaki fark kırmızıya, yeşile ve maviye aynı miktarda eklenir.</li>
     </ul>
     <figure class="row">
       <img data-run="image=demo_3&amp;target=demo_5" alt="Rocket under an orange sky | Turuncu gökyüzü altında roket"/>
       <img data-run="image=demo_3&amp;target=demo_5&amp;mode=luma" alt="Rocket under a bright blue sky | Açık mavi gökyüzü altında roket"/>
       <figcaption lang="en">The rocket stands before a dark blue evening sky. The target is a photo of a red coffee cup on brown wood. Left, each channel: the sky turns orange. Right, brightness only: it gets brighter but stays blue.</figcaption>
-      <figcaption lang="tr">Roketin arkasında aslında koyu mavi bir akşam göğü var. Hedef, kahverengi ahşap üzerinde kırmızı bir kahve fincanı. Solda her kanal eşlendi: gökyüzü turuncuya döndü. Sağda yalnızca parlaklık eşlendi: gökyüzü aydınlandı ama mavi kaldı.</figcaption>
+      <figcaption lang="tr">Roketin arkasında aslında koyu mavi bir akşam göğü var. Hedef ise kahverengi ahşap üzerinde duran kırmızı bir kahve fincanının fotoğrafı. Solda her kanal ayrı eşlendi ve gökyüzü turuncuya döndü. Sağda yalnızca parlaklık eşlendi: Gökyüzü aydınlandı ama mavi kaldı.</figcaption>
     </figure>
     <p lang="en">If one of the two images is gray, there are no colours to copy, so brightness is matched whatever you choose.</p>
-    <p lang="tr">İki görüntüden biri griyse aktarılacak renk yoktur. O zaman ne seçersen seç, parlaklık eşlenir.</p>
+    <p lang="tr">İki görüntüden biri griyse aktarılacak renk olmadığı için ne seçersen seç parlaklık eşlenir.</p>
   </section>
 
   <section>
     <h2 lang="en">Strength: how far to go</h2>
-    <h2 lang="tr">Güç: ne kadar ileri gidilsin?</h2>
+    <h2 lang="tr">Güç: Eşleme ne kadar uygulansın?</h2>
     <p lang="en"><b>Strength</b> mixes the matched value with the old one. At 1 you get the full match, at 0 the input. In our example, 80 became 150. With strength 0.5 it becomes 0.5 · 80 + 0.5 · 150 = 115.</p>
-    <p lang="tr"><b>Güç</b>, eşlenen değeri eski değerle karıştırır. 1'de eşleme tam uygulanır, 0'da girdi olduğu gibi kalır. Örneğimizde 80, 150 olmuştu. Güç 0.5 olursa sonuç 0.5 · 80 + 0.5 · 150 = 115 çıkar.</p>
+    <p lang="tr"><b>Güç</b>, eşlenen değeri eski değerle karıştırır. Güç 1 ise eşleme tam uygulanır, 0 ise girdi olduğu gibi kalır. Örneğimizde 80 düzeyi 150 olmuştu. Güç 0.5 olunca yeni değer 0.5 · 80 + 0.5 · 150 = 115 olur.</p>
     <figure class="slides">
       <img data-run="image=demo_13&amp;target=demo_5&amp;strength=0" alt="Green fields and a blue sky | Yeşil tarlalar ve mavi gökyüzü" data-label="Strength 0 | Güç 0"/>
       <img data-run="image=demo_13&amp;target=demo_5&amp;strength=0.5" alt="Muted, brownish fields | Soluk, kahverengimsi tarlalar" data-label="Strength 0.5 | Güç 0.5"/>
       <img data-run="image=demo_13&amp;target=demo_5&amp;strength=1" alt="Orange fields and sky | Turuncu tarlalar ve gökyüzü" data-label="Strength 1 | Güç 1"/>
       <figcaption lang="en">Move the slider. The road takes on the colours of the same coffee photo. At full strength the sky and the asphalt also look grainier.</figcaption>
-      <figcaption lang="tr">Sürgüyü oynat. Yol, aynı kahve fotoğrafının renklerine bürünüyor. Tam güçte gökyüzü ve asfalt daha kumlu da görünüyor.</figcaption>
+      <figcaption lang="tr">Sürgüyü oynat. Yol, aynı kahve fotoğrafının renklerine bürünüyor. Tam güçte gökyüzü ve asfalt ayrıca daha kumlu görünüyor.</figcaption>
     </figure>
   </section>
 
@@ -129,13 +129,13 @@
       <img data-demo="demo_9" alt="Dark handwriting on gray paper | Gri kâğıtta koyu el yazısı"/>
       <img data-run="image=demo_7&amp;target=demo_9" alt="Pale coins with black blotches between them | Soluk paralar, aralarında siyah lekeler"/>
       <figcaption lang="en">Coins, a page of handwriting as the target, and the result. Black blotches appear on the background between the coins.</figcaption>
-      <figcaption lang="tr">Madeni paralar, hedef olarak bir el yazısı sayfası ve sonuç. Paraların arasında, zeminde siyah lekeler belirdi.</figcaption>
+      <figcaption lang="tr">Sırayla madeni paralar, hedef olarak seçilen el yazısı sayfası ve sonuç. Paraların arasındaki zeminde siyah lekeler belirdi.</figcaption>
     </figure>
     <p lang="en">Most of the handwriting is light paper, so most of the background rises to paper gray. But about 7% of the handwriting is at level 90 or darker, mostly ink. So roughly the darkest 7% of the coin photo must take ink levels. There is no ink there, only the darkest part of a smooth background. Level 24 becomes 48, and level 34 becomes 100. A step of 10 grows to 52, and a soft shadow turns into a blotch.</p>
-    <p lang="tr">El yazısı görüntüsünün çoğu açık renkli kâğıttır, bu yüzden zeminin çoğu da kâğıt grisine yükselir. Ama el yazısının yaklaşık %7'si 90 düzeyinde ya da altındadır; bu da çoğunlukla mürekkeptir. Öyleyse para fotoğrafının en koyu %7 kadarı mürekkep düzeylerini almak zorundadır. Oysa orada mürekkep yok, yalnızca düzgün zeminin en koyu kısmı var. 24 düzeyi 48, 34 düzeyi 100 olur. 10'luk fark 52'ye çıkar, yumuşak gölge lekeye dönüşür.</p>
+    <p lang="tr">El yazısı görüntüsünün çoğu açık renkli kâğıttır, bu yüzden zeminin çoğu da kâğıdın grisine kadar açılır. Ama el yazısının yaklaşık %7'si 90 düzeyinde ya da altındadır ve bunun çoğu mürekkeptir. Öyleyse para fotoğrafının kabaca en koyu %7'si mürekkebin düzeylerini almak zorundadır. Oysa orada mürekkep yok, yalnızca düzgün bir zeminin en koyu kısmı var. 24 düzeyi 48, 34 düzeyi 100 olur. Böylece 10 düzeylik fark 52'ye çıkar ve yumuşak bir gölge lekeye dönüşür.</p>
     <aside>
       <p lang="en">If you see blotches or strange colours, lower the strength, try brightness only, or choose a target with a similar mix of dark and bright areas.</p>
-      <p lang="tr">Leke ya da tuhaf renkler görürsen gücü azalt, yalnızca parlaklığı eşle ya da koyu ve parlak bölgeleri benzer oranda olan bir hedef seç.</p>
+      <p lang="tr">Leke ya da tuhaf renkler görürsen gücü azalt, yalnızca parlaklığı eşle ya da koyu ve parlak bölgelerinin oranı görüntününkine benzeyen bir hedef seç.</p>
     </aside>
   </section>
 
@@ -146,21 +146,21 @@
       <summary lang="en">In the small example, which new level would an input level with share 0.9 get?</summary>
       <summary lang="tr">Küçük örnekte oranı 0.9 olan bir girdi düzeyi hangi yeni düzeyi alırdı?</summary>
       <p lang="en">200. The target reaches exactly 0.9 there, and "at least as large" includes equal.</p>
-      <p lang="tr">200. Hedef orada tam 0.9'a ulaşır. "Küçük olmayan" dediğimiz için eşitlik de yeter.</p>
+      <p lang="tr">200. Hedefin oranı orada tam 0.9'a ulaşır. “En az o kadar” dediğimiz için eşitlik de yeter.</p>
     </details>
     <details>
       <summary lang="en">Must the target have the same size as the input?</summary>
       <summary lang="tr">Hedefin boyutu girdininkiyle aynı olmak zorunda mı?</summary>
       <p lang="en">No. Shares are compared, not counts.</p>
-      <p lang="tr">Hayır. Sayılar değil, oranlar karşılaştırılır.</p>
+      <p lang="tr">Hayır. Piksel sayıları değil, oranlar karşılaştırılır.</p>
     </details>
     <ul class="recap">
       <li lang="en">Count the levels, add them up to shares, find the first target level that reaches the share.</li>
-      <li lang="tr">Düzeyleri say, toplayarak orana çevir, o orana ulaşan ilk hedef düzeyini bul.</li>
+      <li lang="tr">Düzeyleri say, sayıları toplayarak orana çevir ve hedefte bu orana ulaşan ilk düzeyi bul.</li>
       <li lang="en">All pixels of one level change together, and the order of the levels stays.</li>
       <li lang="tr">Aynı düzeydeki pikseller birlikte değişir, düzeylerin sırası korunur.</li>
       <li lang="en">Choose a target with a similar mix of dark and bright.</li>
-      <li lang="tr">Koyu ve parlak dağılımı benzer bir hedef seç.</li>
+      <li lang="tr">Koyu ve parlak bölgelerinin oranı benzer olan bir hedef seç.</li>
     </ul>
   </section>
 </article>

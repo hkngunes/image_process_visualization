@@ -6,27 +6,27 @@
 
   <section>
     <h2 lang="en">Three demands</h2>
-    <h2 lang="tr">Üç istek</h2>
+    <h2 lang="tr">Üç ölçüt</h2>
     <ol>
       <li lang="en"><b>Good detection:</b> miss no real edge, report no false one.</li>
-      <li lang="tr"><b>Doğru bulma:</b> gerçek kenarı kaçırma, olmayan kenarı uydurma.</li>
+      <li lang="tr"><b>Doğru bulma:</b> Gerçek kenarların hiçbiri kaçmasın, olmayan bir kenar da bulunmasın.</li>
       <li lang="en"><b>Good localisation:</b> the reported pixel lies close to the real edge.</li>
-      <li lang="tr"><b>Doğru yer:</b> bulunan piksel gerçek kenara yakın olsun.</li>
+      <li lang="tr"><b>Doğru konum:</b> Bulunan piksel gerçek kenara yakın olsun.</li>
       <li lang="en"><b>One response:</b> one edge gives one line, not several.</li>
-      <li lang="tr"><b>Tek yanıt:</b> bir kenar tek bir çizgi versin, birkaç tane değil.</li>
+      <li lang="tr"><b>Tek yanıt:</b> Bir kenar birkaç çizgi değil, tek bir çizgi versin.</li>
     </ol>
     <p lang="en">The first two work against each other. Averaging over a wider area suppresses noise, but it also blurs the position. For a step in noise, Canny showed that the derivative of a Gaussian comes close to the best compromise. That is why the code blurs with a Gaussian and then takes differences.</p>
-    <p lang="tr">İlk ikisi birbiriyle çekişir. Daha geniş bir alanın ortalamasını alırsan gürültü azalır ama kenarın yeri de belirsizleşir. Canny, gürültülü bir basamakta Gauss eğrisinin türevinin en iyi uzlaşmaya çok yaklaştığını gösterdi. Kod bu yüzden önce Gauss ile bulanıklaştırır, sonra fark alır.</p>
+    <p lang="tr">İlk iki ölçüt birbiriyle çelişir. Daha geniş bir alanın ortalamasını alırsan gürültü azalır, ama kenarın yeri de belirsizleşir. Canny, gürültülü bir basamak için Gauss eğrisinin türevinin en iyi uzlaşmaya çok yaklaştığını gösterdi. Kod bu yüzden önce Gauss ile bulanıklaştırır, sonra fark alır.</p>
   </section>
 
   <section>
     <h2 lang="en">What the blur costs the signal</h2>
-    <h2 lang="tr">Bulanıklığın sinyale bedeli</h2>
+    <h2 lang="tr">Bulanıklaştırmanın sinyale bedeli</h2>
     <p class="formula"><var>k</var><sub><var>i</var></sub> = exp(−<var>i</var>² / 2<var>σ</var>²) / <var>S</var>,   |<var>i</var>| ≤ ⌈3<var>σ</var>⌉</p>
     <p lang="en">Here <var>i</var> is the distance in pixels, <var>σ</var> is the <code>sigma</code> parameter, and <var>S</var> is the sum that makes all weights add up to 1. Cutting at 3<var>σ</var> loses almost nothing of the bell curve.</p>
-    <p lang="tr">Burada <var>i</var> piksel cinsinden uzaklık, <var>σ</var> kodun <code>sigma</code> parametresi, <var>S</var> ise ağırlıkların toplamını 1 yapan bölen. Çan eğrisini 3<var>σ</var> uzaklıkta kesmek neredeyse hiçbir şey kaybettirmez.</p>
+    <p lang="tr">Burada <var>i</var> piksel cinsinden uzaklık, <var>σ</var> kodun <code>sigma</code> parametresi, <var>S</var> ise ağırlıkların toplamını 1 yapan bölendir. Çan eğrisini 3<var>σ</var> uzaklıkta kesince neredeyse hiçbir şey kaybolmaz.</p>
     <p lang="en">A sharp, straight step of height <var>H</var> keeps the peak strength <var>H</var> · (<var>k</var><sub>0</sub> + <var>k</var><sub>1</sub>). The chart shows this share.</p>
-    <p lang="tr"><var>H</var> yüksekliğinde keskin ve düz bir basamaktan geriye <var>H</var> · (<var>k</var><sub>0</sub> + <var>k</var><sub>1</sub>) kadar tepe gücü kalır. Grafik bu payı gösteriyor.</p>
+    <p lang="tr"><var>H</var> yüksekliğinde, keskin ve düz bir basamağın bulanıklaştırmadan sonraki tepe gücü <var>H</var> · (<var>k</var><sub>0</sub> + <var>k</var><sub>1</sub>) olur. Grafik, yüksekliğin ne kadarının kaldığını gösterir.</p>
     <figure>
       <svg viewBox="0 0 360 200" role="img" aria-label="Peak strength falls as sigma grows | Sigma büyüdükçe tepe gücü düşer">
         <path class="thin" d="M50 20V150H340"/>
@@ -45,10 +45,10 @@
         <text class="small mid" x="190" y="190" lang="tr">sigma</text>
       </svg>
       <figcaption lang="en">Share of the step height that is left as peak strength. At the default 1.4 it is 51%, at 5 only 16%.</figcaption>
-      <figcaption lang="tr">Basamak yüksekliğinin tepe gücü olarak kalan payı. Varsayılan 1.4'te %51, 5'te yalnızca %16.</figcaption>
+      <figcaption lang="tr">Basamak yüksekliğinin tepe gücü olarak kalan payı. Bu pay varsayılan 1.4'te %51, 5'te yalnızca %16'dır.</figcaption>
     </figure>
     <p lang="en">So thresholds are tied to sigma: change one, and check the other. Is the loss worth it? In a test with random noise of standard deviation 10, the noise in one gradient component fell from 8.7 to 1.7 at sigma 1.4. The signal halves, the noise drops to a fifth.</p>
-    <p lang="tr">Demek ki eşikler sigma'ya bağlıdır. Birini değiştirirsen ötekini de gözden geçir. Peki bu kayba değer mi? Standart sapması 10 olan rastgele gürültüyle yapılan bir denemede, gradyanın bir bileşenindeki gürültü sigma 1.4 iken 8.7'den 1.7'ye indi. Sinyal yarıya, gürültü ise beşte bire düşüyor.</p>
+    <p lang="tr">Demek ki eşikler sigma'ya bağlıdır: Birini değiştirirsen ötekini de gözden geçir. Peki bu kayba değer mi? Standart sapması 10 olan rastgele gürültüyle yapılan bir denemede, gradyanın bir bileşenindeki gürültü sigma 1.4 ile 8.7'den 1.7'ye indi. Yani sinyal yarıya inerken gürültü beşte bire düşüyor.</p>
   </section>
 
   <section>
@@ -56,10 +56,10 @@
     <h2 lang="tr">Gri düzey cinsinden güç</h2>
     <p class="formula"><var>M</var> = √(<var>G</var><sub>x</sub>² + <var>G</var><sub>y</sub>²)</p>
     <p lang="en"><var>G</var><sub>x</sub> and <var>G</var><sub>y</sub> are the changes to the right and downwards, and <var>M</var> is the strength. The Sobel kernels measure the changes. Our code divides their result by 4, the sum of the weights 1, 2, 1. Without blur, a straight step of 50 levels therefore has strength 50, and thresholds can be read as gray levels.</p>
-    <p lang="tr"><var>G</var><sub>x</sub> sağa, <var>G</var><sub>y</sub> aşağıya doğru değişimdir, <var>M</var> ise kenar gücü. Değişimleri Sobel çekirdekleri ölçer. Kodumuz sonucu 4'e, yani 1, 2, 1 ağırlıklarının toplamına böler. Böylece bulanıklık yokken 50 düzeylik düz bir basamağın gücü 50 olur. Eşikleri de gri düzey olarak okuyabilirsin.</p>
+    <p lang="tr"><var>G</var><sub>x</sub> sağa, <var>G</var><sub>y</sub> aşağıya doğru değişim, <var>M</var> ise kenar gücüdür. Değişimleri Sobel çekirdekleri ölçer. Kodumuz bunların sonucunu 4'e, yani 1, 2, 1 ağırlıklarının toplamına böler. Böylece bulanıklık yokken 50 düzeylik düz bir basamağın gücü 50 olur ve eşikler gri düzey olarak okunabilir.</p>
     <aside>
       <p lang="en">Moving settings to OpenCV? Its <code>Canny</code> does not blur and does not divide by 4. Blur first, multiply our thresholds by 4 (8 and 40 become 32 and 160), and set <code>L2gradient=True</code>. Otherwise it adds |<var>G</var><sub>x</sub>| and |<var>G</var><sub>y</sub>| instead of taking the root. Expect similar lines, not identical ones.</p>
-      <p lang="tr">Ayarları OpenCV'ye mi taşıyorsun? Oradaki <code>Canny</code> bulanıklaştırmaz, 4'e de bölmez. Önce sen bulanıklaştır, eşiklerimizi 4 ile çarp (8 ve 40 yerine 32 ve 160) ve <code>L2gradient=True</code> yaz. Yazmazsan kök almak yerine |<var>G</var><sub>x</sub>| ile |<var>G</var><sub>y</sub>| değerlerini toplar. Çizgiler benzer çıkar, birebir aynı değil.</p>
+      <p lang="tr">Ayarları OpenCV'ye mi taşıyorsun? Oradaki <code>Canny</code> bulanıklaştırma yapmaz, sonucu 4'e de bölmez. Önce görüntüyü kendin bulanıklaştır, eşiklerimizi 4 ile çarp (8 ve 40 yerine 32 ve 160) ve <code>L2gradient=True</code> yaz. Yazmazsan OpenCV kök almak yerine |<var>G</var><sub>x</sub>| ile |<var>G</var><sub>y</sub>| değerlerini toplar. Çizgiler benzer çıkar, ama birebir aynı olmaz.</p>
     </aside>
   </section>
 
@@ -67,7 +67,7 @@
     <h2 lang="en">Thinning: four directions, one winner</h2>
     <h2 lang="tr">İnceltme: dört yön, tek kazanan</h2>
     <p lang="en">This step is known as non-maximum suppression. The angle of the gradient is rounded to the nearest multiple of 45°. Opposite directions compare the same two neighbours, so four cases are enough.</p>
-    <p lang="tr">Bu adımın yaygın adı "non-maximum suppression", yani en büyük olmayanı bastırma. Gradyanın açısı 45°'nin en yakın katına yuvarlanır. Zıt yönler aynı iki komşuya baktığı için dört durum yeter.</p>
+    <p lang="tr">Bu adım, maksimum olmayanları bastırma (non-maximum suppression) adıyla bilinir. Gradyanın açısı 45°'nin en yakın katına yuvarlanır. Zıt yönlerde aynı iki komşuya bakıldığı için dört durum yeter.</p>
     <figure>
       <svg viewBox="0 0 360 220" role="img" aria-label="A circle divided into four pairs of sectors | Dört çift dilime ayrılmış bir daire">
         <path class="fill" d="M180 110L258.5 142.5A85 85 0 0 1 212.5 188.5Z"/>
@@ -86,63 +86,63 @@
         <text class="mid" x="226" y="67">135°</text>
       </svg>
       <figcaption lang="en">Angles grow clockwise, because rows are counted downwards. The arrow at 37° falls into the shaded 45° case: it is compared with the pixels at the lower right and the upper left.</figcaption>
-      <figcaption lang="tr">Satırlar aşağı doğru sayıldığından açılar saat yönünde büyür. 37°'deki ok, boyalı 45° dilimine düşer. Piksel de sağ alt ve sol üst komşularıyla karşılaştırılır.</figcaption>
+      <figcaption lang="tr">Satırlar aşağı doğru sayıldığı için açılar saat yönünde büyür. 37°'deki ok, boyalı 45° dilimine düşer. Bu yüzden piksel, sağ alt ve sol üst komşularıyla karşılaştırılır.</figcaption>
     </figure>
     <p lang="en">A perfect step brings a tie. These are the strengths across a step of 100, at sigma 1.4:</p>
-    <p lang="tr">Kusursuz bir basamakta eşitlik çıkar. 100 düzeylik bir basamağın iki yanındaki güçler, sigma 1.4 iken şöyle:</p>
+    <p lang="tr">Kusursuz bir basamakta eşitlik ortaya çıkar. 100 düzeylik bir basamağın bir yanından öbürüne kenar güçleri, sigma 1.4 iken şöyledir:</p>
     <figure>
       <table class="plain">
         <tr><td>3.3</td><td>13.1</td><td>32.4</td><td class="mark">50.6</td><td>50.6</td><td>32.4</td><td>13.1</td><td>3.3</td></tr>
       </table>
       <figcaption lang="en">Two equal peaks, but only the marked one stays.</figcaption>
-      <figcaption lang="tr">İki eşit tepe var, yalnızca işaretli olan kalır.</figcaption>
+      <figcaption lang="tr">İki eşit tepe var, ama yalnızca işaretli olan kalır.</figcaption>
     </figure>
     <pre>peak = (strength &gt; behind) &amp;
        (strength &gt;= ahead)</pre>
     <p lang="en">With <code>&gt;</code> on both sides the edge would vanish. With <code>&gt;=</code> on both sides it would be two pixels wide. The strengths are also rounded to six decimals first, so that tiny calculation errors cannot decide a tie.</p>
-    <p lang="tr">İki yanda da <code>&gt;</code> olsaydı kenar yok olurdu. İki yanda da <code>&gt;=</code> olsaydı iki piksel kalınlığında kalırdı. Ayrıca güçler önce altı ondalığa yuvarlanır. Yoksa eşitliği minik hesap hataları bozabilirdi.</p>
+    <p lang="tr">İki yanda da <code>&gt;</code> olsaydı kenar yok olurdu. İki yanda da <code>&gt;=</code> olsaydı kenar iki piksel kalınlığında kalırdı. Ayrıca çok küçük hesap hataları eşitliği bozmasın diye güçler önce altı ondalık basamağa yuvarlanır.</p>
   </section>
 
   <section>
     <h2 lang="en">Tracking, and what it all costs</h2>
     <h2 lang="tr">İzleme ve toplam maliyet</h2>
     <p lang="en">Using two thresholds like this is called <b>hysteresis</b>. The code grows all lines at once: each round takes the pixels that joined last and looks at their eight neighbours. Waiting pixels that are touched join and are taken off the list, so no pixel joins twice.</p>
-    <p lang="tr">İki eşiği böyle kullanmaya <b>histerezis</b> denir. Kod bütün çizgileri aynı anda büyütür: her turda son katılan pikselleri alır ve sekiz komşularına bakar. Değilen bekleyen pikseller katılır ve listeden düşer. Böylece hiçbir piksel iki kez katılmaz.</p>
+    <p lang="tr">İki eşiği bu şekilde kullanmaya <b>histerezis</b> denir. Kod bütün çizgileri aynı anda büyütür: Her turda son katılan pikselleri alır ve sekiz komşularına bakar. Bekleyen piksellerden bunlara değenler çizgiye katılır ve listeden çıkar. Böylece hiçbir piksel iki kez katılmaz.</p>
     <p lang="en">The number of rounds depends on the longest chain, not on the image size. At the defaults, "Coins" needs 33 rounds and "Rocket" 321. Still, the total work follows the number of edge pixels.</p>
-    <p lang="tr">Tur sayısını görüntünün boyutu değil, en uzun zincir belirler. Varsayılan ayarlarda "Madeni paralar" 33, "Roket" 321 tur ister. Toplam iş ise kenar piksellerinin sayısıyla orantılıdır.</p>
+    <p lang="tr">Tur sayısını görüntünün boyutu değil, en uzun zincir belirler. Varsayılan ayarlarda “Madeni paralar” için 33, “Roket” için 321 tur gerekir. Toplam iş ise kenar piksellerinin sayısıyla orantılıdır.</p>
     <p lang="en">The blur runs sideways and then up and down. At sigma 1.4 that is 2 · 11 = 22 multiplications per pixel instead of 11 · 11 = 121. At sigma 5 it is 62 instead of 961. All other steps do a fixed amount of work per pixel, whatever sigma is. When we timed a photo of 512 by 512 pixels, thinning took longest at the default sigma. The thresholds took under a hundredth of the time.</p>
-    <p lang="tr">Bulanıklaştırma önce yatay, sonra dikey yapılır. Sigma 1.4 iken piksel başına 11 · 11 = 121 yerine 2 · 11 = 22 çarpma yeter. Sigma 5 iken 961 yerine 62. Öteki adımların piksel başına işi sigma ile değişmez. 512'ye 512 piksellik bir fotoğrafta süre tuttuk: varsayılan sigma ile en uzun süren adım inceltmeydi. Eşikler ise sürenin yüzde birinden azını aldı.</p>
+    <p lang="tr">Bulanıklaştırma önce yatay, sonra dikey yapılır. Böylece sigma 1.4 iken piksel başına 11 · 11 = 121 yerine 2 · 11 = 22 çarpma yeter. Sigma 5 iken 961 yerine 62 çarpma yapılır. Öteki adımlarda piksel başına düşen iş, sigma ne olursa olsun aynıdır. 512'ye 512 piksellik bir fotoğrafta süreleri ölçtüğümüzde, varsayılan sigma ile en uzun süren adım inceltme oldu. Eşikler ise sürenin yüzde birinden azını aldı.</p>
   </section>
 
   <section>
     <h2 lang="en">Fixed thresholds meet changing light</h2>
     <h2 lang="tr">Sabit eşik, değişen ışık</h2>
     <p lang="en">If every gray value <var>g</var> becomes <var>a</var> · <var>g</var> + <var>b</var>, the offset <var>b</var> drops out of all differences, but every strength is multiplied by <var>a</var>. Added brightness is harmless. Lost contrast is not.</p>
-    <p lang="tr">Her <var>g</var> gri değeri <var>a</var> · <var>g</var> + <var>b</var> olursa, <var>b</var> farklarda birbirini götürür. Ama bütün güçler <var>a</var> ile çarpılır. Yani görüntünün topluca parlaması zarar vermez, kontrastın düşmesi verir.</p>
+    <p lang="tr">Her <var>g</var> gri değeri <var>a</var> · <var>g</var> + <var>b</var> olursa, <var>b</var> fark alınırken yok olur. Bütün güçler ise <var>a</var> ile çarpılır. Yani görüntüye parlaklık eklenmesi zarar vermez, ama kontrastın düşmesi verir.</p>
     <figure class="slides">
       <img data-figure="faded" alt="Coins with very low contrast | Kontrastı çok düşük madeni paralar" data-label="Contrast at a quarter | Kontrast dörtte bir"/>
       <img data-figure="faded_edges" alt="A black output | Simsiyah bir çıktı" data-label="Low 8, high 40 | Alt 8, üst 40"/>
       <img data-figure="faded_edges_adapted" alt="The outlines of all coins | Bütün paraların dış çizgileri" data-label="Low 2, high 10 | Alt 2, üst 10"/>
       <figcaption lang="en">The defaults find nothing. With both thresholds at a quarter, 4395 of the 4453 edge pixels of the original photo return.</figcaption>
-      <figcaption lang="tr">Varsayılan eşikler hiçbir şey bulamaz. İkisini de dörtte bire indirince özgün fotoğraftaki 4453 kenar pikselinin 4395'i geri gelir.</figcaption>
+      <figcaption lang="tr">Varsayılan eşikler hiçbir kenar bulamaz. İkisini de dörtte bire indirince özgün fotoğraftaki 4453 kenar pikselinin 4395'i geri gelir.</figcaption>
     </figure>
     <p lang="en">Our code keeps the thresholds fixed, so that the same number always means the same step. If your light varies, derive them from each image, for example from a percentile of the strengths. The price: even an empty wall then gets edges.</p>
-    <p lang="tr">Kodumuz eşikleri sabit tutar. Böylece aynı sayı her zaman aynı basamağı anlatır. Işık görüntüden görüntüye değişiyorsa eşikleri görüntüden çıkar, örneğin güçlerin bir yüzdelik değerinden. Bunun bedeli de var: bomboş bir duvarda bile kenar bulunur.</p>
+    <p lang="tr">Kodumuz eşikleri sabit tutar. Böylece aynı sayı her zaman aynı basamağa karşılık gelir. Işık görüntüden görüntüye değişiyorsa eşikleri her görüntünün kendisinden hesapla, örneğin kenar güçlerinin bir yüzdelik değerini kullan. Ama bunun bir bedeli var: O zaman bomboş bir duvarda bile kenar bulunur.</p>
   </section>
 
   <section>
     <h2 lang="en">Borders, corners, special cases</h2>
     <h2 lang="tr">Sınırlar, köşeler, özel durumlar</h2>
     <p lang="en">At the margin of the image, blur and gradient repeat the outermost pixels. So the frame itself never becomes an edge. In thinning, strength counts as 0 outside. Flat areas give no edges even when both thresholds are 0, because the code also asks for a strength above 0. A low threshold above the high one counts as equal to it.</p>
-    <p lang="tr">Görüntünün sınırında bulanıklaştırma ve gradyan en dıştaki pikselleri tekrarlar. Bu yüzden çerçevenin kendisi kenar sayılmaz. İnceltme ise dışarıdaki gücü 0 kabul eder. Eşiklerin ikisi de 0 olsa bile düz alanlar kenar vermez, çünkü kod gücün 0'dan büyük olmasını da ister. Alt eşik üsttekini aşarsa ona eşit sayılır.</p>
+    <p lang="tr">Görüntünün sınırında bulanıklaştırma ve gradyan, en dıştaki pikselleri tekrarlar. Bu yüzden çerçevenin kendisi hiçbir zaman kenar olmaz. İnceltme ise görüntünün dışındaki gücü 0 kabul eder. Eşiklerin ikisi de 0 olsa bile düz alanlar kenar vermez, çünkü kod gücün 0'dan büyük olmasını da ister. Alt eşik üst eşikten büyükse ona eşit sayılır.</p>
     <figure class="row">
       <img class="pixels" data-figure="junction" alt="Three gray areas that meet in one point | Bir noktada buluşan üç gri alan"/>
-      <img class="pixels" data-figure="junction_edges" alt="A vertical line and a horizontal line with a gap between them | Aralarında boşluk olan dikey ve yatay çizgi"/>
+      <img class="pixels" data-figure="junction_edges" alt="A vertical line and a horizontal line with a gap between them | Aralarında boşluk olan bir dikey ve bir yatay çizgi"/>
       <figcaption lang="en">Three areas meet, but their lines do not. The vertical line bends, and a gap stays before the horizontal one.</figcaption>
-      <figcaption lang="tr">Üç alan buluşuyor ama çizgileri buluşmuyor. Dikey çizgi bükülüyor, yatay çizgiden önce bir boşluk kalıyor.</figcaption>
+      <figcaption lang="tr">Üç alan buluşuyor ama çizgileri buluşmuyor. Dikey çizgi bükülüyor ve yatay çizgiyle arasında bir boşluk kalıyor.</figcaption>
     </figure>
     <p lang="en">Where edges meet, one direction cannot describe the place. So do not rely on closed outlines. If you need areas, close the gaps afterwards or use a method that divides the image into regions.</p>
-    <p lang="tr">Kenarların buluştuğu yeri tek bir yön anlatamaz. Bu yüzden dış çizgilerin kapalı çıkacağına güvenme. Sana alan gerekiyorsa boşlukları sonradan kapat ya da görüntüyü bölgelere ayıran bir yöntem kullan.</p>
+    <p lang="tr">Kenarların buluştuğu yer tek bir yönle anlatılamaz. Bu yüzden dış çizgilerin kapalı çıkacağına güvenme. Sana alanlar gerekiyorsa boşlukları sonradan kapat ya da görüntüyü bölgelere ayıran bir yöntem kullan.</p>
   </section>
 
   <section>
@@ -151,13 +151,13 @@
     <figure>
       <table class="data">
         <tr><th lang="en">Change</th><th lang="tr">Değişiklik</th><th lang="en">Gain and price</th><th lang="tr">Kazanç ve bedel</th></tr>
-        <tr><td lang="en">Scharr weights 3, 10, 3</td><td lang="tr">Scharr ağırlıkları 3, 10, 3</td><td lang="en">more exact angles, same work</td><td lang="tr">daha doğru açı, aynı iş</td></tr>
-        <tr><td lang="en">Interpolate strengths between neighbours</td><td lang="tr">Komşular arasında gücü ara değerle bulmak</td><td lang="en">finer than four directions, more work</td><td lang="tr">dört yönden daha ince, daha çok iş</td></tr>
-        <tr><td lang="en">Gradient of each colour channel</td><td lang="tr">Her renk kanalının gradyanı</td><td lang="en">finds edges between equally bright colours, three times the gradient work</td><td lang="tr">parlaklığı eşit renklerin arasını da bulur, gradyan işi üç katına çıkar</td></tr>
-        <tr><td lang="en">Zero crossings of the Laplacian</td><td lang="tr">Laplasyenin sıfır geçişleri</td><td lang="en">closed curves, but more sensitive to noise</td><td lang="tr">kapalı eğriler, ama gürültüye daha duyarlı</td></tr>
+        <tr><td lang="en">Scharr weights 3, 10, 3</td><td lang="tr">Scharr ağırlıkları 3, 10, 3</td><td lang="en">more exact angles, same work</td><td lang="tr">açılar daha doğru, iş aynı</td></tr>
+        <tr><td lang="en">Interpolate strengths between neighbours</td><td lang="tr">Gücü komşular arasında ara değerlemeyle bulmak</td><td lang="en">finer than four directions, more work</td><td lang="tr">dört yönden daha hassas, ama daha çok iş</td></tr>
+        <tr><td lang="en">Gradient of each colour channel</td><td lang="tr">Her renk kanalının gradyanı</td><td lang="en">finds edges between equally bright colours, three times the gradient work</td><td lang="tr">eşit parlaklıktaki renkler arasındaki kenarları da bulur, gradyan işi üç katına çıkar</td></tr>
+        <tr><td lang="en">Zero crossings of the Laplacian</td><td lang="tr">Laplasyenin sıfır geçişleri</td><td lang="en">closed curves, but more sensitive to noise</td><td lang="tr">eğriler kapalı çıkar, ama gürültüye daha duyarlı</td></tr>
       </table>
       <figcaption lang="en">Our code uses none of these. It works on brightness, 0.299 R + 0.587 G + 0.114 B, with Sobel weights.</figcaption>
-      <figcaption lang="tr">Kodumuz bunların hiçbirini kullanmaz. Sobel ağırlıklarıyla parlaklık üzerinde çalışır: 0.299 R + 0.587 G + 0.114 B.</figcaption>
+      <figcaption lang="tr">Kodumuz bunların hiçbirini kullanmaz. Sobel ağırlıklarıyla ve yalnızca parlaklık üzerinde çalışır: 0.299 R + 0.587 G + 0.114 B.</figcaption>
     </figure>
   </section>
 
@@ -166,23 +166,23 @@
     <h2 lang="tr">Kendini dene</h2>
     <details>
       <summary lang="en">You raise sigma from 1.4 to 3, and a sharp edge of 100 levels disappears. Why?</summary>
-      <summary lang="tr">Sigma'yı 1.4'ten 3'e çıkardın, 100 düzeylik keskin bir kenar kayboldu. Neden?</summary>
+      <summary lang="tr">Sigma'yı 1.4'ten 3'e çıkarınca 100 düzeylik keskin bir kenar kayboldu. Neden?</summary>
       <p lang="en">Its peak strength fell from 50.6 to 25.9. That is below the high threshold of 40, so nothing starts the line.</p>
-      <p lang="tr">Tepe gücü 50.6'dan 25.9'a indi. Bu, 40 olan üst eşiğin altında, çizgiyi başlatacak piksel kalmadı.</p>
+      <p lang="tr">Tepe gücü 50.6'dan 25.9'a indi. Bu değer 40 olan üst eşiğin altında kaldığı için çizgiyi başlatacak piksel yok.</p>
     </details>
     <details>
       <summary lang="en">Why does thinning use <code>&gt;</code> on one side and <code>&gt;=</code> on the other?</summary>
       <summary lang="tr">İnceltme neden bir yanda <code>&gt;</code>, öbür yanda <code>&gt;=</code> kullanır?</summary>
       <p lang="en">So that exactly one of two equal peaks stays, and the line is neither lost nor doubled.</p>
-      <p lang="tr">İki eşit tepeden tam olarak biri kalsın diye. Çizgi ne kaybolur ne de ikiye katlanır.</p>
+      <p lang="tr">İki eşit tepeden tam olarak biri kalsın, çizgi ne kaybolsun ne de ikiye katlansın diye.</p>
     </details>
     <ul class="recap">
       <li lang="en">Blur halves the signal at sigma 1.4 but cuts the noise far more.</li>
-      <li lang="tr">Sigma 1.4 sinyali yarıya indirir ama gürültüyü çok daha fazla azaltır.</li>
+      <li lang="tr">Sigma 1.4 iken bulanıklaştırma sinyali yarıya indirir, ama gürültüyü çok daha fazla azaltır.</li>
       <li lang="en">Thresholds belong to a sigma, a contrast and a gradient scale. Carry all of them together.</li>
-      <li lang="tr">Eşikler sigma'ya, kontrasta ve gradyan ölçeğine bağlıdır. Taşırken hepsini birlikte düşün.</li>
+      <li lang="tr">Eşikler belirli bir sigma, kontrast ve gradyan ölçeği için geçerlidir. Taşırken hepsini birlikte taşı.</li>
       <li lang="en">Expect gaps where edges meet.</li>
-      <li lang="tr">Kenarların buluştuğu yerde boşluk bekle.</li>
+      <li lang="tr">Kenarların buluştuğu yerlerde boşluk bekle.</li>
     </ul>
   </section>
 </article>

@@ -2,13 +2,13 @@
   <h1 lang="en">Nine pixels, one arrow</h1>
   <h1 lang="tr">Dokuz piksel, bir ok</h1>
   <p class="lead" lang="en">For every pixel, Sobel looks at a window of three by three pixels and works out an arrow. Its length is the strength of the edge, and it points to the brighter side. Let us calculate one by hand.</p>
-  <p class="lead" lang="tr">Sobel her piksel için üçe üçlük bir pencereye bakar ve bir ok hesaplar. Okun uzunluğu kenarın gücüdür, ucu da daha parlak tarafı gösterir. Gel, birini elle hesaplayalım.</p>
+  <p class="lead" lang="tr">Sobel her piksel için üçe üçlük bir pencereye bakar ve bir ok hesaplar. Okun uzunluğu kenarın gücünü verir, ucu da daha parlak tarafı gösterir. Gel, bu oklardan birini elle hesaplayalım.</p>
 
   <section>
     <h2 lang="en">The change from left to right</h2>
     <h2 lang="tr">Soldan sağa değişim</h2>
     <p lang="en">A colour image is first reduced to its brightness. Then take one pixel, here the 50 in the middle, and its eight neighbours.</p>
-    <p lang="tr">Renkli bir görüntü önce parlaklığa indirgenir. Sonra bir piksel seç, burada ortadaki 50, ve sekiz komşusuna bak.</p>
+    <p lang="tr">Renkli bir görüntü önce parlaklığa indirgenir. Sonra bir pikseli, burada ortadaki 50'yi, sekiz komşusuyla birlikte ele al.</p>
     <figure>
       <table class="pixels">
         <tr><td>20</td><td>30</td><td>50</td></tr>
@@ -19,10 +19,10 @@
       <figcaption lang="tr">Parlaklık hem sağa hem aşağıya doğru artıyor.</figcaption>
     </figure>
     <p lang="en">In each row, subtract the left pixel from the right one. That gives 30, 40 and 50. The middle row is closest to our pixel, so it counts twice. Divide by 4, because the weights 1, 2 and 1 add up to 4:</p>
-    <p lang="tr">Her satırda sağdaki pikselden soldakini çıkar: 30, 40 ve 50 kalır. Ortadaki satır pikselimize en yakın olanıdır, bu yüzden iki kez sayılır. Ağırlıkların toplamı 1 + 2 + 1 = 4 olduğu için sonucu 4'e böl:</p>
+    <p lang="tr">Her satırda sağdaki pikselden soldakini çıkarınca 30, 40 ve 50 elde edersin. Pikselimize en yakın satır ortadaki olduğu için onun farkı iki kez sayılır. Ağırlıkların toplamı 1 + 2 + 1 = 4 olduğundan sonucu 4'e böl:</p>
     <p class="formula">(30 + 2 · 40 + 50) / 4 = 40</p>
     <p lang="en">The little table of weights that does this is called a <b>kernel</b>. Its rows are −1 0 1, then −2 0 2, then −1 0 1. The pixel itself has weight 0: only its neighbours matter.</p>
-    <p lang="tr">Bu işi yapan küçük ağırlık tablosuna <b>çekirdek</b> denir. Satırları sırayla −1 0 1, −2 0 2 ve −1 0 1'dir. Pikselin kendi ağırlığı 0'dır: yalnızca komşuları önemlidir.</p>
+    <p lang="tr">Bu işi yapan küçük ağırlık tablosuna <b>çekirdek</b> denir. Satırları sırayla −1 0 1, −2 0 2 ve −1 0 1'dir. Pikselin kendi ağırlığı 0'dır, yani yalnızca komşuları hesaba katılır.</p>
   </section>
 
   <section>
@@ -32,17 +32,17 @@
     <p lang="tr">Şimdi çekirdeği yan çevir. Her sütunda alttaki pikselden üsttekini çıkar: 40 − 20 = 20, 60 − 30 = 30 ve 90 − 50 = 40. Bu kez ortadaki sütun iki kez sayılır:</p>
     <p class="formula">(20 + 2 · 30 + 40) / 4 = 30</p>
     <p lang="en">Both results can be negative. Minus means that it gets darker to the right, or towards the bottom.</p>
-    <p lang="tr">İki sonuç da eksi çıkabilir. Eksi, parlaklığın sağa ya da aşağıya doğru azaldığını söyler.</p>
+    <p lang="tr">İki sonuç da eksi çıkabilir. Eksi bir sonuç, parlaklığın sağa ya da aşağıya doğru azaldığını gösterir.</p>
   </section>
 
   <section>
     <h2 lang="en">Join them into an arrow</h2>
     <h2 lang="tr">İkisini bir okta birleştir</h2>
     <p lang="en">Go 40 steps to the right and 30 down. The straight way from start to end is the arrow we are looking for. This arrow is called the <b>gradient</b>. Pythagoras gives its length, the edge strength:</p>
-    <p lang="tr">40 adım sağa, 30 adım aşağı git. Başlangıçtan bitişe giden düz yol, aradığımız oktur. Bu oka <b>gradyan</b> denir. Uzunluğunu, yani kenar gücünü, Pisagor bağıntısı verir:</p>
+    <p lang="tr">Önce 40 adım sağa, sonra 30 adım aşağı git. Başlangıcı bitişe bağlayan düz çizgi, aradığımız oktur. Bu oka <b>gradyan</b> denir. Uzunluğunu, yani kenar gücünü Pisagor bağıntısı verir:</p>
     <p class="formula">√(40² + 30²) = √2500 = 50</p>
     <figure>
-      <svg viewBox="0 0 360 210" role="img" aria-label="40 to the right and 30 down give an arrow of length 50 | 40 sağa ve 30 aşağı, 50 uzunluğunda bir ok verir">
+      <svg viewBox="0 0 360 210" role="img" aria-label="40 to the right and 30 down give an arrow of length 50 | 40 sağa ve 30 aşağı gidince 50 uzunluğunda bir ok oluşur">
         <path class="line" d="M80 35H240"/>
         <path class="line" d="M240 35V155"/>
         <path class="thin" d="M226 35V49H240"/>
@@ -60,62 +60,62 @@
         <text class="small end" x="192" y="196" lang="tr">kenar bu yönde uzanır</text>
       </svg>
       <figcaption lang="en">The arrow points to the brighter side. The edge itself runs across it, at a right angle.</figcaption>
-      <figcaption lang="tr">Ok daha parlak tarafı gösterir. Kenarın kendisi ise oka dik uzanır.</figcaption>
+      <figcaption lang="tr">Ok, daha parlak tarafı gösterir. Kenarın kendisi ise oka dik uzanır.</figcaption>
     </figure>
     <p lang="en">Thanks to the division by 4, strengths are easy to read. An upright border between two flat areas that are 50 levels apart has strength 50.</p>
-    <p lang="tr">4'e böldüğümüz için güçleri okumak kolaydır. Aralarında 50 düzey fark olan iki düz alanın arasındaki dik sınırın gücü 50'dir.</p>
+    <p lang="tr">4'e böldüğümüz için güçleri yorumlamak kolaydır. Aralarında 50 düzey fark olan iki düz alanı ayıran dikey sınırın gücü 50'dir.</p>
   </section>
 
   <section>
     <h2 lang="en">Threshold: what counts as an edge?</h2>
-    <h2 lang="tr">Eşik: ne kenar sayılır?</h2>
+    <h2 lang="tr">Eşik: Neler kenar sayılır?</h2>
     <p lang="en">Edges weaker than <b>Threshold</b> become black. The others keep their strength. The default is 10, and 0 keeps everything.</p>
-    <p lang="tr"><b>Eşik</b> değerinden zayıf kenarlar siyah olur. Ötekiler gücünü korur. Varsayılan değer 10'dur, 0 ise hepsini tutar.</p>
+    <p lang="tr"><b>Eşik</b> değerinden zayıf kenarlar siyah olur, ötekilerin gücü ise değişmez. Varsayılan değer 10'dur. Eşik 0 olursa bütün kenarlar kalır.</p>
     <figure class="slides">
       <img data-run="image=demo_7&amp;threshold=0" alt="Edges of the coins, threshold 0 | Paraların kenarları, eşik 0" data-label="Threshold 0 | Eşik 0"/>
       <img data-run="image=demo_7&amp;threshold=10" alt="Edges of the coins, threshold 10 | Paraların kenarları, eşik 10" data-label="Threshold 10 | Eşik 10"/>
       <img data-run="image=demo_7&amp;threshold=40" alt="Edges of the coins, threshold 40 | Paraların kenarları, eşik 40" data-label="Threshold 40 | Eşik 40"/>
       <img data-run="image=demo_7&amp;threshold=100" alt="Edges of the coins, threshold 100 | Paraların kenarları, eşik 100" data-label="Threshold 100 | Eşik 100"/>
       <figcaption lang="en">Move the slider. At 10 the faint veil on the background is mostly gone, and 37% of the pixels remain. At 40 it is 12%. At 100 only 3% are left, and some coins lose parts of their outline.</figcaption>
-      <figcaption lang="tr">Sürgüyü oynat. Eşik 10 olunca arka plandaki silik örtünün çoğu gider ve piksellerin %37'si kalır. 40'ta bu oran %12'dir. 100'de yalnızca %3 kalır ve bazı paraların dış çizgisi kopar.</figcaption>
+      <figcaption lang="tr">Sürgüyü oynat. Eşik 10 olunca arka plandaki silik örtünün çoğu kaybolur ve piksellerin %37'si kalır. Eşik 40 olunca bu oran %12'ye iner. 100'de ise yalnızca %3 kalır ve bazı paraların dış çizgisi yer yer kopar.</figcaption>
     </figure>
     <p lang="en">For display, the strength is doubled, because most edges are weak. Our 50 is drawn with brightness 100. From about 128 on, an edge is fully white.</p>
-    <p lang="tr">Kenarların çoğu zayıf olduğu için güç, gösterilirken ikiyle çarpılır. Bizim 50, 100 parlaklığıyla çizilir. Güç yaklaşık 128'e ulaşınca kenar tam beyaz olur.</p>
+    <p lang="tr">Kenarların çoğu zayıf olduğu için güç, ekranda gösterilirken ikiyle çarpılır. Örneğimizdeki 50'lik kenar, 100 parlaklığıyla çizilir. Güç yaklaşık 128'e ulaşınca kenar tam beyaz olur.</p>
   </section>
 
   <section>
     <h2 lang="en">Show: strength or direction</h2>
     <h2 lang="tr">Göster: güç ya da yön</h2>
     <p lang="en">With <b>Show</b> set to <b>Direction</b>, each edge also gets a colour for the way its arrow points. The brightness still shows the strength.</p>
-    <p lang="tr"><b>Göster</b> ayarını <b>Yön</b> yaparsan her kenar, okunun gösterdiği yöne göre bir renk de alır. Parlaklık yine gücü gösterir.</p>
+    <p lang="tr"><b>Göster</b> ayarını <b>Yön</b> yaparsan her kenar, okunun gösterdiği yöne göre bir renk de alır. Parlaklığı ise yine gücünü gösterir.</p>
     <figure class="row">
       <img data-figure="colour_wheel" alt="A ring with the colour of each direction | Her yönün rengini gösteren halka"/>
       <img data-figure="disc_direction" alt="The coloured edge of a bright disc | Parlak bir dairenin renkli kenarı"/>
       <figcaption lang="en">Left: the colour of each direction, seen from the centre. Right: the edge of a bright disc on a dark ground. Its left side is red, because there the brighter side is to the right.</figcaption>
-      <figcaption lang="tr">Solda: merkezden bakınca her yönün rengi. Sağda: koyu zemindeki parlak bir dairenin kenarı. Dairenin sol yanı kırmızıdır, çünkü orada parlak taraf sağdadır.</figcaption>
+      <figcaption lang="tr">Solda, merkezden bakıldığında her yönün rengi görülüyor. Sağda ise koyu zemindeki parlak bir dairenin kenarı var. Dairenin sol yanı kırmızıdır, çünkü orada parlak taraf sağda kalır.</figcaption>
     </figure>
     <p lang="en">Our arrow points right and a little less down. On the ring that is orange.</p>
-    <p lang="tr">Bizim okumuz sağı, biraz da aşağıyı gösteriyor. Halkada orası turuncudur.</p>
+    <p lang="tr">Bizim okumuz sağ aşağıyı gösteriyor, ama sağa biraz daha yakın. Halkada bu yönün rengi turuncudur.</p>
   </section>
 
   <section>
     <h2 lang="en">When it disappoints</h2>
-    <h2 lang="tr">Ne zaman hayal kırıklığı yaratır?</h2>
+    <h2 lang="tr">Ne zaman yetersiz kalır?</h2>
     <ul>
       <li lang="en"><b>Thick lines.</b> The brightness values 100, 100, 150, 150 give the strengths 0, 50, 50, 0. So even the sharpest border is two pixels wide. Canny adds a step that thins it.</li>
-      <li lang="tr"><b>Kalın çizgiler.</b> 100, 100, 150, 150 parlaklıkları 0, 50, 50, 0 güçlerini verir. Yani en keskin sınır bile iki piksel kalınlığındadır. Canny bunu incelten bir adım ekler.</li>
+      <li lang="tr"><b>Kalın çizgiler.</b> Parlaklıklar 100, 100, 150, 150 ise güçler 0, 50, 50, 0 olur. Yani en keskin sınır bile iki piksel kalınlığındadır. Canny, bu çizgiyi incelten bir adım ekler.</li>
       <li lang="en"><b>Soft borders.</b> If brightness climbs by the same 50 in steps of 10 per pixel, the strength is at most 20. A blurry edge is wide and weak.</li>
-      <li lang="tr"><b>Yumuşak sınırlar.</b> Parlaklık aynı 50 düzeyi piksel başına onar onar çıkarsa güç en çok 20 olur. Bulanık bir kenar hem geniş hem zayıftır.</li>
+      <li lang="tr"><b>Yumuşak sınırlar.</b> Parlaklık aynı 50 düzeyi birden değil de piksel başına onar onar çıkarsa güç en çok 20 olur. Yani bulanık bir kenar hem geniş hem zayıftır.</li>
       <li lang="en"><b>Noise.</b> There is no blur first. At threshold 10, 43% of the pixels of the cat photo remain, but 81% of its noisy version. Blur such an image before, or raise the threshold.</li>
-      <li lang="tr"><b>Gürültü.</b> Önce bulanıklaştırma yapılmaz. Eşik 10 iken kedi fotoğrafında piksellerin %43'ü kalır, gürültülü hâlinde ise %81'i. Böyle bir görüntüyü önce bulanıklaştır ya da eşiği yükselt.</li>
+      <li lang="tr"><b>Gürültü.</b> Sobel görüntüyü önce bulanıklaştırmaz. Bu yüzden eşik 10 iken kedi fotoğrafında piksellerin %43'ü, aynı fotoğrafın gürültülü hâlinde ise %81'i kalır. Böyle bir görüntüyü önce bulanıklaştır ya da eşiği yükselt.</li>
       <li lang="en"><b>Equal brightness.</b> Two colours can differ and still be equally bright. Sobel sees no edge there.</li>
-      <li lang="tr"><b>Eşit parlaklık.</b> İki renk farklı olduğu halde aynı parlaklıkta olabilir. Sobel orada kenar görmez.</li>
+      <li lang="tr"><b>Eşit parlaklık.</b> İki renk farklı olduğu hâlde aynı parlaklıkta olabilir. Sobel orada kenar görmez.</li>
     </ul>
     <figure class="row">
       <img data-figure="two_discs" alt="A red and a dark green disc on green | Yeşil üzerinde bir kırmızı, bir koyu yeşil daire"/>
       <img data-figure="two_discs_edges" alt="Only the dark green disc has an edge | Yalnızca koyu yeşil dairenin kenarı var"/>
       <figcaption lang="en">For us the red disc stands out. But red and the green around it both have a brightness of about 60. Even with threshold 0, only the dark green disc appears.</figcaption>
-      <figcaption lang="tr">Bizim gözümüze kırmızı daire çarpar. Ama kırmızının da çevresindeki yeşilin de parlaklığı yaklaşık 60'tır. Eşik 0 iken bile yalnızca koyu yeşil daire görünür.</figcaption>
+      <figcaption lang="tr">Bizim gözümüze kırmızı daire çarpar. Oysa kırmızının da çevresindeki yeşilin de parlaklığı yaklaşık 60'tır. Bu yüzden eşik 0 iken bile yalnızca koyu yeşil daire görünür.</figcaption>
     </figure>
   </section>
 
@@ -124,27 +124,27 @@
     <h2 lang="tr">Kendini dene</h2>
     <details>
       <summary lang="en">The change to the right is −6, the change down is 8. How strong is the edge, and does it pass threshold 10?</summary>
-      <summary lang="tr">Sağa değişim −6, aşağı değişim 8. Kenar ne kadar güçlü ve 10 eşiğini geçer mi?</summary>
+      <summary lang="tr">Sağa doğru değişim −6, aşağı doğru değişim 8. Kenar ne kadar güçlüdür ve 10 olan eşiği geçer mi?</summary>
       <p lang="en">√(36 + 64) = 10. It passes, because only weaker edges are removed. It is drawn with brightness 20.</p>
-      <p lang="tr">√(36 + 64) = 10. Geçer, çünkü yalnızca eşikten zayıf olanlar silinir. Kenar 20 parlaklığıyla çizilir.</p>
+      <p lang="tr">√(36 + 64) = 10. Geçer, çünkü yalnızca eşikten zayıf kenarlar silinir. Kenar 20 parlaklığıyla çizilir.</p>
     </details>
     <details>
       <summary lang="en">Where does the arrow of that edge point?</summary>
       <summary lang="tr">Bu kenarın oku nereyi gösterir?</summary>
       <p lang="en">To the lower left. That is where it gets brighter.</p>
-      <p lang="tr">Sol aşağıyı. Parlaklık o yöne doğru artar.</p>
+      <p lang="tr">Sol aşağıyı, çünkü parlaklık o yöne doğru artar.</p>
     </details>
     <details>
       <summary lang="en">A dark gray wall stands before a slightly lighter one, 8 levels apart. What do you see with the default settings?</summary>
       <summary lang="tr">Koyu gri bir duvarın arkasında 8 düzey daha açık bir duvar var. Varsayılan ayarlarla ne görürsün?</summary>
       <p lang="en">If the border is upright: nothing. Its strength is 8, below the threshold of 10. Lower the threshold to see it.</p>
-      <p lang="tr">Aradaki sınır dik uzanıyorsa hiçbir şey. Gücü 8'dir, yani 10 olan eşiğin altında kalır. Görmek için eşiği düşür.</p>
+      <p lang="tr">Aradaki sınır dikeyse hiçbir şey görmezsin. Sınırın gücü 8'dir, yani 10 olan eşiğin altında kalır. Görmek için eşiği düşür.</p>
     </details>
     <ul class="recap">
       <li lang="en">One kernel measures the change to the right, its turned copy the change downwards.</li>
-      <li lang="tr">Bir çekirdek sağa doğru değişimi, onun çevrilmiş hâli aşağı doğru değişimi ölçer.</li>
+      <li lang="tr">Bir çekirdek sağa doğru değişimi, onun yan çevrilmiş hâli aşağı doğru değişimi ölçer.</li>
       <li lang="en">Together they are an arrow. Its length is the strength, in gray levels.</li>
-      <li lang="tr">İkisi birlikte bir ok verir. Okun uzunluğu, gri düzey cinsinden kenar gücüdür.</li>
+      <li lang="tr">İkisi birlikte bir ok oluşturur. Okun uzunluğu, gri düzey cinsinden kenar gücüdür.</li>
       <li lang="en">The threshold decides which edges stay, the direction gives the colour.</li>
       <li lang="tr">Hangi kenarların kalacağını eşik, hangi renkte olacaklarını yön belirler.</li>
     </ul>

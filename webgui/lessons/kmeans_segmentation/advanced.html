@@ -2,54 +2,54 @@
   <h1 lang="en">Centres that find their place</h1>
   <h1 lang="tr">Yerini bulan merkezler</h1>
   <p class="lead" lang="en">K-means reduces an image to k colours. It starts with a rough guess and improves it round by round. Here we follow every step with seven pixels and a pencil.</p>
-  <p class="lead" lang="tr">K-ortalama bir görüntüyü k renge indirir. Kaba bir tahminle başlar, onu her turda biraz düzeltir. Burada her adımı yedi piksel ve bir kalemle izleyeceğiz.</p>
+  <p class="lead" lang="tr">K-ortalama bir görüntüyü k renge indirir. Kaba bir tahminle başlar ve bu tahmini her turda biraz daha iyileştirir. Burada her adımı, kâğıt kalemle hesaplanabilecek yedi piksel üzerinde izleyeceğiz.</p>
 
   <section>
     <h2 lang="en">How far apart are two colours?</h2>
     <h2 lang="tr">İki renk birbirinden ne kadar uzak?</h2>
     <p lang="en">A colour is three numbers: red, green and blue, each from 0 to 255. So every colour is a point in space, and similar colours are close together. To compare two colours, subtract number by number, square the differences and add them up. This is the <b>squared distance</b>.</p>
-    <p lang="tr">Renk üç sayıdır: kırmızı, yeşil ve mavi, her biri 0 ile 255 arasında. Yani her renk uzayda bir noktadır, benzer renkler de birbirine yakın durur. İki rengi karşılaştırmak için sayıları tek tek çıkar, farkların karesini al ve topla. Buna <b>uzaklığın karesi</b> denir.</p>
+    <p lang="tr">Bir renk, her biri 0 ile 255 arasında olan üç sayıdan oluşur: kırmızı, yeşil ve mavi. Yani her rengi uzayda bir nokta gibi düşünebilirsin. Benzer renkler bu uzayda birbirine yakındır. İki rengi karşılaştırmak için karşılıklı sayıları birbirinden çıkar, farkların karesini alıp topla. Bulduğun sayıya <b>uzaklığın karesi</b> denir.</p>
     <figure>
       <table class="data">
-        <tr><th lang="en">Colour</th><th lang="tr">Renk</th><th lang="en">Squared distance to the pixel</th><th lang="tr">Piksele uzaklığın karesi</th></tr>
+        <tr><th lang="en">Colour</th><th lang="tr">Renk</th><th lang="en">Squared distance to the pixel</th><th lang="tr">Piksele uzaklığının karesi</th></tr>
         <tr><td lang="en">pixel: 200, 100, 50</td><td lang="tr">piksel: 200, 100, 50</td><td>0</td></tr>
         <tr><td lang="en">A: 190, 110, 60</td><td lang="tr">A: 190, 110, 60</td><td>10² + 10² + 10² = 300</td></tr>
         <tr><td lang="en">B: 160, 100, 50</td><td lang="tr">B: 160, 100, 50</td><td>40² + 0² + 0² = 1600</td></tr>
       </table>
       <figcaption lang="en">A differs a little in all three numbers, B differs much in one. A is closer.</figcaption>
-      <figcaption lang="tr">A üç sayıda da biraz farklı, B ise tek sayıda çok farklı. Yakın olan A.</figcaption>
+      <figcaption lang="tr">A'nın üç sayısı da pikselinkinden biraz farklı, B'nin ise tek sayısı çok farklı. Piksele daha yakın olan A'dır.</figcaption>
     </figure>
     <p lang="en">A gray pixel has only one number. Everything else stays the same, so our example uses gray.</p>
-    <p lang="tr">Gri pikselin tek sayısı vardır. Gerisi aynıdır; o yüzden örneğimizde gri kullanacağız.</p>
+    <p lang="tr">Gri bir piksel ise tek sayıdan oluşur. Geri kalan her şey aynı olduğu için örneğimizde gri pikseller kullanacağız.</p>
   </section>
 
   <section>
     <h2 lang="en">Choose the starting centres</h2>
     <h2 lang="tr">Başlangıç merkezlerini seç</h2>
     <p lang="en">The k colours we look for are called <b>cluster centres</b>. Let us find two of them, k = 2, for these pixels:</p>
-    <p lang="tr">Aradığımız k renge <b>küme merkezi</b> denir. Şu pikseller için iki merkez bulalım, yani k = 2:</p>
+    <p lang="tr">Aradığımız k rengin her birine <b>küme merkezi</b> denir. Şu pikseller için iki merkez bulalım, yani k = 2 olsun:</p>
     <figure>
       <table class="pixels">
         <tr><td class="mark">10</td><td>28</td><td>40</td><td class="mark">60</td><td>75</td><td>85</td><td>100</td></tr>
       </table>
       <figcaption lang="en">The two starting centres are outlined: 60 and 10.</figcaption>
-      <figcaption lang="tr">İki başlangıç merkezi çerçeveli: 60 ve 10.</figcaption>
+      <figcaption lang="tr">Çerçeve içindekiler iki başlangıç merkezidir: 60 ve 10.</figcaption>
     </figure>
     <ol>
       <li lang="en">The first centre is the pixel closest to the average. The average is 56.9, so it is 60.</li>
-      <li lang="tr">İlk merkez, ortalamaya en yakın pikseldir. Ortalama 56.9, demek ki ilk merkez 60.</li>
+      <li lang="tr">İlk merkez, ortalamaya en yakın pikseldir. Ortalama 56.9 olduğu için ilk merkez 60'tır.</li>
       <li lang="en">The next centre is the pixel farthest from all centres so far. That is 10: it is 50 away from 60, while 100 is only 40 away.</li>
-      <li lang="tr">Sonraki merkez, şimdiye kadarki merkezlerin hepsinden en uzak pikseldir. Bu da 10: 60'a uzaklığı 50, oysa 100'ünki yalnızca 40.</li>
+      <li lang="tr">Sonraki merkez, o ana kadar seçilen bütün merkezlere en uzak pikseldir. Bu piksel 10'dur: 60'a uzaklığı 50'dir, 100'ünki ise yalnızca 40.</li>
     </ol>
     <p lang="en">For a larger k, the second step repeats. There is no chance involved: the same image always gives the same result.</p>
-    <p lang="tr">k daha büyükse ikinci adım yinelenir. İşin içinde şans yoktur: aynı görüntü hep aynı sonucu verir.</p>
+    <p lang="tr">k daha büyükse ikinci adım yinelenir. Seçimde rastlantıya yer yoktur: Aynı görüntü hep aynı sonucu verir.</p>
   </section>
 
   <section>
     <h2 lang="en">Assign and update</h2>
     <h2 lang="tr">Ata ve güncelle</h2>
     <p lang="en">Each round has two steps. <b>Assign:</b> every pixel joins its nearest centre. <b>Update:</b> every centre moves to the average of its pixels.</p>
-    <p lang="tr">Her turda iki adım var. <b>Ata:</b> her piksel en yakın merkeze katılır. <b>Güncelle:</b> her merkez, piksellerinin ortalamasına gider.</p>
+    <p lang="tr">Her turda iki adım var. <b>Ata:</b> Her piksel en yakın merkeze katılır. <b>Güncelle:</b> Her merkez, kendisine katılan piksellerin ortalamasına taşınır.</p>
     <figure>
       <svg viewBox="0 0 360 270" role="img" aria-label="Seven gray values on a line in three rounds, the centres move | Bir doğru üzerinde yedi gri değer, üç turda merkezler yer değiştiriyor">
         <text class="small" x="8" y="16" lang="en">Round 1</text>
@@ -72,19 +72,19 @@
         <circle class="cool" cx="60" cy="230" r="6"/><circle class="cool" cx="114" cy="230" r="6"/><circle class="cool" cx="150" cy="230" r="6"/><circle class="hot" cx="210" cy="230" r="6"/><circle class="hot" cx="255" cy="230" r="6"/><circle class="hot" cx="285" cy="230" r="6"/><circle class="hot" cx="330" cy="230" r="6"/>
       </svg>
       <figcaption lang="en">Dots: pixels, coloured by the centre they joined. Long marks: the centres in that round. In round 2, pixel 40 changes sides.</figcaption>
-      <figcaption lang="tr">Noktalar: pikseller, katıldıkları merkezin renginde. Uzun çizgiler: o turdaki merkezler. 2. turda 40 değerli piksel taraf değiştiriyor.</figcaption>
+      <figcaption lang="tr">Noktalar pikselleri gösteriyor, renkleri de katıldıkları merkezin rengi. Uzun çizgiler o turdaki merkezler. 2. turda 40 değerli piksel taraf değiştiriyor.</figcaption>
     </figure>
     <p lang="en">In round 1, pixel 40 is 20 away from 60 and 30 away from 10, so it joins 60. The centres then move to (10 + 28) / 2 = 19 and (40 + 60 + 75 + 85 + 100) / 5 = 72.</p>
-    <p lang="tr">1. turda 40'ın 60'a uzaklığı 20, 10'a uzaklığı 30. Bu yüzden 60'a katılır. Sonra merkezler (10 + 28) / 2 = 19 ve (40 + 60 + 75 + 85 + 100) / 5 = 72 olur.</p>
+    <p lang="tr">1. turda 40 değerli pikselin 60'a uzaklığı 20, 10'a uzaklığı 30'dur, bu yüzden 60'a katılır. Sonra merkezler (10 + 28) / 2 = 19 ve (40 + 60 + 75 + 85 + 100) / 5 = 72 olur.</p>
     <p lang="en">In round 2, pixel 40 is 21 away from 19 but 32 away from 72. It switches, and the centres move to 26 and 80. In round 3 nobody switches and no centre moves. The algorithm stops, and the output is 26, 26, 26, 80, 80, 80, 80.</p>
-    <p lang="tr">2. turda 40'ın 19'a uzaklığı 21, 72'ye uzaklığı 32. Taraf değiştirir, merkezler de 26 ve 80 olur. 3. turda kimse yer değiştirmez, merkezler kıpırdamaz. Algoritma durur. Çıktı: 26, 26, 26, 80, 80, 80, 80.</p>
+    <p lang="tr">2. turda 40 değerli pikselin 19'a uzaklığı 21, 72'ye uzaklığı ise 32'dir. Bu yüzden taraf değiştirir ve merkezler 26 ile 80 olur. 3. turda hiçbir piksel taraf değiştirmez, merkezler de yerinden oynamaz. Algoritma durur ve şu çıktıyı verir: 26, 26, 26, 80, 80, 80, 80.</p>
   </section>
 
   <section>
     <h2 lang="en">The error can only fall</h2>
     <h2 lang="tr">Hata yalnızca azalabilir</h2>
     <p lang="en">Add up the squared distances of all pixels to their centres, and you get the <b>total error</b>. In our example it is 3174 in round 1, then 1709, then 1306. Neither step can raise it. The Tracker draws this curve for your own image.</p>
-    <p lang="tr">Bütün piksellerin kendi merkezlerine uzaklıklarının karelerini toplarsan <b>toplam hatayı</b> bulursun. Örneğimizde 1. turda 3174, sonra 1709, sonra 1306. İki adımın hiçbiri onu büyütemez. Takip ekranı bu eğriyi senin görüntün için de çizer.</p>
+    <p lang="tr">Her pikselin kendi merkezine uzaklığının karesini alıp hepsini toplarsan <b>toplam hatayı</b> bulursun. Örneğimizde toplam hata 1. turda 3174'tür, sonra 1709'a, ardından 1306'ya iner. İki adımdan hiçbiri bu hatayı büyütemez. Takip ekranı bu eğriyi senin görüntün için de çizer.</p>
     <figure>
       <svg viewBox="0 0 360 200" role="img" aria-label="The total error over 19 rounds, falling and then flat | 19 tur boyunca toplam hata, önce düşüyor, sonra düzleşiyor">
         <path class="thin" d="M40 20V160H345"/>
@@ -97,7 +97,7 @@
         <text class="small mid" x="260" y="178" lang="tr">tur</text>
       </svg>
       <figcaption lang="en">The rocket photo below with four colours. Most of the work is done after eight rounds. Round 19 finds that nothing moves any more.</figcaption>
-      <figcaption lang="tr">Aşağıdaki roket fotoğrafı, dört renkle. İşin çoğu sekiz turda bitiyor. 19. turda artık hiçbir merkezin kıpırdamadığı görülüyor.</figcaption>
+      <figcaption lang="tr">Aşağıdaki roket fotoğrafının dört renkteki hatası. İşin çoğu ilk sekiz turda bitiyor. 19. turda ise artık hiçbir merkezin yerinden oynamadığı anlaşılıyor.</figcaption>
     </figure>
   </section>
 
@@ -105,16 +105,16 @@
     <h2 lang="en">The two parameters</h2>
     <h2 lang="tr">İki parametre</h2>
     <p lang="en"><b>Number of colours</b> is k. Few colours give large, simple areas. More colours bring back detail, but each new colour usually helps less than the one before.</p>
-    <p lang="tr"><b>Renk sayısı</b> k'dir. Az renk büyük, sade alanlar verir. Renk arttıkça ayrıntı geri gelir, ama eklenen her renk genellikle öncekinden daha az şey katar.</p>
+    <p lang="tr"><b>Renk sayısı</b>, k'nin kendisidir. Renk azsa geniş ve sade alanlar oluşur. Renk arttıkça ayrıntılar geri gelir, ama eklenen her rengin katkısı genellikle bir öncekinden az olur.</p>
     <p lang="en"><b>Max rounds</b> is only an upper limit. The default of 30 is usually enough. With many colours it can take longer: the coffee photo needs 89 rounds for 16 colours. Still, its error in round 30 is less than 1% above the final one.</p>
-    <p lang="tr"><b>En fazla tur</b> yalnızca bir üst sınırdır. Varsayılan 30 çoğu zaman yeter. Renk çoksa iş uzayabilir: kahve fotoğrafı 16 renkle 89 tur ister. Yine de 30. turdaki hatası, sondakinden %1 bile fazla değildir.</p>
+    <p lang="tr"><b>En fazla tur</b> yalnızca bir üst sınırdır. Varsayılan değer olan 30 çoğu zaman yeter. Renk çoksa iş uzayabilir: Kahve fotoğrafında 16 renk için 89 tur gerekir. Yine de 30. turdaki hata, son turdakinden %1 bile fazla değildir.</p>
     <figure class="slides">
       <img data-run="image=demo_3&amp;max_rounds=1" alt="Rocket after 1 round | 1 tur sonra roket" data-label="1 round | 1 tur"/>
       <img data-run="image=demo_3&amp;max_rounds=3" alt="Rocket after 3 rounds | 3 tur sonra roket" data-label="3 rounds | 3 tur"/>
       <img data-run="image=demo_3&amp;max_rounds=5" alt="Rocket after 5 rounds | 5 tur sonra roket" data-label="5 rounds | 5 tur"/>
-      <img data-run="image=demo_3&amp;max_rounds=30" alt="Rocket when no centre moves any more | Merkezler durduğunda roket" data-label="Limit 30, stops at 19 | Sınır 30, 19'da durur"/>
+      <img data-run="image=demo_3&amp;max_rounds=30" alt="Rocket when no centre moves any more | Merkezler artık yerinden oynamazken roket" data-label="Limit 30, stops at 19 | Sınır 30, 19'da durur"/>
       <figcaption lang="en">The sky is one blue at first, because three centres started on bright spots. Then one of them drifts into the sky: first a gray patch, then a lighter blue.</figcaption>
-      <figcaption lang="tr">Gökyüzü başta tek bir mavi, çünkü üç merkez parlak noktalardan başladı. Sonra biri gökyüzüne doğru kayıyor: önce gri bir leke, ardından daha açık bir mavi.</figcaption>
+      <figcaption lang="tr">Gökyüzü başta tek bir mavi, çünkü üç merkez parlak noktalardan yola çıktı. Sonra bu merkezlerden biri gökyüzünün renklerine kayıyor: Önce gri bir leke, ardından daha açık bir mavi beliriyor.</figcaption>
     </figure>
   </section>
 
@@ -122,18 +122,18 @@
     <h2 lang="en">When it fails</h2>
     <h2 lang="tr">Ne zaman başarısız olur?</h2>
     <p lang="en">K-means compares colours, not places. Uneven light therefore fools it. In the next photo, the background is brighter at the top left than elsewhere.</p>
-    <p lang="tr">K-ortalama renkleri karşılaştırır, yerlere bakmaz. Bu yüzden eşit dağılmayan ışık onu yanıltır. Sıradaki fotoğrafta arka planın sol üstü, öbür yerlerden daha parlak.</p>
+    <p lang="tr">K-ortalama renkleri karşılaştırır, yerlere bakmaz. Bu yüzden eşit dağılmayan ışık onu yanıltır. Aşağıdaki fotoğrafta arka planın sol üst kısmı öbür yerlerinden daha parlak.</p>
     <figure class="compare">
-      <img data-demo="demo_7" alt="Coins on a dark background | Koyu zemin üzerinde madeni paralar"/>
+      <img data-demo="demo_7" alt="Coins on a dark background | Koyu bir arka plan üzerinde madeni paralar"/>
       <img data-run="image=demo_7&amp;k=2" alt="The coins in two gray levels | İki gri düzeyle paralar"/>
       <figcaption lang="en">With k = 2, the bright part of the background joins the coins. Dark parts of some coins join the background.</figcaption>
-      <figcaption lang="tr">k = 2 iken zeminin parlak kısmı paralara katılıyor. Bazı paraların koyu yerleri de zemine karışıyor.</figcaption>
+      <figcaption lang="tr">k = 2 iken arka planın parlak kısmı paraların kümesine, bazı paraların koyu yerleri de arka planın kümesine giriyor.</figcaption>
     </figure>
     <p lang="en">Two more cases to know. A smooth sky breaks into bands, because each pixel must choose one of few colours. And a small object in a rare colour may get no centre of its own.</p>
-    <p lang="tr">Bilmen gereken iki durum daha var. Yumuşak geçişli bir gökyüzü şeritlere bölünür, çünkü her piksel birkaç renkten birini seçmek zorundadır. Az görülen bir renkteki küçük bir nesne de kendine ait bir merkez bulamayabilir.</p>
+    <p lang="tr">Bilmen gereken iki durum daha var. Birincisi, yumuşak geçişli bir gökyüzü şeritlere bölünür, çünkü her piksel birkaç renkten birini seçmek zorundadır. İkincisi, rengine az rastlanan küçük bir nesneye ayrı bir merkez düşmeyebilir.</p>
     <aside>
       <p lang="en">If an object merges with its surroundings, raise the number of colours by one or two. If the light is uneven, that often only splits the background, so correct the light first.</p>
-      <p lang="tr">Bir nesne çevresine karışıyorsa renk sayısını bir iki artır. Işık eşit değilse bu çoğu zaman yalnızca arka planı böler; önce ışığı düzelt.</p>
+      <p lang="tr">Bir nesne çevresine karışıyorsa renk sayısını bir iki artır. Ama ışık eşit dağılmıyorsa bu çoğu zaman yalnızca arka planı böler, o yüzden önce ışığı düzelt.</p>
     </aside>
   </section>
 
@@ -144,21 +144,21 @@
       <summary lang="en">The centres are 26 and 80. Which one does a pixel of 50 join?</summary>
       <summary lang="tr">Merkezler 26 ve 80. Değeri 50 olan piksel hangisine katılır?</summary>
       <p lang="en">26. It is 24 away from 26 and 30 away from 80.</p>
-      <p lang="tr">26'ya. Ona uzaklığı 24, 80'e uzaklığı 30.</p>
+      <p lang="tr">26'ya. Bu merkeze uzaklığı 24, 80'e uzaklığı ise 30'dur.</p>
     </details>
     <details>
       <summary lang="en">You raise "Max rounds" from 30 to 50 and the output stays the same. Why?</summary>
-      <summary lang="tr">"En fazla tur" değerini 30'dan 50'ye çıkardın, çıktı değişmedi. Neden?</summary>
+      <summary lang="tr">“En fazla tur” değerini 30'dan 50'ye çıkardın ama sonuç aynı kaldı. Neden?</summary>
       <p lang="en">The centres had already stopped moving before round 30, so the extra rounds never run.</p>
-      <p lang="tr">Merkezler 30. turdan önce durmuştu. Fazladan turlar hiç çalışmaz.</p>
+      <p lang="tr">Merkezler daha 30. tura gelmeden durmuştu, bu yüzden eklediğin turlar hiç çalışmaz.</p>
     </details>
     <ul class="recap">
       <li lang="en">Start with colours that are far apart.</li>
       <li lang="tr">Birbirinden uzak renklerle başla.</li>
       <li lang="en">Assign every pixel to its nearest centre, move every centre to the average, repeat.</li>
-      <li lang="tr">Her pikseli en yakın merkeze ata, her merkezi ortalamaya taşı, yinele.</li>
+      <li lang="tr">Her pikseli en yakın merkeze ata, her merkezi piksellerinin ortalamasına taşı, bunları yinele.</li>
       <li lang="en">Only colour counts. Shadows and uneven light can split or merge areas.</li>
-      <li lang="tr">Yalnızca renk önemlidir. Gölge ve dengesiz ışık, alanları bölebilir ya da birleştirebilir.</li>
+      <li lang="tr">Yalnızca renk önemlidir. Gölgeler ve eşit dağılmayan ışık, alanları bölebilir ya da birleştirebilir.</li>
     </ul>
   </section>
 </article>

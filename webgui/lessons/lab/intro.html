@@ -2,21 +2,21 @@
   <h1 lang="en">What is image processing?</h1>
   <h1 lang="tr">Görüntü işleme nedir?</h1>
   <p class="lead" lang="en">You brighten a dark photo. Your phone finds the faces in it. A doctor looks for a crack in a bone on a screen. Behind all of these is one simple idea, and you need to know nothing about computers to understand it.</p>
-  <p class="lead" lang="tr">Karanlık bir fotoğrafı aydınlatırsın. Telefonun içindeki yüzleri bulur. Bir doktor ekranda kemikteki çatlağı arar. Hepsinin arkasında tek ve basit bir fikir var. Onu anlamak için bilgisayardan anlaman gerekmez.</p>
+  <p class="lead" lang="tr">Karanlık bir fotoğrafı aydınlatırsın. Telefonun, fotoğraftaki yüzleri bulur. Bir doktor, ekrandaki görüntüde kemikteki çatlağı arar. Bunların hepsinin arkasında tek ve basit bir fikir vardır. Onu anlamak için bilgisayar bilmen gerekmez.</p>
 
   <section>
     <h2 lang="en">What is a picture?</h2>
     <h2 lang="tr">Görüntü nedir?</h2>
     <p lang="en">Start with something you know: a mosaic. From across the room you see a fish. Step closer and the fish falls apart into small coloured stones. No single stone looks like a fish. The fish is only in the way they are arranged.</p>
-    <p lang="tr">Bildiğin bir şeyle başlayalım: mozaik. Odanın öbür ucundan bakınca bir balık görürsün. Yaklaştıkça balık küçük renkli taşlara ayrılır. Taşların hiçbiri balığa benzemez. Balık yalnızca taşların dizilişindedir.</p>
+    <p lang="tr">Bildiğin bir şeyle, mozaikle başlayalım. Odanın öbür ucundan bakınca bir balık görürsün. Yaklaştıkça balık küçük, renkli taşlara ayrılır. Taşların hiçbiri tek başına balığa benzemez. Balığı oluşturan, yalnızca taşların dizilişidir.</p>
     <p lang="en">A picture on a screen is made in the same way. Its stones are tiny squares, all of the same size, in straight rows. Each square is called a <b>pixel</b>, and it has one single colour. A phone photo has millions of them, so small that your eye blends them together.</p>
-    <p lang="tr">Ekrandaki bir görüntü de aynı şekilde kurulur. Taşları, düz sıralar hâlinde dizilmiş, hepsi aynı boyda minik karelerdir. Bu karelerin her birine <b>piksel</b> denir ve her birinin tek bir rengi vardır. Bir telefon fotoğrafında milyonlarcası bulunur. O kadar küçüktürler ki gözün onları birbirine karıştırır.</p>
+    <p lang="tr">Ekrandaki bir görüntü de aynı şekilde oluşur. Buradaki taşlar, düz sıralar hâlinde dizilmiş, hepsi aynı boyda minik karelerdir. Bu karelerin her birine <b>piksel</b> denir ve her pikselin tek bir rengi vardır. Bir telefon fotoğrafında milyonlarca piksel bulunur. Bunlar o kadar küçüktür ki gözün onları tek tek ayıramaz, bir bütün olarak görür.</p>
     <figure class="row">
       <img data-demo="demo_4" alt="A cat | Bir kedi"/>
       <img class="pixels" data-figure="cat_eye" alt="Its eye | Gözü"/>
       <img class="pixels" data-figure="eye_pixels" alt="A few pixels of the eye | Gözün birkaç pikseli"/>
       <figcaption lang="en">The same cat, closer and closer. In the last picture there are only 20 × 20 pixels, and the eye is gone. Only coloured squares are left.</figcaption>
-      <figcaption lang="tr">Aynı kedi, gittikçe daha yakından. Son resimde yalnızca 20 × 20 piksel var ve göz artık görünmüyor. Geriye yalnızca renkli kareler kalmış.</figcaption>
+      <figcaption lang="tr">Aynı kediye gittikçe daha yakından bakıyoruz. Son resimde yalnızca 20 × 20 piksel var ve göz artık görünmüyor. Geriye yalnızca renkli kareler kalmış.</figcaption>
     </figure>
   </section>
 
@@ -24,7 +24,7 @@
     <h2 lang="en">How does a computer keep a picture?</h2>
     <h2 lang="tr">Bilgisayar görüntüyü nasıl saklar?</h2>
     <p lang="en">A computer has no eyes, and it does not know what red or bright means. It can keep only one thing: numbers. So every pixel is written down as a number that says how bright it is. 0 means no light at all, which is black. 255 is the brightest, white. All grays lie between.</p>
-    <p lang="tr">Bilgisayarın gözü yoktur. Kırmızı ya da parlak ne demek, bilmez. Saklayabildiği tek şey sayılardır. Bu yüzden her piksel, ne kadar parlak olduğunu söyleyen bir sayıyla yazılır. 0 hiç ışık yok demektir, yani siyah. 255 en parlak olandır, yani beyaz. Bütün griler bu ikisinin arasındadır.</p>
+    <p lang="tr">Bilgisayarın gözü yoktur, kırmızının ya da parlağın ne demek olduğunu da bilmez. Saklayabildiği tek şey sayılardır. Bu yüzden her piksel, ne kadar parlak olduğunu söyleyen bir sayı olarak yazılır. 0 hiç ışık olmadığını gösterir, yani siyahtır. 255 en parlak değerdir, yani beyazdır. Bütün griler bu ikisinin arasında yer alır.</p>
     <figure>
       <table class="pixels">
         <tr><td>255</td><td>40</td><td>40</td><td>40</td><td>40</td><td>40</td><td>255</td></tr>
@@ -35,60 +35,60 @@
         <tr><td>255</td><td>255</td><td>255</td><td>40</td><td>255</td><td>255</td><td>255</td></tr>
       </table>
       <figcaption lang="en">This is a complete picture, 7 pixels wide and 6 high. You see a dark letter T. The computer has only these 42 numbers.</figcaption>
-      <figcaption lang="tr">Bu, 7 piksel genişliğinde ve 6 piksel yüksekliğinde eksiksiz bir görüntü. Sen koyu bir T harfi görürsün. Bilgisayarda ise yalnızca bu 42 sayı vardır.</figcaption>
+      <figcaption lang="tr">Bu, 7 piksel genişliğinde ve 6 piksel yüksekliğinde, eksiksiz bir görüntü. Sen burada koyu bir T harfi görürsün. Bilgisayarda ise yalnızca bu 42 sayı vardır.</figcaption>
     </figure>
     <p lang="en">For colour, one number is not enough. A screen makes every colour from three small lights: red, green and blue. So each pixel gets three numbers, one for each light. All three strong give white, all three off give black, and red with green gives yellow.</p>
-    <p lang="tr">Renk için tek sayı yetmez. Ekran her rengi üç küçük ışıktan yapar: kırmızı, yeşil ve mavi. Bu yüzden her piksele üç sayı verilir, her ışık için bir tane. Üçü de güçlüyse beyaz, üçü de kapalıysa siyah olur. Kırmızı ile yeşil birlikte sarıyı verir.</p>
+    <p lang="tr">Renk için tek bir sayı yetmez. Ekran her rengi üç küçük ışıkla oluşturur: kırmızı, yeşil ve mavi. Bu yüzden her piksel için, her ışığa bir tane olmak üzere üç sayı saklanır. Işıkların üçü de güçlüyse beyaz, üçü de kapalıysa siyah ortaya çıkar. Kırmızı ile yeşil birlikte sarıyı verir.</p>
     <p lang="en">That is the whole secret. To a computer, your holiday photo is a very long table of numbers.</p>
-    <p lang="tr">Bütün sır bu. Bilgisayar için tatil fotoğrafın çok uzun bir sayı tablosudur.</p>
+    <p lang="tr">İşin bütün sırrı bu: Tatil fotoğrafın, bilgisayar için çok uzun bir sayı tablosudur.</p>
   </section>
 
   <section>
     <h2 lang="en">What does processing mean?</h2>
     <h2 lang="tr">İşlemek ne demek?</h2>
     <p lang="en">If a picture is made of numbers, you can calculate with it. <b>Image processing</b> takes the numbers, follows a rule, and writes down new ones. The simplest rule you can think of: make every number larger. The whole picture gets brighter.</p>
-    <p lang="tr">Görüntü sayılardan oluşuyorsa onunla hesap yapabilirsin. <b>Görüntü işleme</b> sayıları alır, bir kurala uyar ve yeni sayılar yazar. Aklına gelebilecek en basit kural: her sayıyı büyüt. Görüntünün tamamı aydınlanır.</p>
+    <p lang="tr">Görüntü sayılardan oluşuyorsa onunla hesap yapabilirsin. <b>Görüntü işleme</b> bu sayıları alır ve bir kurala göre yerlerine yenilerini yazar. Aklına gelebilecek en basit kural şudur: Her sayıyı büyüt. O zaman görüntünün tamamı aydınlanır.</p>
     <figure class="compare">
       <img data-demo="demo_1" alt="A dark photo of a cup | Bir fincanın karanlık fotoğrafı"/>
       <img data-figure="table_brighter" alt="The same photo, brighter | Aynı fotoğraf, daha aydınlık"/>
       <figcaption lang="en">Drag the line. Nothing was added to the photo. What you see on the brighter side was already in the numbers, only too dark for your eyes.</figcaption>
-      <figcaption lang="tr">Çizgiyi sürükle. Fotoğrafa hiçbir şey eklenmedi. Aydınlık tarafta gördüklerin zaten sayıların içindeydi, yalnızca gözün için fazla karanlıktı.</figcaption>
+      <figcaption lang="tr">Çizgiyi sürükle. Fotoğrafa hiçbir şey eklenmedi. Aydınlık tarafta gördüklerin zaten sayıların içindeydi, yalnızca gözünün seçemeyeceği kadar karanlıktı.</figcaption>
     </figure>
     <p lang="en">Other rules are just as simple. Replace each pixel by the average of its neighbours, and the picture becomes soft. Write down how much each pixel differs from its neighbour, and only outlines remain. A rule like this, written step by step so that a computer can follow it, is called an <b>algorithm</b>. It is a recipe, nothing more.</p>
-    <p lang="tr">Başka kurallar da bu kadar basittir. Her pikselin yerine komşularının ortalamasını yaz, görüntü yumuşar. Her pikselin komşusundan ne kadar farklı olduğunu yaz, geriye yalnızca dış çizgiler kalır. Bilgisayarın uyabilmesi için adım adım yazılmış böyle bir kurala <b>algoritma</b> denir. Bir yemek tarifinden fazlası değildir.</p>
+    <p lang="tr">Başka kurallar da bu kadar basittir. Her pikselin yerine komşularının ortalamasını yazarsan görüntü yumuşar. Her pikselin komşusundan ne kadar farklı olduğunu yazarsan geriye yalnızca dış çizgiler kalır. Bilgisayarın uygulayabilmesi için adım adım yazılmış böyle bir kurala <b>algoritma</b> denir. Algoritma aslında bir tariften ibarettir.</p>
   </section>
 
   <section>
     <h2 lang="en">A short history</h2>
     <h2 lang="tr">Kısa bir tarihçe</h2>
     <p lang="en">The idea is older than the computers we know. In <b>1921</b> newspapers wanted a picture from the other side of the Atlantic. By ship it took about a week. So a picture was turned into signals, sent through the telegraph cable under the sea, and printed again on the other side. It took only hours. At first there were just five tones, from black to white.</p>
-    <p lang="tr">Bu fikir, bildiğimiz bilgisayarlardan daha eskidir. <b>1921</b> yılında gazeteler Atlas Okyanusu’nun öbür yakasından resim almak istiyordu. Gemiyle yaklaşık bir hafta sürüyordu. Bunun üzerine resim sinyallere çevrildi, denizin altındaki telgraf kablosundan gönderildi ve karşı tarafta yeniden basıldı. Bu yalnızca birkaç saat sürdü. Başlangıçta siyahtan beyaza sadece beş ton vardı.</p>
+    <p lang="tr">Bu fikir, bildiğimiz bilgisayarlardan daha eskidir. <b>1921</b> yılında gazeteler, Atlas Okyanusu'nun öbür yakasından resim almak istiyordu. Bir resmin gemiyle gelmesi yaklaşık bir hafta sürüyordu. Bunun üzerine resimler sinyallere çevrildi, denizin altındaki telgraf kablosundan gönderildi ve karşı tarafta yeniden basıldı. Böylece bekleme süresi birkaç saate indi. Başlangıçta siyahtan beyaza yalnızca beş ton vardı.</p>
     <p lang="en">In <b>1957</b> Russell Kirsch, who worked with one of the first American computers, asked a simple question: what if a computer could see pictures? He and his colleagues built a scanner, and he put in a photo of his baby son Walden. The result had 176 × 176 pixels, each one only black or white.</p>
-    <p lang="tr"><b>1957</b> yılında Amerika’nın ilk bilgisayarlarından biriyle çalışan Russell Kirsch basit bir soru sordu: Bilgisayar resimleri görebilseydi ne olurdu? Çalışma arkadaşlarıyla bir tarayıcı yaptı ve içine bebek yaştaki oğlu Walden’ın fotoğrafını koydu. Sonuç 176 × 176 pikseldi ve her piksel yalnızca siyah ya da beyazdı.</p>
+    <p lang="tr"><b>1957</b> yılında, Amerika'nın ilk bilgisayarlarından biriyle çalışan Russell Kirsch basit bir soru sordu: Bilgisayar resimleri görebilseydi ne olurdu? Çalışma arkadaşlarıyla birlikte bir tarayıcı yaptı ve bebek yaştaki oğlu Walden'ın fotoğrafını taradı. Ortaya çıkan görüntü 176 × 176 pikseldi ve her piksel ya siyah ya da beyazdı.</p>
     <p lang="en">In <b>1964</b> the space probe Ranger 7 flew towards the Moon and sent back more than 4,300 pictures before it hit the ground. They arrived with disturbances, and computers cleaned them up. In <b>1971</b> a hospital in London looked inside a living patient’s head without opening it: a computer calculated the picture from many X-ray measurements. And in <b>1975</b> a young engineer at Kodak, Steven Sasson, built a camera without film. It weighed almost four kilos, and it needed 23 seconds to store one photo.</p>
-    <p lang="tr"><b>1964</b> yılında Ranger 7 uzay aracı Ay’a doğru uçtu ve yüzeye çarpmadan önce 4300’den fazla görüntü gönderdi. Görüntüler bozulmalarla geldi, bilgisayarlar onları temizledi. <b>1971</b> yılında Londra’daki bir hastane, yaşayan bir hastanın başının içine onu açmadan baktı: bilgisayar, görüntüyü çok sayıda röntgen ölçümünden hesapladı. <b>1975</b> yılında ise Kodak’ta çalışan genç mühendis Steven Sasson filmsiz bir fotoğraf makinesi yaptı. Neredeyse dört kilo geliyordu ve tek bir fotoğrafı kaydetmesi 23 saniye sürüyordu.</p>
+    <p lang="tr"><b>1964</b> yılında Ranger 7 uzay aracı Ay'a doğru uçtu ve yüzeye çarpmadan önce 4300'den fazla görüntü gönderdi. Görüntüler bozulmuş hâlde ulaştı ve bilgisayarlarla temizlendi. <b>1971</b> yılında Londra'daki bir hastanede, yaşayan bir hastanın başının içi, başı açılmadan görüntülendi. Bilgisayar, görüntüyü çok sayıda röntgen ölçümünden hesapladı. <b>1975</b> yılında ise Kodak'ta çalışan genç mühendis Steven Sasson, filmsiz bir fotoğraf makinesi yaptı. Makine neredeyse dört kilo geliyordu ve tek bir fotoğrafı kaydetmesi 23 saniye sürüyordu.</p>
     <figure class="slides">
       <img data-figure="five_levels_of_1921" alt="A photo in five tones | Beş tonlu bir fotoğraf" data-label="1921: five tones | 1921: beş ton"/>
-      <img data-figure="scanner_of_1957" alt="The photo in few black and white pixels | Az sayıda siyah ve beyaz pikselle fotoğraf" data-label="1957: black or white | 1957: siyah ya da beyaz"/>
-      <img data-figure="camera_of_1975" alt="The photo in very few pixels | Çok az pikselle fotoğraf" data-label="1975: 100 × 100 pixels | 1975: 100 × 100 piksel"/>
-      <img data-figure="photo_of_today" alt="The photo with fine detail | İnce ayrıntılı fotoğraf" data-label="Today | Bugün"/>
+      <img data-figure="scanner_of_1957" alt="The photo in few black and white pixels | Az sayıda siyah ve beyaz pikselden oluşan fotoğraf" data-label="1957: black or white | 1957: siyah ya da beyaz"/>
+      <img data-figure="camera_of_1975" alt="The photo in very few pixels | Çok az pikselden oluşan fotoğraf" data-label="1975: 100 × 100 pixels | 1975: 100 × 100 piksel"/>
+      <img data-figure="photo_of_today" alt="The photo with fine detail | İnce ayrıntıları görünen fotoğraf" data-label="Today | Bugün"/>
       <figcaption lang="en">One photo, with the number of tones or pixels that each machine had. We made these pictures for you, they are not from that time. Notice how little is enough to recognise a man with a camera.</figcaption>
-      <figcaption lang="tr">Aynı fotoğraf, her makinenin ton ya da piksel sayısıyla. Bunları senin için biz hazırladık, o dönemden kalma değiller. Kameralı bir adamı tanımak için ne kadar az şeyin yettiğine dikkat et.</figcaption>
+      <figcaption lang="tr">Aynı fotoğraf, her makinenin kullandığı ton ya da piksel sayısıyla. Bu resimler o dönemden kalma değil, onları senin için biz hazırladık. Kameralı bir adamı tanımak için ne kadar az şeyin yettiğine dikkat et.</figcaption>
     </figure>
     <p lang="en">Today the same work happens in your pocket, in less than a second, every time you take a photo.</p>
-    <p lang="tr">Bugün aynı iş cebinde oluyor. Hem de her fotoğraf çekişinde, bir saniyeden kısa sürede.</p>
+    <p lang="tr">Bugün aynı iş, her fotoğraf çektiğinde cebindeki telefonda bir saniyeden kısa sürede yapılıyor.</p>
   </section>
 
   <section>
     <h2 lang="en">Why do we process pictures at all?</h2>
     <h2 lang="tr">Görüntüler neden işlenir?</h2>
     <p lang="en">Because a camera is not an eye, and a picture is not yet an answer. There are two different reasons, and it helps to keep them apart.</p>
-    <p lang="tr">Çünkü kamera göz değildir, görüntü de henüz bir cevap değildir. Birbirinden farklı iki neden vardır ve bunları ayrı tutmak işini kolaylaştırır.</p>
+    <p lang="tr">Çünkü kamera göz değildir, görüntü de henüz bir cevap değildir. Görüntü işlemenin birbirinden farklı iki nedeni vardır ve bunları ayrı tutmak işini kolaylaştırır.</p>
     <p lang="en">The first reason: <b>a person</b> will look at the picture and should see more, or see it with less effort. The second: <b>a machine</b> will work with the picture, and it needs to be made simple enough for that.</p>
-    <p lang="tr">Birinci neden: görüntüye <b>bir insan</b> bakacaktır. Daha çok şey görmeli ya da daha az yorulmalıdır. İkinci neden: görüntüyle <b>bir makine</b> çalışacaktır ve görüntünün onun için yeterince sadeleşmesi gerekir.</p>
+    <p lang="tr">Birinci neden: Görüntüye <b>bir insan</b> bakacaktır ve daha çok şey görmesi ya da daha az yorulması istenir. İkinci neden: Görüntüyle <b>bir makine</b> çalışacaktır ve görüntünün bunun için yeterince sadeleşmesi gerekir.</p>
     <aside>
       <p lang="en">Think of a shopping list. If your grandmother reads it, you write large and clearly. If the shop’s computer reads it, you need a barcode. Both show the same things. The better one for her is useless to the computer, and the other way round.</p>
-      <p lang="tr">Bir alışveriş listesi düşün. Anneannen okuyacaksa büyük ve okunaklı yazarsın. Mağazanın bilgisayarı okuyacaksa barkod gerekir. İkisi de aynı şeyleri anlatır. Ama anneannene iyi gelen bilgisayarın işine yaramaz, bilgisayara iyi gelen de anneannenin.</p>
+      <p lang="tr">Bir alışveriş listesi düşün. Listeyi anneannen okuyacaksa büyük ve okunaklı yazarsın. Mağazanın bilgisayarı okuyacaksa barkod gerekir. İkisi de aynı şeyleri anlatır. Ama anneannenin rahat okuduğu liste bilgisayarın işine yaramaz, barkod da anneannenin.</p>
     </aside>
   </section>
 
@@ -96,21 +96,21 @@
     <h2 lang="en">Pictures for people</h2>
     <h2 lang="tr">İnsan için işlemek</h2>
     <p lang="en">Here the picture goes in, and a better picture comes out. Better means: you recognise more. A doctor looks into an eye and searches for thin blood vessels. They are in the photo, but they hardly differ from what lies around them. Processing makes the small differences larger.</p>
-    <p lang="tr">Burada içeri bir görüntü girer, dışarı daha iyi bir görüntü çıkar. Daha iyi, daha çok şey seçebiliyorsun demektir. Bir doktor gözün içine bakar ve ince damarları arar. Damarlar fotoğraftadır ama çevrelerinden pek farklı değildir. İşlemek, küçük farkları büyütür.</p>
+    <p lang="tr">Burada giren de çıkan da bir görüntüdür, ama çıkan daha iyidir. Daha iyi olması, içinde daha çok şey seçebilmen demektir. Bir doktor gözün içine bakar ve ince damarları arar. Damarlar fotoğrafta vardır ama çevrelerinden pek farklı değildir. Görüntüyü işlemek bu küçük farkları büyütür.</p>
     <figure class="compare">
       <img data-demo="demo_6" alt="The inside of an eye | Bir gözün içi"/>
       <img data-figure="retina_clear" alt="The same eye with clearer vessels | Aynı göz, damarlar daha belirgin"/>
       <figcaption lang="en">The back of an eye, before and after. Drag the line along the thin vessels and watch where they begin to stand out.</figcaption>
-      <figcaption lang="tr">Bir gözün arka tarafı, önce ve sonra. Çizgiyi ince damarların üzerinde gezdir ve nerede belirginleştiklerine bak.</figcaption>
+      <figcaption lang="tr">Bir gözün arka tarafının önceki ve sonraki hâli. Çizgiyi ince damarların üzerinde gezdir ve nerede belirginleştiklerine bak.</figcaption>
     </figure>
     <p lang="en">Your phone does such things without asking you. At night it takes several photos in a row and puts them together, so that the picture becomes brighter and calmer. Old family photos are freed from scratches. Astronomers bring out faint clouds of gas. Cinema, printing and television all adjust their pictures, so that they look right where they are shown.</p>
-    <p lang="tr">Telefonun böyle şeyleri sana sormadan yapar. Gece art arda birkaç fotoğraf çeker ve birleştirir, böylece görüntü daha aydınlık ve daha temiz olur. Eski aile fotoğrafları çiziklerinden kurtarılır. Gökbilimciler soluk gaz bulutlarını ortaya çıkarır. Sinema, baskı ve televizyon da görüntülerini, gösterildikleri yerde doğru görünsün diye ayarlar.</p>
+    <p lang="tr">Telefonun böyle şeyleri sana sormadan yapar. Gece art arda birkaç fotoğraf çekip birleştirir, böylece görüntü daha aydınlık ve daha temiz olur. Eski aile fotoğrafları çiziklerinden kurtarılır. Gökbilimciler soluk gaz bulutlarını ortaya çıkarır. Sinemada, baskıda ve televizyonda da görüntüler, gösterildikleri yerde doğru görünecek şekilde ayarlanır.</p>
     <p lang="en">Your eye is a strange judge, though. It does not measure light, it compares.</p>
-    <p lang="tr">Yine de gözün tuhaf bir hakemdir. Işığı ölçmez, karşılaştırır.</p>
+    <p lang="tr">Yine de göz tuhaf bir hakemdir: Işığı ölçmez, karşılaştırır.</p>
     <figure>
       <img data-figure="same_gray_twice" alt="Two gray squares, one on a dark and one on a light ground | Biri koyu, biri açık zeminde iki gri kare"/>
       <figcaption lang="en">Both small squares have the same number: 128. Most people see the one on the dark ground as lighter. So two people, or you and a computer, can disagree about the same picture.</figcaption>
-      <figcaption lang="tr">İki küçük karenin de sayısı aynı: 128. Çoğu insan koyu zemindekini daha açık görür. Yani iki kişi, hatta sen ve bir bilgisayar, aynı görüntü hakkında farklı şey söyleyebilir.</figcaption>
+      <figcaption lang="tr">İki küçük karenin de sayısı aynı: 128. Çoğu insan koyu zemindeki kareyi daha açık görür. Yani iki insan ya da bir insanla bir bilgisayar, aynı görüntü hakkında farklı şeyler söyleyebilir.</figcaption>
     </figure>
   </section>
 
@@ -118,66 +118,66 @@
     <h2 lang="en">Pictures for machines</h2>
     <h2 lang="tr">Makine için işlemek</h2>
     <p lang="en">You see a cup in a photo at once. For a computer there is no cup, only hundreds of thousands of numbers. Shadows, wood grain and reflections are numbers too, and nobody has told it which of them matter. So we throw away what does not matter, until the important part is easy to find.</p>
-    <p lang="tr">Sen bir fotoğraftaki fincanı hemen görürsün. Bilgisayar için fincan yoktur, yalnızca yüz binlerce sayı vardır. Gölgeler, ahşabın damarları ve yansımalar da sayıdır. Hangisinin önemli olduğunu ona kimse söylememiştir. Bu yüzden önemsiz olanı atarız, ta ki önemli kısmı bulmak kolaylaşana kadar.</p>
+    <p lang="tr">Sen bir fotoğraftaki fincanı hemen görürsün. Bilgisayar içinse ortada fincan yoktur, yalnızca yüz binlerce sayı vardır. Gölgeler, ahşabın damarları ve yansımalar da sayıdır ve hangisinin önemli olduğunu bilgisayara kimse söylememiştir. Bu yüzden, önemli kısmı bulmak kolaylaşana kadar önemsiz olanları atarız.</p>
     <figure class="slides">
       <img data-demo="demo_5" alt="A cup of coffee | Bir fincan kahve" data-label="The photo | Fotoğraf"/>
-      <img data-figure="coffee_soft" alt="Softer | Daha yumuşak" data-label="Without fine detail | İnce ayrıntısız"/>
+      <img data-figure="coffee_soft" alt="Softer | Daha yumuşak" data-label="Without fine detail | İnce ayrıntılar olmadan"/>
       <img data-figure="coffee_regions" alt="Four colours | Dört renk" data-label="Only four colours | Yalnızca dört renk"/>
       <img data-figure="coffee_outlines" alt="Only outlines | Yalnızca dış çizgiler" data-label="Only outlines | Yalnızca çizgiler"/>
       <figcaption lang="en">From picture to picture there is less to see. For you that is a loss. For a program it is a help: the round shape of the cup is now almost all that is left.</figcaption>
-      <figcaption lang="tr">Resimden resme görülecek şey azalır. Senin için bu bir kayıptır. Bir program için ise yardımdır: geriye neredeyse yalnızca fincanın yuvarlak şekli kalmıştır.</figcaption>
+      <figcaption lang="tr">Her resimde görülecek şey biraz daha azalır. Bu, senin için bir kayıptır. Bir program içinse kolaylıktır, çünkü geriye neredeyse yalnızca fincanın yuvarlak şekli kalmıştır.</figcaption>
     </figure>
     <p lang="en">The next example is a photo of handwriting. The paper is brighter in some places than in others, because light never falls evenly. A program that reads letters asks only one question: ink or paper? After processing, the answer is written in every pixel.</p>
-    <p lang="tr">Sıradaki örnek bir el yazısı fotoğrafı. Kâğıt bazı yerlerde daha aydınlık, çünkü ışık hiçbir zaman eşit düşmez. Harfleri okuyan bir program tek bir şey sorar: mürekkep mi, kâğıt mı? İşlemeden sonra cevap her pikselde yazılıdır.</p>
+    <p lang="tr">Sıradaki örnek bir el yazısı fotoğrafı. Işık hiçbir zaman her yere eşit düşmediği için kâğıdın bazı yerleri daha aydınlık. Harfleri okuyan bir program tek bir şey sorar: Mürekkep mi, kâğıt mı? Görüntü işlendikten sonra bu sorunun cevabı her pikselde yazılıdır.</p>
     <figure class="compare">
       <img data-demo="demo_9" alt="A photo of handwriting | El yazısı fotoğrafı"/>
       <img data-figure="page_in_black_and_white" alt="The same page in pure black and white | Aynı sayfa, yalnızca siyah ve beyaz"/>
       <figcaption lang="en">On one side a photo, on the other only ink and paper. Thin lines have gaps now: simplifying always costs something.</figcaption>
-      <figcaption lang="tr">Bir yanda fotoğraf, öbür yanda yalnızca mürekkep ve kâğıt. İnce çizgilerde artık boşluklar var: sadeleştirmenin her zaman bir bedeli olur.</figcaption>
+      <figcaption lang="tr">Bir yanda fotoğraf, öbür yanda yalnızca mürekkep ve kâğıt var. İnce çizgilerde artık boşluklar görünüyor, çünkü sadeleştirmenin her zaman bir bedeli olur.</figcaption>
     </figure>
     <p lang="en">Much around you works like this. A car park reads your number plate. A factory camera finds the bottle without a cap. A car follows the white line of the road. Programs that learn from examples and recognise animals or faces usually get their pictures prepared first, too.</p>
-    <p lang="tr">Çevrendeki birçok şey böyle çalışır. Otopark plakanı okur. Fabrikadaki kamera kapaksız şişeyi bulur. Araba yoldaki beyaz çizgiyi izler. Örneklerden öğrenip hayvanları ya da yüzleri tanıyan programlara da görüntüler çoğunlukla önceden hazırlanıp verilir.</p>
+    <p lang="tr">Çevrendeki birçok şey böyle çalışır. Otoparkın girişindeki kamera plakanı okur. Fabrikadaki kamera kapaksız şişeyi bulur. Araba yoldaki beyaz çizgiyi izler. Örneklerden öğrenip hayvanları ya da yüzleri tanıyan programlara verilen görüntüler de çoğunlukla önceden hazırlanır.</p>
   </section>
 
   <section>
     <h2 lang="en">Not every picture is a photo</h2>
     <h2 lang="tr">Her görüntü fotoğraf değildir</h2>
     <p lang="en">As soon as you can measure something at many points, you can make a picture of it. The numbers do not have to mean light. In a heat picture, each pixel is a temperature, and a badly insulated window shows up at once. In an X-ray, it is how much got through the body. In an ultrasound picture, it is the echo of a sound. Satellites measure light that we cannot see, and healthy plants shine brightly in it.</p>
-    <p lang="tr">Bir şeyi birçok noktada ölçebiliyorsan onun görüntüsünü de yapabilirsin. Sayıların ışık anlamına gelmesi gerekmez. Isı görüntüsünde her piksel bir sıcaklıktır, kötü yalıtılmış pencere hemen belli olur. Röntgende, ışının ne kadarının vücuttan geçtiğidir. Ultrasonda, bir sesin yankısıdır. Uydular göremediğimiz bir ışığı da ölçer ve sağlıklı bitkiler bu ışıkta parlar.</p>
+    <p lang="tr">Bir şeyi birçok noktada ölçebiliyorsan onun görüntüsünü de oluşturabilirsin. Sayıların ışığı göstermesi gerekmez. Isı görüntüsünde her piksel bir sıcaklıktır, bu yüzden kötü yalıtılmış bir pencere hemen belli olur. Pikseller röntgende ışının ne kadarının vücuttan geçtiğini, ultrasonda ise bir sesin yankısını gösterir. Uydular göremediğimiz bir ışığı da ölçer ve sağlıklı bitkiler bu ışıkta parlar.</p>
     <p lang="en">The nice part: once they are numbers in a table, the same recipes work for all of them. The rule that makes your dark photo clearer also helps with a picture of the Moon.</p>
-    <p lang="tr">İşin güzel yanı şu: bir kez tabloda sayı oldular mı, aynı tarifler hepsinde işe yarar. Karanlık fotoğrafını netleştiren kural, Ay’ın görüntüsüne de yardımcı olur.</p>
+    <p lang="tr">İşin güzel yanı şu: Ölçümler bir kez tabloda sayıya dönüşünce aynı tarifler hepsi için geçerli olur. Karanlık fotoğrafını daha anlaşılır yapan kural, Ay'ın bir görüntüsünde de işe yarar.</p>
   </section>
 
   <section>
     <h2 lang="en">One step after another</h2>
-    <h2 lang="tr">Birbiri ardına adımlar</h2>
+    <h2 lang="tr">Art arda adımlar</h2>
     <p lang="en">A single step is rarely enough. Usually several follow each other, and each works on the result of the one before. It is like cooking: you wash the vegetables, cut them, then cook them. Cook first and wash later, and you get a different meal.</p>
-    <p lang="tr">Tek bir adım nadiren yeter. Çoğunlukla birkaçı art arda gelir ve her biri bir öncekinin sonucu üzerinde çalışır. Yemek yapmak gibidir: sebzeyi yıkarsın, doğrarsın, sonra pişirirsin. Önce pişirip sonra yıkarsan başka bir yemek çıkar.</p>
+    <p lang="tr">Tek bir adım nadiren yeter. Çoğunlukla birkaç adım art arda gelir ve her biri bir öncekinin sonucu üzerinde çalışır. Bu, yemek yapmaya benzer: Sebzeyi önce yıkar, sonra doğrar, en son pişirirsin. Önce pişirip sonra yıkarsan ortaya başka bir yemek çıkar.</p>
     <figure class="row">
       <img data-demo="demo_12" alt="A photo full of white and black dots | Beyaz ve siyah noktalarla dolu bir fotoğraf"/>
-      <img data-figure="clean_then_sharpen" alt="Cleaned, then sharpened | Önce temizlendi, sonra keskinleştirildi"/>
-      <img data-figure="sharpen_then_clean" alt="Sharpened, then cleaned | Önce keskinleştirildi, sonra temizlendi"/>
+      <img data-figure="clean_then_sharpen" alt="Cleaned, then sharpened | Önce temizlenmiş, sonra keskinleştirilmiş"/>
+      <img data-figure="sharpen_then_clean" alt="Sharpened, then cleaned | Önce keskinleştirilmiş, sonra temizlenmiş"/>
       <figcaption lang="en">First the photo with its dots. Then a part of it, cleaned and after that sharpened. Last, the same two steps in the other order. The sharpening made the dots stronger, and the sky stays stained.</figcaption>
-      <figcaption lang="tr">İlk resim, noktalarıyla fotoğraf. İkincisi onun bir parçası: önce temizlendi, sonra keskinleştirildi. Üçüncüde aynı iki adım ters sırayla yapıldı. Keskinleştirme noktaları güçlendirdi, gökyüzü lekeli kaldı.</figcaption>
+      <figcaption lang="tr">İlk resim, fotoğrafın noktalı hâli. İkincisi onun bir parçası: Önce temizlendi, sonra keskinleştirildi. Üçüncüsünde aynı iki adım ters sırayla uygulandı. Keskinleştirme noktaları güçlendirdiği için gökyüzü lekeli kaldı.</figcaption>
     </figure>
   </section>
 
   <section>
     <h2 lang="en">What it cannot do</h2>
-    <h2 lang="tr">Neyi yapamaz?</h2>
+    <h2 lang="tr">Görüntü işleme neyi yapamaz?</h2>
     <p lang="en">In films somebody says “enlarge that”, and a blurred spot becomes a readable number plate. Real life is different. If the plate covered only four pixels, the letters were never recorded. No rule can calculate them back, because there is nothing to calculate with.</p>
-    <p lang="tr">Filmlerde biri “şurayı büyüt” der ve bulanık bir leke okunur bir plakaya dönüşür. Gerçek hayat böyle değildir. Plaka yalnızca dört piksel kapladıysa harfler hiç kaydedilmemiştir. Hiçbir kural onları geri hesaplayamaz, çünkü hesaplanacak bir şey yoktur.</p>
+    <p lang="tr">Filmlerde biri “şurayı büyüt” der ve bulanık bir leke, okunabilen bir plakaya dönüşür. Gerçek hayat böyle değildir. Plaka yalnızca dört piksel kaplıyorsa harfler hiç kaydedilmemiştir. Hiçbir kural onları geri getiremez, çünkü elde hesap yapılacak bir şey yoktur.</p>
     <p lang="en">Some new programs do show sharp letters or faces in such a case. They have seen many pictures and fill in what would be <b>likely</b>. That can look beautiful, but it is a guess, not what the camera saw. For a birthday photo that is fine. For a doctor or a judge it can be dangerous. A good question to take with you: was this in the picture, or did somebody add it?</p>
-    <p lang="tr">Bazı yeni programlar böyle bir durumda yine de net harfler ya da yüzler gösterir. Çok sayıda görüntü görmüşlerdir ve <b>olası</b> olanı doldururlar. Bu güzel görünebilir ama bir tahmindir, kameranın gördüğü şey değildir. Doğum günü fotoğrafında sorun olmaz. Bir doktor ya da hâkim için ise tehlikeli olabilir. Aklında kalsın: Bu, görüntüde var mıydı, yoksa biri mi ekledi?</p>
+    <p lang="tr">Bazı yeni programlar böyle bir durumda bile net harfler ya da yüzler gösterir. Çok sayıda görüntü görmüş olan bu programlar, eksik yerleri <b>olası</b> olanla doldurur. Sonuç güzel görünebilir ama kameranın gördüğü şey değil, bir tahmindir. Doğum günü fotoğrafında bunun sakıncası yoktur. Bir doktor ya da hâkim içinse tehlikeli olabilir. Aklında şu soru kalsın: Bu, görüntüde var mıydı, yoksa onu biri mi ekledi?</p>
   </section>
 
   <section>
     <h2 lang="en">Your turn</h2>
     <h2 lang="tr">Sıra sende</h2>
     <p lang="en">In the lab you build a chain of steps yourself. Choose an image, add steps, change their order and their settings. <b>Tracker</b> shows what the picture looks like after every stage. Begin with the dark table and make it brighter. Then take the photo with the dots and try to get rid of them.</p>
-    <p lang="tr">Laboratuvarda adımlardan bir zinciri kendin kurarsın. Bir görüntü seç, adımlar ekle, sıralarını ve ayarlarını değiştir. <b>Takip</b>, görüntünün her aşamadan sonraki hâlini gösterir. Karanlık masayla başla ve onu aydınlat. Sonra noktalı fotoğrafı al ve noktalardan kurtulmaya çalış.</p>
+    <p lang="tr">Laboratuvarda adımlardan oluşan bir zinciri kendin kurarsın. Bir görüntü seç, adımlar ekle, sıralarını ve ayarlarını değiştir. <b>Takip</b>, görüntünün her aşamadan sonraki hâlini gösterir. Loş masa fotoğrafıyla başla ve onu aydınlat. Sonra noktalı fotoğrafı al ve noktalardan kurtulmaya çalış.</p>
     <p lang="en">You cannot break anything, the original always stays. After each step ask yourself two questions: what got better, and what was lost?</p>
-    <p lang="tr">Hiçbir şeyi bozamazsın, asıl görüntü hep durur. Her adımdan sonra kendine iki soru sor: ne iyileşti, ne kayboldu?</p>
+    <p lang="tr">Hiçbir şeyi bozamazsın, çünkü asıl görüntü hep durur. Her adımdan sonra kendine iki soru sor: Ne iyileşti, ne kayboldu?</p>
   </section>
 
   <section>
@@ -185,31 +185,31 @@
     <h2 lang="tr">Kendini dene</h2>
     <details>
       <summary lang="en">Why does a gray picture need fewer numbers than a colour picture?</summary>
-      <summary lang="tr">Gri bir görüntü neden renkliden daha az sayı ister?</summary>
+      <summary lang="tr">Gri bir görüntü için neden renkli bir görüntüye göre daha az sayı gerekir?</summary>
       <p lang="en">One number per pixel says how bright it is. A colour needs three: red, green and blue.</p>
-      <p lang="tr">Piksel başına tek sayı ne kadar parlak olduğunu söyler. Renk için üç sayı gerekir: kırmızı, yeşil ve mavi.</p>
+      <p lang="tr">Bir pikselin ne kadar parlak olduğunu söylemek için tek bir sayı yeter. Renk içinse üç sayı gerekir: kırmızı, yeşil ve mavi.</p>
     </details>
     <details>
       <summary lang="en">A picture with only outlines looks poorer than the photo. Why would anyone want it?</summary>
-      <summary lang="tr">Yalnızca çizgilerden oluşan bir görüntü fotoğraftan daha yoksul görünür. Biri bunu neden ister?</summary>
+      <summary lang="tr">Yalnızca çizgilerden oluşan bir görüntü, fotoğrafın yanında eksik kalır. Biri böyle bir görüntüyü neden ister?</summary>
       <p lang="en">Because a machine will use it. Less is left that could confuse it, so the shape it looks for is easier to find.</p>
-      <p lang="tr">Çünkü onu bir makine kullanacaktır. Kafasını karıştıracak şeyler azalır, aradığı şekli bulması kolaylaşır.</p>
+      <p lang="tr">Çünkü onu bir makine kullanacaktır. Makineyi şaşırtabilecek şeyler azaldığı için aradığı şekli bulması kolaylaşır.</p>
     </details>
     <details>
       <summary lang="en">Can you swap two steps without changing the result?</summary>
-      <summary lang="tr">Sonuç değişmeden iki adımın yerini değiştirebilir misin?</summary>
+      <summary lang="tr">İki adımın yerini değiştirince sonuç aynı kalır mı?</summary>
       <p lang="en">Usually not. The second step works on what the first one left, so the order matters.</p>
-      <p lang="tr">Çoğunlukla hayır. İkinci adım birincinin bıraktığıyla çalışır, bu yüzden sıra önemlidir.</p>
+      <p lang="tr">Çoğunlukla kalmaz. İkinci adım, birincinin bıraktığı görüntüyle çalışır. Bu yüzden sıra önemlidir.</p>
     </details>
     <ul class="recap">
       <li lang="en">A picture is a table of pixels, and each pixel is one or three numbers.</li>
-      <li lang="tr">Görüntü bir piksel tablosudur, her piksel bir ya da üç sayıdır.</li>
+      <li lang="tr">Görüntü bir piksel tablosudur ve her piksel bir ya da üç sayıdan oluşur.</li>
       <li lang="en">Processing follows a rule that turns these numbers into new ones.</li>
-      <li lang="tr">İşlemek, bir kurala uyarak bu sayılardan yenilerini üretmektir.</li>
+      <li lang="tr">Görüntüyü işlemek, bir kurala uyarak bu sayılardan yenilerini üretmektir.</li>
       <li lang="en">For people we make more visible. For machines we leave more out.</li>
       <li lang="tr">İnsan için daha çok şeyi görünür kılarız. Makine için daha çok şeyi dışarıda bırakırız.</li>
       <li lang="en">Processing can bring out what was recorded, but not what never was.</li>
-      <li lang="tr">İşlemek kaydedilmiş olanı ortaya çıkarır, hiç kaydedilmemiş olanı değil.</li>
+      <li lang="tr">Görüntü işleme, kaydedilmiş olanı ortaya çıkarabilir ama hiç kaydedilmemiş olanı geri getiremez.</li>
     </ul>
   </section>
 </article>

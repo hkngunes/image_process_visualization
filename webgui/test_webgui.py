@@ -136,6 +136,10 @@ def test_themes():
         css = css.replace(block, "")
     assert set(re.findall(r":[^;{}]*(#[0-9a-f]{3,8})\b", css)) == {"#10130f"}  # text on a light pixel
 
+    # Browsers that darken pages by themselves leave these alone.
+    assert "color-scheme: only dark;" in blocks[":root"]
+    assert "color-scheme: only light;" in blocks[':root[data-theme="light"]']
+
     script, page = ((HERE / "static" / name).read_text() for name in ("theme.js", "index.html"))
     assert f'light ? "{light["--bg"]}" : "{dark["--bg"]}"' in script
     assert page.index('"theme-color"') < page.index("theme.js") < page.index("style.css")

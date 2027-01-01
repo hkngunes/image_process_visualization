@@ -1,8 +1,9 @@
 /* Neutral greys so the surround does not tint how the images look.
    Amber means one thing only: where the tracker is right now.
-   Both themes (theme.js) set the same variables. Other rules write no colours. */
+   Both themes (theme.js) set the same variables. Other rules write no colours.
+   "only" keeps browsers that darken pages by themselves from changing them. */
 :root {
-  color-scheme: dark;
+  color-scheme: only dark;
   --bg: #1b1b1b;
   --panel: #252525;
   --well: #141414;
@@ -62,7 +63,7 @@
   --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
 }
 :root[data-theme="light"] {
-  color-scheme: light;
+  color-scheme: only light;
   --bg: #e4e4e4;
   --panel: #f4f4f4;
   --well: #fff;
@@ -344,8 +345,6 @@ header { display: flex; align-items: center; gap: 16px; padding: 8px 12px; }
 .tracking #output-stage.dragging { cursor: grabbing; }
 #output-stage.pixels > img { image-rendering: pixelated; }
 #zoom { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 4px; }
-/* On a phone it lies on the picture. */
-.stage > #save-image { position: absolute; left: 10px; bottom: 10px; }
 #zoom button { height: 34px; padding: 0 8px; }
 #zoom svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 #zoom-fit { min-width: 62px; font-variant-numeric: tabular-nums; }
@@ -795,6 +794,7 @@ dialog .place [role="status"] { color: var(--text); }
   .input.chosen, .output.chosen { display: flex; flex: 1 1 0; }
   .input > .bar h2, .output > .bar h2 { display: none; }
   .input > .bar, .output > .bar { min-height: 0; padding: 4px 12px; }
+  #workspace:not(.tracking) :is(.input, .output) > .bar { min-height: 48px; }  /* with and without a button */
   .bar .note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #workspace:not(.tracking) .output { padding-bottom: 0; }
   .stage { touch-action: none; }

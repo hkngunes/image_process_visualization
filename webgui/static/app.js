@@ -216,7 +216,6 @@ function arrange() {
     tracker.append($("popup"));
     $("save").before($("error"));
   }
-  (small ? $("output-stage") : $("output-bar")).append($("save-image"));
   $("save-image").hidden = on;  // the picture is only a step then
   $("zoom").hidden = !on && !small;
   if (state.images.image) applyZoom();

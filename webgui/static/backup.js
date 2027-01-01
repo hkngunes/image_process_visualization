@@ -88,7 +88,7 @@ async function makeBackup() {
     try {
       files.push({ image, file: await readUserImage(image.key) });
     } catch (err) {
-      skipped.push({ name: image.name, reason: messageOf(err) });
+      skipped.push({ name: image.name, reason: messageOf(err).replace(`${image.name}: `, () => "") });
     }
   }
   const entries = [];

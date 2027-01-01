@@ -881,7 +881,10 @@ function route() {
   }
   showSettings(false);
   if (!state.alg) openAlgorithm(alg);
-  if (reading) openLesson(alg, level);
+  if (reading) {
+    closeImageDialogs();
+    openLesson(alg, level);
+  }
   else applyZoom();  // it needs the size of the picture
   showLoading();
   if (state.tracking !== (view === "tracker")) {

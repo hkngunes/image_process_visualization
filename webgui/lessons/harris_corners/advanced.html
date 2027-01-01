@@ -205,8 +205,8 @@
       <figcaption lang="tr">Eşik 0.01, 0.03 ve 0.1. Önce çimlerdeki ve uzak binalardaki halkaların çoğu kaybolur. Yüzün ve kameranın çevresindekilerin birçoğu ise kalır.</figcaption>
     </figure>
     <ul>
-      <li lang="en"><b>Threshold:</b> higher keeps only corners that are nearly as strong as the best one.</li>
-      <li lang="tr"><b>Eşik:</b> Yükselince yalnızca gücü en iyi köşeninkine yakın olan köşeler kalır.</li>
+      <li lang="en"><b>Threshold:</b> higher asks for a larger share of the best score, so weak corners drop out.</li>
+      <li lang="tr"><b>Eşik:</b> Yükselince en iyi puanın daha büyük bir oranı istenir, zayıf köşeler elenir.</li>
       <li lang="en"><b>Edge rejection (k):</b> higher makes the fine larger. Places that are more edge than corner drop out. On the demo image Shapes, 0.02 gives 183 corners and 0.2 gives 58.</li>
       <li lang="tr"><b>Kenar eleme (k):</b> Yükselince ceza büyür ve köşeden çok kenara benzeyen yerler elenir. Şekiller örnek görüntüsünde 0.02 ile 183, 0.2 ile 58 köşe bulunur.</li>
       <li lang="en"><b>Window sigma:</b> the size of the window. A larger one averages noise away, but corners that are close become one. The photo above has 104 corners at 1.5 and 45 at 5.</li>

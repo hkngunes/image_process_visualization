@@ -123,8 +123,8 @@ counts = np.bincount(
       <li lang="tr"><b>Düz görüntü.</b> Kenar sınırı en az 1 olduğu için yuvarlama hataları kenar sayılmaz. Nokta olmayınca oy da çizgi de olmaz.</li>
       <li lang="en"><b>Image border.</b> Border pixels are repeated outwards before smoothing and Sobel, so the border itself is no edge.</li>
       <li lang="tr"><b>Görüntünün sınırı.</b> Yumuşatma ve Sobel'den önce sınırdaki pikseller dışa doğru yinelenir, bu sayede sınırın kendisi kenar sayılmaz.</li>
-      <li lang="en"><b>Equal votes.</b> The first cell in the table wins: the smallest distance, then the smallest angle.</li>
-      <li lang="tr"><b>Eşit oy.</b> Tablodaki ilk hücre kazanır: Önce uzaklığı en küçük olana, sonra açısı en küçük olana bakılır.</li>
+      <li lang="en"><b>Equal votes.</b> The first cell in the table wins: the most negative distance, then the smallest angle.</li>
+      <li lang="tr"><b>Eşit oy.</b> Tablodaki ilk hücre kazanır: Önce işaretli uzaklığı en küçük olana, sonra açısı en küçük olana bakılır.</li>
       <li lang="en"><b>Output.</b> Always RGB, also for gray input. The red lines overwrite pixels, and the angles are not returned.</li>
       <li lang="tr"><b>Çıktı.</b> Girdi gri olsa bile çıktı her zaman RGB'dir. Kırmızı çizgiler piksellerin üzerine yazılır, açılar ise döndürülmez.</li>
     </ul>

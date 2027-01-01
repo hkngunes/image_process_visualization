@@ -2,21 +2,21 @@
   <h1 lang="en">More contrast, place by place</h1>
   <h1 lang="tr">Her yere kendi kontrastı</h1>
   <p class="lead" lang="en">In one photo, a coat can be almost black and the sky almost white. CLAHE looks at each part on its own and brings out what is hidden there.</p>
-  <p class="lead" lang="tr">Aynı fotoğrafta palto neredeyse siyah, gökyüzü neredeyse beyaz olabilir. CLAHE her parçaya ayrı bakar ve orada saklı kalanı ortaya çıkarır.</p>
+  <p class="lead" lang="tr">Bir fotoğrafta palto neredeyse siyah, gökyüzü ise neredeyse beyaz olabilir. CLAHE fotoğrafın her parçasını ayrı ayrı ele alır ve orada gizli kalan ayrıntıları ortaya çıkarır.</p>
 
   <section>
     <h2 lang="en">What is contrast?</h2>
     <h2 lang="tr">Kontrast nedir?</h2>
     <p lang="en">To a computer, a gray photo is a grid of numbers. 0 is black and 255 is white. <b>Contrast</b> is how far apart these numbers are. Two grays that lie close together, such as 20 and 24, look the same to us.</p>
-    <p lang="tr">Bilgisayar için gri bir fotoğraf, sayılardan oluşan bir ızgaradır. 0 siyah, 255 beyazdır. <b>Kontrast</b>, bu sayıların birbirinden ne kadar uzak olduğudur. 20 ile 24 gibi yakın iki gri, gözümüze aynı görünür.</p>
+    <p lang="tr">Bilgisayar için gri bir fotoğraf, sayılardan oluşan bir ızgaradır. Bu sayılardan 0 siyah, 255 beyaz demektir. <b>Kontrast</b>, sayıların birbirinden ne kadar uzak olduğunu anlatır. 20 ile 24 gibi birbirine yakın iki gri, gözümüze aynı görünür.</p>
     <p lang="en">To show more, we can pull the numbers apart. But one rule for the whole photo has to suit the coat, the grass and the sky at once.</p>
-    <p lang="tr">Daha çok şey görmek için sayıların arasını açabiliriz. Ama bütün fotoğrafa tek bir kural uygularsak bu kural hem paltoya hem çimene hem gökyüzüne uymak zorunda kalır.</p>
+    <p lang="tr">Daha çok ayrıntı görmek için bu sayıların arasını açabiliriz. Ama bütün fotoğrafa tek bir kural uygularsak aynı kuralın hem paltoya hem çimene hem de gökyüzüne uyması gerekir.</p>
     <figure class="slides">
       <img data-demo="demo_8" alt="A man in a dark coat with a camera | Kamerayla çalışan koyu paltolu bir adam" data-label="Photo | Fotoğraf"/>
       <img data-run="image=demo_8&amp;clip_limit=4&amp;grid_rows=1&amp;grid_cols=1" alt="One rule for the whole photo | Bütün fotoğrafa tek kural" data-label="One rule | Tek kural"/>
       <img data-run="image=demo_8&amp;clip_limit=4" alt="A rule for each part | Her parçaya ayrı kural" data-label="A rule per part | Her parçaya kural"/>
       <figcaption lang="en">Move the slider and watch the coat. One rule leaves it dark. With a rule for each part, its folds and buttons appear.</figcaption>
-      <figcaption lang="tr">Sürgüyü oynat ve paltoya bak. Tek kural onu karanlıkta bırakır. Her parçanın kendi kuralı olunca paltonun kıvrımları ve düğmeleri belirir.</figcaption>
+      <figcaption lang="tr">Sürgüyü oynat ve paltoya bak. Tek kuralla palto karanlıkta kalır. Her parçanın kendi kuralı olunca kıvrımları ve düğmeleri ortaya çıkar.</figcaption>
     </figure>
   </section>
 
@@ -24,9 +24,9 @@
     <h2 lang="en">Cut the photo into tiles</h2>
     <h2 lang="tr">Fotoğrafı karolara böl</h2>
     <p lang="en">CLAHE lays a grid over the photo. Each box of the grid is called a <b>tile</b>. In the app there are 8 rows and 8 columns at first, so 64 tiles.</p>
-    <p lang="tr">CLAHE fotoğrafın üzerine bir ızgara serer. Izgaranın her kutusuna <b>karo</b> denir. Uygulamada başlangıçta 8 satır ve 8 sütun, yani 64 karo vardır.</p>
+    <p lang="tr">CLAHE fotoğrafın üzerine bir ızgara serer. Izgaranın her kutusuna <b>karo</b> denir. Uygulama başlangıçta 8 satır ve 8 sütun, yani 64 karo kullanır.</p>
     <p lang="en">Every tile then gets its own rule. The rule looks at which grays are common in this tile and pulls exactly those apart.</p>
-    <p lang="tr">Sonra her karo kendi kuralını alır. Kural, o karoda en çok hangi grilerin bulunduğuna bakar ve tam da onların arasını açar.</p>
+    <p lang="tr">Sonra her karo için ayrı bir kural çıkarılır. Bu kural, karoda en çok hangi grilerin bulunduğuna bakar ve tam da onların arasını açar.</p>
     <figure>
       <svg viewBox="0 0 360 190" role="img" aria-label="Gray ranges of two tiles before and after | İki karonun gri aralıkları, önce ve sonra">
         <text x="30" y="18" lang="en">A tile on the coat</text>
@@ -47,26 +47,26 @@
         <text class="small end" x="330" y="172" lang="tr">255, beyaz</text>
       </svg>
       <figcaption lang="en">Most grays of each tile, before (upper bar) and after its own rule (lower bar). On the coat, 11 to 30 becomes 22 to 101.</figcaption>
-      <figcaption lang="tr">Her karodaki grilerin çoğunun yeri: üstteki çubuk önce, alttaki çubuk karonun kendi kuralından sonra. Paltoda 11 ile 30 arası, 22 ile 101 arasına yayılır.</figcaption>
+      <figcaption lang="tr">Renkli bölümler, karodaki grilerin çoğunun hangi aralıkta olduğunu gösterir. Üstteki çubuk karonun kendi kuralından önceki, alttaki çubuk sonraki durumdur. Paltoda 11 ile 30 arasındaki griler 22 ile 101 arasına yayılır.</figcaption>
     </figure>
     <aside>
       <p lang="en">Think of an atlas. On a map of the world, your town is a dot. On its own page, with its own scale, the same town shows its streets. CLAHE gives each tile its own page.</p>
-      <p lang="tr">Bir atlas düşün. Dünya haritasında yaşadığın şehir bir noktadır. Kendi sayfasında, kendi ölçeğiyle çizilince sokakları görünür. CLAHE de her karoya ayrı bir sayfa verir.</p>
+      <p lang="tr">Bir atlas düşün. Yaşadığın şehir dünya haritasında bir noktadan ibarettir. Aynı şehir kendi sayfasında, kendi ölçeğiyle çizilince sokakları da görünür. CLAHE de her karoya ayrı bir sayfa verir.</p>
     </aside>
   </section>
 
   <section>
     <h2 lang="en">Not too much, please</h2>
-    <h2 lang="tr">Ama fazla abartma</h2>
+    <h2 lang="tr">Ama abartmadan</h2>
     <p lang="en">A clear sky has almost only one gray. Its tiny differences are <b>noise</b>: random specks that do not belong to the scene. If a rule pulls them far apart, the sky looks like sand.</p>
-    <p lang="tr">Açık bir gökyüzünde neredeyse tek bir gri vardır. Oradaki minik farklar <b>gürültüdür</b>, yani manzaraya ait olmayan rastgele beneklerdir. Kural bunların arasını çok açarsa gökyüzü kum gibi görünür.</p>
+    <p lang="tr">Bulutsuz bir gökyüzü neredeyse tek bir griden oluşur. Oradaki minik farklar <b>gürültüdür</b>, yani manzaraya ait olmayan rastgele beneklerdir. Kural bunların arasını çok açarsa gökyüzü kum gibi görünür.</p>
     <p lang="en">So CLAHE has a brake, the <b>clip limit</b>. It says how strongly the grays may be pulled apart.</p>
     <p lang="tr">Bu yüzden CLAHE'nin bir freni vardır: <b>kırpma sınırı</b>. Grilerin arasının en çok ne kadar açılabileceğini o belirler.</p>
     <figure class="compare">
-      <img data-run="image=demo_13&amp;clip_limit=0" alt="A road, without the limit | Sınır olmadan bir yol"/>
+      <img data-run="image=demo_13&amp;clip_limit=0" alt="A road, without the limit | Bir yol, kırpma sınırı yok"/>
       <img data-run="image=demo_13&amp;clip_limit=2" alt="The same road, with a clip limit of 2 | Aynı yol, kırpma sınırı 2"/>
       <figcaption lang="en">Left of the line there is no brake, right of it the clip limit is 2. Without it, sky, grass and road are full of grains.</figcaption>
-      <figcaption lang="tr">Çizginin solunda fren yok, sağında kırpma sınırı 2. Fren olmayınca gökyüzü, çimen ve yol tanecikle dolar.</figcaption>
+      <figcaption lang="tr">Çizginin solunda fren yok, sağında ise kırpma sınırı 2. Fren olmayınca gökyüzü, çimen ve yol taneciklerle dolar.</figcaption>
     </figure>
   </section>
 
@@ -74,12 +74,12 @@
     <h2 lang="en">Hide the borders</h2>
     <h2 lang="tr">Karo sınırlarını gizle</h2>
     <p lang="en">Neighbouring tiles have different rules, so the same gray would turn out differently on the two sides of a border. You would see boxes.</p>
-    <p lang="tr">Yan yana iki karonun kuralları farklıdır. Bu yüzden aynı gri, sınırın iki yanında farklı çıkar ve fotoğrafta kutular görünür.</p>
+    <p lang="tr">Komşu karoların kuralları farklı olduğu için aynı gri, sınırın iki yanında farklı çıkar. Böyle kalsaydı fotoğrafta kutular görürdün.</p>
     <p lang="en">CLAHE avoids this by mixing. Each pixel asks the nearest tiles, up to four of them, and the nearer ones count more. From one tile to the next, the rule changes little by little.</p>
-    <p lang="tr">CLAHE bunu karıştırarak önler. Her piksel en yakın karolara, en çok dördüne danışır. Yakın olanın sözü daha çok geçer. Böylece bir karodan ötekine giderken kural azar azar değişir.</p>
+    <p lang="tr">CLAHE bunu, kuralları karıştırarak önler. Her piksel en yakınındaki karolara, en çok dört tanesine danışır ve daha yakın olanın sözü daha çok geçer. Böylece bir karodan ötekine giderken kural azar azar değişir.</p>
     <figure class="compare">
       <img data-figure="blocky" alt="Every tile with its own rule, borders visible | Her karo yalnız kendi kuralıyla, sınırlar görünüyor"/>
-      <img data-run="image=demo_8&amp;clip_limit=4" alt="The rules mixed, no borders | Kurallar karışmış, sınır yok"/>
+      <img data-run="image=demo_8&amp;clip_limit=4" alt="The rules mixed, no borders | Kurallar karıştırılmış, sınırlar görünmüyor"/>
       <figcaption lang="en">Drag the line across the sky. On one side you see the boxes, on the other they are gone.</figcaption>
       <figcaption lang="tr">Çizgiyi gökyüzünde sürükle. Bir yanda kutular görünür, öbür yanda kaybolur.</figcaption>
     </figure>
@@ -92,10 +92,10 @@
       <img data-demo="demo_6" alt="The inside of an eye | Bir gözün iç yüzü"/>
       <img data-run="image=demo_6&amp;clip_limit=3" alt="The same eye after CLAHE | Aynı göz, CLAHE'den sonra"/>
       <figcaption lang="en">The back of an eye. After CLAHE, the thin blood vessels stand out far more clearly.</figcaption>
-      <figcaption lang="tr">Bir gözün arka yüzü. CLAHE'den sonra ince damarlar çok daha belirgin.</figcaption>
+      <figcaption lang="tr">Bir gözün arka yüzü. CLAHE'den sonra ince damarlar çok daha belirgin görünür.</figcaption>
     </figure>
     <p lang="en">It helps wherever faint details matter: medical pictures, fog, or a dark room with a bright window. It cannot invent anything, though. Where the photo holds only pure black, there is nothing to pull apart.</p>
-    <p lang="tr">Silik ayrıntıların önemli olduğu her yerde yardımcı olur: tıbbi görüntülerde, siste, parlak pencereli karanlık bir odada. Ama olmayan bir şeyi ekleyemez. Fotoğrafta yalnızca simsiyah bir yer varsa orada arası açılacak bir şey yoktur.</p>
+    <p lang="tr">CLAHE, silik ayrıntıların önemli olduğu her yerde yardımcı olur: tıbbi görüntülerde, siste ya da parlak pencereli, karanlık bir odada. Ama fotoğrafta olmayan bir şeyi ekleyemez. Bir yer simsiyahsa orada arası açılacak griler yoktur.</p>
   </section>
 
   <section>
@@ -105,17 +105,17 @@
       <summary lang="en">Why not use one rule for the whole photo?</summary>
       <summary lang="tr">Neden bütün fotoğrafa tek kural uygulamıyoruz?</summary>
       <p lang="en">Dark and bright parts need different rules. One rule for all suits neither of them well.</p>
-      <p lang="tr">Karanlık ve aydınlık yerlerin ihtiyacı farklıdır. Ortak bir kural ikisine de tam uymaz.</p>
+      <p lang="tr">Karanlık ve aydınlık yerlere farklı kurallar gerekir. Ortak bir kural ikisine de tam uymaz.</p>
     </details>
     <details>
       <summary lang="en">The sky in your result looks grainy. What do you change?</summary>
       <summary lang="tr">Sonuçta gökyüzü kumlu görünüyor. Neyi değiştirirsin?</summary>
       <p lang="en">Lower the clip limit, but not to 0. At 0 the brake is off.</p>
-      <p lang="tr">Kırpma sınırını düşür, ama 0 yapma. 0'da fren tamamen kapanır.</p>
+      <p lang="tr">Kırpma sınırını düşür, ama 0 yapma, çünkü 0'da fren devreden çıkar.</p>
     </details>
     <ul class="recap">
       <li lang="en">Every tile gets its own rule, made for its own grays.</li>
-      <li lang="tr">Her karo, kendi grilerine göre kendi kuralını alır.</li>
+      <li lang="tr">Her karonun, kendi grilerine göre çıkarılmış ayrı bir kuralı vardır.</li>
       <li lang="en">The clip limit keeps noise small.</li>
       <li lang="tr">Kırpma sınırı gürültünün büyümesini frenler.</li>
       <li lang="en">Mixing the rules of the nearest tiles hides the borders.</li>

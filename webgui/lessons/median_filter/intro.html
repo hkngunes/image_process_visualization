@@ -2,13 +2,13 @@
 <h1 lang="en">Asking the one in the middle</h1>
 <h1 lang="tr">Ortadakine sormak</h1>
 <p class="lead" lang="en">A photo full of black and white dots looks ruined. Yet under every dot, the neighbours still know what belongs there. The median filter asks them.</p>
-<p class="lead" lang="tr">Siyah ve beyaz noktalarla dolu bir fotoğraf bozulmuş gibi görünür. Oysa her noktanın komşuları, orada ne olması gerektiğini hâlâ bilir. Medyan filtresi onlara sorar.</p>
+<p class="lead" lang="tr">Siyah ve beyaz noktalarla dolu bir fotoğraf bozulmuş gibi görünür. Oysa her noktanın komşuları, orada ne olması gerektiğini hâlâ bilir. Medyan filtresi de onlara sorar.</p>
 
 <section>
 <h2 lang="en">Pepper and salt</h2>
 <h2 lang="tr">Tuz ve biber</h2>
 <p lang="en">Sometimes single pixels go wrong: one turns black, another turns white. The photo looks as if someone had sprinkled salt and pepper on it. Such stray dots are a kind of <b>noise</b>.</p>
-<p lang="tr">Bazen tek tek pikseller bozulur: biri simsiyah olur, öteki bembeyaz. Sanki biri fotoğrafın üstüne tuz ve biber serpmiştir. Böyle başıboş noktalar bir tür <b>gürültüdür</b>.</p>
+<p lang="tr">Bazen tek tek pikseller bozulur: Kimi simsiyah olur, kimi bembeyaz. Fotoğraf, üstüne tuz ve biber serpilmiş gibi görünür. Böyle dağınık noktalar bir tür <b>gürültüdür</b>.</p>
 <figure class="compare">
 <img data-demo="demo_12" alt="A photographer behind dots | Noktaların ardında bir fotoğrafçı"/>
 <img data-run="image=demo_12&amp;size=5" alt="The same photo without dots | Aynı fotoğraf, noktasız"/>
@@ -21,7 +21,7 @@
 <h2 lang="en">Line up by height</h2>
 <h2 lang="tr">Boy sırasına girin</h2>
 <p lang="en">How tall is a typical child in a group? Let them line up by height and look at the one in the middle. That middle value is called the <b>median</b>.</p>
-<p lang="tr">Bir gruptaki çocukların tipik boyu nedir? Onları boy sırasına diz, tam ortadakine bak. İşte bu ortadaki değere <b>medyan</b> denir.</p>
+<p lang="tr">Bir gruptaki çocukların boyu aşağı yukarı ne kadardır? Onları boy sırasına diz ve tam ortadakine bak. İşte bu ortadaki değere <b>medyan</b> denir.</p>
 <figure>
 <svg viewBox="0 0 360 182" role="img" aria-label="Five children in order of height, the last one on a chair | Boy sırasında beş çocuk, sonuncusu sandalyede">
 <path class="thin" d="M20 150H340"/>
@@ -42,17 +42,17 @@
 <text class="small mid" x="312" y="172" lang="tr">sandalyede</text>
 </svg>
 <figcaption lang="en">One child cheats and stands on a chair. It only moves to the end of the line. The middle is still a normal child.</figcaption>
-<figcaption lang="tr">Çocuklardan biri hile yapıp sandalyeye çıkmış. Olan şu: sıranın sonuna geçmiş. Ortada yine sıradan boyda bir çocuk var.</figcaption>
+<figcaption lang="tr">Çocuklardan biri hile yapıp sandalyeye çıkmış. Ama böylece yalnızca sıranın sonuna geçmiş. Ortada yine normal boyda bir çocuk var.</figcaption>
 </figure>
 <p lang="en">The average would be fooled: the chair adds to the sum. The middle one is not.</p>
-<p lang="tr">Ortalama alsaydın kanardın, çünkü sandalye toplamı büyütür. Ortadaki ise kanmaz.</p>
+<p lang="tr">Ortalama alsaydın yanılırdın, çünkü sandalye toplamı büyütür. Ortadakine bakınca yanılmazsın.</p>
 </section>
 
 <section>
 <h2 lang="en">Pixels line up too</h2>
 <h2 lang="tr">Pikseller de sıraya girer</h2>
 <p lang="en">To a computer, every pixel is a number: 0 is black, 255 is white. The filter looks at a small square around a pixel, the <b>window</b>, and lines up its numbers from dark to bright.</p>
-<p lang="tr">Bilgisayar için her piksel bir sayıdır: 0 siyah, 255 beyazdır. Filtre, pikselin çevresindeki küçük bir kareye bakar. Bu kareye <b>pencere</b> denir. Sonra içindeki sayıları koyudan açığa doğru dizer.</p>
+<p lang="tr">Bilgisayar için her piksel bir sayıdır: 0 siyah, 255 beyazdır. Filtre, pikselin çevresindeki küçük bir kareye, yani <b>pencereye</b> bakar ve içindeki sayıları koyudan açığa doğru dizer.</p>
 <figure>
 <table class="pixels">
 <tr><td>200</td><td>203</td><td>199</td></tr>
@@ -60,28 +60,28 @@
 <tr><td>198</td><td>204</td><td>200</td></tr>
 </table>
 <p lang="en">The same numbers in order:</p>
-<p lang="tr">Aynı sayılar, sırayla:</p>
+<p lang="tr">Aynı sayıların sıralanmış hâli:</p>
 <table class="pixels">
 <tr><td>0</td><td>198</td><td>199</td><td>200</td><td class="mark">200</td><td>201</td><td>202</td><td>203</td><td>204</td></tr>
 </table>
 <figcaption lang="en">Top: a black dot in a bright sky. Below: the same nine numbers in order. The dot is at the far end, and the middle one is 200.</figcaption>
-<figcaption lang="tr">Üstte parlak gökyüzünde siyah bir nokta. Altta aynı dokuz sayı, sıraya dizilmiş. Nokta en uca gitti, ortada 200 var.</figcaption>
+<figcaption lang="tr">Üstte, parlak gökyüzünde siyah bir nokta var. Altta aynı dokuz sayı sıraya dizilmiş. Nokta en uca gitmiş, ortaya 200 gelmiş.</figcaption>
 </figure>
 <p lang="en">So the black dot becomes 200, just like the sky around it. The filter does this for every pixel of the photo.</p>
-<p lang="tr">Böylece siyah nokta 200 olur, tıpkı çevresindeki gökyüzü gibi. Filtre bunu fotoğrafın her pikseli için yapar.</p>
+<p lang="tr">Böylece siyah nokta da çevresindeki gökyüzü gibi 200 olur. Filtre bunu fotoğrafın her pikseli için yapar.</p>
 </section>
 
 <section>
 <h2 lang="en">Why not simply blur?</h2>
-<h2 lang="tr">Neden bulanıklaştırmıyoruz?</h2>
+<h2 lang="tr">Bulanıklaştırsak olmaz mı?</h2>
 <p lang="en">You could also replace each pixel by the average of its window. That is a blur. Look closely at a shoulder in front of the sky.</p>
-<p lang="tr">Her pikselin yerine penceresinin ortalamasını da koyabilirdin. Bu, bulanıklaştırmaktır. Gökyüzünün önündeki bir omza yakından bakalım.</p>
+<p lang="tr">Her pikselin yerine, penceresindeki sayıların ortalamasını da koyabilirdin. Buna bulanıklaştırma denir. Gökyüzünün önündeki bir omza yakından bakalım.</p>
 <figure class="row">
 <img class="pixels" data-figure="edge_specks" alt="Shoulder and sky with dots | Noktalı omuz ve gökyüzü"/>
 <img class="pixels" data-figure="edge_average" alt="Spots and a soft edge | Lekeler ve yumuşak bir kenar"/>
 <img class="pixels" data-figure="edge_median" alt="Even sky and a sharp edge | Düzgün gökyüzü ve keskin bir kenar"/>
 <figcaption lang="en">First: with dots. Second: the average smears each dot into a spot and softens the shoulder. Third: the median removes the dots and keeps the shoulder sharp.</figcaption>
-<figcaption lang="tr">Birincisi noktalı hâli. İkincisi ortalama: her nokta lekeye dönüşmüş, omuz da yumuşamış. Üçüncüsü medyan: noktalar gitmiş, omuz keskin kalmış.</figcaption>
+<figcaption lang="tr">Birincisi noktalı hâli. İkincisinde ortalama alınmış: Her nokta lekeye dönüşmüş, omuz da yumuşamış. Üçüncüsünde medyan alınmış: Noktalar gitmiş, omuz keskin kalmış.</figcaption>
 </figure>
 </section>
 
@@ -89,16 +89,16 @@
 <h2 lang="en">Not too large a window</h2>
 <h2 lang="tr">Pencereyi fazla büyütme</h2>
 <p lang="en">A larger window removes larger dots. But the filter does not know what a dot is. Anything small and thin is outvoted by its surroundings, even if it matters to you.</p>
-<p lang="tr">Pencere büyüdükçe daha iri noktalar da silinir. Ama filtre neyin nokta olduğunu bilmez. Küçük ve ince olan her şey çevresine yenilir, senin için önemli olsa bile.</p>
+<p lang="tr">Pencere büyüdükçe daha iri noktalar da silinir. Ama filtre neyin nokta olduğunu bilmez. Küçük ve ince olan her şey, senin için önemli olsa bile, çevresindeki çoğunluğa yenilir.</p>
 <figure class="slides">
 <img data-demo="demo_9" alt="Handwriting | El yazısı" data-label="Input | Girdi"/>
 <img data-run="image=demo_9&amp;size=5" alt="Handwriting a little paler | Biraz soluklaşmış el yazısı" data-label="Small window | Küçük pencere"/>
 <img data-run="image=demo_9&amp;size=11" alt="Only a few smudges | Yalnızca birkaç leke" data-label="Large window | Büyük pencere"/>
 <figcaption lang="en">Move the slider. The small window leaves the writing readable. The large one wipes it off the paper.</figcaption>
-<figcaption lang="tr">Sürgüyü oynat. Küçük pencerede yazı okunuyor. Büyük pencere yazıyı kâğıttan siliyor.</figcaption>
+<figcaption lang="tr">Sürgüyü oynat. Küçük pencerede yazı hâlâ okunuyor. Büyük pencere ise yazıyı kâğıttan siliyor.</figcaption>
 </figure>
 <p lang="en">The filter is good for stray dots: broken camera pixels, dust on an old scan, errors on the way from one device to another. For thin writing, choose a small window.</p>
-<p lang="tr">Bu filtre başıboş noktalar için biçilmiş kaftandır: kameradaki bozuk pikseller, eski bir taramadaki tozlar, aktarım sırasında oluşan hatalar. İnce yazılarda küçük bir pencere seç.</p>
+<p lang="tr">Bu filtre dağınık noktalarda işe yarar: kameradaki bozuk pikseller, eski bir taramadaki tozlar, bir cihazdan ötekine aktarım sırasında oluşan hatalar. İnce yazılarda ise küçük bir pencere seç.</p>
 </section>
 
 <section>
@@ -108,21 +108,21 @@
 <summary lang="en">Why does a black dot not become the middle value?</summary>
 <summary lang="tr">Siyah bir nokta neden ortadaki değer olamaz?</summary>
 <p lang="en">Because 0 is the darkest number there is. In the sorted line it stands at the end, far from the middle.</p>
-<p lang="tr">Çünkü 0, en koyu sayıdır. Sıraya dizince en uca gider, ortaya gelemez.</p>
+<p lang="tr">Çünkü 0, olabilecek en koyu değerdir. Sayılar sıraya dizilince en uca gider, ortaya gelemez.</p>
 </details>
 <details>
 <summary lang="en">A thin hair crosses a bright photo. What does a large window do to it?</summary>
-<summary lang="tr">Parlak bir fotoğraftan ince bir saç teli geçiyor. Büyük pencere ona ne yapar?</summary>
+<summary lang="tr">Parlak bir fotoğrafın üzerinden ince bir saç teli geçiyor. Büyük pencere ona ne yapar?</summary>
 <p lang="en">It removes the hair. In each window the bright pixels are many more than those of the hair.</p>
-<p lang="tr">Saç telini siler. Çünkü her pencerede parlak pikseller, saçın piksellerinden çok daha fazladır.</p>
+<p lang="tr">Saç telini siler, çünkü her pencerede parlak pikseller saç telinin piksellerinden çok daha fazladır.</p>
 </details>
 <ul class="recap">
 <li lang="en">The median is the middle one of the sorted values.</li>
-<li lang="tr">Medyan, sıraya dizilmiş değerlerin ortasındakidir.</li>
+<li lang="tr">Medyan, değerler sıraya dizilince tam ortada kalandır.</li>
 <li lang="en">Stray dots go to the ends of the line and lose.</li>
-<li lang="tr">Başıboş noktalar sıranın uçlarına gider ve kaybeder.</li>
+<li lang="tr">Dağınık noktalar sıranın uçlarına düşer ve elenir.</li>
 <li lang="en">Edges stay sharp, but thin things disappear in a large window.</li>
-<li lang="tr">Kenarlar keskin kalır ama büyük pencerede ince şeyler kaybolur.</li>
+<li lang="tr">Kenarlar keskin kalır, ama büyük pencerede ince ayrıntılar kaybolur.</li>
 </ul>
 </section>
 </article>

@@ -2,13 +2,13 @@
   <h1 lang="en">Giving corners a score</h1>
   <h1 lang="tr">Köşelere puan vermek</h1>
   <p class="lead" lang="en">At a corner, brightness changes in every direction. To find corners, we turn that sentence into one number per pixel, step by step.</p>
-  <p class="lead" lang="tr">Köşede parlaklık her yönde değişir. Köşeleri bulmak için bu cümleyi adım adım, her piksele düşen tek bir sayıya çevireceğiz.</p>
+  <p class="lead" lang="tr">Köşede parlaklık her yönde değişir. Köşeleri bulmak için bu cümleyi adım adım, her piksel için tek bir sayıya çevireceğiz.</p>
 
   <section>
     <h2 lang="en">Two changes per pixel</h2>
     <h2 lang="tr">Her pikselde iki değişim</h2>
     <p lang="en">A colour image is first turned into brightness, from 0 (black) to 255 (white). Then every pixel gets two numbers: how fast the brightness rises to the right, <var>x</var>, and how fast it rises downwards, <var>y</var>.</p>
-    <p lang="tr">Renkli görüntü önce parlaklığa çevrilir: 0 siyah, 255 beyaz. Sonra her piksel için iki sayı hesaplanır: Parlaklık sağa doğru ne kadar hızlı artıyor (<var>x</var>), aşağı doğru ne kadar hızlı artıyor (<var>y</var>)?</p>
+    <p lang="tr">Renkli görüntü önce 0 (siyah) ile 255 (beyaz) arasındaki parlaklık değerlerine çevrilir. Sonra her piksel için iki sayı hesaplanır: parlaklığın sağa doğru ne kadar hızlı arttığı (<var>x</var>) ve aşağı doğru ne kadar hızlı arttığı (<var>y</var>).</p>
     <figure>
       <table class="pixels">
         <tr><td>40</td><td>40</td><td>40</td></tr>
@@ -19,17 +19,17 @@
       <figcaption lang="tr">Açık renkli bir alanın ucu. Ölçümü çerçeveli pikselde yapıyoruz.</figcaption>
     </figure>
     <p lang="en">For <var>x</var>, take the right column minus the left one. The middle row counts twice. Dividing by 8 gives the change per pixel:</p>
-    <p lang="tr"><var>x</var> için sağ sütundan sol sütunu çıkar. Ortadaki satır iki kez sayılır. 8'e bölünce piksel başına değişim çıkar:</p>
+    <p lang="tr"><var>x</var> için sağ sütundan sol sütunu çıkar. Ortadaki satırı iki kez say. Sonucu 8'e bölünce piksel başına değişimi bulursun:</p>
     <p class="formula"><var>x</var> = ((40 + 2·200 + 200) − (40 + 2·40 + 40)) / 8 = 60</p>
     <p lang="en">For <var>y</var>, do the same with the bottom and the top row. Here it is also 60.</p>
-    <p lang="tr"><var>y</var> için aynısını alt ve üst satırla yap. Burada o da 60 eder.</p>
+    <p lang="tr"><var>y</var> için aynı işlemi alt ve üst satırla yap. Burada sonuç yine 60 çıkar.</p>
   </section>
 
   <section>
     <h2 lang="en">One pixel is not enough</h2>
     <h2 lang="tr">Tek piksel yetmez</h2>
     <p lang="en">60 to the right and 60 downwards: is that a corner? We cannot tell. A slanted edge gives such a pair too. So we collect the pairs of all pixels in a small window and look at them together.</p>
-    <p lang="tr">Sağa 60, aşağı 60: Burası köşe mi? Bilemeyiz. Eğik bir kenar da böyle bir çift verir. Bu yüzden küçük bir penceredeki bütün piksellerin çiftlerini toplar, hepsine birden bakarız.</p>
+    <p lang="tr">Sağa 60, aşağı 60: Burası köşe mi? Bunu bilemeyiz, çünkü eğik bir kenar da böyle bir sayı çifti verir. Bu yüzden küçük bir penceredeki bütün piksellerin sayı çiftlerini bir araya getirir, hepsine birlikte bakarız.</p>
     <figure>
       <svg viewBox="0 0 360 150" role="img" aria-label="Three clouds of dots: a spot, a row to one side, and a spread in several directions | Üç nokta bulutu: bir leke, tek yana uzanan bir sıra ve birkaç yöne dağılmış noktalar">
         <rect class="panel" x="8" y="10" width="108" height="108"/>
@@ -136,29 +136,29 @@
         <text class="mid" x="298" y="140" lang="tr">köşe</text>
       </svg>
       <figcaption lang="en">Real values from the demo image Chessboard. Each dot is one pixel near the chosen place: its <var>x</var> sideways, its <var>y</var> up and down. The thin lines cross at zero.</figcaption>
-      <figcaption lang="tr">Satranç tahtası örnek görüntüsünden gerçek değerler. Her nokta, seçilen yerin yakınındaki bir pikseldir: yatayda <var>x</var>, dikeyde <var>y</var>. İnce çizgiler sıfırda kesişir.</figcaption>
+      <figcaption lang="tr">Satranç tahtası örnek görüntüsünden gerçek değerler. Her nokta, seçilen yerin yakınındaki bir pikseli gösterir: yatayda <var>x</var>, dikeyde <var>y</var>. İnce çizgiler sıfırda kesişir.</figcaption>
     </figure>
     <p lang="en">In the flat area, all dots stay near zero. At the edge, they form a narrow row: change in one direction only. At the corner, they spread along more than one direction. That spread is what we want to measure.</p>
-    <p lang="tr">Düz alanda bütün noktalar sıfırın yanında durur. Kenarda dar bir sıra oluştururlar: Değişim tek yöndedir. Köşede ise birden çok yöne dağılırlar. Ölçmek istediğimiz şey bu dağılımdır.</p>
+    <p lang="tr">Düz alanda bütün noktalar sıfırın yakınında kalır. Kenarda dar bir sıra oluştururlar, çünkü değişim tek yöndedir. Köşede ise birden çok yöne dağılırlar. Ölçmek istediğimiz şey işte bu dağılımdır.</p>
   </section>
 
   <section>
     <h2 lang="en">Three sums</h2>
     <h2 lang="tr">Üç toplam</h2>
     <p lang="en">The spread can be captured with three products per pixel: <var>x</var>·<var>x</var>, <var>y</var>·<var>y</var> and <var>x</var>·<var>y</var>. Each is added up over the window. Pixels near the middle count more than those further out, and all weights together make 1.</p>
-    <p lang="tr">Bu dağılımı, piksel başına üç çarpım yakalar: <var>x</var>·<var>x</var>, <var>y</var>·<var>y</var> ve <var>x</var>·<var>y</var>. Her biri pencere boyunca toplanır. Ortaya yakın pikseller uzaktakilerden daha çok sayılır, ağırlıkların toplamı 1'dir.</p>
+    <p lang="tr">Bu dağılımı ölçmek için piksel başına üç çarpım yeter: <var>x</var>·<var>x</var>, <var>y</var>·<var>y</var> ve <var>x</var>·<var>y</var>. Her çarpım, penceredeki bütün pikseller üzerinden toplanır. Ortaya yakın piksellerin ağırlığı uzaktakilerden büyüktür ve bütün ağırlıkların toplamı 1'dir.</p>
     <p lang="en">Call the sums <var>A</var>, <var>B</var> and <var>C</var>. A large <var>A</var> means much change sideways, a large <var>B</var> much change up and down. <var>C</var> tells whether both happen together, as on a slanted edge.</p>
-    <p lang="tr">Toplamlara <var>A</var>, <var>B</var> ve <var>C</var> diyelim. <var>A</var> büyükse yatayda, <var>B</var> büyükse dikeyde çok değişim vardır. <var>C</var> ise ikisinin birlikte olup olmadığını söyler. Eğik kenarda olan budur.</p>
+    <p lang="tr">Toplamlara <var>A</var>, <var>B</var> ve <var>C</var> diyelim. <var>A</var> büyükse yatayda, <var>B</var> büyükse dikeyde çok değişim vardır. <var>C</var> ise iki değişimin birlikte olup olmadığını söyler. Eğik bir kenarda ikisi birlikte görülür.</p>
   </section>
 
   <section>
     <h2 lang="en">One score</h2>
     <h2 lang="tr">Tek puan</h2>
     <p lang="en">Now the three sums become the score <var>R</var>:</p>
-    <p lang="tr">Şimdi üç toplamdan <var>R</var> puanını çıkaralım:</p>
+    <p lang="tr">Şimdi üç toplamdan <var>R</var> puanını hesaplayalım:</p>
     <p class="formula"><var>R</var> = <var>A</var>·<var>B</var> − <var>C</var>² − <var>k</var>·(<var>A</var> + <var>B</var>)²</p>
     <p lang="en">The first part, <var>A</var>·<var>B</var> − <var>C</var>², is large only if there is change in two directions. The second part is a fine for strong change of any kind. An edge pays the fine but earns almost nothing. With <var>k</var> = 0.05, three real places of the chessboard give:</p>
-    <p lang="tr">İlk bölüm, yani <var>A</var>·<var>B</var> − <var>C</var>², yalnızca iki yönde değişim varsa büyür. İkinci bölüm, her tür güçlü değişime kesilen bir cezadır. Kenar cezayı öder ama neredeyse hiç kazanmaz. <var>k</var> = 0.05 iken satranç tahtasının üç gerçek noktası şunu verir:</p>
+    <p lang="tr">İlk bölüm, yani <var>A</var>·<var>B</var> − <var>C</var>², yalnızca iki yönde değişim varsa büyük olur. İkinci bölüm ise her tür güçlü değişime kesilen bir cezadır. Kenar bu cezayı öder ama neredeyse hiç puan kazanmaz. <var>k</var> = 0.05 iken satranç tahtasındaki üç gerçek noktanın değerleri şöyledir:</p>
     <figure>
       <table class="data">
         <tr><th></th><th lang="en">flat</th><th lang="tr">düz alan</th><th lang="en">edge</th><th lang="tr">kenar</th><th lang="en">corner</th><th lang="tr">köşe</th></tr>
@@ -170,12 +170,12 @@
         <tr><td lang="en"><b>score</b></td><td lang="tr"><b>puan</b></td><td><b>4</b></td><td><b>−907 763</b></td><td><b>5 152 466</b></td></tr>
       </table>
       <figcaption lang="en">The edge has the strongest change of all, and still the lowest score. The sums are rounded before the calculation.</figcaption>
-      <figcaption lang="tr">En güçlü değişim kenarda, ama en düşük puan da onda. Toplamlar hesaptan önce yuvarlandı.</figcaption>
+      <figcaption lang="tr">En güçlü değişim kenardadır, yine de en düşük puanı kenar alır. Toplamlar hesaptan önce yuvarlandı.</figcaption>
     </figure>
     <figure>
-      <img data-figure="score" alt="Score of every pixel: yellow dots on a net of blue lines | Her pikselin puanı: mavi çizgilerden bir ağ üzerinde sarı noktalar"/>
+      <img data-figure="score" alt="Score of every pixel: yellow dots on a net of blue lines | Her pikselin puanı: mavi çizgilerden oluşan bir ağın üzerinde sarı noktalar"/>
       <figcaption lang="en">The score of every pixel. Yellow is above zero, blue below, black near zero. Weak scores are brightened. The disc is a pure blue ring.</figcaption>
-      <figcaption lang="tr">Her pikselin puanı. Sarı sıfırın üstü, mavi altı, siyah sıfıra yakın. Zayıf puanlar parlatıldı. Dairenin çevresi baştan sona mavidir.</figcaption>
+      <figcaption lang="tr">Her pikselin puanı. Sarı sıfırın üstündeki, mavi sıfırın altındaki, siyah sıfıra yakın puanları gösterir. Zayıf puanlar parlatıldı. Dairenin çevresi baştan sona mavidir.</figcaption>
     </figure>
   </section>
 
@@ -183,15 +183,15 @@
     <h2 lang="en">Choosing the corners</h2>
     <h2 lang="tr">Köşeleri seçmek</h2>
     <p lang="en">The flat area got 4 points, just from noise. So a score above zero is not enough. Two rules decide:</p>
-    <p lang="tr">Düz alan sırf gürültüden 4 puan aldı. Demek ki sıfırın üstünde olmak yetmez. Kararı iki kural verir:</p>
+    <p lang="tr">Düz alan sırf gürültü yüzünden 4 puan aldı. Demek ki puanın sıfırın üstünde olması yetmez. Kararı iki kural verir:</p>
     <ol>
       <li lang="en">The score must reach a share of the best score in the image, 0.03 by default. Here the limit is about 155 000.</li>
-      <li lang="tr">Puan, görüntüdeki en iyi puanın belli bir payına ulaşmalıdır. Varsayılan pay 0.03'tür. Burada sınır yaklaşık 155 000 eder.</li>
+      <li lang="tr">Puan, görüntüdeki en iyi puanın belli bir oranına ulaşmalıdır. Bu oran varsayılan olarak 0.03'tür. Burada sınır yaklaşık 155 000 eder.</li>
       <li lang="en">The pixel must have the highest score in the square around it. With the default window, the square reaches 3 pixels to each side.</li>
-      <li lang="tr">Piksel, çevresindeki karenin en yüksek puanlısı olmalıdır. Varsayılan pencerede bu kare her yana 3 piksel uzanır.</li>
+      <li lang="tr">Piksel, çevresindeki karede en yüksek puanı almış olmalıdır. Varsayılan pencerede bu kare her yana 3 piksel uzanır.</li>
     </ol>
     <p lang="en">The corners are sorted, strongest first, and at most 300 get a red ring.</p>
-    <p lang="tr">Köşeler en güçlüden zayıfa sıralanır ve en çok 300 tanesine kırmızı halka çizilir.</p>
+    <p lang="tr">Köşeler en güçlüden en zayıfa doğru sıralanır ve en çok 300 tanesinin çevresine kırmızı halka çizilir.</p>
   </section>
 
   <section>
@@ -202,15 +202,15 @@
       <img data-run="image=demo_8&amp;threshold=0.03" alt="Corners with threshold 0.03 | Eşik 0.03 iken köşeler" data-label="0.03: 104 corners | 0.03: 104 köşe"/>
       <img data-run="image=demo_8&amp;threshold=0.1" alt="Corners with threshold 0.1 | Eşik 0.1 iken köşeler" data-label="0.1: 56 corners | 0.1: 56 köşe"/>
       <figcaption lang="en">Threshold 0.01, 0.03 and 0.1. Most rings on the grass and the distant buildings go first. Around the face and the camera, many stay.</figcaption>
-      <figcaption lang="tr">Eşik 0.01, 0.03 ve 0.1. Önce çimdeki ve uzak binalardaki halkaların çoğu gider. Yüzün ve kameranın çevresinde birçoğu kalır.</figcaption>
+      <figcaption lang="tr">Eşik 0.01, 0.03 ve 0.1. Önce çimlerdeki ve uzak binalardaki halkaların çoğu kaybolur. Yüzün ve kameranın çevresindekilerin birçoğu ise kalır.</figcaption>
     </figure>
     <ul>
       <li lang="en"><b>Threshold:</b> higher keeps only corners that are nearly as strong as the best one.</li>
-      <li lang="tr"><b>Eşik:</b> Yükselince yalnızca en iyiye yakın güçteki köşeler kalır.</li>
+      <li lang="tr"><b>Eşik:</b> Yükselince yalnızca gücü en iyi köşeninkine yakın olan köşeler kalır.</li>
       <li lang="en"><b>Edge rejection (k):</b> higher makes the fine larger. Places that are more edge than corner drop out. On the demo image Shapes, 0.02 gives 183 corners and 0.2 gives 58.</li>
-      <li lang="tr"><b>Kenar eleme (k):</b> Yükselince ceza büyür. Köşeden çok kenara benzeyen yerler elenir. Şekiller örnek görüntüsünde 0.02 ile 183, 0.2 ile 58 köşe çıkar.</li>
+      <li lang="tr"><b>Kenar eleme (k):</b> Yükselince ceza büyür ve köşeden çok kenara benzeyen yerler elenir. Şekiller örnek görüntüsünde 0.02 ile 183, 0.2 ile 58 köşe bulunur.</li>
       <li lang="en"><b>Window sigma:</b> the size of the window. A larger one averages noise away, but corners that are close become one. The photo above has 104 corners at 1.5 and 45 at 5.</li>
-      <li lang="tr"><b>Pencere sigması:</b> Pencerenin boyudur. Büyük pencere gürültünün etkisini azaltır ama yakın köşeleri birleştirir. Yukarıdaki fotoğrafta 1.5 ile 104, 5 ile 45 köşe bulunur.</li>
+      <li lang="tr"><b>Pencere sigması:</b> Pencerenin boyutunu belirler. Büyük pencere ortalama alarak gürültüyü bastırır ama birbirine yakın köşeleri birleştirir. Yukarıdaki fotoğrafta 1.5 ile 104, 5 ile 45 köşe bulunur.</li>
     </ul>
   </section>
 
@@ -218,14 +218,14 @@
     <h2 lang="en">When it fails</h2>
     <h2 lang="tr">Ne zaman yanılır?</h2>
     <p lang="en">The window sees only a few pixels. Whatever bends more slowly than that looks like an edge to it.</p>
-    <p lang="tr">Pencere yalnızca birkaç piksel görür. Bundan daha yavaş kıvrılan her şey ona kenar gibi görünür.</p>
+    <p lang="tr">Pencere yalnızca birkaç pikseli görür. Kıvrımı bu alana sığmayacak kadar geniş olan her şey, pencereden kenar gibi görünür.</p>
     <figure>
       <img data-figure="rounded" alt="Two squares: rings on the sharper corners of the left one, none on the rounder corners of the right one | İki kare: soldakinin sivri köşelerinde halkalar var, sağdakinin daha yuvarlak köşelerinde yok"/>
       <figcaption lang="en">The corners on the left are rounded with a radius of 2 pixels and are found. On the right it is 10 pixels, and they are not. A window sigma of 3 finds them again.</figcaption>
-      <figcaption lang="tr">Soldaki köşelerin yuvarlaklık yarıçapı 2 pikseldir, bulunurlar. Sağdakilerinki 10 pikseldir, bulunmazlar. Pencere sigmasını 3 yaparsan onlar da bulunur.</figcaption>
+      <figcaption lang="tr">Soldaki köşeler 2 piksel yarıçapla yuvarlatıldı ve bulunuyor. Sağdakilerin yarıçapı 10 piksel olduğu için onlar bulunmuyor. Pencere sigmasını 3 yaparsan onlar da bulunur.</figcaption>
     </figure>
     <p lang="en">Specks are the opposite trouble. A single bright dot changes in every direction, so it can pass for a corner. Then try a larger window or a higher threshold.</p>
-    <p lang="tr">Benekler ise tersi bir derttir. Tek bir parlak nokta her yönde değişim yaratır, bu yüzden köşe sanılabilir. O zaman daha büyük bir pencere ya da daha yüksek bir eşik dene.</p>
+    <p lang="tr">Benekler ise bunun tersi bir soruna yol açar. Tek bir parlak nokta her yönde değişim yarattığı için köşe sanılabilir. Böyle bir durumda daha büyük bir pencere ya da daha yüksek bir eşik dene.</p>
   </section>
 
   <section>
@@ -235,21 +235,21 @@
       <summary lang="en">At some place, A = 100, B = 100, C = 100. Corner or edge, with k = 0.05?</summary>
       <summary lang="tr">Bir yerde A = 100, B = 100, C = 100. k = 0.05 ise burası köşe mi, kenar mı?</summary>
       <p lang="en">An edge, a slanted one. The first part is 10 000 − 10 000 = 0, the fine is 0.05 · 200² = 2000, so the score is −2000.</p>
-      <p lang="tr">Kenar, hem de eğik bir kenar. İlk bölüm 10 000 − 10 000 = 0, ceza 0.05 · 200² = 2000. Puan −2000 olur.</p>
+      <p lang="tr">Kenar, hem de eğik bir kenar. İlk bölüm 10 000 − 10 000 = 0, ceza 0.05 · 200² = 2000 olduğu için puan −2000 çıkar.</p>
     </details>
     <details>
       <summary lang="en">Too many rings on fine grass. What do you change first?</summary>
       <summary lang="tr">İnce çimlerin üzerinde çok fazla halka var. Önce neyi değiştirirsin?</summary>
       <p lang="en">Raise the threshold. Grass corners are weak compared with the best corner of the photo.</p>
-      <p lang="tr">Eşiği yükselt. Çimdeki köşeler, fotoğrafın en iyi köşesine göre zayıftır.</p>
+      <p lang="tr">Eşiği yükselt. Çimlerdeki köşeler, fotoğrafın en iyi köşesinin yanında zayıf kalır.</p>
     </details>
     <ul class="recap">
       <li lang="en">Measure the change in two directions, multiply, and add up over a window.</li>
-      <li lang="tr">Değişimi iki yönde ölç, çarp ve pencere boyunca topla.</li>
+      <li lang="tr">Değişimi iki yönde ölç, çarpımları hesapla ve pencere içinde topla.</li>
       <li lang="en">The score is high for change in two directions and negative along edges.</li>
-      <li lang="tr">İki yönde değişim varsa puan yüksek, kenar boyunca eksidir.</li>
+      <li lang="tr">İki yönde değişim varsa puan yüksektir, kenar boyunca ise eksidir.</li>
       <li lang="en">Keep the best score of each neighbourhood, if it reaches the threshold.</li>
-      <li lang="tr">Her çevrenin en iyi puanını tut, yeter ki eşiğe ulaşsın.</li>
+      <li lang="tr">Her çevrede en iyi puanı tut, ama yalnızca eşiğe ulaşıyorsa.</li>
     </ul>
   </section>
 

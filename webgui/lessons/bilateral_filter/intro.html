@@ -2,18 +2,18 @@
   <h1 lang="en">Smooth the noise, keep the edges</h1>
   <h1 lang="tr">Gürültüyü sil, kenarları koru</h1>
   <p class="lead" lang="en">Run a cloth over a wet drawing and the stains fade, but so do the lines. The bilateral filter wipes more carefully: it smooths the areas and leaves the lines alone.</p>
-  <p class="lead" lang="tr">Islak bir resmi bezle silersen lekeler gider ama çizgiler de dağılır. İki yönlü filtre daha dikkatli siler: alanları yumuşatır, çizgilere dokunmaz.</p>
+  <p class="lead" lang="tr">Islak bir resmi bezle silersen lekeler gider ama çizgiler de dağılır. İki yönlü filtre daha dikkatli siler: Alanları yumuşatır, çizgilere dokunmaz.</p>
 
   <section>
     <h2 lang="en">A grainy photo</h2>
     <h2 lang="tr">Kumlu bir fotoğraf</h2>
     <p lang="en">Photos taken in poor light are full of small specks. Each pixel is a little too bright or too dark, by chance. This is called <b>noise</b>.</p>
-    <p lang="tr">Az ışıkta çekilen fotoğraflar minik beneklerle doludur. Her piksel, rastgele, olması gerekenden biraz daha açık ya da biraz daha koyu çıkar. Buna <b>gürültü</b> denir.</p>
+    <p lang="tr">Az ışıkta çekilen fotoğraflar minik beneklerle doludur. Her piksel, tamamen rastlantı sonucu, olması gerekenden biraz daha açık ya da biraz daha koyu çıkar. Buna <b>gürültü</b> denir.</p>
     <p lang="en">A simple blur removes the specks, but it also smears everything that was sharp. The bilateral filter tries to do only the first half of that job.</p>
-    <p lang="tr">Görüntüyü düpedüz bulanıklaştırmak benekleri siler ama keskin olan her şeyi de dağıtır. İki yönlü filtre bu işin yalnızca ilk yarısını yapmaya çalışır.</p>
+    <p lang="tr">Basit bir bulanıklaştırma benekleri siler ama keskin olan her şeyi de dağıtır. İki yönlü filtre bu işin yalnızca ilk yarısını yapmaya çalışır.</p>
     <figure class="slides">
       <img data-figure="eye_noisy" alt="A cat's eye with coloured specks | Renkli beneklerle kaplı bir kedi gözü" data-label="Noisy | Gürültülü"/>
-      <img data-figure="eye_blurred" alt="The same eye, blurred | Aynı göz, bulanık" data-label="Simple blur | Düz bulanıklık"/>
+      <img data-figure="eye_blurred" alt="The same eye, blurred | Aynı göz, bulanık" data-label="Simple blur | Basit bulanıklık"/>
       <img data-figure="eye_filtered" alt="The same eye, smooth with a clear outline | Aynı göz, pürüzsüz ve dış çizgisi belirgin" data-label="Bilateral filter | İki yönlü filtre"/>
       <figcaption lang="en">Move the slider and watch the dark ring around the eye. Both methods remove most specks, but only the last one keeps the ring crisp.</figcaption>
       <figcaption lang="tr">Sürgüyü oynat ve gözün çevresindeki koyu halkaya bak. İki yöntem de beneklerin çoğunu siler ama halka yalnızca sonuncusunda net kalır.</figcaption>
@@ -24,9 +24,9 @@
     <h2 lang="en">Ask the neighbours</h2>
     <h2 lang="tr">Komşulara sor</h2>
     <p lang="en">How do you correct a pixel that is wrong by chance? You take the average of it and its neighbours. Some are too bright, some too dark, and the errors largely cancel out.</p>
-    <p lang="tr">Rastgele yanılmış bir piksel nasıl düzeltilir? Komşularıyla birlikte ortalaması alınır. Kimi fazla açık, kimi fazla koyudur; hatalar büyük ölçüde birbirini götürür.</p>
+    <p lang="tr">Değeri rastlantıyla bozulmuş bir piksel nasıl düzeltilir? Komşularıyla birlikte ortalaması alınır. Bu piksellerin kimi fazla açık, kimi fazla koyu olduğu için hatalar büyük ölçüde birbirini götürür.</p>
     <p lang="en">That works well in a flat area. At an <b>edge</b>, where dark meets bright, it goes wrong. In a gray photo, 0 is black and 255 is white. Look at the pixel in the middle:</p>
-    <p lang="tr">Düz bir alanda bu çok işe yarar. Koyu ile parlağın buluştuğu <b>kenarda</b> ise işler karışır. Gri bir fotoğrafta 0 siyah, 255 beyazdır. Ortadaki piksele bak:</p>
+    <p lang="tr">Bu yöntem düz bir alanda çok işe yarar. Koyu ile parlağın buluştuğu yerde, yani <b>kenarda</b> ise sorun çıkar. Gri bir fotoğrafta 0 siyah, 255 beyazdır. Şimdi ortadaki piksele bak:</p>
     <figure>
       <table class="pixels">
         <tr><td>62</td><td>58</td><td>180</td></tr>
@@ -34,7 +34,7 @@
         <tr><td>61</td><td>57</td><td>182</td></tr>
       </table>
       <figcaption lang="en">The average of all nine is about 100, a gray that exists on neither side. The average of the six dark ones is about 60, which fits.</figcaption>
-      <figcaption lang="tr">Dokuzunun ortalaması yaklaşık 100 eder; bu gri, iki tarafta da yok. Altı koyu pikselin ortalaması ise yaklaşık 60'tır ve buraya uyar.</figcaption>
+      <figcaption lang="tr">Dokuz pikselin ortalaması yaklaşık 100 eder ama bu gri iki tarafta da yoktur. Altı koyu pikselin ortalaması ise yaklaşık 60'tır ve ortadaki piksele uyar.</figcaption>
     </figure>
     <p lang="en">Such in-between grays are what makes an edge look blurred.</p>
     <p lang="tr">Kenarı bulanık gösteren şey, işte bu ara grilerdir.</p>
@@ -44,9 +44,9 @@
     <h2 lang="en">But only the similar ones</h2>
     <h2 lang="tr">Ama yalnızca benzeyenlere</h2>
     <p lang="en">So the filter asks two questions about every neighbour. Is it <b>near</b>? Is its colour <b>similar</b>? Only a neighbour with two good answers counts much. These two questions gave the filter its name: bilateral means two-sided.</p>
-    <p lang="tr">Filtre bu yüzden her komşu için iki soru sorar. <b>Yakın</b> mı? Rengi <b>benziyor</b> mu? Yalnızca iki soruda da iyi not alan komşunun sözü geçer. Filtre, “iki yönlü” adını bu iki sorudan alır.</p>
+    <p lang="tr">Bu yüzden filtre her komşu için iki soru sorar: <b>Yakın</b> mı? Rengi <b>benziyor</b> mu? Bir komşunun sözü ancak iki yanıt da olumluysa geçer. Filtre, “iki yönlü” adını bu iki sorudan alır.</p>
     <figure>
-      <svg viewBox="0 0 360 200" role="img" aria-label="Seven pixels and how much each one counts | Yedi piksel ve her birinin ne kadar sayıldığı">
+      <svg viewBox="0 0 360 200" role="img" aria-label="Seven pixels and how much each one counts | Yedi piksel ve her birinin ortalamadaki payı">
         <rect x="26" y="34" width="42" height="42" fill="#3c3c3c"/>
         <rect x="70" y="34" width="42" height="42" fill="#3a3a3a"/>
         <rect x="114" y="34" width="42" height="42" fill="#404040"/>
@@ -68,14 +68,14 @@
         <text class="small mid" x="113" y="190" lang="en">similar: counts</text>
         <text class="small mid" x="113" y="190" lang="tr">benziyor: sayılır</text>
         <text class="small mid" x="267" y="190" lang="en">different: hardly counts</text>
-        <text class="small mid" x="267" y="190" lang="tr">farklı: neredeyse hiç</text>
+        <text class="small mid" x="267" y="190" lang="tr">farklı: pek sayılmaz</text>
       </svg>
       <figcaption lang="en">The taller the bar, the more that pixel counts. On the left the bars shrink with the distance. On the right, even the nearest neighbour counts for almost nothing.</figcaption>
-      <figcaption lang="tr">Çubuk ne kadar uzunsa o piksel o kadar çok sayılır. Solda çubuklar uzaklaştıkça kısalır. Sağda en yakın komşu bile neredeyse hiç sayılmaz.</figcaption>
+      <figcaption lang="tr">Çubuk ne kadar uzunsa pikselin ortalamadaki payı o kadar büyüktür. Solda, uzaklık arttıkça çubuklar kısalır. Sağda ise en yakın komşunun bile payı neredeyse sıfırdır.</figcaption>
     </figure>
     <aside>
       <p lang="en">You want to know the usual rent for a flat like yours, so you ask around. The flats next door tell you most. But if one neighbour pays five times as much as you, his home must be of another kind, and you leave him out.</p>
-      <p lang="tr">Seninki gibi bir dairenin kirası genelde ne kadardır, öğrenmek istiyorsun. Çevrene sorarsın; en çok da yan dairelere kulak verirsin. Ama komşulardan biri senin beş katın kira ödüyorsa onun evi başka türdendir, onu hesaba katmazsın.</p>
+      <p lang="tr">Seninki gibi bir dairenin genelde kaça kiralandığını öğrenmek için çevrene soruyorsun. En çok yan dairelerin yanıtı işine yarar. Ama komşulardan biri senin ödediğinin beş katını ödüyorsa evi başka türden olmalıdır, bu yüzden onu hesaba katmazsın.</p>
     </aside>
   </section>
 
@@ -83,12 +83,12 @@
     <h2 lang="en">A whole photo</h2>
     <h2 lang="tr">Fotoğrafın tamamında</h2>
     <p lang="en">The filter does this for every pixel. In flat areas almost all neighbours are similar, so the pixel is smoothed strongly. At an edge, each side is averaged only with itself.</p>
-    <p lang="tr">Filtre bunu her piksel için yapar. Düz alanda komşuların neredeyse hepsi benzer, bu yüzden piksel iyice yumuşar. Kenarda ise her taraf yalnızca kendi içinde ortalanır.</p>
+    <p lang="tr">Filtre bunu her piksel için yapar. Düz alanlarda komşuların neredeyse hepsi benzer olduğu için piksel iyice yumuşar. Kenarda ise her tarafın ortalaması yalnızca kendi içinde alınır.</p>
     <figure class="compare">
       <img data-demo="demo_8" alt="A photographer on a lawn | Çimenlikte bir fotoğrafçı"/>
       <img data-run="image=demo_8" alt="The same photo, filtered | Aynı fotoğraf, filtreden geçmiş"/>
       <figcaption lang="en">Drag the line. The grass turns smooth while the coat and the tripod stay sharp. The pale tower in the distance fades: it is too similar to the sky.</figcaption>
-      <figcaption lang="tr">Çizgiyi sürükle. Çimen pürüzsüzleşir, palto ve üç ayaklı sehpa keskin kalır. Uzaktaki soluk kule ise silikleşir, çünkü gökyüzüne fazla benzer.</figcaption>
+      <figcaption lang="tr">Çizgiyi sürükle. Çimen pürüzsüzleşirken palto ve üç ayaklı sehpa keskin kalır. Uzaktaki soluk kule ise silikleşir, çünkü gökyüzüne fazla benzer.</figcaption>
     </figure>
   </section>
 
@@ -101,10 +101,10 @@
       <li lang="en">Smoothing skin while eyes and hair stay clear.</li>
       <li lang="tr">Gözler ve saçlar net kalırken cildi pürüzsüzleştirmek.</li>
       <li lang="en">Giving a photo the look of a cartoon, with even areas and firm borders.</li>
-      <li lang="tr">Fotoğrafa düz alanları ve belirgin sınırları olan bir çizgi film havası vermek.</li>
+      <li lang="tr">Düz alanlar ve belirgin sınırlarla fotoğrafa çizgi film havası vermek.</li>
     </ul>
     <p lang="en">It is no magic. It cannot tell noise from fine texture, because both are small differences. The grass above was not noise, and most of it still went away.</p>
-    <p lang="tr">Yine de sihir beklememelisin. Gürültüyü ince dokudan ayıramaz, çünkü ikisi de küçük farklardan oluşur. Yukarıdaki çimen gürültü değildi ama çoğu silinip gitti.</p>
+    <p lang="tr">Yine de filtreden mucize bekleme. Gürültüyü ince dokudan ayıramaz, çünkü ikisi de küçük farklardan oluşur. Yukarıdaki çimen gürültü olmadığı hâlde dokusunun çoğu silinip gitti.</p>
   </section>
 
   <section>
@@ -112,13 +112,13 @@
     <h2 lang="tr">Kendini dene</h2>
     <details>
       <summary lang="en">A black pixel lies right beside a white one. Does it count much there?</summary>
-      <summary lang="tr">Siyah bir piksel, beyaz bir pikselin hemen yanında. Onun ortalamasında çok sayılır mı?</summary>
+      <summary lang="tr">Siyah bir piksel, beyaz bir pikselin hemen yanında duruyor. Beyaz pikselin ortalamasında payı büyük müdür?</summary>
       <p lang="en">No. It is near, but not similar. It needs both.</p>
-      <p lang="tr">Hayır. Yakındır ama benzemez. İkisi birden gerekir.</p>
+      <p lang="tr">Hayır. Yakındır ama benzemez, oysa ikisi birden gerekir.</p>
     </details>
     <details>
       <summary lang="en">Why did the tower fade while the coat stayed sharp?</summary>
-      <summary lang="tr">Kule silikleşti de palto neden keskin kaldı?</summary>
+      <summary lang="tr">Kule silikleşirken palto neden keskin kaldı?</summary>
       <p lang="en">The coat is much darker than what surrounds it. The tower is nearly as bright as the sky, so the two are mixed.</p>
       <p lang="tr">Palto, çevresinden çok daha koyudur. Kule ise neredeyse gökyüzü kadar parlaktır, bu yüzden ikisi birbirine karışır.</p>
     </details>
@@ -126,7 +126,7 @@
       <li lang="en">Averaging with the neighbours removes noise, but blurs edges.</li>
       <li lang="tr">Komşularla ortalama almak gürültüyü siler ama kenarları bulanıklaştırır.</li>
       <li lang="en">The bilateral filter lets only near and similar neighbours count.</li>
-      <li lang="tr">İki yönlü filtrede yalnızca yakın ve benzer komşular sayılır.</li>
+      <li lang="tr">İki yönlü filtre yalnızca yakın ve benzer komşuları hesaba katar.</li>
       <li lang="en">Large differences stay, small ones are smoothed away.</li>
       <li lang="tr">Büyük farklar kalır, küçükler silinir.</li>
     </ul>

@@ -2,26 +2,26 @@
   <h1 lang="en">Finding straight lines by voting</h1>
   <h1 lang="tr">Düz çizgileri oylamayla bulmak</h1>
   <p class="lead" lang="en">Lay a ruler along the side of a road, and you see at once that it is straight. A computer has no ruler. It lets small points vote instead.</p>
-  <p class="lead" lang="tr">Yolun kenarına bir cetvel koysan düz olduğunu hemen görürsün. Bilgisayarın cetveli yoktur. O, bunun yerine küçük noktalara oy verdirir.</p>
+  <p class="lead" lang="tr">Yolun kenarına bir cetvel koysan kenarın düz olduğunu hemen görürsün. Bilgisayarın ise cetveli yoktur, bunun yerine küçük noktalara oy verdirir.</p>
   <section>
     <h2 lang="en">From a picture to points</h2>
     <h2 lang="tr">Resimden noktalara</h2>
     <p lang="en">To a computer, a picture is a grid of small squares called <b>pixels</b>, each with its own colour. Nowhere in that grid does it say “here is a line”.</p>
-    <p lang="tr">Bilgisayar için resim, <b>piksel</b> denen küçük karelerden oluşan bir ızgaradır. Her pikselin bir rengi vardır. Ama ızgaranın hiçbir yerinde “burada bir çizgi var” yazmaz.</p>
+    <p lang="tr">Bilgisayar için resim, <b>piksel</b> denen küçük karelerden oluşan bir ızgaradır. Her pikselin kendi rengi vardır, ama ızgaranın hiçbir yerinde “burada bir çizgi var” yazmaz.</p>
     <p lang="en">So the computer first marks the places where dark and bright meet. Such a place is called an <b>edge</b>, and a marked pixel is an <b>edge point</b>.</p>
     <p lang="tr">Bu yüzden bilgisayar önce koyu ile açığın buluştuğu yerleri işaretler. Böyle bir yere <b>kenar</b>, işaretlenen piksele de <b>kenar noktası</b> denir.</p>
     <figure class="slides">
       <img data-demo="demo_13" alt="A road with white side lines and yellow dashes | Beyaz yan çizgileri ve sarı kesik çizgisi olan bir yol" data-label="Picture | Resim"/>
       <img data-figure="road_edges" alt="Its edge points, white on black | Kenar noktaları, siyah üzerine beyaz" data-label="Edge points | Kenar noktaları"/>
       <figcaption lang="en">Move the slider from the road to its edge points. You can see lines in them. The computer still has only a heap of white points.</figcaption>
-      <figcaption lang="tr">Sürgüyü yoldan kenar noktalarına götür. Sen burada çizgiler görüyorsun. Bilgisayarın elinde ise hâlâ yalnızca bir yığın beyaz nokta var.</figcaption>
+      <figcaption lang="tr">Sürgüyü yoldan kenar noktalarına götür. Sen bu noktalarda çizgiler görüyorsun, bilgisayarın elinde ise hâlâ yalnızca bir yığın beyaz nokta var.</figcaption>
     </figure>
   </section>
   <section>
     <h2 lang="en">One point, many lines</h2>
     <h2 lang="tr">Tek nokta, çok çizgi</h2>
     <p lang="en">Take a single edge point. Which line does it belong to? It cannot know. A line through it may lie flat, stand upright or lean in any direction.</p>
-    <p lang="tr">Tek bir kenar noktası al. Bu nokta hangi çizginin parçası? Bunu bilemez. İçinden geçen çizgi yatay da olabilir, dik de, eğik de.</p>
+    <p lang="tr">Tek bir kenar noktası düşün. Bu nokta hangi çizginin parçası? Nokta bunu bilemez, çünkü içinden geçen çizgi yatay, dikey ya da herhangi bir yöne eğik olabilir.</p>
     <figure>
       <svg viewBox="0 0 360 180" role="img" aria-label="One point with many lines through it | İçinden birçok çizgi geçen tek bir nokta">
         <path class="thin" d="M98.0 90.0L262.0 90.0"/>
@@ -36,16 +36,16 @@
         <circle class="hot" cx="180" cy="90" r="7"/>
       </svg>
       <figcaption lang="en">All these lines pass through the same point. Any of them could be the right one.</figcaption>
-      <figcaption lang="tr">Bu çizgilerin hepsi aynı noktadan geçiyor. Doğru olan, herhangi biri olabilir.</figcaption>
+      <figcaption lang="tr">Bu çizgilerin hepsi aynı noktadan geçiyor. Aradığımız çizgi bunlardan herhangi biri olabilir.</figcaption>
     </figure>
     <p lang="en">So the point gives one vote to each of these lines. That sounds useless, but it is only the beginning.</p>
-    <p lang="tr">O yüzden nokta, bu çizgilerin her birine bir oy verir. İşe yaramaz gibi görünüyor, ama bu daha başlangıç.</p>
+    <p lang="tr">Bu yüzden nokta, bu çizgilerin her birine bir oy verir. Böyle bir oylama işe yaramaz gibi görünür, ama bu daha başlangıç.</p>
   </section>
   <section>
     <h2 lang="en">Many points agree</h2>
-    <h2 lang="tr">Noktalar anlaşınca</h2>
+    <h2 lang="tr">Birçok nokta aynı çizgide birleşince</h2>
     <p lang="en">Now let every edge point vote. If several points lie on one straight line, they vote for many different lines, but they share exactly one. That line collects a vote from each of them.</p>
-    <p lang="tr">Şimdi bütün kenar noktaları oy versin. Aynı düz çizginin üzerindeki noktalar birçok farklı çizgiye oy verir, ama yalnızca bir çizgide buluşurlar. O çizgi, her birinden bir oy toplar.</p>
+    <p lang="tr">Şimdi bütün kenar noktaları oy versin. Aynı düz çizginin üzerindeki noktalar birçok farklı çizgiye oy verir, ama hepsinin ortak oy verdiği yalnızca bir çizgi vardır. O çizgi, noktaların her birinden bir oy alır.</p>
     <figure>
       <svg viewBox="0 0 360 190" role="img" aria-label="Four points vote, and one line gets all four votes | Dört nokta oy veriyor, bir çizgi dört oyun hepsini alıyor">
         <path class="hotline" d="M25.0 155.0L335.0 22.0"/>
@@ -73,41 +73,41 @@
         <text x="238" y="177" lang="tr">diğerleri: 1 oy</text>
       </svg>
       <figcaption lang="en">Every point votes in many directions. Only the coloured line gets a vote from all four.</figcaption>
-      <figcaption lang="tr">Her nokta birçok yöne oy verir. Yalnızca renkli çizgi dördünden de oy alır.</figcaption>
+      <figcaption lang="tr">Her nokta birçok yöne oy verir, ama yalnızca renkli çizgi dört noktanın dördünden de oy alır.</figcaption>
     </figure>
     <aside>
       <p lang="en">Think of friends choosing a film. Each one names every film they would watch. One list alone decides nothing. But the film that is on all the lists is easy to find.</p>
-      <p lang="tr">Film seçen arkadaşları düşün. Her biri izleyebileceği bütün filmleri yazar. Tek bir liste hiçbir şeyi belirlemez. Ama her listede geçen filmi bulmak kolaydır.</p>
+      <p lang="tr">Birlikte film seçen arkadaşları düşün. Her biri, izlemek isteyebileceği bütün filmleri yazar. Tek bir listeye bakarak karar verilemez, ama bütün listelerde geçen filmi bulmak kolaydır.</p>
     </aside>
   </section>
   <section>
     <h2 lang="en">Gaps do no harm</h2>
     <h2 lang="tr">Boşluklar sorun olmaz</h2>
     <p lang="en">The votes are simply counted. It does not matter whether the points sit close together or whether there are holes between them. So even a dashed line is found.</p>
-    <p lang="tr">Oylar yalnızca sayılır. Noktalar yan yana mı duruyor, aralarında boşluk mu var, fark etmez. Bu yüzden kesik bir çizgi bile bulunur.</p>
+    <p lang="tr">Bilgisayar yalnızca oyları sayar. Noktalar yan yana mı duruyor, aralarında boşluk mu var, fark etmez. Bu yüzden kesik çizgiler bile bulunur.</p>
     <figure class="compare">
       <img data-demo="demo_13" alt="The road | Yol"/>
-      <img data-run="image=demo_13" alt="The road with the found lines in red | Bulunan çizgileri kırmızı olan yol"/>
+      <img data-run="image=demo_13" alt="The road with the found lines in red | Bulunan çizgilerin kırmızıyla gösterildiği yol"/>
       <figcaption lang="en">Drag the line to compare. The side lines are found, and so is the left side of the yellow dashes.</figcaption>
-      <figcaption lang="tr">Çizgiyi sürükleyip karşılaştır. Yan çizgiler bulundu, sarı kesik çizginin sol yanı da.</figcaption>
+      <figcaption lang="tr">Çizgiyi sürükleyip karşılaştır. Yan çizgilerin yanı sıra sarı kesik çizginin sol kenarı da bulundu.</figcaption>
     </figure>
     <p lang="en">Look at the sky: the red lines run on through it. Votes tell where a line lies, but not where it begins or ends. So each line is drawn across the whole picture.</p>
-    <p lang="tr">Gökyüzüne bak: kırmızı çizgiler orada da sürüyor. Oylar çizginin nereden geçtiğini söyler, nerede başlayıp bittiğini söylemez. Bu yüzden her çizgi resmin bir ucundan öbürüne çizilir.</p>
+    <p lang="tr">Gökyüzüne bak: Kırmızı çizgiler orada da sürüyor. Oylar çizginin nereden geçtiğini söyler, ama nerede başlayıp nerede bittiğini söylemez. Bu yüzden her çizgi, resmin bir ucundan öbür ucuna kadar çizilir.</p>
   </section>
   <section>
     <h2 lang="en">The winner first</h2>
     <h2 lang="tr">Önce kazanan</h2>
     <p lang="en">The line with the most votes is drawn first. Then the points on it take back their votes, so that the same line does not win again. The next winner follows, until the remaining lines have too few votes or enough lines are drawn.</p>
-    <p lang="tr">En çok oy alan çizgi ilk çizilir. Sonra onun üzerindeki noktalar oylarını geri alır, böylece aynı çizgi bir daha kazanmaz. Ardından sıradaki kazanan gelir. Kalan çizgilerin oyu çok azalınca ya da yeterince çizgi çizilince iş biter.</p>
+    <p lang="tr">Önce en çok oy alan çizgi çizilir. Sonra üzerindeki noktalar oylarını geri alır, böylece aynı çizgi bir daha kazanmaz. Ardından sıra bir sonraki kazanana gelir. Kalan çizgilerin oyu çok az olunca ya da yeterince çizgi çizilince iş biter.</p>
     <figure class="slides">
       <img data-run="image=demo_15&amp;max_lines=1" alt="A chessboard with one line | Tek çizgili satranç tahtası" data-label="1 line | 1 çizgi"/>
       <img data-run="image=demo_15&amp;max_lines=3" alt="A chessboard with three lines | Üç çizgili satranç tahtası" data-label="3 lines | 3 çizgi"/>
       <img data-run="image=demo_15&amp;max_lines=12" alt="A chessboard with twelve lines | On iki çizgili satranç tahtası" data-label="12 lines | 12 çizgi"/>
       <figcaption lang="en">Move the slider. Three outer sides of the board win first. Later come the lines between the squares.</figcaption>
-      <figcaption lang="tr">Sürgüyü oynat. Önce tahtanın üç dış yanı kazanır. Karelerin arasındaki çizgiler sonra gelir.</figcaption>
+      <figcaption lang="tr">Sürgüyü oynat. Önce tahtanın dış kenarlarından üçü kazanır, karelerin arasındaki çizgiler sonra gelir.</figcaption>
     </figure>
     <p lang="en">This helps wherever people build straight things: finding the lane on a road, the side of a building, or a sheet of paper that lies crooked in a scan.</p>
-    <p lang="tr">Bu, insan yapımı düz şeylerin olduğu her yerde işe yarar: yoldaki şeridi, bir binanın yanını ya da tarayıcıya eğri konmuş bir kâğıdı bulmakta.</p>
+    <p lang="tr">Bu yöntem, insan yapımı düz şeylerin olduğu her yerde işe yarar. Örneğin yoldaki şerit, bir binanın kenarı ya da tarayıcıya eğri konmuş bir kâğıt böyle bulunabilir.</p>
   </section>
   <section>
     <h2 lang="en">Check yourself</h2>
@@ -116,21 +116,21 @@
       <summary lang="en">Why is the vote of one point not enough?</summary>
       <summary lang="tr">Tek bir noktanın oyu neden yetmez?</summary>
       <p lang="en">Lines in every direction pass through one point. Only together with other points does one line stand out.</p>
-      <p lang="tr">Bir noktadan her yöne çizgi geçer. Bir çizginin öne çıkması için başka noktalar da gerekir.</p>
+      <p lang="tr">Çünkü bir noktadan her yöne çizgi geçer. İçlerinden birinin öne çıkması için başka noktaların oyları da gerekir.</p>
     </details>
     <details>
       <summary lang="en">Why do the red lines on the road reach into the sky?</summary>
       <summary lang="tr">Yoldaki kırmızı çizgiler neden gökyüzüne uzanıyor?</summary>
       <p lang="en">The votes do not tell where a line ends, so it is drawn across the whole picture.</p>
-      <p lang="tr">Oylar çizginin nerede bittiğini söylemez. Bu yüzden çizgi, resmin bir ucundan öbürüne çizilir.</p>
+      <p lang="tr">Oylar çizginin nerede bittiğini söylemez. Bu yüzden çizgi, resmin bir ucundan öbür ucuna kadar çizilir.</p>
     </details>
     <ul class="recap">
       <li lang="en">Every edge point votes for all lines through it.</li>
       <li lang="tr">Her kenar noktası, içinden geçen bütün çizgilere oy verir.</li>
       <li lang="en">The line with the most votes is the clearest one.</li>
-      <li lang="tr">En çok oyu alan çizgi en belirgin olandır.</li>
+      <li lang="tr">En çok oy alan çizgi, en belirgin çizgidir.</li>
       <li lang="en">Gaps do not matter, but the ends of a line stay unknown.</li>
-      <li lang="tr">Boşluklar sorun olmaz, ama çizginin uçları bilinmez.</li>
+      <li lang="tr">Boşluklar sorun olmaz, ama çizginin uçlarının nerede olduğu bilinmez.</li>
     </ul>
   </section>
 </article>

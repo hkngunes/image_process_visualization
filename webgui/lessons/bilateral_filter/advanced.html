@@ -2,7 +2,7 @@
   <h1 lang="en">Two weights for every neighbour</h1>
   <h1 lang="tr">Her komşuya iki ağırlık</h1>
   <p class="lead" lang="en">The bilateral filter replaces each pixel by an average of its neighbours. The whole secret is how much each neighbour counts. Once you can work out that number, you can also set the two parameters with confidence.</p>
-  <p class="lead" lang="tr">İki yönlü filtre, her pikselin yerine komşularının ortalamasını koyar. Bütün sır, hangi komşunun ne kadar sayıldığıdır. Bu sayıyı hesaplayabildiğinde iki parametreyi de bilerek ayarlarsın.</p>
+  <p class="lead" lang="tr">İki yönlü filtre, her pikselin yerine komşularının ortalamasını koyar. İşin bütün sırrı, her komşunun bu ortalamadaki payıdır. Bu payı hesaplayabildiğinde iki parametreyi de ne yaptığını bilerek ayarlarsın.</p>
 
   <section>
     <h2 lang="en">The steps</h2>
@@ -13,23 +13,23 @@
       <li lang="en">Look at all neighbours in a round <b>window</b> around the pixel.</li>
       <li lang="tr">Pikselin çevresindeki yuvarlak <b>pencerede</b> bulunan bütün komşulara bak.</li>
       <li lang="en">Give each one a <b>spatial weight</b>: the nearer, the larger.</li>
-      <li lang="tr">Her birine bir <b>uzaklık ağırlığı</b> ver: yakın olanınki büyük olsun.</li>
+      <li lang="tr">Her birine bir <b>uzaklık ağırlığı</b> ver: Komşu ne kadar yakınsa ağırlığı o kadar büyük olsun.</li>
       <li lang="en">Give each one a <b>colour weight</b>: the more similar, the larger.</li>
-      <li lang="tr">Her birine bir <b>renk ağırlığı</b> ver: benzeyeninki büyük olsun.</li>
+      <li lang="tr">Her birine bir <b>renk ağırlığı</b> ver: Rengi ne kadar benziyorsa ağırlığı o kadar büyük olsun.</li>
       <li lang="en">Multiply the two. One small factor is enough to make the product small.</li>
-      <li lang="tr">İkisini çarp. Çarpanlardan birinin küçük olması, sonucun küçülmesine yeter.</li>
+      <li lang="tr">Bu iki ağırlığı çarp. Çarpanlardan birinin küçük olması, sonucun da küçük çıkmasına yeter.</li>
       <li lang="en">Add up value × weight and divide by the sum of the weights.</li>
-      <li lang="tr">Değer × ağırlık çarpımlarını topla, ağırlıkların toplamına böl.</li>
+      <li lang="tr">Değer × ağırlık çarpımlarını topla ve ağırlıkların toplamına böl.</li>
     </ol>
     <p lang="en">The pixel itself takes part too. Its distance and its difference are 0, so its weight is always 1, the largest possible.</p>
-    <p lang="tr">Pikselin kendisi de hesaba girer. Uzaklığı da farkı da 0 olduğundan ağırlığı hep 1'dir; bundan büyüğü olmaz.</p>
+    <p lang="tr">Pikselin kendisi de hesaba girer. Uzaklığı da farkı da 0 olduğu için ağırlığı hep olabilecek en büyük değeri, yani 1'i alır.</p>
   </section>
 
   <section>
     <h2 lang="en">From a difference to a weight</h2>
     <h2 lang="tr">Farktan ağırlığa</h2>
     <p lang="en">Both weights follow the same bell-shaped curve. A <b>sigma</b> says how wide the bell is. Here it is for the colour weight, with a colour sigma of 40 levels.</p>
-    <p lang="tr">İki ağırlık da aynı çan eğrisini izler. Çanın ne kadar geniş olduğunu <b>sigma</b> söyler. Aşağıda, renk sigması 40 düzey iken renk ağırlığını görüyorsun.</p>
+    <p lang="tr">İki ağırlık da aynı çan eğrisini izler. Çanın ne kadar geniş olduğunu <b>sigma</b> söyler. Aşağıdaki eğri, renk sigması 40 düzeyken renk ağırlığını gösteriyor.</p>
     <figure>
       <svg viewBox="0 0 360 210" role="img" aria-label="The colour weight falls as the difference grows | Fark büyüdükçe renk ağırlığı düşer">
         <path class="thin" d="M40 30V160H350"/>
@@ -54,17 +54,17 @@
         <text class="small mid" x="195" y="200" lang="tr">düzey farkı</text>
       </svg>
       <figcaption lang="en">At one sigma a neighbour still counts 0.61, at two sigmas 0.14, at three only 0.01.</figcaption>
-      <figcaption lang="tr">Fark bir sigma iken komşu hâlâ 0.61 sayılır, iki sigmada 0.14, üç sigmada yalnızca 0.01.</figcaption>
+      <figcaption lang="tr">Fark bir sigma olduğunda komşunun ağırlığı hâlâ 0.61'dir. Ağırlık iki sigmada 0.14'e, üç sigmada 0.01'e kadar düşer.</figcaption>
     </figure>
     <p lang="en">There is no hard limit between similar and different. The weight fades out gently.</p>
-    <p lang="tr">Benzer ile farklı arasında kesin bir sınır yoktur. Ağırlık yavaş yavaş söner.</p>
+    <p lang="tr">Benzer ile farklı arasında kesin bir sınır yoktur. Ağırlık, fark büyüdükçe yavaş yavaş azalır.</p>
   </section>
 
   <section>
     <h2 lang="en">One pixel, worked out</h2>
     <h2 lang="tr">Bir pikseli elle hesaplayalım</h2>
     <p lang="en">To keep it short, take five pixels in one row instead of the round window: 52, 64, <b>60</b>, 180, 188. We want the new value of the 60 in the middle, which stands right at an edge. Spatial sigma is 1, colour sigma is 40.</p>
-    <p lang="tr">Kısa olsun diye yuvarlak pencere yerine tek satırda beş piksel alalım: 52, 64, <b>60</b>, 180, 188. Tam kenarda duran ortadaki 60'ın yeni değerini arıyoruz. Uzaysal sigma 1, renk sigması 40 olsun.</p>
+    <p lang="tr">Hesap kısa olsun diye yuvarlak pencere yerine tek satırda beş piksel alalım: 52, 64, <b>60</b>, 180, 188. Ortada, tam bir kenarın dibinde duran 60'ın yeni değerini arıyoruz. Uzaysal sigma 1, renk sigması 40 olsun.</p>
     <figure>
       <table class="data">
         <tr><th lang="en">Value</th><th lang="tr">Değer</th><th lang="en">Spatial</th><th lang="tr">Uzaklık</th><th lang="en">Colour</th><th lang="tr">Renk</th><th lang="en">Product</th><th lang="tr">Çarpım</th></tr>
@@ -75,43 +75,43 @@
         <tr><td>188</td><td>0.135</td><td>0.006</td><td>0.001</td></tr>
       </table>
       <figcaption lang="en">64 and 180 are equally near and get the same spatial weight. The colour weight keeps one and drops the other.</figcaption>
-      <figcaption lang="tr">64 ile 180 aynı uzaklıktadır, uzaklık ağırlıkları da aynıdır. Renk ağırlığı birini tutar, ötekini eler.</figcaption>
+      <figcaption lang="tr">64 ile 180 aynı uzaklıkta olduğu için uzaklık ağırlıkları da aynıdır. Renk ağırlığı ise birini tutar, ötekini eler.</figcaption>
     </figure>
     <p lang="en">Value × product adds up to about 106.9, and the products to about 1.744. The new value is 106.9 / 1.744 = 61.3, rounded to <b>61</b>. With the spatial weights alone it would be 96.8: the edge would be smeared.</p>
-    <p lang="tr">Değer × çarpım toplamı yaklaşık 106.9, çarpımların toplamı yaklaşık 1.744 eder. Yeni değer 106.9 / 1.744 = 61.3, yuvarlayınca <b>61</b>. Yalnızca uzaklık ağırlıklarını kullansaydık 96.8 çıkardı: kenar dağılırdı.</p>
+    <p lang="tr">Her değeri son sütundaki çarpımla çarpıp toplarsak yaklaşık 106.9, son sütunu toplarsak yaklaşık 1.744 buluruz. Yeni değer 106.9 / 1.744 = 61.3 olur, yuvarlanınca <b>61</b> eder. Yalnızca uzaklık ağırlıklarını kullansaydık sonuç 96.8 olurdu, yani kenar dağılırdı.</p>
   </section>
 
   <section>
     <h2 lang="en">Spatial sigma: how far to look</h2>
-    <h2 lang="tr">Uzaysal sigma: ne kadar uzağa bakılsın</h2>
+    <h2 lang="tr">Uzaysal sigma: ne kadar uzağa bakılacak?</h2>
     <p lang="en"><b>Spatial sigma</b> is measured in pixels. The window reaches two sigmas in every direction: 1 pixel at 0.5, 6 pixels at the default 3, 10 pixels at 5. More neighbours give a smoother result, but also more work.</p>
-    <p lang="tr"><b>Uzaysal sigma</b> pikselle ölçülür. Pencere her yönde iki sigma uzanır: 0.5'te 1 piksel, varsayılan 3'te 6 piksel, 5'te 10 piksel. Komşu sayısı arttıkça sonuç pürüzsüzleşir ama iş de artar.</p>
+    <p lang="tr"><b>Uzaysal sigma</b> piksel cinsinden ölçülür. Pencere her yönde iki sigma kadar uzanır: 0.5'te 1 piksel, varsayılan değer olan 3'te 6 piksel, 5'te 10 piksel. Komşu sayısı arttıkça sonuç pürüzsüzleşir ama işlem yükü de artar.</p>
     <figure class="slides">
-      <img data-run="image=demo_13&amp;spatial_sigma=0.5" alt="A road with visible grain | Kumlu görünen bir yol" data-label="0.5 | 0.5"/>
-      <img data-run="image=demo_13&amp;spatial_sigma=2" alt="The road with little grain left | Kumlanması azalmış yol" data-label="2 | 2"/>
+      <img data-run="image=demo_13&amp;spatial_sigma=0.5" alt="A road with visible grain | Kumlanmanın açıkça görüldüğü bir yol fotoğrafı" data-label="0.5 | 0.5"/>
+      <img data-run="image=demo_13&amp;spatial_sigma=2" alt="The road with little grain left | Aynı yol, kumlanma iyice azalmış" data-label="2 | 2"/>
       <img data-run="image=demo_13&amp;spatial_sigma=5" alt="A smooth road whose border to the grass is soft | Pürüzsüz yol, çimenle sınırı yumuşamış" data-label="5 | 5"/>
       <figcaption lang="en">The grain disappears step by step. At 5, look where the asphalt meets the grass: that border turns soft, while the white lines stay sharp.</figcaption>
-      <figcaption lang="tr">Kumlanma adım adım kaybolur. 5'te asfaltla çimenin buluştuğu yere bak: orası yumuşar, beyaz çizgiler ise keskin kalır.</figcaption>
+      <figcaption lang="tr">Kumlanma adım adım kaybolur. 5'te asfaltla çimenin buluştuğu yere bak: Bu sınır yumuşar, beyaz çizgiler ise keskin kalır.</figcaption>
     </figure>
     <p lang="en">Why the difference? Grass and asphalt are only about 29 levels apart, less than the colour sigma of 40. For the filter they are similar. The white lines differ from the asphalt by more than 150 levels.</p>
-    <p lang="tr">Bu fark nereden geliyor? Çimenle asfaltın arası yalnızca 29 düzey kadardır, yani renk sigması olan 40'tan az. Filtreye göre bunlar benzerdir. Beyaz çizgiler ise asfalttan 150 düzeyden fazla ayrılır.</p>
+    <p lang="tr">Neden böyle oluyor? Çimenle asfalt arasında yalnızca 29 düzey kadar fark vardır. Bu fark 40 olan renk sigmasından küçük olduğu için filtre ikisini benzer sayar. Beyaz çizgiler ise asfalttan 150 düzeyden fazla ayrılır.</p>
   </section>
 
   <section>
     <h2 lang="en">Colour sigma: what counts as similar</h2>
-    <h2 lang="tr">Renk sigması: neye benzer diyelim</h2>
+    <h2 lang="tr">Renk sigması: hangi renkler benzer sayılacak?</h2>
     <p lang="en"><b>Colour sigma</b> is measured in gray or colour levels. It decides which differences are smoothed away and which survive.</p>
-    <p lang="tr"><b>Renk sigması</b> gri ya da renk düzeyiyle ölçülür. Hangi farkların silineceğine, hangilerinin kalacağına o karar verir.</p>
+    <p lang="tr"><b>Renk sigması</b> gri ya da renk düzeyi cinsinden ölçülür. Hangi farkların silineceğini, hangilerinin kalacağını o belirler.</p>
     <figure class="slides">
       <img data-run="image=demo_7&amp;colour_sigma=10" alt="Coins with their pictures | Kabartmaları görünen paralar" data-label="10 | 10"/>
-      <img data-run="image=demo_7&amp;colour_sigma=40" alt="Coins with smooth faces and sharp rims | Yüzü düz, çevresi keskin paralar" data-label="40 | 40"/>
-      <img data-run="image=demo_7&amp;colour_sigma=150" alt="Coins, blurred all over | Her yeri bulanık paralar" data-label="150 | 150"/>
+      <img data-run="image=demo_7&amp;colour_sigma=40" alt="Coins with smooth faces and sharp rims | Yüzleri pürüzsüz, çevreleri keskin paralar" data-label="40 | 40"/>
+      <img data-run="image=demo_7&amp;colour_sigma=150" alt="Coins, blurred all over | Tümüyle bulanıklaşmış paralar" data-label="150 | 150"/>
       <figcaption lang="en">At 10 the heads on the coins are still there. At 40 many melt away, but the rims stay sharp. At 150 the rims become blurred too.</figcaption>
-      <figcaption lang="tr">10'da paraların üzerindeki başlar hâlâ duruyor. 40'ta birçoğu erir ama paraların çevresi keskin kalır. 150'de çevreleri de bulanıklaşır.</figcaption>
+      <figcaption lang="tr">10'da paraların üzerindeki portreler hâlâ yerindedir. 40'ta birçoğu silinir ama paraların çevresi keskin kalır. 150'de çevreleri de bulanıklaşır.</figcaption>
     </figure>
     <aside>
       <p lang="en">A way to tune it: start with the defaults, 3 and 40. If noise remains, raise the colour sigma a little. If edges you need grow soft, lower it. Change the spatial sigma afterwards.</p>
-      <p lang="tr">Ayarlamanın bir yolu: varsayılan 3 ve 40 ile başla. Gürültü kaldıysa renk sigmasını biraz artır. Gereken kenarlar yumuşuyorsa azalt. Uzaysal sigmaya ondan sonra dokun.</p>
+      <p lang="tr">Ayarları şöyle bulabilirsin: Varsayılan değerlerle, yani 3 ve 40 ile başla. Gürültü kaldıysa renk sigmasını biraz artır. İhtiyaç duyduğun kenarlar yumuşuyorsa azalt. Uzaysal sigmayı bundan sonra değiştir.</p>
     </aside>
   </section>
 
@@ -119,15 +119,15 @@
     <h2 lang="en">When it fails</h2>
     <h2 lang="tr">Ne zaman başarısız olur?</h2>
     <p lang="en">Some noise consists of single pixels that are fully black or white. You might expect the filter to remove them first. It does the opposite.</p>
-    <p lang="tr">Bazı gürültüler, tek tek duran simsiyah ya da bembeyaz piksellerdir. Filtrenin önce bunları silmesini beklersin. Tam tersi olur.</p>
+    <p lang="tr">Bazı gürültüler, tek başına duran simsiyah ya da bembeyaz piksellerden oluşur. Filtrenin önce bunları silmesini bekleyebilirsin ama tam tersi olur.</p>
     <figure class="compare">
       <img data-demo="demo_12" alt="A photo full of black and white dots | Siyah beyaz noktalarla dolu bir fotoğraf"/>
       <img data-run="image=demo_12" alt="The filtered photo, still full of dots | Filtreden geçmiş fotoğraf, noktalar hâlâ yerinde"/>
       <figcaption lang="en">Drag the line: nearly all dots are still there.</figcaption>
-      <figcaption lang="tr">Çizgiyi sürükle: noktaların neredeyse hepsi yerinde duruyor.</figcaption>
+      <figcaption lang="tr">Çizgiyi sürükle: Noktaların neredeyse hepsi yerinde duruyor.</figcaption>
     </figure>
     <p lang="en">A black dot in a bright sky differs from it by about 200 levels, five sigmas. All good neighbours get a weight near 0, so the dot is averaged almost only with itself. A median filter, which takes the middle value of the window, suits such dots better.</p>
-    <p lang="tr">Parlak gökyüzündeki siyah nokta, çevresinden yaklaşık 200 düzey, yani beş sigma farklıdır. Düzgün komşuların hepsi 0'a yakın ağırlık alır, nokta da neredeyse yalnızca kendisiyle ortalanır. Böyle noktalara, penceredeki ortanca değeri alan medyan filtresi daha uygundur.</p>
+    <p lang="tr">Parlak gökyüzündeki siyah bir nokta, çevresinden yaklaşık 200 düzey, yani beş sigma farklıdır. Sağlam komşuların hepsi 0'a yakın ağırlık aldığı için nokta neredeyse yalnızca kendisiyle ortalanır. Böyle noktalar için, penceredeki ortanca değeri alan medyan filtresi daha uygundur.</p>
   </section>
 
   <section>
@@ -135,21 +135,21 @@
     <h2 lang="tr">Kendini dene</h2>
     <details>
       <summary lang="en">Colour sigma is 20. A neighbour differs by 40 levels. What is its colour weight?</summary>
-      <summary lang="tr">Renk sigması 20, komşunun farkı 40 düzey. Renk ağırlığı kaçtır?</summary>
+      <summary lang="tr">Renk sigması 20, bir komşunun farkı ise 40 düzey. Bu komşunun renk ağırlığı kaçtır?</summary>
       <p lang="en">40 levels are two sigmas, so about 0.14.</p>
-      <p lang="tr">40 düzey iki sigma eder, demek ki yaklaşık 0.14.</p>
+      <p lang="tr">40 düzey iki sigma eder, demek ki ağırlık yaklaşık 0.14'tür.</p>
     </details>
     <details>
       <summary lang="en">The noise is gone, but a faint edge has become soft. Which parameter do you lower first?</summary>
       <summary lang="tr">Gürültü gitti ama zayıf bir kenar yumuşadı. Önce hangi parametreyi azaltırsın?</summary>
       <p lang="en">Colour sigma. The edge is smaller than what the filter takes for similar.</p>
-      <p lang="tr">Renk sigmasını. Kenardaki fark, filtrenin benzer saydığı farktan küçük kalıyor.</p>
+      <p lang="tr">Renk sigmasını. Kenardaki fark o kadar küçük ki filtre iki tarafı benzer sayıyor.</p>
     </details>
     <details>
       <summary lang="en">What happens if colour sigma is very large?</summary>
       <summary lang="tr">Renk sigması çok büyük olursa ne olur?</summary>
       <p lang="en">Every colour weight comes close to 1. Only the distance counts, and you get an ordinary blur.</p>
-      <p lang="tr">Bütün renk ağırlıkları 1'e yaklaşır. Geriye yalnızca uzaklık kalır ve sıradan bir bulanıklık elde edersin.</p>
+      <p lang="tr">Bütün renk ağırlıkları 1'e yaklaşır. Geriye yalnızca uzaklığın etkisi kalır ve sıradan bir bulanıklık elde edersin.</p>
     </details>
     <ul class="recap">
       <li lang="en">Weight = spatial weight × colour weight.</li>
@@ -157,7 +157,7 @@
       <li lang="en">Spatial sigma sets the reach, colour sigma sets which edges survive.</li>
       <li lang="tr">Uzaysal sigma ne kadar uzağa bakılacağını, renk sigması hangi kenarların kalacağını belirler.</li>
       <li lang="en">Single extreme pixels remain, because they resemble nobody.</li>
-      <li lang="tr">Tek başına duran aşırı pikseller kalır, çünkü kimseye benzemezler.</li>
+      <li lang="tr">Tek başına duran simsiyah ya da bembeyaz pikseller silinmez, çünkü hiçbir komşusuna benzemez.</li>
     </ul>
   </section>
 </article>

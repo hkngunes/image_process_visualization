@@ -2,15 +2,15 @@
   <h1 lang="en">Counting things in a picture</h1>
   <h1 lang="tr">Görüntüdeki nesneleri saymak</h1>
   <p class="lead" lang="en">Lay some coins on a dark table and you can count them at a glance. A computer has to find out first which pixels belong to which coin. Connected components does exactly that.</p>
-  <p class="lead" lang="tr">Koyu bir masaya birkaç madeni para koy, bir bakışta sayarsın. Bilgisayar ise önce hangi pikselin hangi paraya ait olduğunu bulmak zorundadır. Bağlı bileşenler tam da bu işi yapar.</p>
+  <p class="lead" lang="tr">Koyu renkli bir masaya birkaç madeni para koyarsan kaç tane olduğunu bir bakışta söylersin. Bilgisayar ise önce hangi pikselin hangi paraya ait olduğunu bulmak zorundadır. Bağlı bileşenler yöntemi tam da bu işi yapar.</p>
 
   <section>
     <h2 lang="en">Light or dark?</h2>
     <h2 lang="tr">Açık mı, koyu mu?</h2>
     <p lang="en">A picture is a grid of small squares called <b>pixels</b>. In a gray picture each pixel is a number: 0 is black, 255 is white. Nowhere does it say "coin".</p>
-    <p lang="tr">Görüntü, <b>piksel</b> denen küçük karelerden oluşan bir ızgaradır. Gri bir görüntüde her piksel bir sayıdır: 0 siyah, 255 beyazdır. Hiçbir yerde "para" yazmaz.</p>
+    <p lang="tr">Görüntü, <b>piksel</b> denen küçük karelerden oluşan bir ızgaradır. Gri bir görüntüde her piksel bir sayıdır: 0 siyah, 255 beyazdır. Ama hiçbir yerde “para” yazmaz.</p>
     <p lang="en">So the first question is simple: is this pixel bright enough? The limit is called the <b>threshold</b>. Here it is 128. Pixels that reach it stay in the game, all others are background.</p>
-    <p lang="tr">Bu yüzden ilk soru basittir: Bu piksel yeterince parlak mı? Buradaki sınıra <b>eşik</b> denir. Örneğimizde eşik 128. Ona ulaşan pikseller oyunda kalır, gerisi arka plandır.</p>
+    <p lang="tr">Bu yüzden ilk soru basittir: Bu piksel yeterince parlak mı? Bunun için konan sınıra <b>eşik</b> denir. Örneğimizde eşik 128'dir. Eşiğe ulaşan pikseller oyunda kalır, geri kalanların hepsi arka plan sayılır.</p>
     <figure>
       <table class="pixels">
         <tr><td>30</td><td>35</td><td class="mark">190</td><td class="mark">201</td><td>28</td><td>33</td></tr>
@@ -25,15 +25,15 @@
 
   <section>
     <h2 lang="en">What touches belongs together</h2>
-    <h2 lang="tr">Birbirine değen, bir aradadır</h2>
+    <h2 lang="tr">Birbirine değenler aynı gruptandır</h2>
     <p lang="en">How does the computer find these groups? With one rule: bright pixels that touch belong to the same <b>region</b>. And what touches one of them belongs to it too, and so on, until nothing bright is left to touch.</p>
-    <p lang="tr">Bilgisayar bu grupları nasıl bulur? Tek bir kuralla: Birbirine değen parlak pikseller aynı <b>bölgeye</b> aittir. Onlardan birine değen de aynı bölgeye katılır. Değen parlak piksel kalmayana kadar bu böyle sürer.</p>
+    <p lang="tr">Bilgisayar bu grupları nasıl bulur? Tek bir kuralla: Birbirine değen parlak pikseller aynı <b>bölgeye</b> aittir. Bu piksellerden birine değen parlak bir piksel de aynı bölgeye katılır. Eklenecek parlak piksel kalmayana kadar bu böyle sürer.</p>
     <aside>
       <p lang="en">Think of islands. If you can walk from one place to another without getting your feet wet, both lie on the same island. A narrow strip of land is enough.</p>
       <p lang="tr">Adaları düşün. Bir yerden ötekine ayağın ıslanmadan yürüyebiliyorsan ikisi de aynı adadadır. Daracık bir kara parçası bile yeter.</p>
     </aside>
     <figure>
-      <svg viewBox="0 0 360 170" role="img" aria-label="One island alone, and two halves joined by a strip of land | Tek başına bir ada ve ince bir karayla birleşen iki yarım">
+      <svg viewBox="0 0 360 170" role="img" aria-label="One island alone, and two halves joined by a strip of land | Tek başına bir ada ve ince bir kara parçasıyla birleşen iki yarım">
         <rect class="panel" x="4" y="4" width="352" height="132" rx="12"/>
         <ellipse class="hot" cx="70" cy="70" rx="42" ry="36"/>
         <ellipse class="cool" cx="190" cy="76" rx="36" ry="40"/>
@@ -45,7 +45,7 @@
         <text class="mid" x="246" y="159" lang="tr">ikinci ada</text>
       </svg>
       <figcaption lang="en">Two islands, not three: the strip of land turns the two round parts into one island.</figcaption>
-      <figcaption lang="tr">Üç değil, iki ada var: İnce kara parçası, sağdaki iki yuvarlağı tek ada yapar.</figcaption>
+      <figcaption lang="tr">Burada üç değil, iki ada var: İnce kara parçası, sağdaki iki yuvarlağı tek bir adaya dönüştürür.</figcaption>
     </figure>
   </section>
 
@@ -53,30 +53,30 @@
     <h2 lang="en">A colour for every region</h2>
     <h2 lang="tr">Her bölgeye bir renk</h2>
     <p lang="en">To show the result, every region is painted in its own colour. The colours mean nothing by themselves. They only say: this is one piece, that is another.</p>
-    <p lang="tr">Sonuç görülsün diye her bölge kendi rengine boyanır. Renklerin tek başına bir anlamı yoktur. Yalnızca "bu bir parça, şu başka bir parça" derler.</p>
+    <p lang="tr">Sonucu göstermek için her bölge ayrı bir renge boyanır. Renklerin tek başına bir anlamı yoktur. Yalnızca “bu bir parça, şu başka bir parça” demeye yararlar.</p>
     <figure class="compare">
-      <img data-demo="demo_11" alt="White shapes with specks on black | Siyah üzerinde beyaz şekiller ve noktalar"/>
+      <img data-demo="demo_11" alt="White shapes with specks on black | Siyah üzerinde beyaz şekiller ve benekler"/>
       <img data-run="image=demo_11" alt="Four coloured regions | Dört renkli bölge"/>
       <figcaption lang="en">Drag the line. The two discs overlap and get one colour. So do the square and the oval, because a bar joins them.</figcaption>
-      <figcaption lang="tr">Çizgiyi sürükle. Üst üste binen iki daire tek renk alır. Kare ile oval de öyle, çünkü aralarında bir çubuk var.</figcaption>
+      <figcaption lang="tr">Çizgiyi sürükle. Üst üste binen iki daire tek renk alır. Kare ile oval de öyle, çünkü bir çubuk onları birleştirir.</figcaption>
     </figure>
     <p lang="en">Did you notice the white specks? They are bright, so each of them is a region too, only a tiny one. Regions that are too small are thrown away. You choose how small is too small.</p>
-    <p lang="tr">Beyaz noktalar dikkatini çekti mi? Onlar da parlak, yani her biri minik bir bölge. Fazla küçük bölgeler atılır. Ne kadarının fazla küçük olduğuna sen karar verirsin.</p>
+    <p lang="tr">Beyaz benekler dikkatini çekti mi? Onlar da parlak olduğu için her biri minik bir bölge sayılır. Fazla küçük bölgeler atılır. Hangi boyutun fazla küçük olduğuna sen karar verirsin.</p>
   </section>
 
   <section>
     <h2 lang="en">Now the coins</h2>
-    <h2 lang="tr">Şimdi paralar</h2>
+    <h2 lang="tr">Sıra paralarda</h2>
     <figure class="compare">
       <img data-demo="demo_7" alt="Twenty-four coins on a dark surface | Koyu bir yüzeyde yirmi dört madeni para"/>
-      <img data-run="image=demo_7" alt="Every coin in its own colour | Her para kendi renginde"/>
+      <img data-run="image=demo_7" alt="Every coin in its own colour | Her para ayrı bir renkte"/>
       <figcaption lang="en">Every coin has its own colour. Look at the top left corner as well.</figcaption>
-      <figcaption lang="tr">Her paranın kendi rengi var. Sol üst köşeye de bak.</figcaption>
+      <figcaption lang="tr">Her paranın ayrı bir rengi var. Sol üst köşeye de dikkat et.</figcaption>
     </figure>
     <p lang="en">There are 24 coins, but the computer finds 25 regions. The extra one is a strip at the top left, where the surface itself is bright. The method did nothing wrong: it finds bright pieces, not coins. What a piece means is for you to decide.</p>
-    <p lang="tr">Görüntüde 24 para var, ama bilgisayar 25 bölge bulur. Fazladan gelen, sol üstteki şerittir; orada yüzeyin kendisi parlaktır. Yöntem yanlış bir şey yapmadı: O para değil, parlak parça arar. Parçanın ne olduğuna sen karar verirsin.</p>
+    <p lang="tr">Görüntüde 24 para var, ama bilgisayar 25 bölge bulur. Fazladan çıkan bölge, sol üstteki şerittir, çünkü orada yüzeyin kendisi parlaktır. Yöntem hata yapmış değil: Aradığı şey para değil, parlak parçadır. Bir parçanın ne anlama geldiğine sen karar verirsin.</p>
     <p lang="en">Once the pieces are separate, you can count them, measure their size, or cut each one out. That helps with counting cells under a microscope, or with finding single letters on a page.</p>
-    <p lang="tr">Parçalar bir kez ayrılınca onları sayabilir, büyüklüklerini ölçebilir, tek tek kesip alabilirsin. Mikroskop altında hücre sayarken ya da bir sayfadaki harfleri ayırırken bu çok işe yarar.</p>
+    <p lang="tr">Parçalar birbirinden ayrılınca onları sayabilir, büyüklüklerini ölçebilir ya da tek tek kesip alabilirsin. Bu, mikroskop altında hücre sayarken ya da bir sayfadaki harfleri tek tek bulurken işe yarar.</p>
   </section>
 
   <section>
@@ -86,19 +86,19 @@
       <summary lang="en">Two bright coins lie so close that they touch. How many regions do you get?</summary>
       <summary lang="tr">İki parlak para birbirine değecek kadar yakın duruyor. Kaç bölge çıkar?</summary>
       <p lang="en">One. Whatever touches is one region, even if it is two things.</p>
-      <p lang="tr">Bir. Birbirine değen her şey tek bölgedir, aslında iki ayrı nesne olsa bile.</p>
+      <p lang="tr">Bir. Birbirine değen her şey, aslında iki ayrı nesne olsa bile tek bölge sayılır.</p>
     </details>
     <details>
       <summary lang="en">Why are very small regions thrown away?</summary>
       <summary lang="tr">Çok küçük bölgeler neden atılır?</summary>
       <p lang="en">They are mostly specks. Without this step, every speck would count as a thing of its own.</p>
-      <p lang="tr">Çoğu yalnızca lekedir. Bu adım olmasa her leke ayrı bir nesne gibi sayılırdı.</p>
+      <p lang="tr">Çünkü çoğu yalnızca benektir. Bu adım olmasa her benek ayrı bir nesne sayılırdı.</p>
     </details>
     <ul class="recap">
       <li lang="en">First decide which pixels are bright enough.</li>
       <li lang="tr">Önce hangi piksellerin yeterince parlak olduğuna karar ver.</li>
       <li lang="en">Bright pixels that touch form one region.</li>
-      <li lang="tr">Birbirine değen parlak pikseller tek bir bölge olur.</li>
+      <li lang="tr">Birbirine değen parlak pikseller tek bir bölge oluşturur.</li>
       <li lang="en">Drop the tiny regions, colour the rest.</li>
       <li lang="tr">Minik bölgeleri at, kalanları boya.</li>
     </ul>

@@ -2,28 +2,28 @@
 <h1 lang="en">A filter that counts instead of adding</h1>
 <h1 lang="tr">Toplamak yerine sayan filtre</h1>
 <p class="lead" lang="en">The median filter is not a weighted sum, so much of what you know about kernels does not apply. Here is what takes its place, what it costs, and where our version has its limits.</p>
-<p class="lead" lang="tr">Medyan filtresi ağırlıklı bir toplam değildir. Bu yüzden çekirdekler hakkında bildiklerinin çoğu burada geçmez. Yerine ne geçtiğine, bunun neye mal olduğuna ve bizim sürümün sınırlarına bakalım.</p>
+<p class="lead" lang="tr">Medyan filtresi ağırlıklı bir toplam değildir. Bu yüzden çekirdekler hakkında bildiklerinin çoğu burada geçerli olmaz. Bunların yerini neyin aldığına, bunun maliyetine ve bizim sürümümüzün sınırlarına bakalım.</p>
 
 <section>
 <h2 lang="en">The formula</h2>
 <h2 lang="tr">Formül</h2>
 <p class="formula"><var>g</var>(<var>p</var>) = <var>v</var><sub>(<var>r</var>)</sub>, <var>r</var> = (<var>n</var><sup>2</sup> + 1) / 2</p>
 <p lang="en"><var>g</var>(<var>p</var>) is the new value of pixel <var>p</var>, and <var>n</var> is the <b>Window size</b>. <var>v</var><sub>(<var>r</var>)</sub> is the value at place <var>r</var> after the <var>n</var><sup>2</sup> values of the window are sorted. For <var>n</var> = 5, <var>r</var> = 13. In the code the index is <code>size * size // 2</code> = 12, because counting starts at 0.</p>
-<p lang="tr"><var>g</var>(<var>p</var>), <var>p</var> pikselinin yeni değeridir. <var>n</var> ise <b>Pencere boyutu</b>. <var>v</var><sub>(<var>r</var>)</sub>, penceredeki <var>n</var><sup>2</sup> değer sıralandığında <var>r</var> numaralı yerde duran değerdir. <var>n</var> = 5 için <var>r</var> = 13 olur. Saymaya 0'dan başlandığı için kodda bu yer <code>size * size // 2</code> = 12 diye yazılır.</p>
+<p lang="tr"><var>g</var>(<var>p</var>), <var>p</var> pikselinin yeni değeridir. <var>n</var> ise <b>Pencere boyutu</b> parametresidir. <var>v</var><sub>(<var>r</var>)</sub>, penceredeki <var>n</var><sup>2</sup> değer sıralandığında <var>r</var> numaralı sırada yer alan değerdir. <var>n</var> = 5 için <var>r</var> = 13 olur. Saymaya 0'dan başlandığı için bu sıranın koddaki karşılığı <code>size * size // 2</code> = 12'dir.</p>
 <p lang="en">Two consequences. The filter is not linear: filtering the sum of two images is not the sum of the filtered images. So it has no kernel and no frequency response. And only the order of the values counts. If you brighten the input with any rising curve that maps whole levels to whole levels, you may do so before or after the filter, with the same result.</p>
-<p lang="tr">Bunun iki sonucu var. Birincisi, filtre doğrusal değildir: iki görüntünün toplamını filtrelemek, filtrelenmiş hâllerini toplamakla aynı şey değildir. Yani ne çekirdeği ne de frekans yanıtı vardır. İkincisi, yalnızca değerlerin sırası önemlidir. Görüntüyü, tam düzeyleri tam düzeylere götüren artan bir eğriyle parlatırsan bunu filtreden önce de sonra da yapabilirsin, sonuç aynı çıkar.</p>
+<p lang="tr">Bunun iki sonucu var. Birincisi, filtre doğrusal değildir: İki görüntünün toplamını filtrelemek, filtrelenmiş görüntüleri toplamakla aynı sonucu vermez. Bu yüzden filtrenin ne çekirdeği ne de frekans yanıtı vardır. İkincisi, yalnızca değerlerin sırası önemlidir. Girdiyi, tam sayı düzeyleri yine tam sayı düzeylere götüren artan bir eğriyle parlatacaksan bunu filtreden önce de sonra da yapabilirsin. Sonuç aynı çıkar.</p>
 </section>
 
 <section>
 <h2 lang="en">What the middle minimises</h2>
-<h2 lang="tr">Ortadaki değer neyi en küçük yapar?</h2>
+<h2 lang="tr">Ortadaki değer neyi en aza indirir?</h2>
 <p lang="en">Look for one number <var>m</var> that lies as close as possible to all values of the window. What you get depends on how you measure “close”.</p>
-<p lang="tr">Penceredeki bütün değerlere olabildiğince yakın tek bir <var>m</var> sayısı ara. Ne bulacağın, yakınlığı nasıl ölçtüğüne bağlıdır.</p>
+<p lang="tr">Penceredeki bütün değerlere olabildiğince yakın tek bir <var>m</var> sayısı arayalım. Ne bulacağın, “yakınlığı” nasıl ölçtüğüne bağlıdır.</p>
 <p class="formula">Σ |<var>v</var><sub><var>i</var></sub> − <var>m</var>| → min</p>
 <p lang="en"><var>v</var><sub><var>i</var></sub> are the values of the window. The median has the smallest sum of distances. If you square the distances, you get the average.</p>
-<p lang="tr"><var>v</var><sub><var>i</var></sub> penceredeki değerlerdir. Uzaklıkların toplamını en küçük yapan sayı medyandır. Uzaklıkların karesini alırsan bu kez ortalama çıkar.</p>
+<p lang="tr"><var>v</var><sub><var>i</var></sub>, penceredeki değerlerdir. Uzaklıkların toplamını en aza indiren sayı medyandır. Uzaklıkların karesini alırsan bu kez ortalamayı bulursun.</p>
 <figure>
-<svg viewBox="0 0 360 230" role="img" aria-label="The cost of every m, for distances and for squares | Uzaklıklar ve kareler için her m değerinin maliyeti">
+<svg viewBox="0 0 360 230" role="img" aria-label="The cost of every m, for distances and for squares | Her m değerinin uzaklıklara ve karelere göre maliyeti">
 <path class="thin" d="M30 200H350"/>
 <path class="coolline" d="M30 33.4Q190 169.9 350 63.2"/>
 <polyline class="hotline" points="30,85.4 110,169.4 118,174.5 130,177.0 150,172.8 350,46.8"/>
@@ -45,20 +45,20 @@
 <text class="small end" x="350" y="34" lang="tr">uzaklıklar</text>
 </svg>
 <figcaption lang="en">The values 40, 44, 50, 60 and 255, of which the last is off the chart. The lowest point of the distances is at 50. For the squares the 255 drags it to 89.8.</figcaption>
-<figcaption lang="tr">Değerler 40, 44, 50, 60 ve 255. Sonuncusu grafiğin dışında. Uzaklıkların en düşük noktası 50'de. Karelerde ise 255 bu noktayı 89.8'e sürüklüyor.</figcaption>
+<figcaption lang="tr">Değerler 40, 44, 50, 60 ve 255. Sonuncusu grafiğin dışında kalıyor. Uzaklık eğrisinin en düşük noktası 50'de. Kareler eğrisinde ise 255, bu noktayı 89.8'e sürüklüyor.</figcaption>
 </figure>
 <p lang="en">The reason: a step to the right brings <var>m</var> closer to every value on its right and away from every value on its left. These balance where both sides hold equally many. How far away a value lies plays no role.</p>
-<p lang="tr">Nedeni şu: <var>m</var> sağa bir adım atınca sağındaki her değere yaklaşır, solundaki her değerden uzaklaşır. Denge, iki yanda eşit sayıda değer olduğunda kurulur. Değerin ne kadar uzakta durduğunun hiçbir etkisi yoktur.</p>
+<p lang="tr">Bunun nedeni şu: <var>m</var> sağa bir adım atınca sağındaki her değere yaklaşır, solundaki her değerden uzaklaşır. İki yanda eşit sayıda değer olunca bu etkiler birbirini dengeler. Bir değerin ne kadar uzakta olduğunun hiçbir önemi yoktur.</p>
 </section>
 
 <section>
 <h2 lang="en">How much damage it can take</h2>
-<h2 lang="tr">Ne kadar hasara dayanır?</h2>
+<h2 lang="tr">Ne kadar bozulmaya dayanır?</h2>
 <p lang="en">Take a gray flat area. Each pixel is broken with probability <var>p</var>, half of them black, half white. The result is wrong only if at least <var>r</var> of the <var>N</var> = <var>n</var><sup>2</sup> values are broken towards the same side.</p>
-<p lang="tr">Gri, düz bir alan düşün. Her piksel <var>p</var> olasılıkla bozuk olsun; bozukların yarısı siyah, yarısı beyaz. Sonucun yanlış çıkması için <var>N</var> = <var>n</var><sup>2</sup> değerden en az <var>r</var> tanesinin aynı yöne bozulmuş olması gerekir.</p>
+<p lang="tr">Düz, gri bir alan düşün. Her piksel <var>p</var> olasılıkla bozuk olsun, bozukların da yarısı siyah, yarısı beyaz olsun. Sonuç ancak <var>N</var> = <var>n</var><sup>2</sup> değerden en az <var>r</var> tanesi aynı yöne bozulmuşsa yanlış çıkar.</p>
 <p class="formula"><var>P</var> = 2 Σ<sub><var>k</var> ≥ <var>r</var></sub> C(<var>N</var>, <var>k</var>) (<var>p</var>/2)<sup><var>k</var></sup> (1 − <var>p</var>/2)<sup><var>N</var> − <var>k</var></sup></p>
 <p lang="en">C(<var>N</var>, <var>k</var>) counts the ways to choose <var>k</var> of <var>N</var> values.</p>
-<p lang="tr">C(<var>N</var>, <var>k</var>), <var>N</var> değerden <var>k</var> tanesinin kaç farklı biçimde seçilebileceğidir.</p>
+<p lang="tr">C(<var>N</var>, <var>k</var>), <var>N</var> değer arasından <var>k</var> tanesinin kaç farklı biçimde seçilebileceğini verir.</p>
 <figure>
 <svg viewBox="0 0 360 204" role="img" aria-label="Share of wrong pixels after the filter, for three window sizes | Üç pencere boyutu için filtreden sonra yanlış kalan piksellerin oranı">
 <path class="thin" d="M46 20V160H342M46 90H342M46 20H342"/>
@@ -81,14 +81,14 @@
 <text class="small" x="92" y="82">7 × 7</text>
 </svg>
 <figcaption lang="en">Wrong pixels after the filter. When half of the input is broken, 9.8% are still wrong with size 3, 0.7% with size 5 and 0.02% with size 7.</figcaption>
-<figcaption lang="tr">Filtreden sonra yanlış kalan pikseller. Girdinin yarısı bozukken boyut 3 geriye %9.8, boyut 5 %0.7, boyut 7 ise %0.02 yanlış bırakır.</figcaption>
+<figcaption lang="tr">Filtreden sonra yanlış kalan pikseller. Girdinin yarısı bozukken piksellerin boyut 3 ile %9.8'i, boyut 5 ile %0.7'si, boyut 7 ile %0.02'si yanlış kalıyor.</figcaption>
 </figure>
 <figure class="row">
 <img class="pixels" data-figure="half_specks" alt="A head hidden by specks | Beneklerin gizlediği bir baş"/>
 <img class="pixels" data-figure="half_size3" alt="The head with many specks left | Baş, hâlâ çok benekli"/>
 <img class="pixels" data-figure="half_size7" alt="The head, soft and almost clean | Baş, yumuşak ve neredeyse temiz"/>
 <figcaption lang="en">Half of the pixels are broken. Size 3 leaves many specks. Size 7 removes nearly all, but the face loses its fine detail.</figcaption>
-<figcaption lang="tr">Piksellerin yarısı bozuk. Boyut 3'te çok benek kalıyor. Boyut 7 neredeyse hepsini siliyor ama yüz ince ayrıntısını yitiriyor.</figcaption>
+<figcaption lang="tr">Piksellerin yarısı bozuk. Boyut 3 geride çok benek bırakıyor. Boyut 7 neredeyse hepsini siliyor, ama yüzdeki ince ayrıntılar da kayboluyor.</figcaption>
 </figure>
 </section>
 
@@ -96,7 +96,7 @@
 <h2 lang="en">Noise on every pixel</h2>
 <h2 lang="tr">Her pikseldeki gürültü</h2>
 <p lang="en">Camera grain usually shifts every value a little. Here the average is better, because it uses all values. We put normally distributed noise with a standard deviation of 20 on a flat area and measured how much was left:</p>
-<p lang="tr">Kamera kumlanması genellikle her değeri biraz kaydırır. Burada ortalama daha iyidir, çünkü bütün değerlerden yararlanır. Düz bir alana, standart sapması 20 olan normal dağılımlı gürültü ekledik ve geriye ne kadar kaldığını ölçtük:</p>
+<p lang="tr">Kameradan gelen kumlanma genellikle her değeri biraz kaydırır. Bu durumda ortalama daha iyidir, çünkü bütün değerlerden yararlanır. Düz bir alana, standart sapması 20 olan normal dağılımlı gürültü ekledik ve geriye ne kadarının kaldığını ölçtük:</p>
 <figure>
 <table class="data">
 <tr><th lang="en">Window</th><th lang="tr">Pencere</th><th lang="en">Average</th><th lang="tr">Ortalama</th><th lang="en">Median</th><th lang="tr">Medyan</th></tr>
@@ -105,10 +105,10 @@
 <tr><td>7 × 7</td><td>2.8</td><td>3.6</td></tr>
 </table>
 <figcaption lang="en">Standard deviation after the filter. The median leaves about a quarter more noise.</figcaption>
-<figcaption lang="tr">Filtreden sonraki standart sapma. Medyan yaklaşık dörtte bir daha fazla gürültü bırakıyor.</figcaption>
+<figcaption lang="tr">Filtreden sonraki standart sapma. Medyan, geride yaklaşık dörtte bir oranında daha fazla gürültü bırakıyor.</figcaption>
 </figure>
 <p lang="en">Theory agrees: for many values the ratio approaches √(π/2) ≈ 1.25. Near strong edges the median can still win, since it does not soften them.</p>
-<p lang="tr">Kuram da aynı şeyi söyler: değer sayısı arttıkça oran √(π/2) ≈ 1.25'e yaklaşır. Güçlü kenarların yakınında medyan yine de kazanabilir, çünkü onları yumuşatmaz.</p>
+<p lang="tr">Kuram da bunu doğrular: Değer sayısı arttıkça oran √(π/2) ≈ 1.25'e yaklaşır. Yine de güçlü kenarların yakınında medyan daha iyi sonuç verebilir, çünkü kenarları yumuşatmaz.</p>
 </section>
 
 <section>
@@ -119,14 +119,14 @@ for y in range(height):
     out[y] = _median_row(
         padded[y:y + size], columns)</pre>
 <p lang="en"><code>_median_row</code> puts the windows of one row next to each other and sorts them in a single call. All windows at once would be simpler, but for a gray image of 512 × 512 and size 5 they fill 13 MB. One row needs 26 kB.</p>
-<p lang="tr"><code>_median_row</code>, bir satırın pencerelerini yan yana koyar ve hepsini tek çağrıda sıralar. Bütün pencereleri birden almak daha basit olurdu, ama 512 × 512 gri bir görüntüde boyut 5 için 13 MB yer tutarlar. Tek satıra 26 kB yeter.</p>
+<p lang="tr"><code>_median_row</code>, bir satırın pencerelerini yan yana koyar ve hepsini tek çağrıda sıralar. Bütün pencereleri birden almak daha basit olurdu, ama bunlar 512 × 512 piksellik gri bir görüntüde, boyut 5 iken 13 MB yer tutar. Tek bir satıra ise 26 kB yeter.</p>
 <p lang="en">The values fit in 8 bits, yet the code sorts 16-bit numbers. In our test NumPy sorted lists of 25 values about four times faster that way. That was one computer and one NumPy version, so measure on yours.</p>
-<p lang="tr">Değerler 8 bite sığar, yine de kod 16 bitlik sayıları sıralar. Denememizde NumPy, 25 değerlik listeleri bu yolla yaklaşık dört kat hızlı sıraladı. Bu tek bir bilgisayarın ve tek bir NumPy sürümünün sonucudur, kendi makinende de ölç.</p>
+<p lang="tr">Değerler 8 bite sığdığı hâlde kod 16 bitlik sayıları sıralar. Denememizde NumPy, 25 değerlik listeleri bu yolla yaklaşık dört kat hızlı sıraladı. Bu, tek bir bilgisayarın ve tek bir NumPy sürümünün sonucudur, bu yüzden kendi bilgisayarında da ölç.</p>
 </section>
 
 <section>
 <h2 lang="en">What it costs</h2>
-<h2 lang="tr">Neye mal olur?</h2>
+<h2 lang="tr">Maliyeti ne kadar?</h2>
 <figure>
 <table class="data">
 <tr><th lang="en">Size</th><th lang="tr">Boyut</th><th lang="en">Values</th><th lang="tr">Değer</th><th lang="en">Time</th><th lang="tr">Süre</th></tr>
@@ -137,17 +137,17 @@ for y in range(height):
 <tr><td>11</td><td>121</td><td>175 ms</td></tr>
 </table>
 <figcaption lang="en">Measured for a gray image of 512 × 512 on one processor core. A colour image has three times as many values.</figcaption>
-<figcaption lang="tr">512 × 512 gri bir görüntüde, tek işlemci çekirdeğiyle ölçüldü. Renkli görüntüde üç kat fazla değer vardır.</figcaption>
+<figcaption lang="tr">512 × 512 piksellik gri bir görüntüde, tek işlemci çekirdeğiyle ölçüldü. Renkli bir görüntüde bunun üç katı kadar değer vardır.</figcaption>
 </figure>
 <p lang="en">Sorting compares on the order of <var>N</var> log <var>N</var> times per pixel. A <b>running histogram</b> avoids this: when the window moves by one pixel, only <var>n</var> values leave and <var>n</var> enter. For size 11 that is 22 changes instead of 121 new values. It can even be done at a cost per pixel that does not depend on <var>n</var>. Both need a loop over pixels, which is slow in plain Python. For windows up to 11, sorting whole rows in NumPy is the simpler choice.</p>
-<p lang="tr">Sıralama, piksel başına <var>N</var> log <var>N</var> düzeyinde karşılaştırma yapar. <b>Kayan histogram</b> bundan kaçınır: pencere bir piksel kayınca yalnızca <var>n</var> değer çıkar, <var>n</var> değer girer. Boyut 11'de bu, 121 yeni değer yerine 22 değişiklik demektir. Piksel başına maliyeti <var>n</var>'den bağımsız olan yöntemler bile vardır. Ama ikisi de pikseller üzerinde döngü ister, bu da düz Python'da yavaştır. 11'e kadar olan pencerelerde satırları NumPy ile sıralamak daha basit bir seçimdir.</p>
+<p lang="tr">Sıralama, piksel başına <var>N</var> log <var>N</var> mertebesinde karşılaştırma yapar. <b>Kayan histogram</b> bunu gereksiz kılar: Pencere bir piksel kayınca yalnızca <var>n</var> değer çıkar, <var>n</var> değer girer. Boyut 11 için bu, 121 yeni değer yerine 22 değişiklik demektir. Piksel başına maliyeti <var>n</var>'den bağımsız hâle getirmek bile mümkündür. Ama iki yöntem de pikseller üzerinde döngü gerektirir ve böyle bir döngü düz Python'da yavaştır. Boyutu 11'e kadar olan pencerelerde bütün bir satırı NumPy ile sıralamak daha basit bir seçimdir.</p>
 </section>
 
 <section>
 <h2 lang="en">Borders and colours</h2>
 <h2 lang="tr">Sınırlar ve renkler</h2>
 <p lang="en">Outside the image the nearest pixel is repeated. So pixels at the border count several times, and two specks can win there:</p>
-<p lang="tr">Görüntünün dışında en yakın piksel tekrarlanır. Bu yüzden sınırdaki pikseller birkaç kez sayılır ve orada iki benek bile kazanabilir:</p>
+<p lang="tr">Görüntünün dışında kalan yerlerde en yakın piksel tekrarlanır. Bu yüzden sınırdaki pikseller birkaç kez sayılır ve orada iki benek bile kazanabilir:</p>
 <figure>
 <table class="pixels">
 <tr><td>255</td><td>255</td><td>255</td></tr>
@@ -155,26 +155,26 @@ for y in range(height):
 <tr><td>90</td><td class="mark">90</td><td class="mark">92</td></tr>
 </table>
 <figcaption lang="en">The 3 × 3 window of the top left pixel. Only the four outlined pixels exist. Two specks count six times, and the median is 255.</figcaption>
-<figcaption lang="tr">Sol üst pikselin 3 × 3 penceresi. Gerçekten var olanlar yalnızca çerçeveli dört piksel. İki benek altı kez sayılıyor ve medyan 255 çıkıyor.</figcaption>
+<figcaption lang="tr">Sol üst pikselin 3 × 3 penceresi. Görüntüde gerçekten var olanlar yalnızca çerçeveli dört piksel. İki benek altı kez sayıldığı için medyan 255 çıkıyor.</figcaption>
 </figure>
 <p lang="en">In colour images each channel is sorted alone. Take (200, 40, 40), (40, 200, 40) and (40, 40, 200), a red, a green and a blue. The median per channel is (40, 40, 40), a dark gray that none of them had. A <b>vector median</b> avoids this: it picks the pixel with the smallest sum of distances to all others. It needs the distances between all pairs, which costs more.</p>
-<p lang="tr">Renkli görüntülerde her kanal tek başına sıralanır. Bir kırmızı, bir yeşil ve bir mavi al: (200, 40, 40), (40, 200, 40), (40, 40, 200). Kanal kanal medyan (40, 40, 40) olur. Bu, hiçbirinde olmayan koyu bir gridir. <b>Vektör medyanı</b> bunu önler: ötekilere uzaklıklarının toplamı en küçük olan pikseli seçer. Ama bütün çiftlerin uzaklığını ister, bu da daha pahalıdır.</p>
+<p lang="tr">Renkli görüntülerde her kanal tek başına sıralanır. Biri kırmızı, biri yeşil, biri mavi üç piksel al: (200, 40, 40), (40, 200, 40), (40, 40, 200). Kanal kanal alınan medyan (40, 40, 40) olur. Bu, piksellerin hiçbirinde bulunmayan koyu bir gridir. <b>Vektör medyanı</b> bunu önler: Ötekilere uzaklıklarının toplamı en küçük olan pikseli seçer. Ama bunun için bütün piksel çiftleri arasındaki uzaklıklar gerekir, bu da maliyeti artırır.</p>
 </section>
 
 <section>
 <h2 lang="en">Variants worth knowing</h2>
-<h2 lang="tr">Bilmeye değer türleri</h2>
+<h2 lang="tr">Bilmeye değer çeşitleri</h2>
 <ul>
 <li lang="en"><b>Switching median:</b> replace only pixels that look broken. On the image Salt pepper we replaced only pixels of exactly 0 or 255, with size 5. The mean error against the clean photo fell from 4.95 to 0.57 levels, because all other pixels kept their detail.</li>
-<li lang="tr"><b>Seçmeli medyan:</b> yalnızca bozuk görünen pikselleri değiştirir. Tuz biber görüntüsünde, boyut 5 ile, sadece değeri tam 0 ya da 255 olanları değiştirdik. Temiz fotoğrafa göre ortalama hata 4.95 düzeyden 0.57'ye indi, çünkü öteki pikseller ayrıntılarını korudu.</li>
+<li lang="tr"><b>Seçmeli medyan:</b> Yalnızca bozuk görünen pikselleri değiştirir. Tuz biber görüntüsünde, boyut 5 ile yalnızca değeri tam 0 ya da 255 olan pikselleri değiştirdik. Temiz fotoğrafa göre ortalama hata 4.95 düzeyden 0.57 düzeye indi, çünkü öteki piksellerin ayrıntıları korundu.</li>
 <li lang="en"><b>Weighted median:</b> put some values, usually the centre, into the list several times. Thin lines survive more easily, and so do specks.</li>
-<li lang="tr"><b>Ağırlıklı medyan:</b> bazı değerleri, çoğunlukla merkezdekini, listeye birkaç kez koyar. İnce çizgiler daha kolay kurtulur, ama benekler de öyle.</li>
+<li lang="tr"><b>Ağırlıklı medyan:</b> Bazı değerleri, çoğunlukla da merkezdekini, listeye birkaç kez koyar. İnce çizgiler daha kolay korunur, ama benekler de daha kolay kalır.</li>
 <li lang="en"><b>Repeating:</b> two passes of size 3 are not one of size 5. In the image Shapes, the fourth pass of size 3 no longer changes anything.</li>
-<li lang="tr"><b>Tekrarlama:</b> 3 boyutlu iki geçiş, 5 boyutlu tek geçişle aynı değildir. Şekiller görüntüsünde 3 boyutlu dördüncü geçiş artık hiçbir şeyi değiştirmez.</li>
+<li lang="tr"><b>Tekrarlama:</b> Boyut 3 ile iki geçiş, boyut 5 ile tek geçişin yerini tutmaz. Şekiller görüntüsünde boyut 3 ile yapılan dördüncü geçiş artık hiçbir şeyi değiştirmez.</li>
 </ul>
 <aside>
 <p lang="en">The median of rows, then of columns, is a cheap approximation. It is not the median of the square.</p>
-<p lang="tr">Önce satırların, sonra sütunların medyanını almak ucuz bir yaklaşımdır. Karenin medyanını vermez.</p>
+<p lang="tr">Önce satırların, sonra sütunların medyanını almak ucuz ama yaklaşık bir yöntemdir. Karenin medyanını vermez.</p>
 </aside>
 </section>
 
@@ -183,29 +183,29 @@ for y in range(height):
 <h2 lang="tr">Kendini dene</h2>
 <details>
 <summary lang="en">Why does the value of a speck not matter, only its side?</summary>
-<summary lang="tr">Beneğin değeri değil de yalnızca hangi yanda olduğu neden önemlidir?</summary>
+<summary lang="tr">Neden beneğin değeri değil de yalnızca hangi yanda olduğu önemlidir?</summary>
 <p lang="en">The median is where equally many values lie on both sides. A value that moves further out on its own side does not change that count.</p>
-<p lang="tr">Medyan, iki yanında eşit sayıda değer bulunan yerdir. Bir değer kendi yanında daha uzağa gitse de bu sayı değişmez.</p>
+<p lang="tr">Medyan, iki yanında eşit sayıda değer bulunan yerdir. Bir değer kendi yanında daha uzağa gitse de iki yandaki sayılar değişmez.</p>
 </details>
 <details>
 <summary lang="en">You have specks and a flat image with fine grain. Median or average?</summary>
 <summary lang="tr">Düz bir görüntüde hem benek hem ince kumlanma var. Medyan mı, ortalama mı?</summary>
 <p lang="en">First a small median against the specks, then an average against the grain. The other way round, the average would smear the specks into spots.</p>
-<p lang="tr">Önce benekler için küçük bir medyan, sonra kumlanma için ortalama. Tersini yaparsan ortalama, benekleri yayıp lekeye çevirir.</p>
+<p lang="tr">Önce beneklere karşı küçük pencereli bir medyan, sonra kumlanmaya karşı ortalama kullan. Tersini yaparsan ortalama, benekleri yayıp lekeye çevirir.</p>
 </details>
 <details>
 <summary lang="en">Why does the running histogram pay off more for larger windows?</summary>
 <summary lang="tr">Kayan histogram neden büyük pencerelerde daha çok kazandırır?</summary>
 <p lang="en">The work per step grows with <var>n</var>, while a full window grows with <var>n</var><sup>2</sup>.</p>
-<p lang="tr">Adım başına iş <var>n</var> ile artar, pencerenin tamamı ise <var>n</var><sup>2</sup> ile.</p>
+<p lang="tr">Adım başına yapılan iş <var>n</var> ile, pencerenin tamamı ise <var>n</var><sup>2</sup> ile artar.</p>
 </details>
 <ul class="recap">
 <li lang="en">The median minimises the sum of distances, the average that of squares.</li>
-<li lang="tr">Medyan uzaklıkların toplamını, ortalama karelerin toplamını en küçük yapar.</li>
+<li lang="tr">Medyan uzaklıkların toplamını, ortalama ise karelerin toplamını en aza indirir.</li>
 <li lang="en">It fails only when more than half of a window is broken to one side.</li>
-<li lang="tr">Ancak pencerenin yarısından fazlası aynı yöne bozulursa yanılır.</li>
+<li lang="tr">Medyan, ancak pencerenin yarısından fazlası aynı yöne bozulursa yanılır.</li>
 <li lang="en">We sort row by row in 16 bits, repeat the border and treat channels separately.</li>
-<li lang="tr">Satır satır ve 16 bitle sıralıyoruz, sınırı tekrarlıyoruz, kanalları ayrı işliyoruz.</li>
+<li lang="tr">Satır satır, 16 bitle sıralıyor, sınırı tekrarlıyor ve kanalları ayrı ayrı işliyoruz.</li>
 </ul>
 </section>
 </article>

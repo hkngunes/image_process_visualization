@@ -1,8 +1,8 @@
 <article>
   <h1 lang="en">Gaussian blur as a filter you can trust</h1>
-  <h1 lang="tr">Güvenebileceğin bir filtre olarak Gauss</h1>
+  <h1 lang="tr">Güvenebileceğin bir filtre olarak Gauss bulanıklaştırma</h1>
   <p class="lead" lang="en">The code is short. What is worth knowing is why this kernel, what the cut-off and the border do to it, and where its cost lies.</p>
-  <p class="lead" lang="tr">Kodu kısa. Asıl bilmeye değer olanlar şunlar: neden bu çekirdek, çekirdeği kesmek ve görüntünün sınırı sonucu nasıl etkiler, maliyet nereden gelir?</p>
+  <p class="lead" lang="tr">Kodu kısadır. Asıl bilmeye değer olan, neden bu çekirdeğin kullanıldığı, çanı kesmenin ve görüntünün sınırının onu nasıl etkilediği ve maliyetin nereden geldiğidir.</p>
 
   <section>
     <h2 lang="en">The definition</h2>
@@ -10,16 +10,16 @@
     <p class="formula"><var>w<sub>i</sub></var> = exp(−<var>i</var><sup>2</sup> / (2<var>σ</var><sup>2</sup>)) / <var>Z</var></p>
     <p class="formula"><var>B</var>(<var>x</var>, <var>y</var>) = ∑<sub><var>j</var></sub> <var>w<sub>j</sub></var> ∑<sub><var>i</var></sub> <var>w<sub>i</sub></var> <var>I</var>(<var>x</var> + <var>i</var>, <var>y</var> + <var>j</var>)</p>
     <p lang="en"><var>I</var> is the input and <var>B</var> the output. <var>i</var> and <var>j</var> run from −<var>r</var> to <var>r</var>, where <var>r</var> is half the kernel size, rounded down. <var>Z</var> is the sum of the heights, so the weights add up to 1. A true convolution uses <var>x</var> − <var>i</var>. The kernel is symmetric, so both give the same result.</p>
-    <p lang="tr"><var>I</var> girdi, <var>B</var> çıktıdır. <var>i</var> ve <var>j</var>, −<var>r</var> ile <var>r</var> arasında gezer; <var>r</var>, çekirdek boyutunun yarısının aşağı yuvarlanmış hâlidir. <var>Z</var> yüksekliklerin toplamıdır, böylece ağırlıkların toplamı 1 olur. Gerçek konvolüsyonda <var>x</var> − <var>i</var> yazar. Çekirdek simetrik olduğundan ikisi aynı sonucu verir.</p>
+    <p lang="tr"><var>I</var> girdi, <var>B</var> çıktıdır. <var>i</var> ve <var>j</var>, −<var>r</var> ile <var>r</var> arasındaki değerleri alır; <var>r</var>, çekirdek boyutunun yarısının aşağı yuvarlanmış hâlidir. <var>Z</var> yüksekliklerin toplamıdır, bu yüzden ağırlıkların toplamı 1 olur. Gerçek evrişim <var>x</var> − <var>i</var> kullanır, ama çekirdek simetrik olduğu için ikisi de aynı sonucu verir.</p>
     <p lang="en">The formula already shows the trick. The inner sum depends on <var>y</var> + <var>j</var> only through the row, so it is computed once per pixel and reused by all kernels above and below. Each colour channel is handled on its own.</p>
-    <p lang="tr">İşin püf noktası formülde görünüyor. İçteki toplam tek bir satırın içinde kalır. Bu yüzden her piksel için bir kez hesaplanır, üstteki ve alttaki bütün çekirdekler onu yeniden kullanır. Her renk kanalı ayrı işlenir.</p>
+    <p lang="tr">İşin püf noktası formülde görünüyor: İçteki toplam tek bir satırın içinde kalır. Bu yüzden her piksel için bir kez hesaplanır, üstteki ve alttaki bütün çekirdekler de bu sonucu yeniden kullanır. Her renk kanalı ayrı işlenir.</p>
   </section>
 
   <section>
     <h2 lang="en">What the two passes cost</h2>
     <h2 lang="tr">İki geçişin maliyeti</h2>
     <p lang="en">For a kernel of <var>k</var> × <var>k</var>, one direct pass takes <var>k</var><sup>2</sup> multiplications per pixel and channel, two passes take 2<var>k</var>. The last column is our code on a gray image of 512 × 512, on one core of our server.</p>
-    <p lang="tr"><var>k</var> × <var>k</var> bir çekirdekte doğrudan tek geçiş, piksel ve kanal başına <var>k</var><sup>2</sup> çarpma ister; iki geçiş 2<var>k</var> ister. Son sütun, kodumuzun 512 × 512 gri bir görüntüdeki süresidir; sunucumuzun tek çekirdeğinde ölçtük.</p>
+    <p lang="tr"><var>k</var> × <var>k</var> boyutunda bir çekirdeği doğrudan, tek geçişte uygulamak piksel ve kanal başına <var>k</var><sup>2</sup> çarpma ister; iki geçişte 2<var>k</var> çarpma yeter. Son sütunda kodumuzun 512 × 512'lik gri bir görüntüdeki süresi var. Bu süreyi sunucumuzda, tek işlemci çekirdeğiyle ölçtük.</p>
     <figure>
       <table class="data">
         <tr><th><var>k</var></th><th><var>k</var><sup>2</sup></th><th>2<var>k</var></th><th lang="en">Time</th><th lang="tr">Süre</th></tr>
@@ -29,15 +29,15 @@
         <tr><td>51</td><td>2601</td><td>102</td><td>103 ms</td></tr>
       </table>
       <figcaption lang="en">The time follows 2<var>k</var> plus a fixed part for the loop over the rows. Sigma itself costs nothing. It only matters because a wide bell needs a large kernel.</figcaption>
-      <figcaption lang="tr">Süre 2<var>k</var> ile birlikte artar; üstüne satır döngüsünün sabit payı eklenir. Sigma'nın kendisi süreyi değiştirmez, yalnızca geniş çan büyük çekirdek ister.</figcaption>
+      <figcaption lang="tr">Süre 2<var>k</var> ile birlikte artar, buna satır döngüsünden gelen sabit bir pay eklenir. Sigma'nın kendisi süreyi değiştirmez; önemi yalnızca geniş bir çanın büyük bir çekirdek gerektirmesinden gelir.</figcaption>
     </figure>
   </section>
 
   <section>
     <h2 lang="en">Why a bell and not a plain average?</h2>
-    <h2 lang="tr">Neden düz ortalama değil de çan?</h2>
+    <h2 lang="tr">Neden düz ortalama değil de çan eğrisi?</h2>
     <p lang="en">A plain average also smooths, and it is separable too. The difference shows when you ask how much of a stripe pattern survives. The <b>frequency</b> <var>f</var> counts the waves per pixel. For an uncut Gaussian, the surviving share is very nearly</p>
-    <p lang="tr">Düz ortalama da yumuşatır, üstelik o da iki geçişe ayrılır. Fark, bir çizgi deseninin ne kadarının sağ çıktığına bakınca görünür. <b>Frekans</b> <var>f</var>, piksel başına düşen dalga sayısıdır. Kesilmemiş bir Gauss'ta kalan pay çok yaklaşık olarak şudur:</p>
+    <p lang="tr">Düz ortalama da yumuşatır, üstelik o da iki geçişe ayrılabilir. Aradaki fark, bir çizgi deseninin ne kadarının korunduğuna bakınca ortaya çıkar. <b>Frekans</b> <var>f</var>, piksel başına düşen dalga sayısıdır. Kesilmemiş bir Gauss çekirdeğinde desenin korunan payı neredeyse tam olarak şudur:</p>
     <p class="formula"><var>H</var>(<var>f</var>) = exp(−2<var>π</var><sup>2</sup><var>σ</var><sup>2</sup><var>f</var><sup>2</sup>)</p>
     <figure>
       <svg viewBox="0 0 360 192" role="img" aria-label="Two falling curves, one of them dips below zero | Alçalan iki eğri; biri sıfırın altına iniyor">
@@ -59,26 +59,26 @@
       <text class="small mid" x="190" y="182" lang="tr">frekans, piksel başına dalga</text>
       </svg>
       <figcaption lang="en">Both kernels have the same spread, sigma 2.58. The Gaussian falls and stays down. The plain average swings, down to −0.23.</figcaption>
-      <figcaption lang="tr">İki çekirdeğin yayılımı aynı: sigma 2.58. Gauss iner ve aşağıda kalır. Düz ortalama ise salınır, −0.23'e kadar düşer.</figcaption>
+      <figcaption lang="tr">İki çekirdeğin yayılımı aynı: sigma 2.58. Gauss eğrisi iner ve aşağıda kalır. Düz ortalamanın eğrisi ise salınır ve −0.23'e kadar düşer.</figcaption>
     </figure>
     <p lang="en">Below zero means that dark and bright stripes trade places. Such false patterns can mislead whatever reads the image next.</p>
-    <p lang="tr">Sıfırın altı, koyu ve açık çizgilerin yer değiştirmesi demektir. Böyle sahte desenler, görüntüyü sonra işleyecek adımı yanıltabilir.</p>
+    <p lang="tr">Eğrinin sıfırın altına inmesi, koyu ve açık çizgilerin yer değiştirmesi demektir. Böyle sahte desenler, görüntüyü kullanan bir sonraki adımı yanıltabilir.</p>
     <figure class="slides">
       <img data-figure="rings" alt="Rings that get finer outwards | Dışa doğru incelen halkalar" data-label="Input | Girdi"/>
-      <img data-figure="rings_average" alt="Rings return as ripples | Halkalar dalgacık olarak geri geliyor" data-label="Plain average | Düz ortalama"/>
-      <img data-figure="rings_gauss" alt="Rings fade out evenly | Halkalar düzgünce sönüyor" data-label="Gaussian | Gauss"/>
+      <img data-figure="rings_average" alt="Rings return as ripples | Halkalar dalgacıklar hâlinde geri geliyor" data-label="Plain average | Düz ortalama"/>
+      <img data-figure="rings_gauss" alt="Rings fade out evenly | Halkalar her yerde düzgün biçimde sönüyor" data-label="Gaussian | Gauss"/>
       <figcaption lang="en">With the plain average, the rings vanish and then return farther out, mostly left, right, above and below. With the Gaussian they fade once, equally in all directions.</figcaption>
-      <figcaption lang="tr">Düz ortalamada halkalar kaybolur, sonra daha dışarıda, en çok solda, sağda, üstte ve altta yeniden belirir. Gauss'ta bir kez ve her yönde eşit söner.</figcaption>
+      <figcaption lang="tr">Düz ortalamada halkalar önce kaybolur, sonra daha dışarıda, en çok da solda, sağda, üstte ve altta yeniden belirir. Gauss'ta ise yalnızca bir kez ve her yönde eşit biçimde söner.</figcaption>
     </figure>
     <p lang="en">That evenness is special: apart from a single point, only the Gaussian is both round and separable.</p>
-    <p lang="tr">Bu eşitlik özeldir: tek bir noktayı saymazsan hem yuvarlak hem de iki geçişe ayrılabilen tek çekirdek Gauss'tur.</p>
+    <p lang="tr">Her yönde eşit davranmak özel bir niteliktir: Tek bir noktadan oluşan çekirdeği saymazsan, hem yuvarlak olan hem de iki geçişe ayrılabilen tek çekirdek Gauss'tur.</p>
   </section>
 
   <section>
     <h2 lang="en">Cutting the bell</h2>
     <h2 lang="tr">Çanı kesmek</h2>
     <p lang="en">The true bell never ends, the kernel does. The code cuts it and scales the rest back to a sum of 1. Brightness stays right, but the blur gets narrower than sigma says. For sigma 5:</p>
-    <p lang="tr">Gerçek çan eğrisi hiç bitmez, çekirdek biter. Kod eğriyi keser, kalanı yeniden toplamı 1 olacak biçimde ölçekler. Parlaklık doğru kalır, ama bulanıklık sigma'nın söylediğinden dar olur. Sigma 5 için:</p>
+    <p lang="tr">Gerçek çan eğrisi sonsuza uzanır, çekirdek ise bir yerde biter. Kod eğriyi keser ve kalan bölümü, toplamı yeniden 1 olacak biçimde ölçekler. Parlaklık doğru kalır, ama bulanıklık sigma'nın belirttiğinden daha dar olur. Sigma 5 için değerler şöyledir:</p>
     <figure>
       <table class="data">
         <tr><th lang="en">Kernel size</th><th lang="tr">Çekirdek boyutu</th><th lang="en">Weight cut off</th><th lang="tr">Kesilen ağırlık</th><th lang="en">Real spread</th><th lang="tr">Gerçek yayılım</th></tr>
@@ -88,25 +88,25 @@
         <tr><td>11</td><td>27.1%</td><td>2.92</td></tr>
       </table>
       <figcaption lang="en">The real spread is the standard deviation of the weights. This is why the rule is 6<var>σ</var> + 1, which reaches 3<var>σ</var> to each side. In the app the size ends at 51, so the rule holds up to a sigma of about 8. At sigma 20, the real spread is only 13.2.</figcaption>
-      <figcaption lang="tr">Gerçek yayılım, ağırlıkların standart sapmasıdır. 6<var>σ</var> + 1 kuralı buradan gelir: her iki yana 3<var>σ</var> uzanır. Uygulamada boyut 51'de biter, yani kural yaklaşık sigma 8'e kadar tutar. Sigma 20'de gerçek yayılım yalnızca 13.2'dir.</figcaption>
+      <figcaption lang="tr">Gerçek yayılım, ağırlıkların standart sapmasıdır. 6<var>σ</var> + 1 kuralının nedeni budur: Bu boyutta çekirdek her iki yana 3<var>σ</var> uzanır. Uygulamada boyut 51'de bittiği için kural yaklaşık sigma 8'e kadar uygulanabilir. Sigma 20'de gerçek yayılım yalnızca 13.2'dir.</figcaption>
     </figure>
     <p lang="en">Very small sigmas deviate as well, because the bell is sampled only at whole pixels. Sigma 0.5 gives a spread of 0.46.</p>
-    <p lang="tr">Çok küçük sigma değerlerinde de sapma olur, çünkü çan eğrisi yalnızca tam piksellerde örneklenir. Sigma 0.5'in yayılımı 0.46 çıkar.</p>
+    <p lang="tr">Çok küçük sigma değerlerinde de sapma olur, çünkü çan eğrisi yalnızca tam piksellerde örneklenir. Sigma 0.5 iken gerçek yayılım 0.46 çıkar.</p>
   </section>
 
   <section>
     <h2 lang="en">The border</h2>
     <h2 lang="tr">Görüntünün sınırı</h2>
     <p lang="en">Outside the image there are no pixels, so each pass invents them. Our code repeats the nearest border pixel. Filling with black would be simpler, but it pulls darkness into the image.</p>
-    <p lang="tr">Görüntünün dışında piksel yoktur, bu yüzden her geçiş onları uydurmak zorundadır. Kodumuz en yakın sınır pikselini tekrarlar. Siyahla doldurmak daha basit olurdu, ama karanlığı görüntünün içine çeker.</p>
+    <p lang="tr">Görüntünün dışında piksel yoktur, bu yüzden her geçiş onları uydurmak zorundadır. Kodumuz en yakın sınır pikselini tekrarlar. Dışarıyı siyahla doldurmak daha basit olurdu, ama o zaman karanlık görüntünün içine sızardı.</p>
     <figure class="slides">
       <img data-figure="border_repeated" alt="Sky up to the border, evenly bright | Sınıra kadar aynı parlaklıkta gökyüzü" data-label="Border repeated | Sınır tekrarlı"/>
-      <img data-figure="border_black" alt="The same sky with a dark frame | Aynı gökyüzü, koyu bir çerçeveyle" data-label="Black outside | Dışarısı siyah"/>
+      <img data-figure="border_black" alt="The same sky with a dark frame | Aynı gökyüzü, çevresinde koyu bir çerçeveyle" data-label="Black outside | Dışarısı siyah"/>
       <figcaption lang="en">Move the slider. The upper left corner of a photo at sigma 8. With the border repeated, the corner pixel is 200. With black outside, it drops to 55 and a dark frame appears.</figcaption>
-      <figcaption lang="tr">Sürgüyü oynat. Bir fotoğrafın sol üst köşesi, sigma 8. Sınır tekrarlanınca köşedeki piksel 200. Dışarısı siyah olunca 55'e düşüyor ve koyu bir çerçeve beliriyor.</figcaption>
+      <figcaption lang="tr">Sürgüyü oynat. Burada bir fotoğrafın sol üst köşesini sigma 8 ile bulanıklaştırılmış olarak görüyorsun. Sınır tekrarlanınca köşedeki piksel 200 oluyor. Dışarısı siyah olunca 55'e düşüyor ve koyu bir çerçeve beliriyor.</figcaption>
     </figure>
     <p lang="en">The price of repeating: a border pixel counts many times, so its noise is averaged less. Mirroring the image at the border is a common alternative. Images smaller than the kernel work too, since the padding is as wide as needed.</p>
-    <p lang="tr">Tekrarlamanın da bir bedeli var: sınırdaki piksel defalarca sayılır, bu yüzden gürültüsü daha az azalır. Görüntüyü sınırda aynalamak yaygın bir seçenektir. Çekirdekten küçük görüntüler de sorun çıkarmaz, çünkü dolgu gerektiği kadar geniştir.</p>
+    <p lang="tr">Tekrarlamanın da bir bedeli var: Sınırdaki piksel defalarca sayıldığı için gürültüsü daha az azalır. Görüntüyü sınırda aynalamak da yaygın bir yoldur. Çekirdekten küçük görüntüler sorun çıkarmaz, çünkü dolgu gerektiği kadar geniş yapılır.</p>
   </section>
 
   <section>
@@ -118,30 +118,30 @@ products = (neighbours
 blurred[y] = products.sum(axis=0)</pre>
     <ul>
       <li lang="en"><b>One row at a time.</b> NumPy handles a whole row at once, and <code>products</code> never holds more than <var>k</var> rows.</li>
-      <li lang="tr"><b>Her seferinde bir satır.</b> NumPy bütün satırı birden işler; <code>products</code> hiçbir zaman <var>k</var> satırdan fazlasını tutmaz.</li>
+      <li lang="tr"><b>Her seferinde bir satır.</b> NumPy bir satırın tamamını birden işler, <code>products</code> ise hiçbir zaman <var>k</var> satırdan fazlasını tutmaz.</li>
       <li lang="en"><b>Rounding once, at the end.</b> Between the passes the values stay 64-bit fractions. Rounding twice would add error.</li>
-      <li lang="tr"><b>Tek yuvarlama, en sonda.</b> Geçişler arasında değerler 64 bitlik kesirli sayılar olarak kalır. İki kez yuvarlamak hatayı büyütürdü.</li>
+      <li lang="tr"><b>Tek yuvarlama, en sonda.</b> Değerler geçişler arasında 64 bitlik kesirli sayılar olarak kalır. İki kez yuvarlamak hatayı büyütürdü.</li>
       <li lang="en"><b>Memory.</b> At the peak about four such arrays exist, 8 bytes per value. For 512 × 512 in colour that is about 25 MB.</li>
-      <li lang="tr"><b>Bellek.</b> En yoğun anda böyle yaklaşık dört dizi bulunur, değer başına 8 bayt. 512 × 512 renkli bir görüntüde bu, yaklaşık 25 MB eder.</li>
+      <li lang="tr"><b>Bellek.</b> Kullanımın en yüksek olduğu anda böyle yaklaşık dört dizi bulunur ve her değer 8 bayt tutar. 512 × 512'lik renkli bir görüntüde bu, yaklaşık 25 MB eder.</li>
       <li lang="en"><b>Stored values, not light.</b> An equal mix of 0 and 255 gives 128. Mixing real light in an sRGB image would give 188. Convert before and after if bright lamps should glow naturally.</li>
-      <li lang="tr"><b>Işık değil, kayıtlı değerler.</b> 0 ile 255'in eşit karışımı 128 verir. sRGB bir görüntüde gerçek ışığı karıştırsaydık 188 çıkardı. Parlak lambalar doğal ışıldasın istersen önce ve sonra dönüşüm yap.</li>
+      <li lang="tr"><b>Işık değil, kayıtlı değerler.</b> 0 ile 255 eşit oranda karışınca 128 çıkar. sRGB bir görüntüde gerçek ışığı karıştırsaydık 188 çıkardı. Parlak lambaların doğal biçimde ışıldamasını istiyorsan bulanıklaştırmadan önce ve sonra dönüşüm yap.</li>
     </ul>
   </section>
 
   <section>
     <h2 lang="en">Combining and replacing it</h2>
-    <h2 lang="tr">Birleştirmek ve yerine başkasını koymak</h2>
+    <h2 lang="tr">Birleştirmek ya da yerine başka yöntem kullanmak</h2>
     <p lang="en">Two blurs in a row equal one stronger blur, and the squares add up: sigma 3 and then 4 give √(9 + 16) = 5. With uncut kernels this is true to a fraction of a gray level. Near the border it is off by a few levels, because each blur pads anew.</p>
-    <p lang="tr">Art arda iki bulanıklaştırma, daha güçlü tek bir bulanıklaştırmaya eşittir ve kareler toplanır: sigma 3, ardından 4, √(9 + 16) = 5 eder. Çan kesilmedikçe fark bir gri düzeyin küçük bir kesri kadardır. Sınıra yakın yerlerde birkaç düzeyi bulur, çünkü her bulanıklaştırma dolguyu yeniden yapar.</p>
+    <p lang="tr">Art arda yapılan iki bulanıklaştırma, daha güçlü tek bir bulanıklaştırmaya eşittir. Burada sigmaların kareleri toplanır: Önce sigma 3, sonra 4 uygularsan √(9 + 16) = 5 elde edersin. Çekirdekler kesilmemişse fark, bir gri düzeyin küçük bir kesri kadardır. Sınıra yakın yerlerde ise birkaç düzeyi bulur, çünkü her bulanıklaştırma dolguyu yeniden yapar.</p>
     <p lang="en">Noise shrinks predictably as well. If it is independent from pixel to pixel, its standard deviation falls to about 1 / (2<var>σ</var>√<var>π</var>) of its value: 28% at sigma 1, 14% at sigma 2.</p>
-    <p lang="tr">Gürültünün ne kadar azalacağı da bellidir. Pikselden piksele bağımsızsa standart sapması yaklaşık 1 / (2<var>σ</var>√<var>π</var>) katına iner: sigma 1'de yüzde 28'i, sigma 2'de yüzde 14'ü kalır.</p>
+    <p lang="tr">Gürültünün ne kadar azalacağı da önceden hesaplanabilir. Gürültü pikselden piksele bağımsızsa standart sapması yaklaşık 1 / (2<var>σ</var>√<var>π</var>) katına iner: Sigma 1'de %28'i, sigma 2'de %14'ü kalır.</p>
     <ul>
       <li lang="en"><b>Very large sigma:</b> shrink the image, blur, enlarge. Or use several plain averages in a row, whose cost need not grow with the size.</li>
-      <li lang="tr"><b>Çok büyük sigma:</b> görüntüyü küçült, bulanıklaştır, büyüt. Ya da art arda birkaç düz ortalama al; bunların maliyeti boyutla birlikte artmak zorunda değildir.</li>
+      <li lang="tr"><b>Çok büyük sigma:</b> Görüntüyü küçült, bulanıklaştır, büyüt. Ya da art arda birkaç düz ortalama al; bunların maliyeti boyutla birlikte artmak zorunda değildir.</li>
       <li lang="en"><b>Edges must stay:</b> the bilateral filter also weighs how similar a neighbour is. It is not separable.</li>
-      <li lang="tr"><b>Kenarlar kalsın:</b> iki yönlü filtre, komşunun ne kadar benzediğini de tartar. O, iki geçişe ayrılamaz.</li>
+      <li lang="tr"><b>Kenarlar korunacaksa:</b> İki yönlü filtre, komşunun ne kadar benzediğini de hesaba katar. Ama bu filtre iki geçişe ayrılamaz.</li>
       <li lang="en"><b>Single extreme pixels:</b> the median filter drops them instead of spreading them.</li>
-      <li lang="tr"><b>Tek tük uç pikseller:</b> medyan filtresi onları yaymaz, eler.</li>
+      <li lang="tr"><b>Tek tük uç değerli pikseller:</b> Medyan filtresi onları yaymak yerine eler.</li>
     </ul>
   </section>
 
@@ -150,29 +150,29 @@ blurred[y] = products.sum(axis=0)</pre>
     <h2 lang="tr">Kendini dene</h2>
     <details>
       <summary lang="en">Could you swap the passes, up and down first?</summary>
-      <summary lang="tr">Geçişlerin sırası değişebilir mi, önce dikey sonra yatay?</summary>
+      <summary lang="tr">Geçişlerin sırası değişebilir mi, yani önce dikey, sonra yatay geçiş yapılabilir mi?</summary>
       <p lang="en">Yes. The sums can be exchanged, also with repeated borders. Only tiny floating-point differences are possible.</p>
-      <p lang="tr">Evet. Toplamların sırası değişebilir, sınır tekrarlandığında da. Yalnızca ondalık hesaptan gelen minicik farklar olabilir.</p>
+      <p lang="tr">Evet. Toplamların sırası, sınır tekrarlandığında da değiştirilebilir. Yalnızca kayan noktalı hesaptan gelen çok küçük farklar olabilir.</p>
     </details>
     <details>
       <summary lang="en">You need sigma 10, but one call with size 51 cuts the bell. What helps?</summary>
-      <summary lang="tr">Sigma 10 gerekiyor, ama 51 boyutlu tek çağrı çanı kesiyor. Ne yaparsın?</summary>
+      <summary lang="tr">Sigma 10 gerekiyor, ama 51 boyutuyla yapılan tek bir çağrı çanı kesiyor. Ne yapabilirsin?</summary>
       <p lang="en">Blur twice with sigma 7.07 and size 43 or more, since 7.07² + 7.07² ≈ 100. Or call the function with size 61, for the limit of 51 exists only in the app.</p>
-      <p lang="tr">Sigma 7.07 ve en az 43 boyutla iki kez bulanıklaştır, çünkü 7.07² + 7.07² ≈ 100. Ya da fonksiyonu 61 boyutla çağır; 51 sınırı yalnızca uygulamada var.</p>
+      <p lang="tr">Sigma 7.07 ve en az 43 boyutuyla iki kez bulanıklaştır, çünkü 7.07² + 7.07² ≈ 100. Ya da fonksiyonu 61 boyutuyla çağır, çünkü 51 sınırı yalnızca uygulamada var.</p>
     </details>
     <details>
       <summary lang="en">Why does the code divide by the sum of the sampled weights and not by the textbook factor <var>σ</var>√(2<var>π</var>)?</summary>
-      <summary lang="tr">Kod neden ders kitabındaki <var>σ</var>√(2<var>π</var>) çarpanına değil de örneklenen ağırlıkların toplamına böler?</summary>
+      <summary lang="tr">Kod bölen olarak neden ders kitaplarındaki <var>σ</var>√(2<var>π</var>) çarpanını değil de örneklenen ağırlıkların toplamını kullanır?</summary>
       <p lang="en">That factor fits the endless, continuous bell. After sampling and cutting, only the real sum keeps flat areas unchanged.</p>
-      <p lang="tr">O çarpan, sonsuz ve sürekli çan eğrisi içindir. Örnekleyip kestikten sonra düz alanları yalnızca gerçek toplam değiştirmeden bırakır.</p>
+      <p lang="tr">O çarpan, sonsuz ve sürekli çan eğrisi için doğrudur. Eğri örneklenip kesildikten sonra düz alanların değişmeden kalmasını yalnızca gerçek toplam sağlar.</p>
     </details>
     <ul class="recap">
       <li lang="en">Separable: 2<var>k</var> instead of <var>k</var><sup>2</sup> multiplications, same result.</li>
-      <li lang="tr">İki geçişe ayrılır: <var>k</var><sup>2</sup> yerine 2<var>k</var> çarpma, aynı sonuç.</li>
+      <li lang="tr">İki geçişe ayrılabilir: <var>k</var><sup>2</sup> yerine 2<var>k</var> çarpmayla aynı sonucu verir.</li>
       <li lang="en">Fades fine patterns without false ripples.</li>
-      <li lang="tr">İnce desenleri sahte dalgacık bırakmadan söndürür.</li>
+      <li lang="tr">İnce desenleri sahte dalgacıklar bırakmadan söndürür.</li>
       <li lang="en">A kernel below 6<var>σ</var> + 1 blurs less than sigma promises.</li>
-      <li lang="tr">6<var>σ</var> + 1'den küçük çekirdek, sigma'nın söylediğinden az bulanıklaştırır.</li>
+      <li lang="tr">6<var>σ</var> + 1'den küçük bir çekirdek, sigma'nın belirttiğinden daha az bulanıklaştırır.</li>
       <li lang="en">The border is repeated, rounding happens once.</li>
       <li lang="tr">Sınır tekrarlanır, yuvarlama bir kez yapılır.</li>
     </ul>

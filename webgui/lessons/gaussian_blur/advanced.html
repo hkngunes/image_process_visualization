@@ -2,35 +2,35 @@
   <h1 lang="en">The bell that weighs the neighbours</h1>
   <h1 lang="tr">Komşuları tartan çan eğrisi</h1>
   <p class="lead" lang="en">A Gaussian blur is a weighted average. Here you build its weights, blur an edge by hand, and see why two easy passes do the whole job.</p>
-  <p class="lead" lang="tr">Gauss bulanıklaştırma bir ağırlıklı ortalamadır. Burada ağırlıkları kendin hesaplayacak, bir kenarı elle bulanıklaştıracak ve iki basit geçişin neden yettiğini göreceksin.</p>
+  <p class="lead" lang="tr">Gauss bulanıklaştırma bir ağırlıklı ortalamadır. Bu derste ağırlıkları kendin hesaplayacak, bir kenarı elle bulanıklaştıracak ve iki basit geçişin neden yettiğini göreceksin.</p>
 
   <section>
     <h2 lang="en">The plan</h2>
     <h2 lang="tr">Yol haritası</h2>
     <ol>
       <li lang="en">Compute the weights: large in the middle, small outside.</li>
-      <li lang="tr">Ağırlıkları hesapla: ortada büyük, dışarıda küçük.</li>
+      <li lang="tr">Ağırlıkları hesapla: ortada büyük, dışa doğru küçük.</li>
       <li lang="en">Divide them by their sum, so that they add up to 1.</li>
-      <li lang="tr">Hepsini toplamlarına böl, böylece toplamları 1 olsun.</li>
+      <li lang="tr">Her ağırlığı hepsinin toplamına böl, böylece toplamları 1 olsun.</li>
       <li lang="en">Blur every row sideways with them.</li>
       <li lang="tr">Bu ağırlıklarla her satırı yatay yönde bulanıklaştır.</li>
       <li lang="en">Blur that result up and down in the same way.</li>
       <li lang="tr">Çıkan sonucu aynı yolla dikey yönde bulanıklaştır.</li>
       <li lang="en">Round to whole numbers.</li>
-      <li lang="tr">Tam sayılara yuvarla.</li>
+      <li lang="tr">Değerleri tam sayılara yuvarla.</li>
     </ol>
     <p lang="en">The list of weights is called the <b>kernel</b>. Step 2 keeps the brightness: an area where every pixel is 100 stays exactly 100.</p>
-    <p lang="tr">Bu ağırlık listesine <b>çekirdek</b> denir. 2. adım parlaklığı korur: her pikseli 100 olan bir alan yine tam 100 kalır.</p>
+    <p lang="tr">Bu ağırlık listesine <b>çekirdek</b> denir. 2. adım parlaklığı korur: Her pikseli 100 olan bir alan, bulanıklaştırınca da tam 100 kalır.</p>
   </section>
 
   <section>
     <h2 lang="en">Build the weights</h2>
     <h2 lang="tr">Ağırlıkları hesapla</h2>
     <p lang="en">At a distance of <var>d</var> pixels from the middle, the bell curve has this height:</p>
-    <p lang="tr">Ortadan <var>d</var> piksel uzakta çan eğrisinin yüksekliği şudur:</p>
+    <p lang="tr">Çan eğrisinin, ortadan <var>d</var> piksel uzaktaki yüksekliği şudur:</p>
     <p class="formula">exp(−<var>d</var><sup>2</sup> / (2<var>σ</var><sup>2</sup>))</p>
     <p lang="en"><var>σ</var> is sigma, the width of the bell. Take size 5 and sigma 1. The distances are 2, 1, 0, 1, 2, and the heights 0.135, 0.607, 1, 0.607, 0.135. Their sum is 2.484. Divide each height by it, and you have the weights.</p>
-    <p lang="tr"><var>σ</var>, yani sigma, çanın genişliğidir. Boyut 5, sigma 1 olsun. Uzaklıklar 2, 1, 0, 1, 2; yükseklikler 0.135, 0.607, 1, 0.607, 0.135 çıkar. Toplamları 2.484'tür. Her yüksekliği bu sayıya bölünce ağırlıkları bulursun.</p>
+    <p lang="tr"><var>σ</var>, yani sigma, çanın genişliğidir. Boyut 5, sigma 1 olsun. Ortaya uzaklıklar 2, 1, 0, 1, 2; yükseklikler de 0.135, 0.607, 1, 0.607, 0.135 olur. Yüksekliklerin toplamı 2.484'tür. Her yüksekliği bu toplama bölünce ağırlıkları bulursun.</p>
     <figure>
       <svg viewBox="0 0 360 188" role="img" aria-label="Five bars, the middle one highest | En yükseği ortada olan beş çubuk">
       <path class="thin" d="M24 140H336"/>
@@ -50,10 +50,10 @@
       <text class="mid" x="300" y="118">0.054</text>
       <text class="small mid" x="300" y="158">2</text>
       <text class="small mid" x="180" y="178" lang="en">distance from the middle, in pixels</text>
-      <text class="small mid" x="180" y="178" lang="tr">ortaya uzaklık, piksel olarak</text>
+      <text class="small mid" x="180" y="178" lang="tr">ortaya uzaklık (piksel)</text>
       </svg>
       <figcaption lang="en">The pixel itself counts 40 percent, each direct neighbour 24 percent, the outer two 5 percent each.</figcaption>
-      <figcaption lang="tr">Pikselin kendisi yüzde 40, hemen yanındaki iki komşunun her biri yüzde 24, en dıştaki ikisinin her biri yüzde 5 sayılır.</figcaption>
+      <figcaption lang="tr">Pikselin kendisinin payı %40'tır. Hemen yanındaki iki komşunun her birinin payı %24, en dıştaki iki pikselin her birinin payı ise %5'tir.</figcaption>
     </figure>
   </section>
 
@@ -61,7 +61,7 @@
     <h2 lang="en">Blur an edge by hand</h2>
     <h2 lang="tr">Bir kenarı elle bulanıklaştır</h2>
     <p lang="en">Now slide this kernel along a row that jumps from 40 to 200. For the last dark pixel, lay the middle of the kernel on it, multiply and add up:</p>
-    <p lang="tr">Şimdi bu çekirdeği 40'tan 200'e sıçrayan bir satırda gezdir. Son koyu piksel için çekirdeğin ortasını o pikselin üstüne koy, çarp ve topla:</p>
+    <p lang="tr">Şimdi bu çekirdeği, 40'tan 200'e sıçrayan bir satırda gezdir. Son koyu piksele gelince çekirdeğin ortasını onun üstüne koy, üst üste gelen sayıları çarp ve sonuçları topla:</p>
     <pre>40 × 0.054  =  2.2
 40 × 0.244  =  9.8
 40 × 0.403  = 16.1
@@ -75,7 +75,7 @@
         <tr><td>40</td><td>40</td><td>49</td><td class="mark">88</td><td>152</td><td>191</td><td>200</td><td>200</td></tr>
       </table>
       <figcaption lang="en">Above the input, below the output. One jump of 160 has become a slope of several small steps. Far from the edge, nothing changes.</figcaption>
-      <figcaption lang="tr">Üstte girdi, altta çıktı. 160'lık tek sıçrama, birkaç küçük adımlık bir yokuşa dönüştü. Kenardan uzakta hiçbir şey değişmedi.</figcaption>
+      <figcaption lang="tr">Üstte girdi, altta çıktı var. 160'lık tek sıçrama, birkaç küçük basamaktan oluşan bir yokuşa dönüştü. Kenardan uzakta ise hiçbir şey değişmedi.</figcaption>
     </figure>
     <p lang="en">At the border of the image, the kernel hangs over. The missing pixels are filled in by repeating the nearest border pixel.</p>
     <p lang="tr">Görüntünün sınırında çekirdeğin bir bölümü dışarı taşar. Oradaki eksik pikseller, en yakın sınır pikseli tekrarlanarak doldurulur.</p>
@@ -85,7 +85,7 @@
     <h2 lang="en">Two passes are enough</h2>
     <h2 lang="tr">İki geçiş yeter</h2>
     <p lang="en">A photo has two directions, so the real kernel is a square. But it can be split. The weight of a pixel in the square is its sideways weight times its up-and-down weight. So you can average along the rows first, and then average those results along the columns.</p>
-    <p lang="tr">Fotoğrafın iki yönü vardır, yani asıl çekirdek bir karedir. Ama bu kare ikiye ayrılabilir: bir pikselin karedeki ağırlığı, yatay ağırlığı ile dikey ağırlığının çarpımıdır. Öyleyse önce satırlar boyunca ortalama alır, sonra bu sonuçların sütunlar boyunca ortalamasını alırsın.</p>
+    <p lang="tr">Fotoğrafın iki yönü olduğu için asıl çekirdek bir karedir. Ama bu kare ikiye ayrılabilir: Bir pikselin karedeki ağırlığı, yatay ağırlığı ile dikey ağırlığının çarpımıdır. Bu yüzden önce satırlar boyunca ortalama alabilir, sonra çıkan sonuçların sütunlar boyunca ortalamasını alabilirsin.</p>
     <figure class="slides">
       <img data-figure="pass_0" alt="A white rectangle with a round hole | Yuvarlak delikli beyaz bir dikdörtgen" data-label="Input | Girdi"/>
       <img data-figure="pass_1" alt="Blurred sideways only | Yalnızca yatay bulanık" data-label="After pass 1 | 1. geçişten sonra"/>
@@ -94,14 +94,14 @@
       <figcaption lang="tr">1. geçişten sonra yalnızca sol ve sağ kenarlar yumuşaktır. Üst ve alt kenarlar 2. geçişe kadar keskin kalır.</figcaption>
     </figure>
     <p lang="en">The result is the same, the work is not. For a kernel of 21 × 21 pixels, the square needs 441 multiplications per pixel. Two passes need 21 + 21 = 42.</p>
-    <p lang="tr">Sonuç aynıdır, iş aynı değildir. 21 × 21 piksellik çekirdekte kare yöntem piksel başına 441 çarpma ister. İki geçişte 21 + 21 = 42 çarpma yeter.</p>
+    <p lang="tr">Sonuç aynıdır, ama yapılan iş aynı değildir. 21 × 21 piksellik bir çekirdeği kare olarak uygulamak piksel başına 441 çarpma ister. İki geçişte ise 21 + 21 = 42 çarpma yeter.</p>
   </section>
 
   <section>
     <h2 lang="en">Sigma and kernel size</h2>
     <h2 lang="tr">Sigma ve çekirdek boyutu</h2>
     <p lang="en"><b>Sigma</b> is the strength of the blur: a wider bell mixes pixels from farther away. <b>Kernel size</b> only decides where the bell is cut off. If the kernel is too small for its bell, most of the curve is missing and the blur stays weak.</p>
-    <p lang="tr">Bulanıklığın gücünü <b>Sigma</b> belirler: geniş çan, daha uzaktaki pikselleri de karıştırır. <b>Çekirdek boyutu</b> yalnızca çanın nerede kesileceğini söyler. Çekirdek çana küçük gelirse eğrinin büyük bölümü dışarıda kalır ve bulanıklık zayıf olur.</p>
+    <p lang="tr">Bulanıklığın gücünü <b>Sigma</b> belirler: Çan genişledikçe daha uzaktaki pikseller de ortalamaya girer. <b>Çekirdek boyutu</b> ise yalnızca çanın nerede kesileceğini belirler. Çekirdek çana göre çok küçükse eğrinin büyük bölümü dışarıda kalır ve bulanıklık zayıf olur.</p>
     <figure>
       <svg viewBox="0 0 360 194" role="img" aria-label="A bell curve, cut off by a small kernel | Küçük bir çekirdeğin kestiği çan eğrisi">
       <path class="fill" d="M136,140 L136,85.4 140,79.3 144,73.3 148,67.4 152,61.7 156,56.5 160,51.8 164,47.7 168,44.4 172,42.0 176,40.5 180,40.0 184,40.5 188,42.0 192,44.4 196,47.7 200,51.8 204,56.5 208,61.7 212,67.4 216,73.3 220,79.3 224,85.4 L224,140Z"/>
@@ -115,35 +115,35 @@
       <text class="mid" x="180" y="182" lang="tr">boyut 31: çanın tamamı</text>
       </svg>
       <figcaption lang="en">The bell for sigma 5. Size 11 sees only the part between the dashed lines, where the weights are almost equal.</figcaption>
-      <figcaption lang="tr">Sigma 5 için çan eğrisi. 11 boyutu yalnızca kesik çizgilerin arasını görür; orada ağırlıklar birbirine yakındır.</figcaption>
+      <figcaption lang="tr">Sigma 5 için çan eğrisi. Boyut 11 olunca çekirdek yalnızca kesikli çizgilerin arasını görür. Orada ağırlıklar neredeyse eşittir.</figcaption>
     </figure>
     <p lang="en">A good size is about 6 × sigma + 1, so 31 for sigma 5. A larger one changes almost nothing and costs time.</p>
-    <p lang="tr">İyi bir boyut yaklaşık 6 × sigma + 1'dir; sigma 5 için 31 eder. Daha büyüğü sonucu neredeyse hiç değiştirmez, yalnızca zaman alır.</p>
+    <p lang="tr">Uygun boyut yaklaşık 6 × sigma + 1'dir; sigma 5 için 31 eder. Daha büyük bir çekirdek sonucu neredeyse hiç değiştirmez, yalnızca süreyi uzatır.</p>
   </section>
 
   <section>
     <h2 lang="en">How much is too much?</h2>
     <h2 lang="tr">Ne kadarı fazla?</h2>
     <p lang="en">The demo images hold the same cat twice, clean and with noise. So we can measure how far each blurred version is from the clean one:</p>
-    <p lang="tr">Örnek görüntülerde aynı kedinin bir temiz, bir de gürültülü hâli var. Öyleyse her bulanık hâlin temiz olandan ne kadar uzak olduğunu ölçebiliriz:</p>
+    <p lang="tr">Örnek görüntülerde aynı kedinin hem temiz hem gürültülü hâli var. Bu sayede, bulanıklaştırılmış her hâlin temiz olandan ne kadar uzak olduğunu ölçebiliriz:</p>
     <figure>
       <table class="data">
-        <tr><th lang="en">Sigma</th><th lang="tr">Sigma</th><th lang="en">Typical error in gray levels</th><th lang="tr">Gri düzey olarak tipik hata</th></tr>
+        <tr><th lang="en">Sigma</th><th lang="tr">Sigma</th><th lang="en">Typical error in gray levels</th><th lang="tr">Tipik hata (gri düzey)</th></tr>
         <tr><td lang="en">no blur</td><td lang="tr">bulanıklık yok</td><td>21.9</td></tr>
         <tr><td>1</td><td>8.3</td></tr>
         <tr><td>2</td><td>8.9</td></tr>
         <tr><td>5</td><td>13.4</td></tr>
       </table>
       <figcaption lang="en">A little blur removes most of the noise. More of it then removes the cat.</figcaption>
-      <figcaption lang="tr">Az bulanıklık gürültünün çoğunu alır. Fazlası, kedinin kendisini silmeye başlar.</figcaption>
+      <figcaption lang="tr">Biraz bulanıklık gürültünün çoğunu giderir. Fazlası ise kediyi de silmeye başlar.</figcaption>
     </figure>
     <p lang="en">Some noise does not suit an average at all: single pixels that are fully black or white. They pull the average so far that a stain remains.</p>
-    <p lang="tr">Bazı gürültüler ise ortalamaya hiç uygun değildir: tek tek, tamamen siyah ya da beyaz pikseller. Bunlar ortalamayı öyle çeker ki geriye leke kalır.</p>
+    <p lang="tr">Ortalama almak bazı gürültülere hiç uygun değildir. Tamamen siyah ya da beyaz olan tek tek pikseller böyledir: Ortalamayı kendilerine o kadar çok çekerler ki geriye bir leke kalır.</p>
     <figure class="compare">
-      <img data-demo="demo_12" alt="A man with a camera under black and white dots | Siyah ve beyaz noktalar altında kameralı bir adam"/>
+      <img data-demo="demo_12" alt="A man with a camera under black and white dots | Siyah ve beyaz noktalarla kaplı, kameralı bir adam"/>
       <img data-run="image=demo_12&amp;size=13&amp;sigma=2" alt="The dots became gray stains | Noktalar gri lekelere dönüştü"/>
       <figcaption lang="en">Drag the line. With sigma 2, the dots are not gone. They are spread out as gray stains. A median filter is the better tool here.</figcaption>
-      <figcaption lang="tr">Çizgiyi sürükle. Sigma 2'de noktalar yok olmadı, gri lekeler hâlinde yayıldı. Burada medyan filtresi daha iyi bir araçtır.</figcaption>
+      <figcaption lang="tr">Çizgiyi sürükle. Sigma 2'de noktalar yok olmadı, gri lekeler hâlinde yayıldı. Bu iş için medyan filtresi daha uygundur.</figcaption>
     </figure>
   </section>
 
@@ -152,29 +152,29 @@
     <h2 lang="tr">Kendini dene</h2>
     <details>
       <summary lang="en">You raise sigma from 5 to 10, but the kernel size stays 11. Why does the image hardly change?</summary>
-      <summary lang="tr">Sigma'yı 5'ten 10'a çıkardın ama çekirdek boyutu 11 kaldı. Görüntü neden pek değişmiyor?</summary>
+      <summary lang="tr">Sigma'yı 5'ten 10'a çıkardın, ama çekirdek boyutu 11 kaldı. Görüntü neden neredeyse hiç değişmez?</summary>
       <p lang="en">The kernel cuts off most of the bell. Its weights were already similar, and now they become almost equal. Size 61 would hold the whole bell, but the slider ends at 51.</p>
-      <p lang="tr">Çekirdek çanın çoğunu kesiyor. Ağırlıklar zaten birbirine yakındı, şimdi neredeyse eşit oldu. Çanın tamamı için 61 gerekir, ama sürgü 51'de biter.</p>
+      <p lang="tr">Çünkü çekirdek çanın büyük bölümünü keser. Ağırlıklar zaten birbirine yakındı, şimdi neredeyse eşit oldu. Çanın tamamı ancak 61 boyutuna sığar, ama sürgü 51'de biter.</p>
     </details>
     <details>
       <summary lang="en">Why are the weights divided by their sum?</summary>
       <summary lang="tr">Ağırlıklar neden toplamlarına bölünür?</summary>
       <p lang="en">So that they add up to 1. Otherwise the image would become brighter or darker as a whole.</p>
-      <p lang="tr">Toplamları 1 olsun diye. Yoksa görüntünün tamamı aydınlanır ya da kararırdı.</p>
+      <p lang="tr">Toplamları 1 olsun diye. Yoksa görüntünün tamamı daha parlak ya da daha koyu olurdu.</p>
     </details>
     <details>
       <summary lang="en">The input row is 0, 0, 100, 0, 0. What is the middle value after a sideways pass with size 5 and sigma 1?</summary>
-      <summary lang="tr">Girdi satırı 0, 0, 100, 0, 0. Boyut 5, sigma 1 ile yatay geçişten sonra ortadaki değer kaç olur?</summary>
+      <summary lang="tr">Girdi satırı 0, 0, 100, 0, 0 olsun. Boyut 5 ve sigma 1 ile yapılan yatay geçişten sonra ortadaki değer kaç olur?</summary>
       <p lang="en">100 × 0.403 = 40.3. All other products are 0.</p>
       <p lang="tr">100 × 0.403 = 40.3. Öbür çarpımların hepsi 0'dır.</p>
     </details>
     <ul class="recap">
       <li lang="en">The weights follow a bell curve and add up to 1.</li>
-      <li lang="tr">Ağırlıklar çan eğrisini izler ve toplamları 1'dir.</li>
+      <li lang="tr">Ağırlıklar çan eğrisine uyar ve toplamları 1'dir.</li>
       <li lang="en">Sideways, then up and down, equals one pass with the square.</li>
-      <li lang="tr">Önce yatay, sonra dikey geçiş, kareyle yapılan tek geçişe eşittir.</li>
+      <li lang="tr">Önce yatay, sonra dikey geçiş, kareyle yapılan tek geçişle aynı sonucu verir.</li>
       <li lang="en">Sigma sets the strength. The size should be about 6 × sigma + 1.</li>
-      <li lang="tr">Gücü sigma belirler. Boyut yaklaşık 6 × sigma + 1 olmalıdır.</li>
+      <li lang="tr">Bulanıklığın gücünü sigma belirler. Boyut yaklaşık 6 × sigma + 1 olmalıdır.</li>
     </ul>
   </section>
 </article>

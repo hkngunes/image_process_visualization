@@ -2,13 +2,13 @@
     <h1 lang="en">How counting pixels creates contrast</h1>
     <h1 lang="tr">Piksel saymak nasıl kontrast yaratır?</h1>
     <p class="lead" lang="en">The moon is gray on gray. By counting its pixels, we can find out where contrast is needed most, and take it from where nobody misses it.</p>
-    <p class="lead" lang="tr">Ay, gri üstüne gridir. Piksellerini sayarak kontrasta en çok nerede ihtiyaç olduğunu buluruz. Bu kontrastı da eksikliği fark edilmeyecek yerlerden alırız.</p>
+    <p class="lead" lang="tr">Ay fotoğrafı gri üstüne gridir. Pikselleri sayarak kontrasta en çok nerede ihtiyaç olduğunu bulur, bu kontrastı da eksikliği fark edilmeyecek yerlerden alırız.</p>
 
   <section>
     <h2 lang="en">Full range, yet no contrast</h2>
     <h2 lang="tr">Aralık tam, kontrast yok</h2>
     <p lang="en">This photo of the moon contains pure black (0) and pure white (255). You would expect strong contrast. But 81% of its pixels sit between 105 and 120, in only 16 of the 256 levels.</p>
-    <p lang="tr">Bu Ay fotoğrafında tam siyah da (0) tam beyaz da (255) var. Güçlü bir kontrast beklersin. Oysa piksellerin %81'i 105 ile 120 arasında, yani 256 düzeyin yalnızca 16'sında toplanmış.</p>
+    <p lang="tr">Bu Ay fotoğrafında tam siyah da (0) tam beyaz da (255) var. Bu yüzden güçlü bir kontrast beklersin. Oysa piksellerin %81'i 105 ile 120 arasında, yani 256 düzeyin yalnızca 16'sında toplanmış.</p>
     <figure class="compare">
       <img data-demo="demo_2" alt="A flat gray photo of the moon | Ay yüzeyinin soluk, gri fotoğrafı"/>
       <img data-run="image=demo_2" alt="The moon with strong contrast | Yüksek kontrastlı Ay yüzeyi"/>
@@ -22,13 +22,13 @@
     <h2 lang="tr">Dört adım</h2>
     <ol>
     <li lang="en">Count how many pixels have each level. This is the <b>histogram</b>.</li>
-    <li lang="tr">Her düzeyde kaç piksel olduğunu say. Bu, <b>histogramdır</b>.</li>
+    <li lang="tr">Her düzeyde kaç piksel olduğunu say. Bu sayılar <b>histogramı</b> oluşturur.</li>
     <li lang="en">Add the counts up from dark to bright. The running total is the <b>cumulative histogram</b>: for each level, the number of pixels that are this dark or darker.</li>
-    <li lang="tr">Sayıları koyudan açığa doğru üst üste topla. Bu ara toplamlar <b>kümülatif histogramı</b> verir: her düzey için, o kadar koyu ya da daha koyu kaç piksel olduğunu.</li>
+    <li lang="tr">Sayıları koyudan açığa doğru üst üste topla. Bu ara toplamlar <b>kümülatif histogramı</b> verir: her düzey için, o düzeydeki ve daha koyu piksellerin toplam sayısı.</li>
     <li lang="en">Turn each total into a new level between 0 and 255.</li>
     <li lang="tr">Her toplamı 0 ile 255 arasında yeni bir düzeye çevir.</li>
     <li lang="en">Replace every pixel by the new level of its old level.</li>
-    <li lang="tr">Her pikselin eski düzeyinin yerine yenisini yaz.</li>
+    <li lang="tr">Her pikselde eski düzeyin yerine yeni düzeyi yaz.</li>
     </ol>
     <p lang="en">In step 3, the pixels of the darkest level are not counted. So the darkest level becomes exactly 0 and the brightest becomes 255.</p>
     <p lang="tr">3. adımda en koyu düzeyin pikselleri hesaba katılmaz. Böylece en koyu düzey tam 0, en parlak düzey 255 olur.</p>
@@ -38,7 +38,7 @@
     <h2 lang="en">Work it out by hand</h2>
     <h2 lang="tr">Elle hesaplayalım</h2>
     <p lang="en">Take a tiny image with 16 pixels. Except for one bright pixel, all lie between 100 and 103. You could hardly tell them apart.</p>
-    <p lang="tr">16 piksellik küçük bir görüntü alalım. Tek bir parlak piksel dışında hepsi 100 ile 103 arasında. Gözle zor ayırt edersin.</p>
+    <p lang="tr">16 piksellik küçük bir görüntü alalım. Tek bir parlak piksel dışında hepsi 100 ile 103 arasında, bu yüzden onları gözle zor ayırt edersin.</p>
     <figure>
       <table class="pixels">
         <tr><td>100</td><td>102</td><td>101</td><td>102</td></tr>
@@ -50,7 +50,7 @@
     <figcaption lang="tr">Girdi. Beş düzeyin dördü aynı görünüyor.</figcaption>
     </figure>
     <p lang="en">The darkest level, 100, has one pixel. So 16 − 1 = 15 pixels share the range, and each one is worth 255 / 15 = 17 levels. For level 102 the total is 11, which gives (11 − 1) × 17 = 170.</p>
-    <p lang="tr">En koyu düzey olan 100'de bir piksel var. Demek ki aralığı 16 − 1 = 15 piksel paylaşıyor ve her biri 255 / 15 = 17 düzey ediyor. 102 düzeyinde toplam 11'dir, bu da (11 − 1) × 17 = 170 verir.</p>
+    <p lang="tr">En koyu düzey olan 100'de bir piksel var. Demek ki aralığı 16 − 1 = 15 piksel paylaşıyor ve her birine 255 / 15 = 17 düzey düşüyor. 102 düzeyinde toplam 11 olduğu için yeni düzey (11 − 1) × 17 = 170 çıkıyor.</p>
     <figure>
       <table class="data">
         <tr>
@@ -70,7 +70,7 @@
         <tr><td>200</td><td>1</td><td>16</td><td>255</td></tr>
       </table>
     <figcaption lang="en">Compare the last column with the first. From 101 to 102 is now a step of 102 levels. From 103 to 200, once 97 levels, only 17 are left.</figcaption>
-    <figcaption lang="tr">Son sütunu ilk sütunla karşılaştır. 101'den 102'ye geçiş artık 102 düzeylik bir adım. 103 ile 200 arasındaki 97 düzeylik farktan ise yalnızca 17 kaldı.</figcaption>
+    <figcaption lang="tr">Son sütunu ilk sütunla karşılaştır. 101'den 102'ye geçiş artık 102 düzeylik bir adım. 103 ile 200 arasındaki fark ise 97 düzeyden 17 düzeye indi.</figcaption>
     </figure>
   </section>
 
@@ -78,7 +78,7 @@
     <h2 lang="en">Read the curve</h2>
     <h2 lang="tr">Eğriyi oku</h2>
     <p lang="en">Draw the new level above each old level and you get a curve. The Tracker shows the same curve while it runs. For the moon it climbs from 26 to 231 between the levels 105 and 120. So 15 steps of gray turn into 205.</p>
-    <p lang="tr">Her eski düzeyin üstüne yeni düzeyini çizersen bir eğri çıkar. Takip ekranı da çalışırken bu eğriyi gösterir. Ay fotoğrafında eğri, 105 ile 120 düzeyleri arasında 26'dan 231'e tırmanır. Yani 15 basamaklık fark 205 basamağa çıkar.</p>
+    <p lang="tr">Her eski düzeyin üstüne yeni düzeyini işaretlersen bir eğri ortaya çıkar. Takip ekranı da algoritma çalışırken aynı eğriyi gösterir. Ay fotoğrafında eğri, 105 ile 120 düzeyleri arasında 26'dan 231'e tırmanır. Yani 15 basamaklık gri farkı 205 basamağa çıkar.</p>
     <figure>
       <svg viewBox="0 0 360 262" role="img" aria-label="Curve of new levels above the histogram of the moon | Ay histogramının üstünde yeni düzey eğrisi">
         <rect class="panel" x="163" y="20" width="18" height="215"/>
@@ -97,49 +97,49 @@
         <text class="small mid" x="262" y="44" lang="en">flat: closer together</text>
         <text class="small mid" x="262" y="44" lang="tr">yatık: yaklaşır</text>
         <text class="small" x="200" y="215" lang="en">many pixels here</text>
-        <text class="small" x="200" y="215" lang="tr">pikselin çoğu burada</text>
+        <text class="small" x="200" y="215" lang="tr">piksellerin çoğu burada</text>
       </svg>
     <figcaption lang="en">Below the histogram, above the curve. Where the histogram is high, the curve is steep, and steep means more contrast.</figcaption>
-    <figcaption lang="tr">Altta histogram, üstte eğri. Histogramın yüksek olduğu yerde eğri diktir. Dik eğri, daha çok kontrast demektir.</figcaption>
+    <figcaption lang="tr">Altta histogram, üstte eğri var. Histogramın yüksek olduğu yerde eğri diktir, dik eğri de daha çok kontrast demektir.</figcaption>
     </figure>
   </section>
 
   <section>
     <h2 lang="en">Equalize: brightness or each channel</h2>
-    <h2 lang="tr">Eşitle: parlaklık ya da her kanal</h2>
+    <h2 lang="tr">Eşitle: Parlaklık mı, her kanal mı?</h2>
     <p lang="en">A colour pixel has three numbers, for red, green and blue. Each of these three layers is called a <b>channel</b>. The setting <b>Equalize</b> offers two ways.</p>
-    <p lang="tr">Renkli bir pikselde kırmızı, yeşil ve mavi için üç sayı vardır. Bu üç katmanın her birine <b>kanal</b> denir. <b>Eşitle</b> ayarı iki yol sunar.</p>
+    <p lang="tr">Renkli bir pikselde kırmızı, yeşil ve mavi için üç sayı vardır. Bu üç katmanın her birine <b>kanal</b> denir. <b>Eşitle</b> ayarında iki seçenek vardır.</p>
     <ul>
     <li lang="en"><b>Brightness</b> builds one curve, for the brightness. It then raises or lowers the three channels of a pixel by the same amount.</li>
-    <li lang="tr"><b>Parlaklık</b> tek bir eğri çıkarır, o da parlaklık içindir. Sonra bir pikselin üç kanalını aynı miktarda artırır ya da azaltır.</li>
+    <li lang="tr"><b>Parlaklık</b> seçeneği yalnızca parlaklık için tek bir eğri çıkarır. Sonra her pikselin üç kanalını aynı miktarda artırır ya da azaltır.</li>
     <li lang="en"><b>Each channel</b> builds three separate curves. The balance between red, green and blue changes, and so do the colours.</li>
-    <li lang="tr"><b>Her kanal</b> üç ayrı eğri çıkarır. Kırmızı, yeşil ve mavi arasındaki denge değişir, renkler de onunla birlikte kayar.</li>
+    <li lang="tr"><b>Her kanal</b> seçeneği üç ayrı eğri çıkarır. Kırmızı, yeşil ve mavi arasındaki denge değiştiği için renkler de kayar.</li>
     </ul>
     <figure class="slides">
       <img data-demo="demo_5" alt="Coffee on a wooden table | Ahşap masada kahve" data-label="Input | Girdi"/>
       <img data-run="image=demo_5" alt="Brightness equalized | Parlaklığı eşitlenmiş" data-label="Brightness | Parlaklık"/>
       <img data-run="image=demo_5&amp;mode=rgb" alt="Each channel equalized | Her kanalı eşitlenmiş" data-label="Each channel | Her kanal"/>
     <figcaption lang="en">With <b>Each channel</b>, the red saucer turns brown and the spoon bluish. This photo had much red, and equalizing evens that out.</figcaption>
-    <figcaption lang="tr"><b>Her kanal</b> seçilince kırmızı tabak kahverengiye, kaşık maviye döner. Bu fotoğrafta kırmızı ağır basıyordu, eşitleme bunu dengeler.</figcaption>
+    <figcaption lang="tr"><b>Her kanal</b> seçilince kırmızı fincan tabağı kahverengiye döner, kaşık mavimsi olur. Bu fotoğrafta kırmızı ağır basıyordu, eşitleme bunu dengeledi.</figcaption>
     </figure>
     <p lang="en">Start with <b>Brightness</b>. <b>Each channel</b> can help when the whole photo has an unwanted tint.</p>
-    <p lang="tr">Önce <b>Parlaklık</b> ile başla. Fotoğrafın tamamında istenmeyen bir renk tonu varsa <b>Her kanal</b> işe yarayabilir.</p>
+    <p lang="tr">İlk olarak <b>Parlaklık</b> seçeneğini dene. Fotoğrafın tamamında istenmeyen bir renk tonu varsa <b>Her kanal</b> işe yarayabilir.</p>
   </section>
 
   <section>
     <h2 lang="en">Strength: how far to go</h2>
-    <h2 lang="tr">Güç: ne kadar ileri gidelim?</h2>
+    <h2 lang="tr">Güç: Ne kadar ileri gidelim?</h2>
     <p lang="en"><b>Strength</b> mixes input and result. At 1 you see the full equalization, at 0 the input. In our small example, 102 became 170. At 0.5 it lands in the middle, at 136.</p>
-    <p lang="tr"><b>Güç</b>, girdiyle sonucu karıştırır. 1'de eşitlemenin tamamını, 0'da girdiyi görürsün. Küçük örneğimizde 102, 170 olmuştu. Güç 0.5 iken tam ortaya, 136'ya gelir.</p>
+    <p lang="tr"><b>Güç</b>, girdiyle sonucu karıştırır. 1'de eşitlemenin tamamını, 0'da girdiyi görürsün. Küçük örneğimizde 102 düzeyi 170 olmuştu. Güç 0.5 iken ikisinin tam ortasına, 136'ya gelir.</p>
     <p lang="en">If a photo looks harsh or grainy, try values around 0.5. You keep a part of the gain and soften the side effects.</p>
-    <p lang="tr">Fotoğraf sert ya da kumlu görünüyorsa 0.5 civarını dene. Kazancın bir kısmı kalır, yan etkiler yumuşar.</p>
+    <p lang="tr">Fotoğraf sert ya da kumlu görünüyorsa 0.5 civarındaki değerleri dene. Böylece kazancın bir kısmı kalır, yan etkiler ise hafifler.</p>
   </section>
 
   <section>
     <h2 lang="en">When it goes wrong</h2>
-    <h2 lang="tr">Ne zaman yanılır?</h2>
+    <h2 lang="tr">Ne zaman kötü sonuç verir?</h2>
     <p lang="en">Every pixel has one vote, even in the background. In the next photo, about 21% of the pixels belong to levels 0 and 1, almost all of them in the black surround. They claim their share of the range, and level 1 becomes 52.</p>
-    <p lang="tr">Arka plandakiler dahil her pikselin bir oyu vardır. Aşağıdaki fotoğrafta piksellerin yaklaşık %21'i 0 ve 1 düzeyindedir ve neredeyse hepsi siyah çevrededir. Aralıktan paylarını isterler ve 1 düzeyi 52 olur.</p>
+    <p lang="tr">Arka plandakiler dâhil her pikselin bir oyu vardır. Aşağıdaki fotoğrafta piksellerin yaklaşık %21'i 0 ve 1 düzeyindedir, bunların neredeyse hepsi de siyah çevrededir. Bu pikseller de aralıktan pay aldığı için 1 düzeyi 52 olur.</p>
     <figure class="compare">
       <img data-demo="demo_6" alt="A retina on black | Siyah zeminde bir retina"/>
       <img data-run="image=demo_6" alt="The black surround has turned gray | Siyah çevre griye dönmüş"/>
@@ -150,9 +150,9 @@
     <li lang="en">Noise in flat areas is stretched like any other detail.</li>
     <li lang="tr">Düz alanlardaki gürültü de diğer ayrıntılar gibi büyür.</li>
     <li lang="en">A night scene no longer looks like night, because the darkness is spread up to white.</li>
-    <li lang="tr">Gece çekilmiş bir fotoğraf geceye benzemez olur, çünkü karanlık beyaza kadar yayılır.</li>
+    <li lang="tr">Gece çekilmiş bir fotoğraf artık geceye benzemez, çünkü karanlık düzeyler beyaza kadar yayılır.</li>
     <li lang="en">One curve serves the whole image. If one half is dark and the other bright, CLAHE is a better choice: it works region by region.</li>
-    <li lang="tr">Bütün görüntü için tek eğri kullanılır. Bir yarısı koyu, öbür yarısı parlaksa CLAHE daha uygundur, çünkü bölge bölge çalışır.</li>
+    <li lang="tr">Bütün görüntü için tek eğri kullanılır. Görüntünün bir yarısı koyu, öbür yarısı parlaksa CLAHE daha uygundur, çünkü bölge bölge çalışır.</li>
     </ul>
   </section>
 
@@ -161,27 +161,27 @@
     <h2 lang="tr">Kendini dene</h2>
     <details>
     <summary lang="en">In the small example, what does level 103 become without the lone pixel of 200?</summary>
-    <summary lang="tr">Küçük örnekte 200'lük tek piksel olmasaydı 103 kaç olurdu?</summary>
+    <summary lang="tr">Küçük örnekte 200 düzeyindeki tek piksel olmasaydı 103 düzeyi kaç olurdu?</summary>
     <p lang="en">255. It would be the brightest level, and the brightest always ends at 255.</p>
-    <p lang="tr">255. O zaman en parlak düzey 103 olurdu, en parlak düzey de hep 255'e gider.</p>
+    <p lang="tr">255 olurdu. Çünkü o zaman en parlak düzey 103 olur, en parlak düzey de her zaman 255'e gider.</p>
     </details>
     <details>
     <summary lang="en">Two levels have no pixels between them. Does the curve climb there?</summary>
     <summary lang="tr">İki düzeyin arasında hiç piksel yok. Eğri orada yükselir mi?</summary>
     <p lang="en">No. The total does not grow where there is nothing to count, so the curve stays flat.</p>
-    <p lang="tr">Hayır. Sayılacak piksel olmayınca toplam büyümez, eğri de yatay kalır.</p>
+    <p lang="tr">Hayır. Sayılacak piksel olmadığı için toplam büyümez, eğri de yatay kalır.</p>
     </details>
     <details>
     <summary lang="en">The colours of your photo have shifted. What do you check?</summary>
     <summary lang="tr">Fotoğrafının renkleri kaydı. Neye bakarsın?</summary>
     <p lang="en">Whether <b>Equalize</b> is set to <b>Each channel</b>. <b>Brightness</b> keeps the hue much better.</p>
-    <p lang="tr"><b>Eşitle</b> ayarında <b>Her kanal</b> seçili mi diye. <b>Parlaklık</b> seçeneği renk tonunu çok daha iyi korur.</p>
+    <p lang="tr"><b>Eşitle</b> ayarında <b>Her kanal</b> seçili mi diye bakarsın. <b>Parlaklık</b> seçeneği renk tonunu çok daha iyi korur.</p>
     </details>
     <ul class="recap">
     <li lang="en">Count, add up, scale to 0 to 255, replace.</li>
-    <li lang="tr">Say, üst üste topla, 0 ile 255 arasına ölçekle, değiştir.</li>
+    <li lang="tr">Say, üst üste topla, 0 ile 255 arasına ölçekle, eski düzeyin yerine yaz.</li>
     <li lang="en">Levels with many pixels gain contrast, rare levels lose it.</li>
-    <li lang="tr">Çok pikselli düzeyler kontrast kazanır, seyrek düzeyler kaybeder.</li>
+    <li lang="tr">Çok pikselli düzeylerde kontrast artar, az pikselli düzeylerde azalır.</li>
     <li lang="en">Large backgrounds take part in the count.</li>
     <li lang="tr">Geniş arka planlar da sayıma katılır.</li>
     </ul>

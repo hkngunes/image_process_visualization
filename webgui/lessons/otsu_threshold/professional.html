@@ -1,14 +1,14 @@
 <article>
   <h1 lang="en">An exact optimum from 256 counts</h1>
-  <h1 lang="tr">256 sayıdan kesin en iyi çözüm</h1>
+  <h1 lang="tr">256 sayıyla kesin en iyi çözüm</h1>
   <p class="lead" lang="en">Otsu's method is a small optimisation problem that can be solved exactly. This is how our code solves it, what it costs, and what the optimum does not promise you.</p>
-  <p class="lead" lang="tr">Otsu yöntemi, kesin çözümü bulunabilen küçük bir en iyileme problemidir. Kodumuz onu nasıl çözüyor, bu neye mal oluyor ve en iyi çözüm sana neyi garanti etmiyor? Sırayla bakalım.</p>
+  <p class="lead" lang="tr">Otsu yöntemi, kesin çözümü bulunabilen küçük bir optimizasyon problemidir. Bu derste kodumuzun bu problemi nasıl çözdüğünü, çözümün maliyetini ve en iyi çözümün neyi garanti etmediğini göreceksin.</p>
 
   <section>
     <h2 lang="en">What is being maximised</h2>
     <h2 lang="tr">Neyi en büyük yapıyoruz?</h2>
     <p lang="en">Thresholds split the gray levels into <var>K</var> classes. The quantity to maximise is the between-class variance:</p>
-    <p lang="tr">Eşikler gri düzeyleri <var>K</var> sınıfa böler. En büyük yapılmak istenen değer, sınıflar arası varyanstır:</p>
+    <p lang="tr">Eşikler gri düzeyleri <var>K</var> sınıfa böler. Amaç, sınıflar arası varyansı en büyük yapmaktır:</p>
     <p class="formula"><var>σ</var><sub>B</sub><sup>2</sup> = Σ<sub><var>k</var></sub> <var>w</var><sub><var>k</var></sub> (<var>μ</var><sub><var>k</var></sub> − <var>μ</var>)<sup>2</sup></p>
     <ul>
       <li lang="en"><var>w</var><sub><var>k</var></sub>: share of the pixels that are in class <var>k</var></li>
@@ -19,34 +19,34 @@
       <li lang="tr"><var>μ</var>: bütün görüntünün ortalama parlaklığı</li>
     </ul>
     <p lang="en">The total variance is fixed by the image. It is the sum of the variance between the classes and the variance within them. So the largest difference between classes is also the smallest spread inside them. That is the goal of k-means clustering too, here on a single axis.</p>
-    <p lang="tr">Toplam varyansı görüntü belirler, eşik değiştiremez. Bu toplam, sınıflar arası varyans ile sınıf içi varyansın toplamıdır. Yani sınıflar arası farkı en büyük yapmak, sınıf içi dağılımı en küçük yapmakla aynı şeydir. K-means kümelemenin amacı da budur, burada tek bir eksen üzerinde.</p>
+    <p lang="tr">Toplam varyans yalnızca görüntüye bağlıdır ve sınıflar arası varyans ile sınıf içi varyansın toplamına eşittir. Bu yüzden sınıflar arası farkı en büyük yapmak, sınıf içi yayılımı en küçük yapmakla aynı şeydir. K-ortalama (k-means) kümelemesinin amacı da budur, Otsu yöntemi bunu tek bir eksen üzerinde yapar.</p>
   </section>
 
   <section>
     <h2 lang="en">From the formula to a score</h2>
     <h2 lang="tr">Formülden puana</h2>
     <p lang="en">Expand the square, and the overall mean leaves the sum. With <var>n</var><sub><var>k</var></sub> pixels in a class, <var>s</var><sub><var>k</var></sub> the sum of their levels and <var>N</var> pixels in all:</p>
-    <p lang="tr">Kareyi açınca genel ortalama toplamın dışına çıkar. Bir sınıftaki piksel sayısı <var>n</var><sub><var>k</var></sub>, düzeylerinin toplamı <var>s</var><sub><var>k</var></sub>, bütün piksellerin sayısı <var>N</var> olsun:</p>
+    <p lang="tr">Kareyi açınca genel ortalama toplamın dışına çıkar. Bir sınıftaki piksel sayısına <var>n</var><sub><var>k</var></sub>, bu piksellerin düzeylerinin toplamına <var>s</var><sub><var>k</var></sub>, bütün piksellerin sayısına <var>N</var> dersek:</p>
     <p class="formula"><var>σ</var><sub>B</sub><sup>2</sup> = (1/<var>N</var>) Σ<sub><var>k</var></sub> <var>s</var><sub><var>k</var></sub><sup>2</sup> / <var>n</var><sub><var>k</var></sub> − <var>μ</var><sup>2</sup></p>
     <p lang="en">Each class now has its own score, <var>s</var>²/<var>n</var>, which knows nothing of the others. Two cumulative sums over the histogram give <var>n</var> and <var>s</var> of any range of levels with one subtraction each:</p>
-    <p lang="tr">Artık her sınıfın kendi puanı var: <var>s</var>²/<var>n</var>. Bu puan öbür sınıflara bağlı değil. Histogram üzerinde alınan iki kümülatif toplam, herhangi bir düzey aralığının <var>n</var> ve <var>s</var> değerini birer çıkarmayla verir:</p>
+    <p lang="tr">Artık her sınıfın, öbür sınıflara bağlı olmayan kendi puanı var: <var>s</var>²/<var>n</var>. Histogramın iki kümülatif toplamı sayesinde herhangi bir düzey aralığının <var>n</var> ve <var>s</var> değerleri birer çıkarmayla bulunur:</p>
     <pre>pixels_up_to = np.cumsum(hist)
 sum_up_to = np.cumsum(
     hist * np.arange(256))
 score = sum_up_to**2 / \
     np.maximum(pixels_up_to, 1)</pre>
     <p lang="en">The maximum with 1 protects empty classes: their sum is 0, so their score is 0 instead of a division by zero. With two classes, <code>_sweep</code> only has to walk through the thresholds 0 to 254.</p>
-    <p lang="tr">Paydayı en az 1 yapmak boş sınıflar içindir: Toplamları 0 olduğundan puanları da 0 çıkar, sıfıra bölme olmaz. İki sınıf varsa <code>_sweep</code> yalnızca 0'dan 254'e kadar eşikleri dolaşır.</p>
+    <p lang="tr">Payda, boş sınıflar yüzünden en az 1 tutulur: Bu sınıfların toplamı 0 olduğundan puanları da 0 çıkar ve sıfıra bölme olmaz. İki sınıf varsa <code>_sweep</code> işlevinin 0'dan 254'e kadar olan eşikleri denemesi yeter.</p>
   </section>
 
   <section>
     <h2 lang="en">Three and four classes</h2>
     <h2 lang="tr">Üç ve dört sınıf</h2>
     <p lang="en">Because the scores are independent, the best split below the top class does not depend on that class. This allows <b>dynamic programming</b>: solve small ranges first, then reuse the answers. <code>_add_class</code> does this for every end level <var>e</var>:</p>
-    <p lang="tr">Puanlar birbirinden bağımsız olduğu için en üstteki sınıfın altını en iyi nasıl böleceğin o sınıfa bağlı değildir. Bu, <b>dinamik programlama</b>ya izin verir: Önce küçük aralıkları çöz, sonra cevapları yeniden kullan. <code>_add_class</code> bunu her <var>e</var> son düzeyi için yapar:</p>
+    <p lang="tr">Puanlar birbirinden bağımsız olduğu için, en üstteki sınıfın altında kalan düzeylerin en iyi bölünüşü o sınıfa bağlı değildir. Bu sayede <b>dinamik programlama</b> kullanılabilir: Önce küçük aralıklar çözülür, sonra bu çözümler yeniden kullanılır. <code>_add_class</code> bunu, aralığın son düzeyi olabilecek her <var>e</var> için yapar:</p>
     <p class="formula"><var>S</var><sub><var>k</var></sub>(<var>e</var>) = max<sub><var>t</var> ≤ <var>e</var></sub> [ <var>S</var><sub><var>k</var>−1</sub>(<var>t</var>) + <var>s</var><sup>2</sup>/<var>n</var> ]</p>
     <p lang="en"><var>S</var><sub><var>k</var></sub>(<var>e</var>) is the best score of the levels 0 to <var>e</var> in <var>k</var> classes. The last term is the score of the new class, which holds the levels from <var>t</var> + 1 to <var>e</var>.</p>
-    <p lang="tr"><var>S</var><sub><var>k</var></sub>(<var>e</var>), 0 ile <var>e</var> arasındaki düzeyler <var>k</var> sınıfa bölündüğünde alınabilecek en iyi puandır. Son terim yeni sınıfın puanıdır. Bu sınıfta <var>t</var> + 1 ile <var>e</var> arasındaki düzeyler bulunur.</p>
+    <p lang="tr"><var>S</var><sub><var>k</var></sub>(<var>e</var>), 0 ile <var>e</var> arasındaki düzeyler <var>k</var> sınıfa bölündüğünde alınabilecek en iyi puandır. Son terim, <var>t</var> + 1 ile <var>e</var> arasındaki düzeyleri içeren yeni sınıfın puanıdır.</p>
     <figure>
       <svg viewBox="0 0 360 130" role="img" aria-label="Levels 0 to t are solved, t + 1 to e form the new class | 0 ile t arası çözülmüş, t + 1 ile e arası yeni sınıf">
         <path class="line" d="M20 36V28H250V36"/>
@@ -66,17 +66,17 @@ score = sum_up_to**2 / \
         <text class="small mid" x="332" y="110">255</text>
       </svg>
       <figcaption lang="en">Only <i>t</i> has to be tried. How the left part is best divided is already stored.</figcaption>
-      <figcaption lang="tr">Denenecek tek şey <i>t</i>'dir. Sol kısmın en iyi nasıl bölündüğü zaten kayıtlıdır.</figcaption>
+      <figcaption lang="tr">Yalnızca <i>t</i> değerlerini denemek yeter, çünkü sol kısmın en iyi bölünüşü zaten kayıtlıdır.</figcaption>
     </figure>
     <p lang="en">Each call also remembers the winning <var>t</var> for every <var>e</var>. After the sweep has placed the highest threshold, the code walks back through these tables and reads off the lower ones.</p>
-    <p lang="tr">Her çağrı, her <var>e</var> için kazanan <var>t</var>'yi de saklar. En yüksek eşik bulununca kod bu tablolarda geriye doğru yürür ve alttaki eşikleri okur.</p>
+    <p lang="tr">Her çağrı, her <var>e</var> için kazanan <var>t</var> değerini de saklar. Tarama en yüksek eşiği bulduktan sonra kod bu tablolarda geriye doğru ilerler ve alttaki eşikleri okur.</p>
   </section>
 
   <section>
     <h2 lang="en">Cost</h2>
     <h2 lang="tr">Maliyet</h2>
     <p lang="en">The image is read once to count and once per threshold to paint. The search in between sees only the histogram, so its time does not grow with the image.</p>
-    <p lang="tr">Görüntü saymak için bir kez, boyamak için de eşik başına bir kez okunur. Aradaki arama yalnızca histogramı görür. Bu yüzden arama süresi görüntü büyüdükçe artmaz.</p>
+    <p lang="tr">Görüntü, saymak için bir kez, boyamak için de eşik başına bir kez okunur. Aradaki arama yalnızca histogramı kullandığı için süresi görüntü büyüdükçe artmaz.</p>
     <figure>
       <table class="data">
         <tr><th lang="en">Classes</th><th lang="tr">Sınıf</th><th lang="en">All sets</th><th lang="tr">Hepsi</th><th lang="en">Ours</th><th lang="tr">Bizim kod</th><th lang="en">Time</th><th lang="tr">Süre</th></tr>
@@ -85,19 +85,19 @@ score = sum_up_to**2 / \
         <tr><td>4</td><td>2 731 135</td><td>66 047</td><td>30 ms</td></tr>
       </table>
       <figcaption lang="en">First the number of all possible sets of thresholds, then the candidates our code tries. Time is the search alone on one processor core, best of 25 runs. With three classes, dynamic programming saves no candidates. It pays off from four on.</figcaption>
-      <figcaption lang="tr">Önce bütün eşik birleşimlerinin sayısı, sonra kodumuzun denediği aday sayısı. Süre yalnızca aramanındır: tek işlemci çekirdeğinde 25 çalıştırmanın en iyisi. Üç sınıfta dinamik programlama aday sayısını azaltmaz. Kazancı dört sınıfla başlar.</figcaption>
+      <figcaption lang="tr">Önce olası bütün eşik kombinasyonlarının, sonra kodumuzun denediği adayların sayısı verilmiştir. Süre yalnızca aramaya aittir ve tek işlemci çekirdeğinde yapılan 25 çalıştırmanın en iyisidir. Üç sınıfta dinamik programlama aday sayısını azaltmaz, kazancı dört sınıfta başlar.</figcaption>
     </figure>
     <p lang="en">Each added class costs 256 · 257 / 2 = 32 896 candidates, worked out in 256 steps, one whole array at a time. The cost grows with the square of the number of levels. With 65 536 levels (16 bits) it would be about 2.1 billion candidates per class, so group the levels into bins first.</p>
-    <p lang="tr">Eklenen her sınıf 256 · 257 / 2 = 32 896 aday demektir. Bunlar 256 adımda, her adımda bütün bir dizi birden karşılaştırılarak hesaplanır. Maliyet, düzey sayısının karesiyle artar. 65 536 düzeyde (16 bit) sınıf başına yaklaşık 2.1 milyar aday çıkardı. O durumda düzeyleri önce histogram kutularında topla.</p>
+    <p lang="tr">Eklenen her sınıf 256 · 257 / 2 = 32 896 aday demektir. Hesap 256 adım sürer ve her adımda bütün bir dizi tek seferde işlenir. Maliyet, düzey sayısının karesiyle artar. 65 536 düzeyde (16 bit) sınıf başına yaklaşık 2.1 milyar aday çıkar, bu yüzden düzeyleri önce histogram kutularında topla.</p>
   </section>
 
   <section>
     <h2 lang="en">The optimum can be the wrong answer</h2>
     <h2 lang="tr">En iyi çözüm yanlış cevap olabilir</h2>
     <p lang="en">With two classes, the best threshold is always the last occupied level up to the midpoint between the two class means. For the demo photo "Camera" the means are 29.9 and 175.9, the midpoint is 102.9 and the threshold 102. It is not looking for a valley in the histogram.</p>
-    <p lang="tr">İki sınıfta en iyi eşik, iki sınıf ortalamasının tam ortasını geçmeyen son dolu düzeydir. Örnek fotoğraf "Kameraman"da ortalamalar 29.9 ve 175.9, tam ortaları 102.9, eşik de 102'dir. Yani yöntem histogramda vadi aramaz.</p>
+    <p lang="tr">İki sınıfta en iyi eşik, her zaman iki sınıf ortalamasının orta noktasını aşmayan ve piksel içeren son düzeydir. Örnek fotoğraf “Kameraman”da ortalamalar 29.9 ve 175.9, orta nokta 102.9, eşik de 102'dir. Yani yöntem histogramda vadi aramaz.</p>
     <p lang="en">That matters when one group is much smaller than the other:</p>
-    <p lang="tr">Gruplardan biri ötekinden çok küçükse bu fark önem kazanır:</p>
+    <p lang="tr">Gruplardan biri ötekinden çok küçükse bu durum önem kazanır:</p>
     <figure>
       <svg viewBox="0 0 360 290" role="img" aria-label="Equal groups split in the valley, unequal groups split inside the large one | Eşit gruplar vadiden, eşit olmayanlar büyük grubun içinden bölünür">
         <path class="fill" d="M62 125.0L66 124.9L71 124.8L75 124.5L80 123.9L84 122.7L88 120.5L93 116.8L97 111.0L101 102.8L106 92.1L110 79.7L115 66.9L119 55.6L123 47.8L128 45.0L132 47.8L137 55.6L141 66.9L145 79.7L150 92.1L154 102.8L159 111.0L163 116.7L167 120.4L172 122.4L176 123.2L181 122.9L185 121.6L189 118.8L194 114.1L198 107.2L203 97.7L207 86.1L211 73.2L216 60.9L220 51.2L224 45.7L229 45.7L233 51.2L238 60.9L242 73.2L246 86.1L251 97.7L255 107.2L260 114.2L264 118.9L268 121.8L273 123.4L277 124.3L282 124.7L286 124.9L290 125.0Z"/>
@@ -117,10 +117,10 @@ score = sum_up_to**2 / \
         <text class="small mid" x="135" y="281">87</text>
       </svg>
       <figcaption lang="en">Computed histograms. Both groups have a spread of 15 around 80 and 170. At 2.5%, the threshold jumps from the valley to 87 and cuts the large hill. A third of all pixels is then called bright.</figcaption>
-      <figcaption lang="tr">Hesapla üretilmiş histogramlar. İki grup da 80 ve 170 çevresinde, sigma 15 ile dağılıyor. Pay %2.5'e inince eşik vadiden 87'ye atlar ve büyük tepeyi böler. Böylece bütün piksellerin üçte biri açık sayılır.</figcaption>
+      <figcaption lang="tr">Bu histogramlar hesapla üretildi. Gruplar 80 ve 170 çevresinde, ikisi de 15'lik bir standart sapmayla dağılır. Açık grubun payı %2.5'e inince eşik vadiden 87'ye atlar ve büyük tepeyi böler. Böylece bütün piksellerin üçte biri açık sayılır.</figcaption>
     </figure>
     <p lang="en">At 3% the threshold is still in the valley, at 123. The jump is sudden, because the score has two peaks here and the other one takes the lead. If your object is small, crop around it before you threshold.</p>
-    <p lang="tr">Pay %3 iken eşik hâlâ vadide, 123'tedir. Geçiş ani olur, çünkü burada puan eğrisinin iki tepesi vardır ve öne geçen değişir. Nesnen küçükse eşiklemeden önce görüntüyü çevresinden kes.</p>
+    <p lang="tr">Pay %3 iken eşik hâlâ vadide, 123'tedir. Eşik birden atlar, çünkü burada puan eğrisinin iki tepesi vardır ve pay azalınca öteki tepe öne geçer. Nesnen küçükse eşiklemeden önce görüntüyü nesnenin çevresinden kırp.</p>
   </section>
 
   <section>
@@ -128,13 +128,13 @@ score = sum_up_to**2 / \
     <h2 lang="tr">Eşitlikler ve özel durumlar</h2>
     <ul>
       <li lang="en"><b>A gap in the histogram:</b> every threshold inside it scores the same. The sweep replaces its best only for a higher score, so the lowest wins. A pure black and white image gets threshold 0. If you want to reuse a threshold on other images, move it to the middle of the gap.</li>
-      <li lang="tr"><b>Histogramda boşluk:</b> Boşluğun içindeki her eşik aynı puanı alır. Kod en iyiyi ancak daha yüksek bir puan görünce değiştirir, bu yüzden en düşük eşik kazanır. Yalnızca siyah ve beyazdan oluşan görüntüde eşik 0 olur. Eşiği başka görüntülerde de kullanacaksan onu boşluğun ortasına taşı.</li>
+      <li lang="tr"><b>Histogramda boşluk:</b> Boşluğun içindeki her eşik aynı puanı alır. Tarama, en iyi eşiği ancak daha yüksek bir puan görünce değiştirir, bu yüzden en düşük eşik kazanır. Yalnızca siyah ve beyazdan oluşan bir görüntüde eşik 0 olur. Eşiği başka görüntülerde de kullanacaksan boşluğun ortasına taşı.</li>
       <li lang="en"><b>Fewer levels than classes:</b> <code>_add_class</code> does the opposite and keeps the highest of equal thresholds. An unneeded class stays empty, and two levels still become pure black and white.</li>
-      <li lang="tr"><b>Sınıftan az düzey:</b> <code>_add_class</code> tersini yapar, eşit puanlı eşiklerin en yükseğini tutar. Gereksiz sınıf boş kalır, iki düzeyli bir görüntü yine tam siyah ve beyaz olur.</li>
+      <li lang="tr"><b>Sınıf sayısından az düzey:</b> <code>_add_class</code> bunun tersini yapar, eşit puanlı eşiklerin en yükseğini tutar. Böylece gereksiz sınıf boş kalır ve iki düzeyli bir görüntü yine tam siyah ve beyaz olur.</li>
       <li lang="en"><b>One single level:</b> the variance is 0 everywhere. The search starts from −1, so threshold 0 is taken. The output is white, or black if the input was black.</li>
-      <li lang="tr"><b>Tek düzey:</b> Varyans her yerde 0'dır. Arama −1'den başladığı için 0 eşiği seçilir. Çıktı beyaz olur, girdi siyahsa siyah kalır.</li>
+      <li lang="tr"><b>Tek düzey:</b> Varyans her yerde 0'dır. En iyi puanın başlangıç değeri −1 olduğu için eşik olarak 0 seçilir. Çıktı beyaz olur, yalnızca girdi siyahsa siyah kalır.</li>
       <li lang="en"><b>Image border:</b> no neighbours are read, so there is nothing to pad.</li>
-      <li lang="tr"><b>Görüntünün sınırı:</b> Komşulara hiç bakılmaz, bu yüzden sınırda doldurulacak bir şey yoktur.</li>
+      <li lang="tr"><b>Görüntünün sınırı:</b> Komşu piksellere hiç bakılmadığı için sınırın dışını doldurmak gerekmez.</li>
     </ul>
   </section>
 
@@ -142,23 +142,23 @@ score = sum_up_to**2 / \
     <h2 lang="en">Uneven light and other methods</h2>
     <h2 lang="tr">Eşit olmayan ışık ve başka yöntemler</h2>
     <p lang="en">A shadow shifts brightness from place to place, and a global threshold cannot follow. Often it is enough to remove the background first: subtract the mean of a large window and add a constant.</p>
-    <p lang="tr">Gölge, parlaklığı yerden yere kaydırır. Görüntünün tamamı için seçilen tek eşik buna ayak uyduramaz. Çoğu zaman önce arka planı çıkarmak yeter: Her pikselden geniş bir pencerenin ortalamasını çıkar, sonra sabit bir sayı ekle.</p>
+    <p lang="tr">Gölge, parlaklığı görüntünün her yerinde farklı ölçüde değiştirir. Görüntünün tamamı için seçilen tek eşik buna uyum sağlayamaz. Çoğu zaman önce arka planı çıkarmak yeter: Her pikselden, çevresindeki geniş bir pencerenin ortalamasını çıkar, sonra sabit bir sayı ekle.</p>
     <figure class="compare">
-      <img data-run="image=demo_9" alt="Otsu directly, with black blots | Doğrudan Otsu, siyah lekelerle"/>
-      <img data-figure="flattened" alt="Otsu after removing the background, without blots | Arka plan çıkarıldıktan sonra Otsu, lekesiz"/>
+      <img data-run="image=demo_9" alt="Otsu directly, with black blots | Doğrudan uygulanan Otsu, siyah lekeler var"/>
+      <img data-figure="flattened" alt="Otsu after removing the background, without blots | Arka plan çıkarıldıktan sonra uygulanan Otsu, leke yok"/>
       <figcaption lang="en">First Otsu applied directly to the photo of handwriting, then after subtracting a 41 × 41 mean. The black blots in the upper part are gone.</figcaption>
-      <figcaption lang="tr">Önce el yazısı fotoğrafına doğrudan uygulanan Otsu, sonra 41 × 41'lik ortalama çıkarıldıktan sonraki hâli. Üst kısımdaki siyah lekeler kayboldu.</figcaption>
+      <figcaption lang="tr">İlk resimde Otsu, el yazısı fotoğrafına doğrudan uygulandı. İkincisinde önce 41 × 41'lik pencerenin ortalaması çıkarıldı ve üst kısımdaki siyah lekeler kayboldu.</figcaption>
     </figure>
     <figure>
       <table class="data">
-        <tr><th lang="en">Method</th><th lang="tr">Yöntem</th><th lang="en">Consider it when</th><th lang="tr">Ne zaman düşünmeli?</th></tr>
+        <tr><th lang="en">Method</th><th lang="tr">Yöntem</th><th lang="en">Consider it when</th><th lang="tr">Ne zaman uygun?</th></tr>
         <tr><td lang="en">Fixed threshold</td><td lang="tr">Sabit eşik</td><td lang="en">camera and light never change</td><td lang="tr">kamera ve ışık hiç değişmiyorsa</td></tr>
-        <tr><td lang="en">Local threshold (Sauvola)</td><td lang="tr">Yerel eşik (Sauvola)</td><td lang="en">text on badly lit pages; needs a window size</td><td lang="tr">kötü aydınlatılmış sayfalardaki yazıda; pencere boyutu ister</td></tr>
+        <tr><td lang="en">Local threshold (Sauvola)</td><td lang="tr">Yerel eşik (Sauvola)</td><td lang="en">text on badly lit pages; needs a window size</td><td lang="tr">yazı, kötü aydınlatılmış bir sayfadaysa; pencere boyutunu seçmek gerekir</td></tr>
         <tr><td lang="en">Minimum error (Kittler, Illingworth)</td><td lang="tr">En küçük hata (Kittler, Illingworth)</td><td lang="en">two bell-shaped groups of unequal size or spread</td><td lang="tr">çan biçimli iki grubun büyüklüğü ya da yayılımı farklıysa</td></tr>
-        <tr><td lang="en">Triangle</td><td lang="tr">Üçgen yöntemi</td><td lang="en">one tall hill with a long, low tail</td><td lang="tr">tek yüksek tepe ve yanında uzun, alçak bir kuyruk varsa</td></tr>
+        <tr><td lang="en">Triangle</td><td lang="tr">Üçgen yöntemi</td><td lang="en">one tall hill with a long, low tail</td><td lang="tr">tek bir yüksek tepenin yanında uzun, alçak bir kuyruk varsa</td></tr>
       </table>
       <figcaption lang="en">None of these is part of our code. They are the usual alternatives.</figcaption>
-      <figcaption lang="tr">Bunların hiçbiri kodumuzda yok. En bilinen seçenekler bunlardır.</figcaption>
+      <figcaption lang="tr">Bunların hiçbiri kodumuzda yok. Otsu yerine genellikle bu yöntemler kullanılır.</figcaption>
     </figure>
   </section>
 
@@ -169,7 +169,7 @@ score = sum_up_to**2 / \
       <summary lang="en">You double all brightness values, and none exceeds 255. Does the output change?</summary>
       <summary lang="tr">Bütün parlaklık değerlerini ikiye katladın ve hiçbiri 255'i aşmadı. Çıktı değişir mi?</summary>
       <p lang="en">No. Every score is multiplied by 4, so the same split wins. A gamma curve, however, changes the distances unevenly and can move the split.</p>
-      <p lang="tr">Hayır. Her puan 4 katına çıkar, yine aynı bölme kazanır. Gama eğrisi ise uzaklıkları farklı oranlarda değiştirir, bölmenin yeri kayabilir.</p>
+      <p lang="tr">Hayır. Her puan 4 katına çıktığı için yine aynı bölme kazanır. Gama eğrisi ise uzaklıkları farklı oranlarda değiştirir ve bölmenin yerini kaydırabilir.</p>
     </details>
     <details>
       <summary lang="en">Why does the search time not depend on the image size?</summary>
@@ -181,13 +181,13 @@ score = sum_up_to**2 / \
       <summary lang="en">Otsu splits the background instead of your tiny object. Is that a bug?</summary>
       <summary lang="tr">Otsu, minik nesneni ayırmak yerine arka planı böldü. Bu bir hata mı?</summary>
       <p lang="en">No. That split really has the higher variance. The measure does not fit the task, so crop the image or choose another method.</p>
-      <p lang="tr">Hayır. O bölmenin varyansı gerçekten daha yüksektir. Ölçüt bu işe uymuyor. Görüntüyü kes ya da başka bir yöntem seç.</p>
+      <p lang="tr">Hayır. O bölmenin sınıflar arası varyansı gerçekten daha yüksektir. Ölçüt bu işe uymadığı için görüntüyü kırp ya da başka bir yöntem seç.</p>
     </details>
     <ul class="recap">
       <li lang="en">Largest variance between classes means smallest variance within them.</li>
       <li lang="tr">Sınıflar arası varyans en büyükken sınıf içi varyans en küçüktür.</li>
       <li lang="en">Independent class scores make the exact solution cheap, for four classes too.</li>
-      <li lang="tr">Sınıf puanları bağımsız olduğu için kesin çözüm dört sınıfta bile ucuzdur.</li>
+      <li lang="tr">Sınıf puanları bağımsız olduğu için kesin çözümün maliyeti dört sınıfta bile düşüktür.</li>
       <li lang="en">The optimum is exact. Whether it fits your object is a separate question.</li>
       <li lang="tr">Bulunan çözüm kesin olarak en iyisidir. Nesnene uyup uymadığı ayrı bir sorudur.</li>
     </ul>

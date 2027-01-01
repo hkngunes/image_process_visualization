@@ -9,25 +9,25 @@
     <h2 lang="tr">Adımlar</h2>
     <ol>
       <li lang="en">Take the brightness of every pixel, from 0 (black) to 255 (white).</li>
-      <li lang="tr">Her pikselin parlaklığını al: 0 siyah, 255 beyaz.</li>
+      <li lang="tr">Her pikselin parlaklığını al. Değerler 0 (siyah) ile 255 (beyaz) arasındadır.</li>
       <li lang="en">Blur it: every pixel becomes a weighted average of its neighbours, and near ones weigh more.</li>
-      <li lang="tr">Bulanıklaştır: her piksel, komşularıyla birlikte alınan ağırlıklı bir ortalamaya dönüşür. Yakın komşunun ağırlığı daha büyüktür.</li>
+      <li lang="tr">Bulanıklaştır: Her pikselin yerini, komşularıyla birlikte hesaplanan ağırlıklı bir ortalama alır. Yakın komşuların ağırlığı daha büyüktür.</li>
       <li lang="en">Subtract the blurred copy from the brightness. This is the <b>difference</b>.</li>
-      <li lang="tr">Parlaklıktan bulanık kopyayı çıkar. Kalan, <b>farktır</b>.</li>
+      <li lang="tr">Parlaklıktan bulanık kopyayı çıkar. Elde ettiğin değere <b>fark</b> diyelim.</li>
       <li lang="en">Set differences up to the Threshold to 0.</li>
       <li lang="tr">Eşiği aşmayan farkları 0 yap.</li>
       <li lang="en">Multiply the rest by the Amount and add it to the image. Round, and keep the result between 0 and 255.</li>
       <li lang="tr">Kalanları Miktar ile çarpıp görüntüye ekle. Sonucu yuvarla ve 0 ile 255 arasında tut.</li>
     </ol>
     <p lang="en">The name comes from the darkroom, where a blurred, "unsharp" film copy was laid over the original as a mask.</p>
-    <p lang="tr">İngilizce adı "unsharp mask", yani "keskin olmayan maske", karanlık odadan gelir. Orada filmin bulanık bir kopyası, maske olarak aslının üstüne konurdu.</p>
+    <p lang="tr">Yöntemin İngilizce adı olan “unsharp mask”, yani “keskin olmayan maske”, karanlık odadan gelir. Orada filmin bulanık bir kopyası, maske olarak aslının üstüne konurdu.</p>
   </section>
 
   <section>
     <h2 lang="en">Six pixels by hand</h2>
     <h2 lang="tr">Altı pikseli elle hesaplayalım</h2>
     <p lang="en">Take an edge where 100 jumps to 150, with Radius 1, Amount 2 and Threshold 2. In the blur, the pixel itself then weighs 0.399. On each side, the first neighbour weighs 0.242, the second 0.054 and the third 0.004.</p>
-    <p lang="tr">100'den 150'ye sıçrayan bir kenar alalım. Yarıçap 1, Miktar 2, Eşik 2 olsun. Bu yarıçapta pikselin kendi ağırlığı 0.399 olur. İki yanda da birinci komşununki 0.242, ikincininki 0.054, üçüncününki 0.004.</p>
+    <p lang="tr">Parlaklığın 100'den 150'ye sıçradığı bir kenar alalım. Yarıçap 1, Miktar 2, Eşik 2 olsun. Bulanıklaştırırken pikselin kendi ağırlığı 0.399 olur. İki yanda da birinci komşunun ağırlığı 0.242, ikincinin 0.054, üçüncünün 0.004'tür.</p>
     <p lang="en">Look at the last dark pixel. Its three right-hand neighbours are brighter by 50, and their weights add up to 0.300. So its blurred value is 100 + 0.300 × 50 = 115. The difference is 100 − 115 = −15, the change 2 × (−15) = −30, and the result 70.</p>
     <p lang="tr">Son koyu piksele bakalım. Sağındaki üç komşu 50 düzey daha parlak, ağırlıklarının toplamı da 0.300. Öyleyse bulanık değeri 100 + 0.300 × 50 = 115 olur. Fark 100 − 115 = −15, değişim 2 × (−15) = −30, sonuç ise 70'tir.</p>
     <figure>
@@ -41,10 +41,10 @@
         <tr><td>150</td><td>149.8</td><td>0.2</td><td>150</td></tr>
       </table>
       <figcaption lang="en">From left to right in the image, here from top to bottom. The outer differences of 0.2 do not pass the Threshold of 2, so those pixels stay as they were.</figcaption>
-      <figcaption lang="tr">Görüntüde soldan sağa giden pikseller burada yukarıdan aşağıya dizili. En dıştaki 0.2'lik farklar 2 olan eşiği aşmaz, bu yüzden o pikseller olduğu gibi kalır.</figcaption>
+      <figcaption lang="tr">Görüntüde soldan sağa sıralanan pikseller burada yukarıdan aşağıya dizili. En dıştaki 0.2'lik farklar 2 olan eşiği aşmadığı için o pikseller olduğu gibi kalır.</figcaption>
     </figure>
     <figure>
-      <svg viewBox="0 0 360 215" role="img" aria-label="Input, blur and result of the six pixels as steps | Altı pikselin girdi, bulanık ve sonuç değerleri, basamak olarak">
+      <svg viewBox="0 0 360 215" role="img" aria-label="Input, blur and result of the six pixels as steps | Altı pikselin girdi, bulanık ve sonuç değerleri, basamaklar hâlinde">
         <path class="thin" d="M30 202H330"/>
         <path class="coolline dash" d="M30 139.8H80L80 136.4H130L130 121.2H180L180 96.2H230L230 81.1H280L280 77.7H330"/>
         <path class="line" d="M30 140.0H80L80 140.0H130L130 140.0H180L180 77.5H230L230 77.5H280L280 77.5H330"/>
@@ -55,17 +55,17 @@
         <text class="small end" x="328" y="70">150</text>
       </svg>
       <figcaption lang="en">The step of 50 (thin dark line) becomes a step of 110 (coloured line). The dashed blur lies between the two sides.</figcaption>
-      <figcaption lang="tr">50 düzeylik basamak (düz çizgi) 110 düzeylik bir basamağa dönüşür (renkli çizgi). Kesikli çizgi bulanık kopyadır, iki tarafın arasından geçer.</figcaption>
+      <figcaption lang="tr">50 düzeylik basamak (renksiz düz çizgi) 110 düzeylik bir basamağa (renkli düz çizgi) dönüşür. Kesikli çizgi bulanık kopyadır, iki tarafın arasında kalır.</figcaption>
     </figure>
     <p lang="en">The result leaves the range of the input on both sides, down to 70 and up to 180. This is the <b>overshoot</b>. It makes the edge look crisp, and too much of it is seen as a halo.</p>
-    <p lang="tr">Sonuç, girdinin aralığını iki yönde de aşar: 70'e iner, 180'e çıkar. Buna <b>taşma</b> denir. Kenarı keskin gösteren de budur. Fazlası ise hale olarak görünür.</p>
+    <p lang="tr">Sonuç, girdinin aralığını iki yönde de aşar: 70'e iner, 180'e çıkar. Buna <b>taşma</b> denir. Kenarı keskin gösteren de budur, ama fazlası hale olarak görünür.</p>
   </section>
 
   <section>
     <h2 lang="en">Amount: how strong</h2>
     <h2 lang="tr">Miktar: ne kadar güçlü</h2>
     <p lang="en">The Amount only multiplies the change. These are the two pixels at the edge of our example:</p>
-    <p lang="tr">Miktar yalnızca değişimi çarpar. Örneğimizde kenarın iki yanındaki piksel şöyle olur:</p>
+    <p lang="tr">Miktar yalnızca değişimin çarpanıdır. Örneğimizde kenarın iki yanındaki pikseller şu değerleri alır:</p>
     <figure>
       <table class="data">
         <tr><th lang="en">Amount</th><th lang="tr">Miktar</th><th>0</th><th>1</th><th>2</th><th>5</th></tr>
@@ -73,17 +73,17 @@
         <tr><th lang="en">Bright pixel</th><th lang="tr">Parlak piksel</th><td>150</td><td>165</td><td>180</td><td>225</td></tr>
       </table>
       <figcaption lang="en">With 0 the input stays unchanged. At 5 the step has grown from 50 to 200.</figcaption>
-      <figcaption lang="tr">0 girdiyi değiştirmez. 5'te basamak 50'den 200'e çıkmıştır.</figcaption>
+      <figcaption lang="tr">Miktar 0 iken girdi değişmez. 5 olduğunda basamak 50'den 200'e çıkar.</figcaption>
     </figure>
     <p lang="en">What would pass 0 or 255 is cut off there. Such pixels are plain black or white, and the detail in them is lost.</p>
-    <p lang="tr">0'ın altına inen ya da 255'i aşan değerler sınırda kırpılır. O pikseller düz siyah ya da beyaz olur, içlerindeki ayrıntı da kaybolur.</p>
+    <p lang="tr">0'ın altına inen ya da 255'i aşan değerler bu sınırlarda kırpılır. Böyle pikseller düz siyah ya da beyaz olur, oradaki ayrıntı da kaybolur.</p>
   </section>
 
   <section>
     <h2 lang="en">Radius: how coarse</h2>
-    <h2 lang="tr">Yarıçap: ne kadar kaba</h2>
+    <h2 lang="tr">Yarıçap: ne kadar kaba ayrıntı</h2>
     <p lang="en">The Radius is the width of the blur in pixels, its sigma. A small one removes only the finest things, so only those are strengthened. A large one removes whole shapes, so their edges get wide halos.</p>
-    <p lang="tr">Yarıçap, bulanıklığın piksel olarak genişliğidir, yani sigmasıdır. Küçükse yalnızca en ince şeyler silinir, dolayısıyla yalnızca onlar güçlenir. Büyükse koca şekiller de silinir, kenarlarında geniş haleler oluşur.</p>
+    <p lang="tr">Yarıçap, bulanıklığın piksel cinsinden genişliği, yani sigmasıdır. Küçükse yalnızca en ince şeyler silinir, dolayısıyla yalnızca onlar güçlenir. Büyükse koca şekiller de silinir, bu yüzden kenarlarında geniş haleler oluşur.</p>
     <figure class="slides">
       <img data-run="image=demo_8&amp;radius=1" alt="Cameraman, radius 1 | Kameraman, yarıçap 1" data-label="Radius 1 | Yarıçap 1"/>
       <img data-run="image=demo_8&amp;radius=3" alt="Cameraman, radius 3, a narrow light rim around the coat | Kameraman, yarıçap 3, paltonun çevresinde dar, açık bir kuşak" data-label="Radius 3 | Yarıçap 3"/>
@@ -92,23 +92,23 @@
       <figcaption lang="tr">Başın ve sırtın yanındaki gökyüzüne bak. Açık renkli hale, ince bir çizgiden geniş bir parıltıya dönüşür.</figcaption>
     </figure>
     <p lang="en">A good start is a Radius about as large as the softness you want to remove, often 1 to 2 pixels.</p>
-    <p lang="tr">Gidermek istediğin yumuşaklık kaç piksel genişse, yarıçapı da o civarda seçerek başla. Çoğu zaman 1 ya da 2 piksel yeter.</p>
+    <p lang="tr">Başlangıçta yarıçapı, gidermek istediğin yumuşaklığın genişliğine yakın seç. Çoğu zaman 1 ya da 2 piksel yeter.</p>
   </section>
 
   <section>
     <h2 lang="en">Threshold: what to leave alone</h2>
     <h2 lang="tr">Eşik: neye dokunmamalı</h2>
     <p lang="en">Camera noise makes small differences everywhere, even on a plain wall. The Threshold skips differences up to its value, so weak noise stays as it is while strong edges are still sharpened.</p>
-    <p lang="tr">Kameranın gürültüsü her yerde, düz bir duvarda bile küçük farklar yaratır. Eşik, kendi değerine kadar olan farkları atlar. Böylece zayıf gürültü olduğu gibi kalır, güçlü kenarlar yine keskinleşir.</p>
+    <p lang="tr">Kamera gürültüsü her yerde, düz bir duvarda bile küçük farklar yaratır. Eşik, kendi değerini aşmayan farkları atlar. Böylece zayıf gürültü olduğu gibi kalırken güçlü kenarlar yine keskinleşir.</p>
     <figure class="slides">
       <img class="pixels" data-figure="shape" alt="A red disc on light gray | Açık gri üzerinde kırmızı daire" data-label="Input | Girdi"/>
       <img class="pixels" data-figure="shape_0" alt="Strong grain everywhere | Her yerde belirgin kumlanma" data-label="Threshold 0 | Eşik 0"/>
       <img class="pixels" data-figure="shape_12" alt="Smooth areas and a strong edge | Düzgün alanlar ve güçlü bir kenar" data-label="Threshold 12 | Eşik 12"/>
       <figcaption lang="en">A part of the demo image "Chessboard", enlarged. With Threshold 0 the grain grows. With 12 the flat areas look as in the input, but the disc still gets its halo.</figcaption>
-      <figcaption lang="tr">"Satranç tahtası" örneğinden büyütülmüş bir parça. Eşik 0 iken kumlanma artar. 12 iken düz alanlar girdideki gibi kalır, daire ise yine halesini alır.</figcaption>
+      <figcaption lang="tr">“Satranç tahtası” örneğinden büyütülmüş bir parça. Eşik 0 iken kumlanma artar. 12 iken düz alanlar girdideki gibi kalır, ama dairenin çevresinde yine hale oluşur.</figcaption>
     </figure>
     <p lang="en">The price: soft but real detail, such as skin or cloth, falls under a high Threshold too.</p>
-    <p lang="tr">Bunun bir bedeli var: cilt ya da kumaş gibi zayıf ama gerçek ayrıntılar da yüksek bir eşiğin altında kalır.</p>
+    <p lang="tr">Bunun bir bedeli var: Cilt ya da kumaş dokusu gibi zayıf ama gerçek ayrıntılar da yüksek bir eşiğin altında kalır.</p>
   </section>
 
   <section>
@@ -118,9 +118,9 @@
       <li lang="en"><b>Strong noise.</b> If the noise is as large as the detail, no Threshold can separate them. Reduce the noise first.</li>
       <li lang="tr"><b>Güçlü gürültü.</b> Gürültü ayrıntı kadar büyükse hiçbir eşik ikisini ayıramaz. Önce gürültüyü azalt.</li>
       <li lang="en"><b>Strong blur.</b> Detail that is gone leaves no difference. Nothing comes back.</li>
-      <li lang="tr"><b>Güçlü bulanıklık.</b> Silinmiş ayrıntı geriye fark bırakmaz. Hiçbir şey geri gelmez.</li>
+      <li lang="tr"><b>Güçlü bulanıklık.</b> Silinmiş ayrıntı geriye fark bırakmaz, bu yüzden geri getirilemez.</li>
       <li lang="en"><b>Sharpened already.</b> A second run also sharpens the halos of the first. Start again from the original instead.</li>
-      <li lang="tr"><b>Zaten keskinleştirilmiş görüntü.</b> İkinci geçiş, ilkinin halelerini de keskinleştirir. Bunun yerine özgün görüntüden yeniden başla.</li>
+      <li lang="tr"><b>Zaten keskinleştirilmiş görüntü.</b> İkinci geçiş, ilkinde oluşan haleleri de keskinleştirir. Bunun yerine özgün görüntüden yeniden başla.</li>
     </ul>
   </section>
 
@@ -131,19 +131,19 @@
       <summary lang="en">A pixel has brightness 80, its blurred value is 74, the Amount is 1.5 and the Threshold 2. What is the result?</summary>
       <summary lang="tr">Bir pikselin parlaklığı 80, bulanık değeri 74. Miktar 1.5, Eşik 2. Sonuç kaç olur?</summary>
       <p lang="en">The difference is 6, more than 2. So 80 + 1.5 × 6 = 89.</p>
-      <p lang="tr">Fark 6'dır ve 2'yi aşar. Öyleyse 80 + 1.5 × 6 = 89.</p>
+      <p lang="tr">Fark 6'dır ve 2'yi aşar. Öyleyse sonuç 80 + 1.5 × 6 = 89 olur.</p>
     </details>
     <details>
       <summary lang="en">And with Threshold 6?</summary>
       <summary lang="tr">Peki Eşik 6 olsaydı?</summary>
       <p lang="en">80. A difference equal to the Threshold is still ignored.</p>
-      <p lang="tr">80. Eşiğe eşit olan fark da yok sayılır.</p>
+      <p lang="tr">80 olarak kalırdı, çünkü eşiğe eşit olan fark da yok sayılır.</p>
     </details>
     <details>
       <summary lang="en">You see wide bright bands along a roof. Which control do you turn first?</summary>
       <summary lang="tr">Bir çatı boyunca geniş, parlak kuşaklar görüyorsun. Önce hangi ayarı değiştirirsin?</summary>
       <p lang="en">Lower the Radius, which sets their width. If they are still too strong, lower the Amount.</p>
-      <p lang="tr">Yarıçapı küçült, çünkü kuşağın genişliğini o belirler. Hâlâ fazla güçlüyse Miktarı da azalt.</p>
+      <p lang="tr">Yarıçapı küçült, çünkü kuşakların genişliğini o belirler. Kuşaklar hâlâ fazla güçlüyse Miktarı da azalt.</p>
     </details>
     <ul class="recap">
       <li lang="en">Result = input + Amount × (input − blur), where the difference passes the Threshold.</li>

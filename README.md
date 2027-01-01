@@ -1,9 +1,9 @@
-# Image Processing Algorithms
+# Image Processes
 
-From-scratch implementations of classic image processing algorithms.
+From-scratch implementations of classic image processes.
 
-Each one comes with a web page to try it with live parameters, and an
-algorithm tracker that steps through the real source line by line.
+Each one comes with a web page to try it with live parameters, and a
+tracker that steps through the real source line by line.
 
 ```bash
 python -m webgui            # after the setup below, open http://localhost:8000
@@ -60,7 +60,7 @@ NumPy only, one self-contained file each.
 
 | Folder | What it does |
 | --- | --- |
-| [`webgui/`](webgui/) | Web GUI: live parameters and a step-by-step algorithm tracker |
+| [`webgui/`](webgui/) | Web GUI: live parameters and a step-by-step tracker |
 | [`visualize/`](visualize/) | Puts images or before/after results on one sheet |
 
 Every algorithm folder except `clahe` and `histogram_matching`, which are described
@@ -149,7 +149,7 @@ On an algorithm's page, pick demo images or upload your own, and move the
 parameters to see the output update.
 **Save** keeps the current parameters under a name, and **Load** lists what was
 saved for that algorithm. They are stored in the browser, not on the server.
-**Algorithm tracker** opens the source next to the image and steps through the
+**Tracker** opens the source next to the image and steps through the
 real run. The image starts as the input and turns into the output. Small
 panels below it show what drives the algorithm, such as a kernel, a histogram
 with its threshold or a frequency spectrum.

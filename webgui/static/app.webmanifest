@@ -1,6 +1,6 @@
 {
-  "name": "Image Processing Algorithms",
-  "short_name": "Image Algorithms",
+  "name": "Image Processes",
+  "short_name": "Image Processes",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

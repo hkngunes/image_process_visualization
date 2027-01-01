@@ -175,7 +175,7 @@ function arrange() {
   const small = phone.matches;
   const on = state.tracking;
   const tracker = document.querySelector(".tracker");
-  $("tracker-toggle").textContent = small ? (on ? "Close tracker" : "Tracker") : (on ? "Close tracker" : "Algorithm tracker");
+  $("tracker-toggle").textContent = on ? "Close tracker" : "Tracker";
   $("tracker-pickers").hidden = !on || small;
   for (const ui of Object.values(inputUi)) {
     (small ? $("phone-pickers") : on ? $("tracker-pickers") : ui.panel).append(ui.picker);
@@ -811,7 +811,7 @@ function route() {
   }
   $("home").hidden = Boolean(alg);
   $("page-header").hidden = $("workspace").hidden = !alg;
-  document.title = `${alg ? `${alg.title} - ` : ""}Image Processing Algorithms`;
+  document.title = `${alg ? `${alg.title} - ` : ""}Image Processes`;
   if (!alg) {
     showLoading();
     if (pages.outdated) location.reload();

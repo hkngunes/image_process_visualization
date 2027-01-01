@@ -1,6 +1,6 @@
-# Image Processing Algorithms
+# Image Processes
 
-From-scratch image processing algorithms (NumPy + Pillow). Use `.venv/bin/python` / `.venv/bin/pytest`.
+From-scratch image processes (NumPy + Pillow). Use `.venv/bin/python` / `.venv/bin/pytest`.
 
 ## Viewing images
 
@@ -18,7 +18,7 @@ Any GUI algorithm works with `--apply <id> --set name=value`.
 ## Web GUI
 
 `.venv/bin/python -m webgui` serves http://localhost:8000 (standard library
-server, plain JS in `webgui/static/`). The step-through view is called "Algorithm tracker"
+server, plain JS in `webgui/static/`). The step-through view is called "Tracker"
 (`webgui/tracker.py`). Each algorithm's `view` function reads variables of its
 source file by name, so update it when renaming them.
 

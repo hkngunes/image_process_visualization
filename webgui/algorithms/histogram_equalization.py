@@ -71,15 +71,16 @@ def _view_equalization(images: Images, snap: Snapshot) -> View:
 
 ALGORITHM = Algorithm(
     id="histogram_equalization",
+    short="hist_eq",
     title="Histogram Equalization",
     summary="Spreads the levels so that dark or flat images gain contrast",
     source=Path(inspect.getfile(equalize_histogram)),
-    inputs=(ImageInput("image", "Input", ("dim_table", "moon", "rocket")),),
+    inputs=(ImageInput("image", "Input", ("demo_1", "demo_2", "demo_3")),),
     params=(
         Choice("mode", "Equalize", (("luma", "Brightness"), ("rgb", "Each channel")), "luma",
-               "Equalizing each channel shifts the colours too."),
+               "Equalizing each channel shifts the colours too.", short="mode"),
         Param("strength", "Strength", 0.0, 1.0, 0.05, 1.0,
-              "0 keeps the input, 1 applies the full equalization."),
+              "0 keeps the input, 1 applies the full equalization.", short="str"),
     ),
     run=_run_equalization,
     view=_view_equalization,

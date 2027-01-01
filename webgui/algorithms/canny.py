@@ -140,17 +140,18 @@ def _view_canny(images: Images, snap: Snapshot) -> View:
 
 ALGORITHM = Algorithm(
     id="canny",
+    short="canny",
     title="Canny Edges",
     summary="Thin, clean outlines, with faint stretches kept if connected",
     source=Path(inspect.getfile(canny)),
-    inputs=(ImageInput("image", "Input", ("coffee", "camera", "coins")),),
+    inputs=(ImageInput("image", "Input", ("demo_5", "demo_8", "demo_7")),),
     params=(
         Param("sigma", "Blur", 0.0, 5.0, 0.1, 1.4,
-              "Higher ignores noise and fine texture. 0 turns the blur off."),
+              "Higher ignores noise and fine texture. 0 turns the blur off.", short="gss"),
         Param("low", "Low threshold", 0.0, 100.0, 0.5, 8.0,
-              "Strength needed to continue an edge. Counts as at most the high threshold."),
+              "Strength needed to continue an edge. Counts as at most the high threshold.", short="lt"),
         Param("high", "High threshold", 0.0, 100.0, 0.5, 40.0,
-              "Strength needed to start an edge. Higher keeps only the clearest."),
+              "Strength needed to start an edge. Higher keeps only the clearest.", short="ht"),
     ),
     run=_run_canny,
     view=_view_canny,

@@ -82,17 +82,18 @@ def _view_gamma(images: Images, snap: Snapshot) -> View:
 
 ALGORITHM = Algorithm(
     id="gamma_contrast",
+    short="gamma",
     title="Gamma and Contrast Stretch",
     summary="Uses the full range from black to white and adjusts the midtones",
     source=Path(inspect.getfile(gamma_contrast)),
-    inputs=(ImageInput("image", "Input", ("dim_table", "moon", "rocket")),),
+    inputs=(ImageInput("image", "Input", ("demo_1", "demo_2", "demo_3")),),
     params=(
         Param("gamma", "Gamma", 0.1, 5.0, 0.05, 1.3,
-              "Above 1 brightens, below 1 darkens: out = in ^ (1 / gamma)."),
+              "Above 1 brightens, below 1 darkens: out = in ^ (1 / gamma).", short="g"),
         Param("low_cut", "Dark cut (%)", 0.0, 40.0, 0.5, 1.0,
-              "Share of the pixels that may turn black."),
+              "Share of the pixels that may turn black.", short="dc"),
         Param("high_cut", "Bright cut (%)", 0.0, 40.0, 0.5, 1.0,
-              "Share of the pixels that may turn white."),
+              "Share of the pixels that may turn white.", short="bc"),
     ),
     run=_run_gamma,
     view=_view_gamma,

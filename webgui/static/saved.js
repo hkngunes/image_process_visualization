@@ -100,6 +100,7 @@ function showSaved() {
 function closeSavedDialogs() {
   $("save-dialog").close();
   $("load-dialog").close();
+  $("image-dialog").close();
 }
 
 function setupSaved() {

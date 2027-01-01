@@ -39,12 +39,12 @@ trace of it can stay along the border.
 
 ## Demo image
 
-`webgui/demo/fourier_filter_stripes.png` is `cat.jpg` with a diagonal wave added:
+`webgui/demo/demo_18.png` is `demo_4.jpg` with a diagonal wave added:
 
 ```python
-cat = np.asarray(Image.open("webgui/demo/cat.jpg").convert("RGB")).astype(float)
+cat = np.asarray(Image.open("webgui/demo/demo_4.jpg").convert("RGB")).astype(float)
 y, x = np.mgrid[:cat.shape[0], :cat.shape[1]]
 stripes = 38 * np.sin(2 * np.pi * (0.20 * x + 0.13 * y))
 out = np.clip(30 + 0.8 * cat + stripes[..., None], 0, 255)
-Image.fromarray(out.astype(np.uint8)).save("webgui/demo/fourier_filter_stripes.png")
+Image.fromarray(out.astype(np.uint8)).save("webgui/demo/demo_18.png")
 ```

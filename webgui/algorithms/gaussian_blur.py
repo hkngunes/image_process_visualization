@@ -79,15 +79,16 @@ def _view_blur(images: Images, snap: Snapshot) -> View:
 
 ALGORITHM = Algorithm(
     id="gaussian_blur",
+    short="gauss",
     title="Gaussian Blur",
     summary="Softens an image by averaging each pixel with its neighbours",
     source=Path(inspect.getfile(gaussian_blur)),
-    inputs=(ImageInput("image", "Input", ("cat", "noisy_cat", "shapes")),),
+    inputs=(ImageInput("image", "Input", ("demo_4", "demo_10", "demo_11")),),
     params=(
         Param("size", "Kernel size", 1, 51, 2, 31,
-              "Below about 6 × sigma, the bell is cut off and the blur gets weaker."),
+              "Below about 6 × sigma, the bell is cut off and the blur gets weaker.", short="ks"),
         Param("sigma", "Sigma", 0.5, 20.0, 0.5, 5.0,
-              "Width of the bell curve in pixels. Higher blurs more."),
+              "Width of the bell curve in pixels. Higher blurs more.", short="gss"),
     ),
     run=_run_blur,
     view=_view_blur,

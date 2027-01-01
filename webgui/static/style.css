@@ -211,6 +211,8 @@ header { display: flex; align-items: center; gap: 16px; padding: 8px 12px; }
 .tracking #output-stage.dragging { cursor: grabbing; }
 #output-stage.pixels > img { image-rendering: pixelated; }
 #zoom { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 4px; }
+/* On a phone it lies on the picture. */
+.stage > #save-image { position: absolute; left: 10px; bottom: 10px; }
 #zoom button { height: 34px; padding: 0 8px; }
 #zoom svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 #zoom-fit { min-width: 62px; font-variant-numeric: tabular-nums; }
@@ -358,16 +360,16 @@ dialog {
   width: min(440px, calc(100vw - 24px)); max-height: 76dvh; margin: 10dvh auto auto; padding: 16px;
   color: var(--text); background: var(--panel); border: 1px solid var(--muted); border-radius: 7px;
 }
-dialog[open], #save-form { display: flex; flex-direction: column; gap: 10px; }
+dialog[open], dialog form { display: flex; flex-direction: column; gap: 10px; }
 dialog::backdrop { background: rgb(0 0 0 / .55); }
 dialog p { margin: 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 dialog h2 { white-space: normal; overflow-wrap: anywhere; }
-#save-name {
+dialog input {
   font: inherit; font-size: 16px; color: var(--text); background: var(--well);
   border: 1px solid var(--line); border-radius: 4px; padding: 7px 9px; min-width: 0;
 }
-#save-message:empty { display: none; }
-#save-message { color: var(--now); }
+dialog [role="status"]:empty { display: none; }
+dialog [role="status"] { color: var(--now); }
 .actions { display: flex; justify-content: flex-end; gap: 8px; }
 #load-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; min-height: 0; }
 #load-list li { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 6px 0; }

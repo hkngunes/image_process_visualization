@@ -125,17 +125,18 @@ def _view_harris(images: Images, snap: Snapshot) -> View:
 
 ALGORITHM = Algorithm(
     id="harris_corners",
+    short="harris",
     title="Harris Corners",
     summary="Finds points where the brightness changes in every direction",
     source=Path(inspect.getfile(harris_corners)),
-    inputs=(ImageInput("image", "Input", ("harris_corners_chessboard", "brick", "camera")),),
+    inputs=(ImageInput("image", "Input", ("demo_15", "demo_14", "demo_8")),),
     params=(
         Param("k", "Edge rejection (k)", 0.02, 0.2, 0.01, 0.05,
-              "Higher drops corners that look more like edges."),
+              "Higher drops corners that look more like edges.", short="k"),
         Param("threshold", "Threshold", 0.01, 0.5, 0.01, 0.03,
-              "Lowest score that counts, as a share of the best one."),
+              "Lowest score that counts, as a share of the best one.", short="th"),
         Param("sigma", "Window sigma", 0.5, 5.0, 0.5, 1.5,
-              "Larger windows ignore noise but merge corners that are close."),
+              "Larger windows ignore noise but merge corners that are close.", short="gss"),
     ),
     run=_run_harris,
     view=_view_harris,

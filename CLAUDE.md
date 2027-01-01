@@ -40,6 +40,9 @@ in `t()` and texts from Python in `ta()` (`static/language.js`). `{}` stands for
 number or name. After changing any text run `.venv/bin/python -m pytest webgui/test_language.py`.
 The settings page (`static/settings.js`) is pulled down from the top of the home page.
 
+Demo images are `webgui/demo/demo_<number>.<png or jpg>`, with their titles in `DEMO_TITLES`
+(`webgui/api.py`). `short` of an algorithm and its parameters goes into the names of saved images.
+
 New algorithm: `<id>/` (self-contained source, tests, README) plus
 `webgui/algorithms/<id>.py` and `webgui/pseudocode/<id>.txt`, and its id in `GROUPS` in
 `webgui/algorithms/__init__.py`. Loop over rows, levels or iterations, not

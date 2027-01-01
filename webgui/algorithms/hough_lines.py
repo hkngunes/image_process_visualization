@@ -130,17 +130,18 @@ def _view_hough(images: Images, snap: Snapshot) -> View:
 
 ALGORITHM = Algorithm(
     id="hough_lines",
+    short="hough",
     title="Hough Lines",
     summary="Finds straight lines by letting edge points vote",
     source=Path(inspect.getfile(hough_lines)),
-    inputs=(ImageInput("image", "Input", ("hough_lines_road", "brick", "shapes")),),
+    inputs=(ImageInput("image", "Input", ("demo_13", "demo_14", "demo_11")),),
     params=(
         Param("vote_threshold", "Vote threshold", 10, 500, 5, 80,
-              "Edge points a line needs. Lower finds shorter lines and more false ones."),
+              "Edge points a line needs. Lower finds shorter lines and more false ones.", short="vt"),
         Param("angle_step", "Angle step", 0.5, 10.0, 0.5, 1.0,
-              "Degrees between the angles tried. Large steps miss lines or tilt them."),
+              "Degrees between the angles tried. Large steps miss lines or tilt them.", short="as"),
         Param("max_lines", "Maximum lines", 1, 50, 1, 12,
-              "Stops after this many lines, clearest first."),
+              "Stops after this many lines, clearest first.", short="max"),
     ),
     run=_run_hough,
     view=_view_hough,

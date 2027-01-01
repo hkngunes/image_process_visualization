@@ -41,7 +41,7 @@ pass `255 - image`.
 
 ## Demo image
 
-`webgui/demo/connected_components_strokes.png` shows what connectivity does:
+`webgui/demo/demo_17.png` shows what connectivity does:
 its strokes are one pixel wide, so diagonal parts hold together only with 8.
 It was drawn with Pillow's `ImageDraw.line` (no smoothing) from NumPy sine,
 spiral and zigzag curves on a black 240 × 160 image.

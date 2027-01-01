@@ -142,17 +142,18 @@ def _view_components(images: Images, snap: Snapshot) -> View:
 
 ALGORITHM = Algorithm(
     id="connected_components",
+    short="components",
     title="Connected Components",
     summary="Finds separate bright regions and gives each its own colour",
     source=Path(inspect.getfile(label_components)),
-    inputs=(ImageInput("image", "Input", ("coins", "shapes", "connected_components_strokes")),),
+    inputs=(ImageInput("image", "Input", ("demo_7", "demo_11", "demo_17")),),
     params=(
         Param("threshold", "Threshold", 0, 255, 1, 128,
-              "Pixels at least this bright belong to a region."),
+              "Pixels at least this bright belong to a region.", short="th"),
         Choice("connectivity", "Neighbours", (("8", "8"), ("4", "4")), "8",
-               "8 joins sides and corners. 4 joins sides only, so thin diagonals break up."),
+               "8 joins sides and corners. 4 joins sides only, so thin diagonals break up.", short="conn"),
         Param("min_area", "Minimum area", 1, 2000, 1, 50,
-              "Regions with fewer pixels than this are dropped."),
+              "Regions with fewer pixels than this are dropped.", short="area"),
     ),
     run=_run_components,
     view=_view_components,

@@ -73,13 +73,14 @@ def _view_median(images: Images, snap: Snapshot) -> View:
 
 ALGORITHM = Algorithm(
     id="median_filter",
+    short="median",
     title="Median Filter",
     summary="Removes specks by taking the middle value around each pixel",
     source=Path(inspect.getfile(median_filter)),
-    inputs=(ImageInput("image", "Input", ("salt_pepper", "shapes", "noisy_cat")),),
+    inputs=(ImageInput("image", "Input", ("demo_12", "demo_11", "demo_10")),),
     params=(
         Param("size", "Window size", 1, 11, 2, 5,
-              "Larger windows remove more noise and more detail. 1 changes nothing."),
+              "Larger windows remove more noise and more detail. 1 changes nothing.", short="ws"),
     ),
     run=_run_median,
     view=_view_median,

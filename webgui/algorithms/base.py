@@ -25,6 +25,7 @@ class Param:
     step: float
     default: float
     hint: str = ""
+    short: str = ""  # in the name of a saved image, e.g. gss in demo_5_canny_gss_1_4
 
     def parse(self, text: str) -> float:
         value = float(text)
@@ -46,6 +47,7 @@ class Choice:
     options: tuple[tuple[str, str], ...]
     default: str
     hint: str = ""
+    short: str = ""
 
     def parse(self, text: str) -> str:
         if text not in dict(self.options):
@@ -56,7 +58,8 @@ class Choice:
 @dataclass(frozen=True)
 class ImageInput:
     """An image the algorithm needs. ``demos`` are file names in ``webgui/demo``,
-    without the extension. The first one is selected at the start."""
+    without the extension. ``DEMO_TITLES`` in ``api.py`` says what they show.
+    The first one is selected at the start."""
 
     name: str
     label: str
@@ -108,6 +111,7 @@ class View:
 @dataclass(frozen=True)
 class Algorithm:
     id: str
+    short: str  # in the name of a saved image
     title: str
     summary: str
     source: Path
@@ -123,7 +127,7 @@ class Algorithm:
     histograms: bool = False
 
     def describe(self) -> dict:
-        return {"id": self.id, "title": self.title, "summary": self.summary,
+        return {"id": self.id, "short": self.short, "title": self.title, "summary": self.summary,
                 "file": f"{self.source.parent.name}/{self.source.name}",
                 "histograms": self.histograms,
                 "inputs": [asdict(i) for i in self.inputs],

@@ -152,6 +152,9 @@ On an algorithm's page, pick demo images or upload your own, and move the
 parameters to see the output update.
 **Save** keeps the current parameters under a name, and **Load** lists what was
 saved for that algorithm. They are stored in the browser, not on the server.
+**Save image** above the output saves it as a file. The suggested name holds the
+input, the algorithm and the parameters, such as `demo_5_canny_gss_1_4_lt_8_ht_40.jpg`.
+Its ending is that of the input. Change it to save as png, jpg, webp, bmp, gif or tiff.
 **Tracker** opens the source next to the image and steps through the
 real run. The image starts as the input and turns into the output. Small
 panels below it show what drives the algorithm, such as a kernel, a histogram
@@ -199,13 +202,13 @@ from the device, also offline (`webgui/static/sw.js`). A new version is fetched
 in the background and shows on the home page as soon as it is complete. It needs
 Safari 16.4, Chrome 112 or newer. Images larger than 800 px are shrunk there.
 
-Demo images from [scikit-image](https://scikit-image.org): `moon`, `text`
-(released into the public domain), `coins` (Brooklyn Museum, no known copyright restrictions),
-`rocket` (public domain, SpaceX), and under CC0 `retina` (Mikael Häggström),
-`cat` (Stefan van der Walt), `coffee` (Rachel Michetti), `camera` (Lav
-Varshney) and `brick` (CC0Textures). `dim_table`, `noisy_cat` and `salt_pepper`
-are altered copies of `coffee`, `cat` and `camera`. `shapes` and the images
-named after an algorithm are synthetic. Headings on the home page use
+Demo images from [scikit-image](https://scikit-image.org): `demo_2`, `demo_9`
+(released into the public domain), `demo_7` (Brooklyn Museum, no known copyright restrictions),
+`demo_3` (public domain, SpaceX), and under CC0 `demo_6` (Mikael Häggström),
+`demo_4` (Stefan van der Walt), `demo_5` (Rachel Michetti), `demo_8` (Lav
+Varshney) and `demo_14` (CC0Textures). `demo_1`, `demo_10` and `demo_12`
+are altered copies of `demo_5`, `demo_4` and `demo_8`. `demo_11`, `demo_13`
+and `demo_15` to `demo_18` are synthetic. Headings on the home page use
 [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (SIL Open Font License).
 
 Run tests: `pytest webgui`. Run `pytest` for everything (about 1 to 2 minutes).

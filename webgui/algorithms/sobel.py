@@ -105,15 +105,16 @@ def _view_sobel(images: Images, snap: Snapshot) -> View:
 
 ALGORITHM = Algorithm(
     id="sobel",
+    short="sobel",
     title="Sobel Edges",
     summary="Measures how fast, and which way, brightness changes",
     source=Path(inspect.getfile(sobel)),
-    inputs=(ImageInput("image", "Input", ("coins", "camera", "cat")),),
+    inputs=(ImageInput("image", "Input", ("demo_7", "demo_8", "demo_4")),),
     params=(
         Param("threshold", "Threshold", 0.0, 150.0, 1.0, 10.0,
-              "Weaker edges become black. 0 keeps everything."),
+              "Weaker edges become black. 0 keeps everything.", short="th"),
         Choice("output", "Show", (("strength", "Strength"), ("direction", "Direction")), "strength",
-               "Direction colours each edge by the side that is brighter."),
+               "Direction colours each edge by the side that is brighter.", short="show"),
     ),
     run=_run_sobel,
     view=_view_sobel,

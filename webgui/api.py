@@ -38,6 +38,38 @@ TOO_LARGE = f"Images can be up to {MAX_UPLOAD_BYTES // 2**20} MB."
 
 # Demo image files by id. The id is the file name without its extension.
 DEMOS = {p.stem: p for p in sorted((HERE / "demo").iterdir()) if p.suffix in (".png", ".jpg")}
+# What they show.
+DEMO_TITLES = {
+    "demo_1": "Dim table",
+    "demo_2": "Moon",
+    "demo_3": "Rocket",
+    "demo_4": "Cat",
+    "demo_5": "Coffee",
+    "demo_6": "Retina",
+    "demo_7": "Coins",
+    "demo_8": "Camera",
+    "demo_9": "Text",
+    "demo_10": "Noisy cat",
+    "demo_11": "Shapes",
+    "demo_12": "Salt pepper",
+    "demo_13": "Road",
+    "demo_14": "Brick",
+    "demo_15": "Chessboard",
+    "demo_16": "Specks",
+    "demo_17": "Strokes",
+    "demo_18": "Stripes",
+}
+
+# Formats an output can be saved in: file name ending -> (name in Pillow, type, options).
+FORMATS: dict[str, tuple[str, str, dict]] = {
+    "png": ("PNG", "image/png", {"optimize": True}),
+    "jpg": ("JPEG", "image/jpeg", {"quality": 95, "subsampling": 0}),
+    "webp": ("WEBP", "image/webp", {"lossless": True}),
+    "bmp": ("BMP", "image/bmp", {}),
+    "gif": ("GIF", "image/gif", {}),
+    "tiff": ("TIFF", "image/tiff", {}),
+}
+FORMATS |= {"jpeg": FORMATS["jpg"], "tif": FORMATS["tiff"]}
 
 
 class RequestError(Exception):
@@ -107,9 +139,7 @@ class ImageStore:
         return {"id": id_, "width": w, "height": h}
 
     def demo(self, id_: str) -> dict:
-        # A demo made for one algorithm is named <algorithm id>_<something>.
-        prefix = next((f"{a}_" for a in ALGORITHMS if id_.startswith(f"{a}_")), "")
-        return {**self.info(id_), "title": id_.removeprefix(prefix).replace("_", " ").capitalize(),
+        return {**self.info(id_), "title": DEMO_TITLES[id_], "file": DEMOS[id_].name,
                 "src": f"api/images/{id_}", "thumb": f"api/images/{id_}"}
 
 
@@ -290,7 +320,7 @@ class Api:
         return {"groups": [
             {"title": title,
              "algorithms": [self._describe(ALGORITHMS[i]) for i in ids if i in ALGORITHMS]}
-            for title, ids in GROUPS.items()]}
+            for title, ids in GROUPS.items()], "formats": list(FORMATS)}
 
     def _describe(self, alg: Algorithm) -> dict:
         info = alg.describe()
@@ -314,7 +344,15 @@ class Api:
         start = time.perf_counter()
         out = alg.run(images, params)
         ms = (time.perf_counter() - start) * 1000
-        return Reply(encode_png(out), "image/png", headers={"X-Compute-Ms": f"{ms:.0f}"})
+        headers = {"X-Compute-Ms": f"{ms:.0f}"}
+        if "format" not in query:
+            return Reply(encode_png(out), "image/png", headers=headers)
+        if query["format"] not in FORMATS:
+            raise RequestError(400, f"Unknown format: {query['format']}")
+        name, mime, options = FORMATS[query["format"]]
+        buf = io.BytesIO()
+        Image.fromarray(out).save(buf, name, **options)
+        return Reply(buf.getvalue(), mime, headers=headers)
 
     def _source(self, alg: Algorithm, query: dict) -> Reply:
         return _json({"lines": highlight(alg.source), "executable": executable_lines(alg.source),

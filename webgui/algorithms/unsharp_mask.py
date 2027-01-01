@@ -123,17 +123,18 @@ def _view_unsharp(images: Images, snap: Snapshot) -> View:
 
 ALGORITHM = Algorithm(
     id="unsharp_mask",
+    short="unsharp",
     title="Unsharp Mask",
     summary="Sharpens by adding back the detail that a blur removes",
     source=Path(inspect.getfile(unsharp_mask)),
-    inputs=(ImageInput("image", "Input", ("cat", "moon", "text")),),
+    inputs=(ImageInput("image", "Input", ("demo_4", "demo_2", "demo_9")),),
     params=(
         Param("amount", "Amount", 0.0, 5.0, 0.1, 2.0,
-              "How much of the difference to add. 0 keeps the input."),
+              "How much of the difference to add. 0 keeps the input.", short="amt"),
         Param("radius", "Radius", 0.5, 10.0, 0.5, 2.0,
-              "Size of the blur in pixels. Larger sharpens coarser detail, with wider halos."),
+              "Size of the blur in pixels. Larger sharpens coarser detail, with wider halos.", short="rad"),
         Param("threshold", "Threshold", 0, 50, 1, 2,
-              "Differences up to this many levels are ignored, so noise is not sharpened."),
+              "Differences up to this many levels are ignored, so noise is not sharpened.", short="th"),
     ),
     run=_run_unsharp,
     view=_view_unsharp,

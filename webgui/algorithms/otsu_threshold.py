@@ -96,13 +96,14 @@ def _view_otsu(images: Images, snap: Snapshot) -> View:
 
 ALGORITHM = Algorithm(
     id="otsu_threshold",
+    short="otsu",
     title="Otsu Threshold",
     summary="Finds the brightness that best separates dark from bright",
     source=Path(inspect.getfile(otsu_threshold)),
-    inputs=(ImageInput("image", "Input", ("coins", "camera", "text")),),
+    inputs=(ImageInput("image", "Input", ("demo_7", "demo_8", "demo_9")),),
     params=(
         Param("classes", "Classes", 2, 4, 1, 2,
-              "2 gives black and white. 3 and 4 add shades of gray between them."),
+              "2 gives black and white. 3 and 4 add shades of gray between them.", short="cls"),
     ),
     run=_run_otsu,
     view=_view_otsu,

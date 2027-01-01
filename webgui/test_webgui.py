@@ -17,7 +17,7 @@ from clahe import clahe
 from histogram_matching import match_histogram
 from webgui.algorithms import ALGORITHMS, FAILED, GROUPS
 from webgui.tracker import assigned_names, executable_lines, highlight, record, replay
-from webgui.api import MAX_UPLOAD_BYTES, describe_state
+from webgui.api import FORMATS, MAX_UPLOAD_BYTES, describe_state
 from webgui.build import build
 from webgui.server import make_server
 
@@ -156,7 +156,7 @@ def test_browser_build(tmp_path):
     # The bundle has to work alone, as it does in the browser.
     zipfile.ZipFile(site / "app.zip").extractall(tmp_path / "app")
     code = ("from webgui.api import Api, ALGORITHMS; api = Api();"
-            "r = api.handle('GET', 'api/canny/state?image=coffee&step=100');"
+            "r = api.handle('GET', 'api/canny/state?image=demo_5&step=100');"
             "print(len(ALGORITHMS), r.status)")
     out = subprocess.run([sys.executable, "-c", code], cwd=tmp_path / "app", capture_output=True, text=True)
     assert out.stdout.split() == [str(len(ALGORITHMS)), "200"], out.stderr
@@ -164,8 +164,18 @@ def test_browser_build(tmp_path):
 
 def test_matching_over_http(url):
     get = lambda path: np.asarray(Image.open(urlopen(f"{url}/api/{path}")))
-    out = get("histogram_matching/run?image=cat&target=rocket&mode=luma&strength=0.7")
-    np.testing.assert_array_equal(out, match_histogram(get("images/cat"), get("images/rocket"), "luma", 0.7))
+    out = get("histogram_matching/run?image=demo_4&target=demo_3&mode=luma&strength=0.7")
+    np.testing.assert_array_equal(out, match_histogram(get("images/demo_4"), get("images/demo_3"), "luma", 0.7))
+
+
+@pytest.mark.parametrize("ending", FORMATS)
+@pytest.mark.parametrize("path", ["canny/run?image=demo_5", "clahe/run?image=demo_5"])
+def test_output_formats(url, path, ending):
+    get = lambda query: Image.open(urlopen(f"{url}/api/{path}{query}"))
+    image, expected = get(f"&format={ending}"), np.asarray(get(""), dtype=int)
+    assert image.format == FORMATS[ending][0]
+    same = np.asarray(image.convert("RGB" if expected.ndim == 3 else "L"), dtype=int)
+    assert np.abs(same - expected).mean() < (8 if ending == "gif" else 2)
 
 
 def test_demos_gain_contrast(url):
@@ -187,13 +197,13 @@ def test_upload_and_run(url):
 
 
 def test_enlarged_preview_has_all_the_data(url):
-    moon = np.asarray(Image.open(urlopen(f"{url}/api/images/moon")))
+    moon = np.asarray(Image.open(urlopen(f"{url}/api/images/demo_2")))
     get = lambda name, step: json.load(
-        urlopen(f"{url}/api/clahe/variable?image=moon&step={step}&name={name}"))
+        urlopen(f"{url}/api/clahe/variable?image=demo_2&step={step}&name={name}"))
     picture = Image.open(urlopen(get("image", 0)["thumb"]))
     np.testing.assert_array_equal(np.asarray(picture), moon)
 
-    trace = json.load(urlopen(f"{url}/api/clahe/trace?image=moon"))
+    trace = json.load(urlopen(f"{url}/api/clahe/trace?image=demo_2"))
     line = 1 + next(i for i, t in enumerate(CLAHE.source.read_text().splitlines())
                     if t.strip() == "if clip_limit > 0:")
     expected = np.bincount(moon[:64, :64].ravel(), minlength=256)
@@ -203,12 +213,13 @@ def test_enlarged_preview_has_all_the_data(url):
 @pytest.mark.parametrize("path, data, status", [
     ("/api/images", b"not an image", 400),
     ("/api/clahe/run?image=missing", None, 404),
-    ("/api/clahe/run?image=moon&grid_rows=0", None, 400),
-    ("/api/clahe/run?image=moon&clip_limit=nan", None, 400),
-    ("/api/clahe/state?image=moon&step=99999999", None, 400),
-    ("/api/clahe/variable?image=moon&step=0&name=nope", None, 404),
-    ("/api/histogram_matching/run?image=cat", None, 404),
-    ("/api/histogram_matching/run?image=cat&target=rocket&mode=hsv", None, 400),
+    ("/api/clahe/run?image=demo_2&grid_rows=0", None, 400),
+    ("/api/clahe/run?image=demo_2&clip_limit=nan", None, 400),
+    ("/api/clahe/state?image=demo_2&step=99999999", None, 400),
+    ("/api/clahe/variable?image=demo_2&step=0&name=nope", None, 404),
+    ("/api/histogram_matching/run?image=demo_4", None, 404),
+    ("/api/histogram_matching/run?image=demo_4&target=demo_3&mode=hsv", None, 400),
+    ("/api/clahe/run?image=demo_2&format=exe", None, 400),
     ("/../server.py", None, 404),
 ])
 def test_bad_requests(url, path, data, status):

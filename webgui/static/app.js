@@ -84,6 +84,7 @@ async function refreshOutput() {
   if (state.tracking || visit !== state.visit) return;
   if (outputUrl) URL.revokeObjectURL(outputUrl);
   outputUrl = URL.createObjectURL(blob);
+  $("save-image").disabled = false;
   $("output-image").src = outputUrl;
   $("output-note").textContent = t(`Computed in ${res.headers.get("X-Compute-Ms")} ms`);
   showTile(null, image);
@@ -194,6 +195,8 @@ function arrange() {
     tracker.append($("popup"));
     $("save").before($("error"));
   }
+  (small ? $("output-stage") : $("output-bar")).append($("save-image"));
+  $("save-image").hidden = on;  // the picture is only a step then
   $("zoom").hidden = !on && !small;
   if (state.images.image) applyZoom();
 }
@@ -203,8 +206,7 @@ function setImage(name, image) {
   state.images[name] = image;
   if (name === "image") resetZoom();
   ui.img.src = image.src;
-  const title = image.thumb ? ta(image.title) : image.title;  // an upload has its file name
-  let note = `${title}, ${image.width} × ${image.height}`;
+  let note = `${image.file}, ${image.width} × ${image.height}`;
   if (image.original && image.original[0] !== image.width) {
     note += ` ${t(`(shrunk from ${image.original.join(" × ")})`)}`;
   }
@@ -221,7 +223,7 @@ async function upload(name, file) {
     const info = await getJson("api/images", { method: "POST", body: file });
     const picture = await (await request(`api/images/${info.id}`)).blob();
     if (inputUi[name]?.upload !== button) return;  // another page was opened meanwhile
-    setImage(name, { ...info, title: file.name, src: URL.createObjectURL(picture) });
+    setImage(name, { ...info, file: file.name, src: URL.createObjectURL(picture) });
   } catch (err) {
     $("error").textContent = err.message;
   } finally {
@@ -801,7 +803,7 @@ function go(action) {
 
 /* ---------- pages ---------- */
 
-const pages = { groups: [], homeScroll: 0, outdated: false };
+const pages = { groups: [], formats: [], homeScroll: 0, outdated: false };
 
 function leaveAlgorithm() {
   if (state.alg) setTracking(false);
@@ -818,6 +820,7 @@ function leaveAlgorithm() {
   Object.assign(track, { key: "", trace: null, sheets: null, step: 0, rows: [], shown: null, previous: null });
   $("code").replaceChildren();
   $("output-image").removeAttribute("src");
+  $("save-image").disabled = true;
   $("output-hist").replaceChildren();
   $("output-note").textContent = $("error").textContent = "";
 }
@@ -879,6 +882,7 @@ function setup() {
   setupZoom();
   setupPopup();
   setupSaved();
+  setupSaveImage();
   setupHome();
   setupSettings();
   $("tracker-toggle").onclick = () => {
@@ -922,7 +926,7 @@ function setup() {
 
 async function start() {
   setup();
-  pages.groups = (await getJson("api/config")).groups;
+  Object.assign(pages, await getJson("api/config"));
   buildHome(pages.groups);
   addEventListener("hashchange", route);
   route();

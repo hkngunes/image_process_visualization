@@ -102,15 +102,16 @@ def _view_bilateral(images: Images, snap: Snapshot) -> View:
 
 ALGORITHM = Algorithm(
     id="bilateral_filter",
+    short="bilateral",
     title="Bilateral Filter",
     summary="Smooths noise but keeps edges sharp",
     source=Path(inspect.getfile(bilateral_filter)),
-    inputs=(ImageInput("image", "Input", ("noisy_cat", "camera", "coins")),),
+    inputs=(ImageInput("image", "Input", ("demo_10", "demo_8", "demo_7")),),
     params=(
         Param("spatial_sigma", "Spatial sigma", 0.5, 5.0, 0.5, 3.0,
-              "Reach in pixels. Higher smooths more and takes longer."),
+              "Reach in pixels. Higher smooths more and takes longer.", short="ss"),
         Param("colour_sigma", "Colour sigma", 1, 150, 1, 40,
-              "How different a neighbour may be and still count. High values blur edges too."),
+              "How different a neighbour may be and still count. High values blur edges too.", short="cs"),
     ),
     run=_run_bilateral,
     view=_view_bilateral,

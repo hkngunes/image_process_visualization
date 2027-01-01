@@ -169,17 +169,18 @@ def _view_fourier(images: Images, snap: Snapshot) -> View:
 
 ALGORITHM = Algorithm(
     id="fourier_filter",
+    short="fourier",
     title="Fourier Filter",
     summary="Splits an image into waves and removes the fast or slow ones",
     source=Path(inspect.getfile(fourier_filter)),
-    inputs=(ImageInput("image", "Input", ("fourier_filter_stripes", "coins", "noisy_cat")),),
+    inputs=(ImageInput("image", "Input", ("demo_18", "demo_7", "demo_10")),),
     params=(
         Choice("filter_type", "Filter", (("low", "Low pass"), ("high", "High pass")), "low",
-               "Low pass blurs and removes patterns, high pass leaves the edges."),
+               "Low pass blurs and removes patterns, high pass leaves the edges.", short="pass"),
         Param("cutoff", "Cutoff radius", 1, 100, 1, 30,
-              "Size of the circle in the spectrum, in % of the fastest wave."),
+              "Size of the circle in the spectrum, in % of the fastest wave.", short="cut"),
         Param("soft_edge", "Soft edge", 0, 50, 1, 10,
-              "Width of the fade at the circle's rim. 0 cuts hard and causes ripples."),
+              "Width of the fade at the circle's rim. 0 cuts hard and causes ripples.", short="soft"),
     ),
     run=_run_fourier,
     view=_view_fourier,

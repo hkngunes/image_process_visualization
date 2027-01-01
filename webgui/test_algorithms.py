@@ -12,7 +12,7 @@ import pytest
 
 from webgui.algorithms import ALGORITHMS, FAILED, GROUPS
 from webgui.algorithms.base import Choice
-from webgui.api import DEMOS, MAX_SIDE, decode_image, describe_state
+from webgui.api import DEMO_TITLES, DEMOS, MAX_SIDE, decode_image, describe_state
 from webgui.tracker import executable_lines, highlight, record, replay
 
 MAX_STEPS = 6000    # keeps the timeline usable and stepping quick
@@ -35,6 +35,11 @@ def _valid_output(out, images):
     assert out.shape[:2] == images["image"].shape[:2]
 
 
+def test_demo_files():
+    assert set(DEMOS) == set(DEMO_TITLES) == {f"demo_{n}" for n in range(1, len(DEMOS) + 1)}
+    assert len({a.short for a in ALGORITHMS.values()}) == len(ALGORITHMS)
+
+
 def test_all_algorithms_load():
     assert not FAILED
 
@@ -45,6 +50,8 @@ def test_description(alg):
     assert all(len(i.demos) == 3 and set(i.demos) <= set(DEMOS) for i in alg.inputs)
     assert alg.inputs[0].name == "image"
     assert 1 <= len(alg.params) <= 4 and all(p.hint for p in alg.params)
+    short = [p.short for p in alg.params]
+    assert alg.short.isidentifier() and all(s.isalpha() for s in short) and len(set(short)) == len(short)
     for p in alg.params:
         assert p.parse(str(p.default)) == p.default
     text = alg.source.read_text().splitlines()

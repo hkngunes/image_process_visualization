@@ -95,15 +95,16 @@ def _partial_clahe(name: str, value: np.ndarray, snap: Snapshot):
 
 ALGORITHM = Algorithm(
     id="clahe",
+    short="clahe",
     title="CLAHE",
     summary="Contrast Limited Adaptive Histogram Equalization",
     source=Path(inspect.getfile(clahe)),
-    inputs=(ImageInput("image", "Input", ("moon", "retina", "dim_table")),),
+    inputs=(ImageInput("image", "Input", ("demo_2", "demo_6", "demo_1")),),
     params=(
         Param("clip_limit", "Clip limit", 0.0, 10.0, 0.1, 2.0,
-              "Higher gives stronger contrast and more noise. 0 turns clipping off."),
-        Param("grid_rows", "Tile rows", 1, 16, 1, 8, "More tiles bring out smaller details."),
-        Param("grid_cols", "Tile columns", 1, 16, 1, 8, "1 × 1 treats the image as a whole."),
+              "Higher gives stronger contrast and more noise. 0 turns clipping off.", short="cl"),
+        Param("grid_rows", "Tile rows", 1, 16, 1, 8, "More tiles bring out smaller details.", short="rows"),
+        Param("grid_cols", "Tile columns", 1, 16, 1, 8, "1 × 1 treats the image as a whole.", short="cols"),
     ),
     run=_run_clahe,
     view=_view_clahe,

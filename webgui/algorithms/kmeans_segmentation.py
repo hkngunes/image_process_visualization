@@ -129,15 +129,16 @@ def _view_kmeans(images: Images, snap: Snapshot) -> View:
 
 ALGORITHM = Algorithm(
     id="kmeans_segmentation",
+    short="kmeans",
     title="K-means Segmentation",
     summary="Groups the pixels around a few colours and repaints the image with them",
     source=Path(inspect.getfile(kmeans_segmentation)),
-    inputs=(ImageInput("image", "Input", ("coffee", "rocket", "cat")),),
+    inputs=(ImageInput("image", "Input", ("demo_5", "demo_3", "demo_4")),),
     params=(
         Param("k", "Number of colours", 2, 16, 1, 4,
-              "How many colour centres to use. Fewer gives larger, simpler areas."),
+              "How many colour centres to use. Fewer gives larger, simpler areas.", short="k"),
         Param("max_rounds", "Max rounds", 1, 50, 1, 30,
-              "Upper limit. It stops earlier when no centre moves any more."),
+              "Upper limit. It stops earlier when no centre moves any more.", short="max"),
     ),
     run=_run_kmeans,
     view=_view_kmeans,

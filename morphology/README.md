@@ -40,7 +40,7 @@ clean = morphology(image, "open", shape="disc", size=9)
 
 ## Demo image
 
-`webgui/demo/morphology_specks.png` was drawn with this script:
+`webgui/demo/demo_16.png` was drawn with this script:
 
 ```python
 import numpy as np
@@ -63,5 +63,5 @@ for _ in range(14):  # scratches
     x, y = rng.integers(0, 480), rng.integers(0, 320)
     dx, dy = rng.integers(-90, 91, 2)
     draw.line((x, y, x + dx, y + dy), fill=255, width=2)
-picture.save("webgui/demo/morphology_specks.png")
+picture.save("webgui/demo/demo_16.png")
 ```

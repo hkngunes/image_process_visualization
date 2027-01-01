@@ -58,18 +58,19 @@ def _view_matching(images: Images, snap: Snapshot) -> View:
 
 ALGORITHM = Algorithm(
     id="histogram_matching",
+    short="hist_match",
     title="Histogram Matching",
     summary="Gives an image the histogram of a target image",
     source=Path(inspect.getfile(match_histogram)),
     inputs=(
-        ImageInput("image", "Input", ("cat", "dim_table", "rocket")),
-        ImageInput("target", "Target", ("rocket", "coffee", "cat")),
+        ImageInput("image", "Input", ("demo_4", "demo_1", "demo_3")),
+        ImageInput("target", "Target", ("demo_3", "demo_5", "demo_4")),
     ),
     params=(
         Choice("mode", "Match", (("rgb", "Each colour channel"), ("luma", "Brightness only")), "rgb",
-               "Matching each channel copies the target's colours too."),
+               "Matching each channel copies the target's colours too.", short="mode"),
         Param("strength", "Strength", 0.0, 1.0, 0.05, 1.0,
-              "0 keeps the input, 1 applies the full match."),
+              "0 keeps the input, 1 applies the full match.", short="str"),
     ),
     run=_run_matching,
     view=_view_matching,

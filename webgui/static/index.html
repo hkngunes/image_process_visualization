@@ -51,6 +51,7 @@
     <div class="bar" id="output-bar">
       <h2 id="output-title">Output</h2>
       <span class="note" id="output-note" role="status"></span>
+      <button id="save-image" type="button" disabled>Save image</button>
     </div>
     <div class="stage" id="output-stage">
       <img id="output-image" alt="Output image" draggable="false">
@@ -137,6 +138,19 @@
     </div>
   </form>
 </dialog>
+<dialog id="image-dialog" aria-labelledby="image-title">
+  <form id="image-form" autocomplete="off">
+    <h2 id="image-title">Save image</h2>
+    <label for="image-name">File name</label>
+    <input id="image-name" type="text" maxlength="200" enterkeyhint="done" autocapitalize="off" spellcheck="false" autofocus>
+    <p id="image-formats"></p>
+    <p id="image-message" role="status"></p>
+    <div class="actions">
+      <button id="image-cancel" type="button">Cancel</button>
+      <button id="image-confirm" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="load-dialog" aria-labelledby="load-title">
   <h2 id="load-title"></h2>
   <p id="load-empty">Nothing saved yet. Set the parameters, then press Save.</p>
@@ -150,6 +164,7 @@
 <script src="backend.js"></script>
 <script src="home.js"></script>
 <script src="saved.js"></script>
+<script src="save-image.js"></script>
 <script src="settings.js"></script>
 <script src="app.js"></script>
 </body>

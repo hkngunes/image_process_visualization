@@ -121,15 +121,17 @@ def _view_watershed(images: Images, snap: Snapshot) -> View:
 
 ALGORITHM = Algorithm(
     id="watershed",
+    short="watershed",
     title="Watershed",
     summary="Regions spread like water from markers and meet at borders",
     source=Path(inspect.getfile(watershed)),
-    inputs=(ImageInput("image", "Input", ("coins", "brick", "shapes")),),
+    inputs=(ImageInput("image", "Input", ("demo_7", "demo_14", "demo_11")),),
     params=(
         Param("threshold", "Marker threshold", 0, 60, 1, 20,
-              "Edge strength in % that still counts as flat. Higher joins markers: fewer regions."),
+              "Edge strength in % that still counts as flat. Higher joins markers: fewer regions.",
+              short="th"),
         Param("smoothing", "Smoothing", 0.0, 8.0, 0.5, 3.0,
-              "Blurs texture away first, so it does not split regions. 0 turns it off."),
+              "Blurs texture away first, so it does not split regions. 0 turns it off.", short="gss"),
     ),
     run=_run_watershed,
     view=_view_watershed,

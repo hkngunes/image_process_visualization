@@ -27,7 +27,7 @@ Command line and tests, from the project root:
 .venv/bin/pytest harris_corners
 ```
 
-The demo `webgui/demo/harris_corners_chessboard.png` is synthetic: a framed
+The demo `webgui/demo/demo_15.png` is synthetic: a framed
 6x6 chessboard in perspective, a triangle, a disc and a tilted rectangle,
 drawn as polygons with Pillow at four times the size, shrunk to 480x320, plus
 Gaussian noise from NumPy (standard deviation 3, seed 0). The disc has no

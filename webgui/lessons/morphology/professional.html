@@ -115,7 +115,7 @@
     result = np.minimum(result,
                         shifted)</pre>
     <p lang="en"><code>shifted</code> is only a view into the padded image, nothing is copied. For <var>N</var> pixels and |<var>B</var>| offsets one pass costs <var>N</var> · |<var>B</var>| comparisons. Opening, closing and gradient need two passes. The offsets are sorted from the centre outwards. This does not change the result, but shapes shrink evenly in the Tracker.</p>
-    <p lang="tr"><code>shifted</code>, çevresine sınır eklenmiş görüntüye açılan bir penceredir, hiçbir şey kopyalanmaz. <var>N</var> piksel ve |<var>B</var>| kaydırma için bir geçiş <var>N</var> · |<var>B</var>| karşılaştırma tutar. Açma, kapama ve gradyan iki geçiş ister. Kaydırmalar merkezden dışa doğru sıralıdır. Bu, sonucu değiştirmez ama Tracker'da şekiller dengeli küçülür.</p>
+    <p lang="tr"><code>shifted</code>, çevresine sınır eklenmiş görüntüye açılan bir penceredir, hiçbir şey kopyalanmaz. <var>N</var> piksel ve |<var>B</var>| kaydırma için bir geçiş <var>N</var> · |<var>B</var>| karşılaştırma tutar. Açma, kapama ve gradyan iki geçiş ister. Kaydırmalar merkezden dışa doğru sıralıdır. Bu, sonucu değiştirmez ama Takip ekranında şekiller dengeli küçülür.</p>
     <figure>
       <table class="data">
         <tr><th lang="en">Size</th><th lang="tr">Boyut</th><th lang="en">Square</th><th lang="tr">Kare</th><th lang="en">Disc</th><th lang="tr">Disk</th><th lang="en">Cross</th><th lang="tr">Artı</th></tr>

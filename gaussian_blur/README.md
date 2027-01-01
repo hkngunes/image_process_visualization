@@ -24,6 +24,6 @@ time.
 Command line and tests, from the project root:
 
 ```bash
-.venv/bin/python -m gaussian_blur.gaussian_blur input.png output.png --size 31 --sigma 5
+.venv/bin/python -m gaussian_blur input.png output.png --size 31 --sigma 5
 .venv/bin/pytest gaussian_blur
 ```

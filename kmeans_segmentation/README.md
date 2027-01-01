@@ -22,7 +22,7 @@ find the centres. Every pixel is then assigned in a last pass.
 Command line:
 
 ```bash
-python -m kmeans_segmentation.kmeans_segmentation input.png output.png --k 4 --max-rounds 30
+python -m kmeans_segmentation input.png output.png --k 4 --max-rounds 30
 ```
 
 Run tests: `pytest kmeans_segmentation`

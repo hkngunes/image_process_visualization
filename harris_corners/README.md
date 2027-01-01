@@ -23,7 +23,7 @@ At most 300 corners are marked, strongest first.
 Command line and tests, from the project root:
 
 ```bash
-.venv/bin/python -m harris_corners.harris_corners input.png output.png --threshold 0.03
+.venv/bin/python -m harris_corners input.png output.png --threshold 0.03
 .venv/bin/pytest harris_corners
 ```
 

@@ -21,7 +21,7 @@ edges = canny(image, sigma=1.4, low=8, high=40)  # uint8 gray or RGB in, 0/255 g
 Command line:
 
 ```bash
-python -m canny.canny input.png output.png --sigma 1.4 --low 8 --high 40
+python -m canny input.png output.png --sigma 1.4 --low 8 --high 40
 ```
 
 Run tests: `pytest canny`

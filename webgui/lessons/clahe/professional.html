@@ -31,7 +31,7 @@
         <path class="thin" d="M40 20V170H320"/>
         <path class="thin dash" d="M40 170L320 20"/>
         <polyline class="coolline" points="40,170 43,170 47,168 50,164 53,161 56,156 60,149 63,136 66,96 70,49 73,25 76,21 80,20 83,20 93,20 145,20 198,20 251,20 320,20"/>
-        <polyline class="hotline" points="40,169 43,168 47,165 50,160 53,155 56,151 60,143 63,135 66,126 70,118 73,110 76,105 80,104 83,102 93,99 145,81 198,62 251,44 320,20"/>
+        <polyline class="hotline" points="40,169 43,168 47,165 50,160 53,155 56,151 60,143 63,135 66,126 70,119 73,111 76,105 80,104 83,102 93,99 145,81 198,62 251,44 320,20"/>
         <text class="cool" x="86" y="38" lang="en">no clipping</text>
         <text class="cool" x="86" y="38" lang="tr">kırpma yok</text>
         <text class="hot" x="86" y="62" lang="en">clip limit 4</text>
@@ -91,8 +91,8 @@
       <li lang="tr"><b>Çok küçük karolar.</b> <i>L</i> tam sayıdır ve en az 1'dir. 10 × 15 piksellik karoda <i>c</i> = 2 iken ⌊1.17⌋ = 1 çıkar. <i>c</i> = 1 de aynı sonucu verir.</li>
       <li lang="en"><b>One round.</b> After sharing out, tall bars may stand above <i>L</i> again. We accept this. Other versions repeat the step.</li>
       <li lang="tr"><b>Tek tur.</b> Dağıtımdan sonra yüksek çubuklar yeniden <i>L</i>'yi aşabilir. Bunu kabul ediyoruz. Başka sürümler adımı yineler.</li>
-      <li lang="en"><b>The remainder.</b> It goes to evenly spaced levels. If it is more than 128, the spacing is 1 and it fills the lowest levels. The error is at most one pixel per level.</li>
-      <li lang="tr"><b>Artan kısım.</b> Eşit aralıklı düzeylere birer birer verilir. 128'den büyükse aralık 1 olur ve en alttaki düzeylere dolar. Düzey başına fark en çok bir pikseldir.</li>
+      <li lang="en"><b>The remainder.</b> It goes to evenly spaced levels, one pixel each. So the running sum is never more than half a pixel away from a perfectly even spread. Filling the lowest levels first would be simpler, but it would brighten small tiles.</li>
+      <li lang="tr"><b>Artan kısım.</b> Eşit aralıklı düzeylere birer piksel verilir. Böylece kümülatif toplam, kusursuz eşit dağıtımdan en çok yarım piksel uzaklaşır. Önce en alttaki düzeyleri doldurmak daha basit olurdu, ama küçük karoları aydınlatırdı.</li>
     </ul>
     <figure>
       <table class="data">
@@ -102,8 +102,8 @@
           <th><var>c</var> = 0</th><th><var>c</var> = 0.1</th><th><var>c</var> = 2</th><th><var>c</var> = 10</th>
         </tr>
         <tr><th>0</th><td>255</td><td>1</td><td>3</td><td>11</td></tr>
-        <tr><th>50</th><td>255</td><td>51</td><td>53</td><td>59</td></tr>
-        <tr><th>200</th><td>255</td><td>200</td><td>202</td><td>204</td></tr>
+        <tr><th>50</th><td>255</td><td>51</td><td>52</td><td>59</td></tr>
+        <tr><th>200</th><td>255</td><td>200</td><td>201</td><td>202</td></tr>
       </table>
       <figcaption lang="en">New level of a tile of 64 × 64 equal pixels. Without clipping even black turns white, because <i>T</i> counts the level itself.</figcaption>
       <figcaption lang="tr">64 × 64 eş pikselden oluşan bir karonun yeni düzeyi. Kırpma yokken siyah bile beyaz olur, çünkü <i>T</i> düzeyin kendisini de sayar.</figcaption>

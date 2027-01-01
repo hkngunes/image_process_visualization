@@ -11,8 +11,8 @@ A from-scratch NumPy implementation of CLAHE (Zuiderveld, 1994):
    nearest tile centres, which removes blocking artifacts at tile borders.
 
 The ``clip_limit`` follows OpenCV's convention: it is a multiple of the
-average bin height, so ``clip_limit=1`` gives (almost) no equalization and
-larger values give stronger contrast enhancement.
+average bin height. With many pixels per bin, ``clip_limit=1`` gives (almost)
+no equalization. Larger values give stronger contrast enhancement.
 """
 
 from __future__ import annotations
@@ -31,11 +31,10 @@ def _clip_histogram(hist: np.ndarray, limit: int) -> np.ndarray:
     increment, residual = divmod(excess, n_bins)
     hist += increment
 
-    # ...and the remainder over evenly spaced bins.
+    # ...and the remainder over evenly spaced bins, so that the running sum
+    # is never more than half a count away from an even spread.
     if residual > 0:
-        step = max(n_bins // residual, 1)
-        idx = np.arange(0, n_bins, step)[:residual]
-        hist[idx] += 1
+        hist[(2 * np.arange(residual) + 1) * n_bins // (2 * residual)] += 1
     return hist
 
 
@@ -157,7 +156,7 @@ def main() -> None:
 
     from PIL import Image
 
-    parser = argparse.ArgumentParser(description="Apply CLAHE to an image.")
+    parser = argparse.ArgumentParser(prog="python -m clahe", description="Apply CLAHE to an image.")
     parser.add_argument("input", help="Input image path")
     parser.add_argument("output", help="Output image path")
     parser.add_argument("--clip-limit", type=float, default=2.0)
@@ -165,8 +164,10 @@ def main() -> None:
     args = parser.parse_args()
 
     img = Image.open(args.input)
-    img = img.convert("L") if img.mode in ("L", "LA", "I", "I;16", "F") else img.convert("RGB")
-    result = clahe(np.asarray(img), args.clip_limit, tuple(args.grid))
+    if img.mode.startswith(("I", "F")):
+        parser.error("only images with 8 bits per channel can be used")
+    image = np.asarray(img.convert("L" if img.mode in ("1", "L", "LA") else "RGB"))
+    result = clahe(image, args.clip_limit, tuple(args.grid))
     Image.fromarray(result).save(args.output)
     print(f"Saved {args.output}")
 

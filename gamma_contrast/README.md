@@ -22,7 +22,7 @@ out = gamma_contrast(image, gamma=1.3, low_cut=1, high_cut=1)  # uint8 gray or R
 Command line:
 
 ```bash
-python -m gamma_contrast.gamma_contrast input.png output.png --gamma 1.3 --low-cut 1 --high-cut 1
+python -m gamma_contrast input.png output.png --gamma 1.3 --low-cut 1 --high-cut 1
 ```
 
 Run tests: `pytest gamma_contrast`

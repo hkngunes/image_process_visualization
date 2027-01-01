@@ -30,7 +30,7 @@ For equalization that adapts to each part of the image, see `clahe`.
 ## Command line
 
 ```bash
-.venv/bin/python -m histogram_equalization.histogram_equalization in.png out.png --mode luma --strength 1
+.venv/bin/python -m histogram_equalization in.png out.png --mode luma --strength 1
 ```
 
 ## Tests

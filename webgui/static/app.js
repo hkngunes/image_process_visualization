@@ -218,7 +218,7 @@ function arrange() {
   }
   $("save-image").hidden = on;  // the picture is only a step then
   $("zoom").hidden = !on && !small;
-  if (state.images.image) applyZoom();
+  if (state.images.image) (canZoom() ? applyZoom : resetZoom)();
 }
 
 function setImage(name, image) {
@@ -582,12 +582,11 @@ function showPosition() {
 }
 
 function plot(values) {
-  const max = Math.max(...values, 1e-9);
+  const low = Math.min(0, ...values);
+  const high = Math.max(0, ...values);
+  const scale = 28 / (high - low || 1);
   const w = 128 / values.length;
-  const d = values.map((v, i) => {
-    const h = Math.max(0, v / max) * 28;
-    return `M${i * w} 28v${-h}h${w}v${h}z`;
-  }).join("");
+  const d = values.map((v, i) => `M${i * w} ${high * scale}v${-v * scale}h${w}v${v * scale}z`).join("");
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
   svg.setAttribute("viewBox", "0 0 128 28");
@@ -844,6 +843,10 @@ function leaveAlgorithm() {
   $("save-image").disabled = true;
   $("output-hist").replaceChildren();
   $("output-note").textContent = $("error").textContent = "";
+  // The next tracker must not begin with what this one showed.
+  for (const id of ["stack", "var-rows", "panels"]) $(id).replaceChildren();
+  for (const node of [$("step-count"), ...$("now-line").children]) node.textContent = "";
+  $("timeline").max = $("timeline").value = 0;
 }
 
 function openAlgorithm(alg) {
@@ -877,7 +880,7 @@ function route() {
   const reading = Boolean(alg) && view === "lesson";
   if (!reading) closeLesson();
   if (alg !== state.alg) {
-    if (!state.alg) pages.homeScroll = $("home").scrollTop;
+    if (!$("home").hidden) pages.homeScroll = $("home").scrollTop;
     leaveAlgorithm();
   }
   const returning = $("home").hidden;
@@ -896,7 +899,8 @@ function route() {
     return;
   }
   showSettings(false);
-  if (!state.alg) openAlgorithm(alg);
+  // A lesson does not need the page of its algorithm, which starts Python: a large download on phones.
+  if (!state.alg && !reading) openAlgorithm(alg);
   if (reading) {
     closeImageDialogs();
     openLesson(alg, level);
@@ -927,6 +931,7 @@ function setup() {
   phone.onchange = () => { if (state.alg) arrange(); };
   addEventListener("resize", () => { if (state.alg) applyZoom(); });
   $("output-image").onload = showOutputHistogram;
+  $("error").onclick = () => { if (phone.matches) $("error").textContent = ""; };
   $("file").onchange = () => {
     const [file] = $("file").files;
     if (file) addImage(state.uploadTo, () => file);
@@ -951,11 +956,11 @@ function setup() {
     $("loading").textContent = text && `${t(text)}...`;
     showLoading();
   };
-  // A new version has arrived (sw.js). Not while an algorithm is open: its inputs would be lost.
+  // A new version has arrived (sw.js). Not while an algorithm is open, as its inputs would be lost, nor a lesson.
   if (navigator.serviceWorker?.controller) {
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       pages.outdated = true;
-      if (!state.alg && !backups.busy) location.reload();
+      if (!state.alg && !lesson.shown && !backups.busy) location.reload();
     });
   }
 }

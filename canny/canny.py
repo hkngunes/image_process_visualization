@@ -168,7 +168,7 @@ def main() -> None:
 
     from PIL import Image
 
-    parser = argparse.ArgumentParser(description="Find the edges of an image with the Canny method.")
+    parser = argparse.ArgumentParser(prog="python -m canny", description="Find the edges of an image with the Canny method.")
     parser.add_argument("input", help="Input image path")
     parser.add_argument("output", help="Output image path")
     parser.add_argument("--sigma", type=float, default=1.4, help="blur width in pixels")
@@ -177,6 +177,8 @@ def main() -> None:
     args = parser.parse_args()
 
     img = Image.open(args.input)
+    if img.mode.startswith(("I", "F")):
+        parser.error("only images with 8 bits per channel can be used")
     image = np.asarray(img.convert("L" if img.mode in ("1", "L", "LA") else "RGB"))
     result = canny(image, args.sigma, args.low, args.high)
     Image.fromarray(result).save(args.output)

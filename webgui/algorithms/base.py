@@ -28,7 +28,10 @@ class Param:
     short: str = ""  # in the name of a saved image, e.g. gss in demo_5_canny_gss_1_4
 
     def parse(self, text: str) -> float:
-        value = float(text)
+        try:
+            value = float(text)
+        except ValueError:
+            raise ValueError(f"{self.label} must be a number") from None
         if not math.isfinite(value) or not self.min <= value <= self.max:
             raise ValueError(f"{self.label} must be between {self.min:g} and {self.max:g}")
         if isinstance(self.step, int):

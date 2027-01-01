@@ -136,9 +136,11 @@ function showChain() {
   add.prepend(el("option", { value: "", textContent: t("Add an algorithm...") }));
   add.value = "";
   add.onchange = () => {
-    chain.steps.push(makeStep({ id: add.value }));
-    changeChain(".add select");
-    $("controls").querySelector(".add").scrollIntoView({ block: "nearest" });
+    const step = makeStep({ id: add.value });
+    chain.steps.push(step);
+    // After the last possible step a note takes the place of this list.
+    changeChain(chain.steps.length < state.alg.max_steps ? ".add select" : `[data-key="${step.key}"] select`);
+    $("controls").querySelector(".chain > :last-child").scrollIntoView({ block: "nearest" });
   };
   const full = chain.steps.length >= state.alg.max_steps;
   const last = full ? el("li", { className: "step full", textContent: t(`Up to ${state.alg.max_steps} steps are possible.`) })
@@ -174,10 +176,10 @@ function usableSteps(text) {
 
 const describeSteps = (steps) => steps.map((step, i) => `${i + 1}. ${ta(findAlgorithm(step.id).title)}`).join(", ") || t("No steps");
 
-/* The steps in the name of a saved image. Without their parameters if it gets too long. */
-function stepsInName() {
+/* The steps in a suggested name. Without their parameters if it gets too long. */
+function stepsInName(limit = 130) {
   const all = chain.steps.flatMap(({ alg, params }) => [alg.short, ...paramsInName(alg, params)]).join("_");
-  return all.length <= 130 ? all : chain.steps.map(({ alg }) => alg.short).join("_");
+  return all.length <= limit ? all : chain.steps.map(({ alg }) => alg.short).join("_");
 }
 
 /* ---------- the tracker: stage by stage ---------- */

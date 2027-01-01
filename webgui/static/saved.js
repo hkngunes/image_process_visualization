@@ -36,11 +36,25 @@ const toSave = () => (inLab() ? { steps: chainToSave() } : { ...state.params });
 const usable = (saved) => (inLab() ? { steps: usableSteps(saved.steps) } : usableParams(saved));
 const describeSaved = (values) => (inLab() ? describeSteps(values.steps) : describeParams(values));
 
+/* The parameters as in the name of a saved image, such as gss_1_4_lt_8_ht_40. A number
+   is added if other parameters have this name, as saving would replace them. */
+function suggestedSaveName() {
+  const { alg, params } = state;
+  const all = (inLab() ? stepsInName(60) : paramsInName(alg, params).join("_")) || alg.short;
+  const print = (values) => JSON.stringify(usable(values));
+  const now = print(toSave());
+  const others = new Set(readSaved().filter((s) => print(s.params) !== now).map((s) => s.name));
+  let name = all.slice(0, 60);
+  for (let n = 2; others.has(name); n++) name = `${all.slice(0, 56)}_${n}`;
+  return name;
+}
+
 function openSave() {
-  $("save-form").reset();
+  $("save-name").value = suggestedSaveName();
   checkSaveName();
   $("save-note").textContent = describeSaved(usable(toSave()));
   $("save-dialog").showModal();
+  $("save-name").select();  // typing replaces it
 }
 
 function checkSaveName() {

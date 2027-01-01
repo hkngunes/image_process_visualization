@@ -71,13 +71,15 @@ def main() -> None:
 
     from PIL import Image
 
-    parser = argparse.ArgumentParser(description="Remove specks from an image with a median filter.")
+    parser = argparse.ArgumentParser(prog="python -m median_filter", description="Remove specks from an image with a median filter.")
     parser.add_argument("input", help="Input image path")
     parser.add_argument("output", help="Output image path")
     parser.add_argument("--size", type=int, default=5, help="Odd width of the window in pixels")
     args = parser.parse_args()
 
     img = Image.open(args.input)
+    if img.mode.startswith(("I", "F")):
+        parser.error("only images with 8 bits per channel can be used")
     image = np.asarray(img.convert("L" if img.mode in ("1", "L", "LA") else "RGB"))
     Image.fromarray(median_filter(image, args.size)).save(args.output)
     print(f"Saved {args.output}")

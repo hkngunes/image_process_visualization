@@ -107,7 +107,7 @@ def main() -> None:
 
     from PIL import Image
 
-    parser = argparse.ArgumentParser(description="Match an image's histogram to a target image.")
+    parser = argparse.ArgumentParser(prog="python -m histogram_matching", description="Match an image's histogram to a target image.")
     parser.add_argument("input", help="Input image path")
     parser.add_argument("target", help="Image whose histogram to copy")
     parser.add_argument("output", help="Output image path")
@@ -117,6 +117,8 @@ def main() -> None:
 
     def load(path: str) -> np.ndarray:
         img = Image.open(path)
+        if img.mode.startswith(("I", "F")):
+            parser.error("only images with 8 bits per channel can be used")
         return np.asarray(img.convert("L" if img.mode in ("1", "L", "LA") else "RGB"))
 
     result = match_histogram(load(args.input), load(args.target), args.mode, args.strength)

@@ -20,7 +20,7 @@ out = otsu_threshold(image, classes=2)  # uint8 gray or RGB in, one gray shade p
 Command line:
 
 ```bash
-python -m otsu_threshold.otsu_threshold input.png output.png --classes 3
+python -m otsu_threshold input.png output.png --classes 3
 ```
 
 Run tests: `pytest otsu_threshold`

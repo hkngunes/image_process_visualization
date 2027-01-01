@@ -31,10 +31,13 @@ function openSaveImage() {
   $("image-dialog").showModal();
 }
 
+/* Only an ending, such as .png */
+const onlyEnding = (name) => /^\.+[a-z][a-z0-9]*$/i.test(name.trim()) && knownEnding(name.trim());
+
 /* The file name to save under, or null if the typed one is not possible. */
 function typedImageName() {
   const name = cleanName($("image-name").value);
-  if (!withoutEnding(name)) return null;
+  if (!withoutEnding(name) || onlyEnding($("image-name").value)) return null;
   if (!endingOf(name)) return `${name.replace(/\.+$/, "")}.${saving.ending}`;
   return knownEnding(name) ? name : null;
 }
@@ -43,7 +46,8 @@ function checkImageName() {
   const name = cleanName($("image-name").value);
   const unknown = endingOf(name) && !knownEnding(name);
   $("image-confirm").disabled = !typedImageName();
-  $("image-message").textContent = unknown ? t(`.${endingOf(name)} is not a possible format.`) : "";
+  $("image-message").textContent = unknown ? t(`.${endingOf(name)} is not a possible format.`)
+    : onlyEnding($("image-name").value) ? t("Type a name before the ending.") : "";
 }
 
 async function saveImage(event) {

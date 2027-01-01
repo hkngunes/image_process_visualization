@@ -113,7 +113,7 @@ def main() -> None:
 
     from PIL import Image
 
-    parser = argparse.ArgumentParser(description="Stretch contrast and adjust gamma.")
+    parser = argparse.ArgumentParser(prog="python -m gamma_contrast", description="Stretch contrast and adjust gamma.")
     parser.add_argument("input", help="Input image path")
     parser.add_argument("output", help="Output image path")
     parser.add_argument("--gamma", type=float, default=1.3, help="above 1 brightens, below 1 darkens")
@@ -122,6 +122,8 @@ def main() -> None:
     args = parser.parse_args()
 
     img = Image.open(args.input)
+    if img.mode.startswith(("I", "F")):
+        parser.error("only images with 8 bits per channel can be used")
     image = np.asarray(img.convert("L" if img.mode in ("1", "L", "LA") else "RGB"))
     result = gamma_contrast(image, args.gamma, args.low_cut, args.high_cut)
     Image.fromarray(result).save(args.output)

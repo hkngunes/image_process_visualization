@@ -405,7 +405,9 @@ async function finishRestoring(backup, name, before) {
   tellAfterReload({ done: false, failed: [] });
   try {
     const failed = await applyBackup(backup, before);
-    tellAfterReload({ done: true, failed });
+    // Images with the same content become one.
+    const same = await listUserImages().then((list) => backup.images.length - failed.length - list.length, () => 0);
+    tellAfterReload({ done: true, failed, same });
   } catch (err) {
     tellAfterReload(null);
     throw err;
@@ -433,6 +435,7 @@ function showNews() {
   } else {
     showBackupView(t("Your data is restored"), [
       ...(news.failed.length ? [el("p", { textContent: t("These images could not be restored:") }), namesList(news.failed)] : []),
+      ...(news.same > 0 ? [el("p", { textContent: t(`Left out because the same image is already in the list: ${news.same}`) })] : []),
       el("p", { textContent: t("What you had before is in the newest automatic backup.") }),
     ], [closeBackupButton()]);
   }

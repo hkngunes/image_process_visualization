@@ -46,6 +46,13 @@ def _figures(id_: str):
     return module
 
 
+def figures(id_: str) -> set[str]:
+    """The pictures that the ``figures.py`` of a subject can make."""
+    module = _figures(id_)
+    return {name for name, value in vars(module).items()
+            if not name.startswith("_") and getattr(value, "__module__", None) == module.__name__}
+
+
 @lru_cache(maxsize=256)
 def picture(id_: str, kind: str, value: str) -> np.ndarray:
     """The pixels of one picture of a lesson about the algorithm ``id_``."""

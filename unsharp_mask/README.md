@@ -21,7 +21,7 @@ fringes at edges. Only where a channel reaches 0 or 255 can the colour shift.
 Command line:
 
 ```bash
-python -m unsharp_mask.unsharp_mask input.png output.png --amount 2 --radius 2 --threshold 2
+python -m unsharp_mask input.png output.png --amount 2 --radius 2 --threshold 2
 ```
 
 Run tests: `pytest unsharp_mask`

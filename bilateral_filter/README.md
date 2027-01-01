@@ -26,7 +26,7 @@ pixels are repeated.
 ## Command line
 
 ```bash
-.venv/bin/python -m bilateral_filter.bilateral_filter in.png out.png --spatial-sigma 3 --colour-sigma 40
+.venv/bin/python -m bilateral_filter in.png out.png --spatial-sigma 3 --colour-sigma 40
 ```
 
 ## Tests

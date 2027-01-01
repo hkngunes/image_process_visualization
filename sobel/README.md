@@ -22,7 +22,7 @@ thin, connected outlines see [`canny/`](../canny/).
 Command line:
 
 ```bash
-python -m sobel.sobel input.png output.png --threshold 10 --show direction
+python -m sobel input.png output.png --threshold 10 --show direction
 ```
 
 Run tests: `pytest sobel`

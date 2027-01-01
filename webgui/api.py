@@ -24,12 +24,12 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 import numpy as np
 from PIL import Image, ImageOps
 
-from visualize.visualize import to_display
+from visualize.visualize import on_white, to_display
 
 from . import __version__, lab
 from .algorithms import ALGORITHMS, GROUPS, Algorithm, Images
 from .algorithms.base import Picture, Plot, Stage, finished
-from .lessons import HERE as LESSONS, LEVELS, picture, render, subjects
+from .lessons import HERE as LESSONS, LEVELS, figures, picture, render, subjects
 from .pseudocode import LANGUAGES, load
 from .tracker import Snapshot, assigned_names, executable_lines, highlight, record, replay
 
@@ -92,7 +92,7 @@ def decode_image(source: Any) -> tuple[np.ndarray, tuple[int, int]]:
     if img.mode.startswith("I") or img.mode == "F":
         img = Image.fromarray(to_display(np.asarray(img)))
     else:
-        img = img.convert("L" if img.mode in ("1", "L", "LA") else "RGB")
+        img = on_white(img).convert("L" if img.mode in ("1", "L", "LA") else "RGB")
     img.thumbnail((MAX_SIDE, MAX_SIDE), Image.Resampling.LANCZOS)
     return np.asarray(img), size
 
@@ -160,12 +160,15 @@ def _picture(a: np.ndarray, max_side: int | None) -> dict:
     """Draw an array. Values that do not fit 0-255 are stretched to be visible."""
     if np.iscomplexobj(a):
         a = np.log1p(np.abs(a))  # spectra span too many magnitudes for a linear scale
-    stretched = bool(a.min() < 0 or a.max() > 255 or a.max() <= 1)
+    is_mask = a.dtype == np.bool_
+    # Whole numbers in another type than images have are often the labels of a few groups.
+    few_labels = a.dtype.kind in "iu" and a.dtype != np.uint8 and a.max() < 64
+    stretched = not is_mask and bool(a.min() < 0 or a.max() > 255 or a.max() <= 1 or few_labels)
     if max_side:
         stride = max(1, -(-max(a.shape[:2]) // max_side))
         a = a[::stride, ::stride]
-    if stretched:
-        a = to_display(a.astype(np.float64))
+    if stretched or is_mask:
+        a = to_display(a if is_mask else a.astype(np.float64))
     return {"thumb": data_url(np.clip(a, 0, 255).astype(np.uint8)), "stretched": stretched}
 
 
@@ -196,7 +199,9 @@ def _describe_array(a: np.ndarray, full: bool = False) -> dict:
     if a.size == max(a.shape):  # one long axis: plot it
         flat = a.ravel()
         parts = np.array_split(flat, flat.size if full else min(64, flat.size))
-        out["plot"] = _finite([np.abs(p).max() if np.iscomplexobj(p) else p.max() for p in parts])
+        if np.iscomplexobj(a):
+            parts = [np.abs(p) for p in parts]
+        out["plot"] = _finite([max(p.max(), p.min(), key=abs) for p in parts])  # furthest from zero
     elif a.ndim == 2 or (a.ndim == 3 and a.shape[2] == 3):
         out.update(_picture(a, None if full else 72))
     return out
@@ -288,6 +293,13 @@ def _language(query: dict) -> str | None:
     return query.get("pseudo") if query.get("pseudo") in LANGUAGES else None
 
 
+def _whole(query: dict, name: str) -> int:
+    try:
+        return int(query.get(name, 0))
+    except ValueError:
+        raise ValueError(f"{name} must be a whole number") from None
+
+
 class Api:
     def __init__(self) -> None:
         self.store = ImageStore()
@@ -329,6 +341,8 @@ class Api:
         if id_ not in subjects() or (kind == "html" and not (name in LEVELS and (LESSONS / id_ / f"{name}.html").exists())):
             raise RequestError(404, "Not found")
         if kind == "png":
+            if name not in figures(id_):
+                raise RequestError(404, "Not found")
             return Reply(encode_png(picture(id_, "figure", name)), "image/png")
         address = {"demo": "api/images/{}", "run": f"api/{id_}/run?{{}}", "figure": f"lessons/{id_}/{{}}.png"}
         return Reply(render(id_, name, lambda kind, value: address[kind].format(value)).encode(), "text/html; charset=utf-8")
@@ -364,7 +378,7 @@ class Api:
         image = query.get("image", "")
         try:
             steps = lab.parse_steps(query.get("steps", "[]"))
-            number = int(query.get("number", 0))
+            number = _whole(query, "number")
         except ValueError as exc:
             raise RequestError(400, str(exc)) from exc
         if wanted == "run":
@@ -429,7 +443,7 @@ class Api:
     def _replay(self, alg: Algorithm, query: dict, inspect) -> Reply:
         images, params = self._inputs(alg, query)
         try:
-            return reply_json(replay(alg.source, lambda: alg.run(images, params), int(query.get("step", 0)),
+            return reply_json(replay(alg.source, lambda: alg.run(images, params), _whole(query, "step"),
                                      lambda snap: inspect(images, snap)))
         except (IndexError, ValueError) as exc:
             raise RequestError(400, str(exc)) from exc

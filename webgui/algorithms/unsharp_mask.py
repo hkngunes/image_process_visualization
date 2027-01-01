@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+import linecache
 from pathlib import Path
 
 import numpy as np
@@ -71,6 +72,14 @@ def _view_blur(gray: np.ndarray, blur: dict) -> tuple[np.ndarray, str, int]:
     return picture, f"Blurring {direction}: shifted copy {k + 1} of {blur['kernel'].size}", k
 
 
+def _rows_done(snap: Snapshot, top: int, block: int, h: int) -> int:
+    """How many rows a loop over blocks has finished. ``top`` is its current block."""
+    frame = snap.frames[-1]
+    line = linecache.getline(frame.f_code.co_filename, frame.f_lineno)
+    inside = line.startswith(" " * 8)  # before a line of the loop, so the block is not done yet
+    return top if inside else min(h, top + block)
+
+
 def _view_unsharp(images: Images, snap: Snapshot) -> View:
     image = images["image"]
     active = scopes(snap)
@@ -95,20 +104,15 @@ def _view_unsharp(images: Images, snap: Snapshot) -> View:
     curves.append((blurred[stretch], BLURRED))
     difference = np.asarray(top.get("difference", np.zeros_like(gray)))
     around_gray = to_uint8(128 + 2 * difference)
-    # The names are set block by block. A block counts as done once it was written.
-    start, block = top.get("top", 0), top.get("block", h)
+    done = _rows_done(snap, top["top"], top["block"], h) if "top" in top else 0
 
     if out is None:
-        written = np.flatnonzero(difference.any(axis=1))
-        done = min(h, (written[-1] // block + 1) * block) if written.size else 0
         picture = to_uint8(blurred)
         picture[:done] = around_gray[:done]
         caption = f"Input minus blur, row {done} of {h}. Mid gray means no difference"
         if not done:
             caption = "Blurred copy finished: the fine detail is gone"
     else:
-        changed = np.flatnonzero((out != image).reshape(h, -1).any(axis=1))
-        done = min(h, max(start, (changed[-1] // block + 1) * block if changed.size else 0))
         if "change" not in top:
             done = 0  # `top` still holds the last block of the difference
         picture = out

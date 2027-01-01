@@ -3,7 +3,7 @@ import pytest
 from PIL import Image
 
 from visualize import compare, find_images, grid, to_display
-from visualize.visualize import main
+from visualize.visualize import load_image, main
 
 
 def _save(tmp_path, name, arr):
@@ -63,3 +63,42 @@ def test_cli_apply_rejects_unknown_names(tmp_path, capsys):
     with pytest.raises(SystemExit):
         main(["compare", str(src), "--apply", "nope"])
     assert "clahe" in capsys.readouterr().err
+
+
+def test_set_works_for_every_algorithm(tmp_path, capsys):
+    src = _save(tmp_path, "in.png", np.random.default_rng(1).integers(90, 140, (64, 64), dtype=np.uint8))
+    target = _save(tmp_path, "target.png", np.random.default_rng(2).integers(0, 255, (64, 64), dtype=np.uint8))
+
+    def run(*args):
+        main(["compare", str(src), *args, "-o", str(tmp_path / "out.png")])
+        return (tmp_path / "out.png").read_bytes()
+
+    clahe = ("--apply", "clahe")
+    assert run(*clahe, "--set", "clip_limit=8") != run(*clahe)
+    assert run(*clahe, "--set", "clip_limit=8.0") == run(*clahe, "--clip-limit", "8")
+    run(*clahe, "--clip-limit", "3.33", "--grid", "3", "20")
+    matching = ("--apply", "histogram_matching", "--target", str(target))
+    assert run(*matching, "--set", "strength=0.5") == run(*matching, "--strength", "0.5") != run(*matching)
+    for wrong in (("--set", "nonsense=8"), ("--strength", "0.5")):
+        with pytest.raises(SystemExit):
+            run(*clahe, *wrong)
+    assert "--strength is only for histogram_matching" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("options", [{}, {"diff": True}, {"hist": True}, {"diff": True, "hist": True}])
+def test_labels_have_to_fit(options):
+    images = [np.zeros((8, 8), np.uint8)] * 2
+    for labels in (["one"], ["one", "two", "three"]):
+        with pytest.raises(ValueError, match="labels for 2 images"):
+            compare(images, labels=labels, **options)
+    with pytest.raises(ValueError):
+        grid(images, labels=["one"])
+
+
+@pytest.mark.parametrize("mode", ["RGBA", "LA", "P"])
+def test_transparent_parts_are_white(tmp_path, mode):
+    img = Image.new("RGBA", (4, 2), (0, 0, 0, 0))
+    img.putpixel((0, 0), (0, 0, 0, 255))
+    img.convert(mode).save(tmp_path / "logo.png")
+    shown = load_image(tmp_path / "logo.png")
+    assert (shown[0, 0] == 0).all() and (shown[1] == 255).all()

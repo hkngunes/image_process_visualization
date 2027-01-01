@@ -62,14 +62,25 @@ def find_images(paths: Iterable[str | Path], recursive: bool = False) -> list[Pa
     return found
 
 
+def on_white(img: Image.Image) -> Image.Image:
+    """Lay an image with transparent parts on white. Dropping the transparency
+    would show whatever colour is stored under them, which is often black."""
+    if "A" not in img.getbands() and "transparency" not in img.info:
+        return img
+    img = img.convert("RGBA")
+    ground = Image.new("RGBA", img.size, "white")
+    ground.alpha_composite(img)
+    return ground
+
+
 def load_image(path: str | Path) -> np.ndarray:
     """Load an image as a NumPy array, keeping bit depth (16-bit, float...)."""
     img = Image.open(path)
     if img.mode in ("I;16", "I;16B", "I;16L", "I", "F"):
         return np.asarray(img)
     if img.mode in ("L", "LA", "1"):
-        return np.asarray(img.convert("L"))
-    return np.asarray(img.convert("RGB"))
+        return np.asarray(on_white(img).convert("L"))
+    return np.asarray(on_white(img).convert("RGB"))
 
 
 def to_display(arr: np.ndarray, colormap: str | None = None) -> np.ndarray:
@@ -229,6 +240,13 @@ def _cell_size(arrays: Sequence[np.ndarray], cols: int, max_width: int) -> tuple
 # Public API
 # --------------------------------------------------------------------------
 
+def _names(labels: Sequence[str] | None, names: list[str]) -> list[str]:
+    """The given labels, one per image, or else ``names``."""
+    if labels and len(labels) != len(names):
+        raise ValueError(f"{len(labels)} labels for {len(names)} images")
+    return list(labels) if labels else names
+
+
 def grid(
     images: Sequence[np.ndarray | str | Path],
     labels: Sequence[str] | None = None,
@@ -249,7 +267,7 @@ def grid(
         else:
             arrays.append(np.asarray(im))
             auto_labels.append(f"#{len(arrays)}")
-    labels = list(labels) if labels else auto_labels
+    labels = _names(labels, auto_labels)
     cols = cols or min(len(arrays), 4 if len(arrays) > 4 else len(arrays))
     cell_w, cell_h = _cell_size(arrays, cols, max_width)
     panels = [_to_pil_rgb(to_display(a, colormap)) for a in arrays]
@@ -269,8 +287,8 @@ def compare(
     """Side-by-side view of 2+ images in one row, optionally with an
     |a - b| difference panel (first vs. last) and a row of histograms."""
     arrays = [load_image(i) if isinstance(i, (str, Path)) else np.asarray(i) for i in images]
-    names = list(labels) if labels else [
-        Path(i).name if isinstance(i, (str, Path)) else f"#{k + 1}" for k, i in enumerate(images)]
+    names = _names(labels, [
+        Path(i).name if isinstance(i, (str, Path)) else f"#{k + 1}" for k, i in enumerate(images)])
 
     if diff:
         a, b = to_display(arrays[0]), to_display(arrays[-1])
@@ -311,25 +329,37 @@ def compare(
 # CLI
 # --------------------------------------------------------------------------
 
-def _apply_algorithm(name: str, arr: np.ndarray, args: argparse.Namespace) -> np.ndarray:
-    if name == "clahe":
-        from clahe import clahe
-        arr = to_display(arr)
-        return clahe(arr, args.clip_limit, tuple(args.grid))
-    if name == "histogram_matching":
-        from histogram_matching import match_histogram
-        return match_histogram(to_display(arr), to_display(load_image(args.target)),
-                               args.mode, args.strength)
+# Options of their own, from before there was --set: name -> (algorithm, parameters).
+OWN_OPTIONS = {
+    "clip_limit": ("clahe", ("clip_limit",)),
+    "grid": ("clahe", ("grid_rows", "grid_cols")),
+    "mode": ("histogram_matching", ("mode",)),
+    "strength": ("histogram_matching", ("strength",)),
+}
 
-    # Everything else uses its description in the web GUI, with --set NAME=VALUE.
+
+def _apply_algorithm(name: str, arr: np.ndarray, args: argparse.Namespace) -> tuple[np.ndarray, str]:
+    """Run an algorithm as the web GUI describes it. Also returns the given parameters as text."""
     from webgui.algorithms import ALGORITHMS
     if name not in ALGORITHMS:
         raise ValueError(f"unknown algorithm {name!r}, choose from: {', '.join(sorted(ALGORITHMS))}")
     given = dict(item.partition("=")[::2] for item in args.set)
+    own = {}  # not bound to the steps of the sliders in the GUI
+    for option, (algorithm, names) in OWN_OPTIONS.items():
+        value = getattr(args, option)
+        if value is None:
+            continue
+        if algorithm != name:
+            raise ValueError(f"--{option.replace('_', '-')} is only for {algorithm}")
+        own |= dict(zip(names, value if option == "grid" else [value]))
+    detail = ", ".join(f"{key}={value}" for key, value in {**given, **own}.items()) or "defaults"
     params = {p.name: p.parse(given.pop(p.name, str(p.default))) for p in ALGORITHMS[name].params}
     if given:
         raise ValueError(f"{name} has no parameter {', '.join(given)}, only: {', '.join(params)}")
-    return ALGORITHMS[name].run({"image": to_display(arr)}, params)
+    images = {"image": to_display(arr)}
+    if name == "histogram_matching":
+        images["target"] = to_display(load_image(args.target))
+    return ALGORITHMS[name].run(images, {**params, **own}), detail
 
 
 def _save(img: Image.Image, out: Path | None, default_name: str) -> Path:
@@ -365,12 +395,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     c.add_argument("--hist", action="store_true", help="Add histogram row")
     c.add_argument("--apply", metavar="ALGORITHM", help="Run an algorithm on the (single) input, e.g. clahe or sobel")
     c.add_argument("--set", action="append", default=[], metavar="NAME=VALUE",
-                   help="Parameter for --apply (repeatable), except for clahe and histogram_matching")
-    c.add_argument("--clip-limit", type=float, default=2.0)
-    c.add_argument("--grid", type=int, nargs=2, default=(8, 8), metavar=("ROWS", "COLS"))
+                   help="Parameter for --apply (repeatable)")
+    c.add_argument("--clip-limit", type=float, help="clahe, like --set clip_limit=VALUE")
+    c.add_argument("--grid", type=int, nargs=2, metavar=("ROWS", "COLS"), help="clahe")
     c.add_argument("--target", type=Path, help="Target image (histogram_matching)")
-    c.add_argument("--mode", choices=["rgb", "luma"], default="rgb", help="histogram_matching")
-    c.add_argument("--strength", type=float, default=1.0, help="histogram_matching")
+    c.add_argument("--mode", choices=["rgb", "luma"], help="histogram_matching")
+    c.add_argument("--strength", type=float, help="histogram_matching")
 
     args = p.parse_args(argv)
 
@@ -387,26 +417,23 @@ def main(argv: Sequence[str] | None = None) -> None:
     else:
         items: list = list(find_images(args.paths))
         labels = args.labels
-        if args.apply == "histogram_matching":
-            if not args.target:
-                p.error("--apply histogram_matching needs --target IMAGE")
-            src = load_image(items[0])
-            items = [src, load_image(args.target), _apply_algorithm(args.apply, src, args)]
-            labels = labels or [Path(args.paths[0]).name, f"target: {args.target.name}",
-                                f"{args.apply} ({args.mode}, strength={args.strength})"]
-        elif args.apply:
-            src = load_image(items[0])
-            try:
-                items = [src, _apply_algorithm(args.apply, src, args)]
-            except ValueError as exc:
-                p.error(str(exc))
-            detail = (f"clip={args.clip_limit}, grid={tuple(args.grid)}" if args.apply == "clahe"
-                      else ", ".join(args.set) or "defaults")
-            labels = labels or [Path(args.paths[0]).name, f"{args.apply} ({detail})"]
-        elif len(items) < 2:
+        if args.apply == "histogram_matching" and not args.target:
+            p.error("--apply histogram_matching needs --target IMAGE")
+        if not args.apply and len(items) < 2:
             p.error("compare needs at least 2 images (or one image with --apply)")
-        img = compare(items, labels=labels, diff=args.diff, hist=args.hist,
-                      max_width=args.max_width, colormap=args.colormap, title=args.title)
+        try:
+            if args.apply:
+                src = load_image(items[0])
+                result, detail = _apply_algorithm(args.apply, src, args)
+                items, names = [src, result], [Path(args.paths[0]).name, f"{args.apply} ({detail})"]
+                if args.apply == "histogram_matching":
+                    items.insert(1, load_image(args.target))
+                    names.insert(1, f"target: {args.target.name}")
+                labels = labels or names
+            img = compare(items, labels=labels, diff=args.diff, hist=args.hist,
+                          max_width=args.max_width, colormap=args.colormap, title=args.title)
+        except ValueError as exc:
+            p.error(str(exc))
         _save(img, args.output, "compare.png")
 
 

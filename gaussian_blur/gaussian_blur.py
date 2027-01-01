@@ -105,7 +105,7 @@ def main() -> None:
 
     from PIL import Image
 
-    parser = argparse.ArgumentParser(description="Blur an image with a Gaussian kernel.")
+    parser = argparse.ArgumentParser(prog="python -m gaussian_blur", description="Blur an image with a Gaussian kernel.")
     parser.add_argument("input", help="Input image path")
     parser.add_argument("output", help="Output image path")
     parser.add_argument("--size", type=int, default=31, help="Kernel size, an odd number")
@@ -113,6 +113,8 @@ def main() -> None:
     args = parser.parse_args()
 
     img = Image.open(args.input)
+    if img.mode.startswith(("I", "F")):
+        parser.error("only images with 8 bits per channel can be used")
     image = np.asarray(img.convert("L" if img.mode in ("1", "L", "LA") else "RGB"))
     result = gaussian_blur(image, args.size, args.sigma)
     Image.fromarray(result).save(args.output)

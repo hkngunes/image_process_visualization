@@ -1,12 +1,16 @@
+import base64
 import hashlib
+import importlib
 import io
 import json
 import re
+import socket
 import subprocess
 import sys
 import threading
 import zipfile
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 import numpy as np
@@ -18,7 +22,7 @@ from histogram_matching import match_histogram
 from webgui import __version__
 from webgui.algorithms import ALGORITHMS, FAILED
 from webgui.tracker import assigned_names, executable_lines, highlight, record, replay
-from webgui.api import FORMATS, HERE, MAX_UPLOAD_BYTES, describe_state
+from webgui.api import FORMATS, HERE, MAX_UPLOAD_BYTES, decode_image, describe_state, describe_value
 from webgui.build import build
 from webgui.server import make_server
 
@@ -143,6 +147,89 @@ def test_themes():
     script, page = ((HERE / "static" / name).read_text() for name in ("theme.js", "index.html"))
     assert f'light ? "{light["--bg"]}" : "{dark["--bg"]}"' in script
     assert page.index('"theme-color"') < page.index("theme.js") < page.index("style.css")
+
+
+def _thumb(value):
+    url = describe_value("x", value)["thumb"]
+    return np.asarray(Image.open(io.BytesIO(base64.b64decode(url.split(",")[1]))))
+
+
+def test_masks_and_labels_can_be_seen():
+    assert (_thumb(np.ones((9, 9), bool)) == 255).all() and (_thumb(np.zeros((9, 9), bool)) == 0).all()
+    labels = np.arange(4).repeat(20).reshape(8, 10)
+    assert _thumb(labels).max() == 255 and np.unique(_thumb(labels)).size == 4
+    dark = np.full((9, 9), 3, np.uint8)  # an image, not labels
+    dark[0] = 9
+    assert (_thumb(dark) == dark).all()
+
+
+@pytest.mark.parametrize("mode", ["RGBA", "LA", "P"])
+def test_transparent_parts_become_white(mode):
+    img = Image.new("RGBA", (4, 2), (0, 0, 0, 0))
+    img.putpixel((0, 0), (0, 0, 0, 255))
+    file = io.BytesIO()
+    img.convert(mode).save(file, "PNG")
+    pixels, _ = decode_image(file)
+    assert (pixels[0, 0] == 0).all() and (pixels[1] == 255).all()
+
+
+@pytest.mark.parametrize("dtype", [np.uint16, np.float32])
+@pytest.mark.parametrize("id_", ALGORITHMS)
+def test_command_lines_refuse_more_than_8_bits(id_, dtype, tmp_path, monkeypatch, capsys):
+    source = tmp_path / "deep.tiff"
+    Image.fromarray(np.arange(64, dtype=dtype).reshape(8, 8)).save(source)
+    files = [str(source)] * len(ALGORITHMS[id_].inputs) + [str(tmp_path / "out.png")]
+    monkeypatch.setattr(sys, "argv", [id_, *files])
+    with pytest.raises(SystemExit):
+        importlib.import_module(f"{id_}.{id_}").main()
+    assert "8 bits" in capsys.readouterr().err and not (tmp_path / "out.png").exists()
+
+
+def test_small_plots_keep_negative_values():
+    values = np.zeros(640)
+    values[3], values[200:] = -7, 2  # alone among zeros
+    plot = describe_value("x", values)["plot"]
+    assert len(plot) == 64 and min(plot) == -7 and max(plot) == 2
+
+
+def test_unsharp_mask_counts_flat_rows():
+    alg = ALGORITHMS["unsharp_mask"]
+    image = np.zeros((80, 60), np.uint8)
+    image[:30, 20:] = 200  # nothing changes in the rows below
+    images, params = {"image": image}, {"amount": 2.0, "radius": 1.0, "threshold": 2}
+    run = lambda: alg.run(images, params)
+    captions = [replay(alg.source, run, step, lambda s: alg.view(images, s).caption)
+                for step in range(len(record(alg.source, run)["lines"]))]
+    for start in ("Input minus blur", "Difference added back"):
+        rows = [int(re.search(r"row (\d+) of 80", c)[1]) for c in captions if c.startswith(start)]
+        assert rows == sorted(rows) and set(range(2, 81, 2)) <= set(rows)
+
+
+@pytest.mark.parametrize("id_", ALGORITHMS)
+def test_commands_give_no_warning(id_):
+    run = subprocess.run([sys.executable, "-m", id_, "--help"], capture_output=True, text=True, cwd=HERE.parent)
+    assert run.returncode == 0 and not run.stderr and f"python -m {id_} " in run.stdout
+
+
+@pytest.mark.parametrize("head, body, error", [
+    ("POST /api/images HTTP/1.1\r\nContent-Length: abc", b"", "400"),
+    ("POST /api/images HTTP/1.1\r\nContent-Length: -5", b"", "400"),
+    ("POST /api/images HTTP/1.1\r\nTransfer-Encoding: chunked", b"1\r\nx\r\n0\r\n\r\n", "400"),
+    ("POST /api/local HTTP/1.1\r\nContent-Length: 1", b"x", "413"),
+    ("GET /lessons/canny/nothing.png HTTP/1.1", b"", "404"),
+    ("GET /lessons/canny/demo.png HTTP/1.1", b"", "404"),
+    ("GET /api/canny/run?image=demo_5&sigma=x HTTP/1.1", b"", "400"),
+    ("GET /api/canny/state?image=demo_5&step=x HTTP/1.1", b"", "400"),
+])
+def test_malformed_requests_get_an_answer(url, head, body, error):
+    address = urlsplit(url)
+    with socket.create_connection((address.hostname, address.port), timeout=30) as connection:
+        connection.sendall(f"{head}\r\nHost: {address.netloc}\r\nConnection: close\r\n\r\n".encode() + body)
+        reply = connection.makefile("rb").read().decode()
+    top, _, text = reply.partition("\r\n\r\n")
+    assert top.split()[1] == error
+    message = json.loads(text)["error"]
+    assert message and "0 MB" not in message and "could not convert" not in message and "invalid literal" not in message
 
 
 def test_too_large_upload(url):

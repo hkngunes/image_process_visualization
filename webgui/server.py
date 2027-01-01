@@ -45,13 +45,19 @@ class Handler(BaseHTTPRequestHandler):
 
     def _answer(self, method: str) -> None:
         on_files = local.is_local(self.path)
-        length = max(0, int(self.headers.get("Content-Length") or 0))
+        length = self.headers.get("Content-Length") or "0"
+        if not (length.isascii() and length.isdigit()) or "Transfer-Encoding" in self.headers:
+            self.close_connection = True  # nobody knows where the body ends
+            self._send(reply_json({"error": "The length of the request is missing or wrong."}, 400))
+            return
+        length = int(length)
         if on_files and not local.from_own_page(self.headers):
             self.close_connection = True  # the body is left unread
             length = 0
         elif length > (limit := local.max_body(self.path) if on_files else MAX_UPLOAD_BYTES):
             self.close_connection = True
-            error = TOO_LARGE if limit == MAX_UPLOAD_BYTES else f"Backups can be up to {limit // 2**20} MB."
+            error = (TOO_LARGE if limit == MAX_UPLOAD_BYTES else f"Backups can be up to {limit // 2**20} MB." if limit
+                     else "This address takes no data.")
             self._send(reply_json({"error": error}, 413))
             return
         body = self.rfile.read(length)

@@ -21,7 +21,7 @@ out = hough_lines(image, vote_threshold=80, angle_step=1.0, max_lines=12)
 Command line and tests, from the project root:
 
 ```bash
-.venv/bin/python -m hough_lines.hough_lines input.png output.png --vote-threshold 80
+.venv/bin/python -m hough_lines input.png output.png --vote-threshold 80
 .venv/bin/pytest hough_lines
 ```
 

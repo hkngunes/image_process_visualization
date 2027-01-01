@@ -71,7 +71,7 @@ Every colour is a variable, set for the dark and the light theme at the top of
 `static/style.css` (the lessons' own in `#lesson`). `--now` is for text and lines, `--now-fill`
 for grounds; `--surround` is around images. `static/theme.js` picks the theme.
 
-New algorithm: `<id>/` (self-contained source, tests, README) plus
+New algorithm: `<id>/` (self-contained source, tests, README, `__main__.py` for `python -m <id>`) plus
 `webgui/algorithms/<id>.py`, `webgui/pseudocode/<id>.txt` and three lessons, and its id in `GROUPS` in
 `webgui/algorithms/__init__.py`. Loop over rows, levels or iterations, not
 pixels: the tracker allows 6000 steps. Check it with

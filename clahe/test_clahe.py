@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from clahe import clahe, clahe_gray
+from clahe.clahe import _clip_histogram
 
 
 def _low_contrast_image(h=120, w=160, seed=0):
@@ -54,3 +55,19 @@ def test_rejects_bad_input():
         clahe_gray(np.zeros((10, 10), dtype=np.float32))
     with pytest.raises(ValueError):
         clahe(np.zeros((10, 10, 4), dtype=np.uint8))
+
+
+@pytest.mark.parametrize("excess", [0, 1, 7, 128, 129, 200, 255, 256, 1000])
+def test_excess_is_spread_evenly(excess):
+    hist = np.zeros(256, int)
+    hist[40] = 3 + excess
+    spread = _clip_histogram(hist, 3)
+    assert spread.sum() == hist.sum()
+    spread[40] -= 3
+    even = np.arange(1, 257) * excess / 256
+    assert np.abs(np.cumsum(spread) - even).max() <= 0.5
+
+
+def test_small_tiles_keep_the_brightness():
+    img = np.random.default_rng(0).integers(40, 200, (100, 150), dtype=np.uint8)
+    assert abs(clahe_gray(img, clip_limit=1.0).mean() - img.mean()) < 10

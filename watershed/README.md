@@ -21,7 +21,7 @@ reach a pixel at the same moment, the one with the higher number gets it.
 Command line:
 
 ```bash
-python -m watershed.watershed input.png output.png --threshold 20 --smoothing 3
+python -m watershed input.png output.png --threshold 20 --smoothing 3
 ```
 
 Run tests: `pytest watershed`

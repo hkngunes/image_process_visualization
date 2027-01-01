@@ -115,7 +115,7 @@ def main() -> None:
 
     from PIL import Image
 
-    parser = argparse.ArgumentParser(description="Reduce an image to k colours with k-means.")
+    parser = argparse.ArgumentParser(prog="python -m kmeans_segmentation", description="Reduce an image to k colours with k-means.")
     parser.add_argument("input", help="Input image path")
     parser.add_argument("output", help="Output image path")
     parser.add_argument("--k", type=int, default=4)
@@ -123,6 +123,8 @@ def main() -> None:
     args = parser.parse_args()
 
     img = Image.open(args.input)
+    if img.mode.startswith(("I", "F")):
+        parser.error("only images with 8 bits per channel can be used")
     image = np.asarray(img.convert("L" if img.mode in ("1", "L", "LA") else "RGB"))
     result = kmeans_segmentation(image, args.k, args.max_rounds)
     Image.fromarray(result).save(args.output)

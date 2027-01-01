@@ -204,8 +204,8 @@ out = np.round(out).astype(np.uint8)</pre>
   <section>
     <h2 lang="en">Processing for the next algorithm</h2>
     <h2 lang="tr">Sonraki algoritma için işlemek</h2>
-    <p lang="en">When an algorithm comes next, the chain is judged only at its end. Here is the promised case. We take the noisy cat, blur it with different strengths, and run the same edge detector with the same settings. We compare with the clean cat twice: once all pixels (PSNR), once the edges that were found again (recall).</p>
-    <p lang="tr">Sırada bir algoritma varsa zincir yalnızca sonunda değerlendirilir. İşte söz verdiğimiz örnek. Gürültülü kediyi alıyor, farklı güçlerde bulanıklaştırıyor ve aynı kenar bulucuyu aynı ayarlarla çalıştırıyoruz. Temiz kediyle iki kez karşılaştırıyoruz: bir kez bütün pikselleri (PSNR), bir kez de yeniden bulunan kenarları (duyarlılık).</p>
+    <p lang="en">When an algorithm comes next, the chain is judged only at its end. Here is the promised case. We take the noisy cat, blur it with different strengths, and run the same edge detector with the same settings. We compare with the clean cat twice: once all pixels (PSNR), once the edges that were found again (recall). An edge counts as found again if it lies at most one pixel away from its place in the clean cat.</p>
+    <p lang="tr">Sırada bir algoritma varsa zincir yalnızca sonunda değerlendirilir. İşte söz verdiğimiz örnek. Gürültülü kediyi alıyor, farklı güçlerde bulanıklaştırıyor ve aynı kenar bulucuyu aynı ayarlarla çalıştırıyoruz. Temiz kediyle iki kez karşılaştırıyoruz: bir kez bütün pikselleri (PSNR), bir kez de yeniden bulunan kenarları (duyarlılık). Bir kenar, temiz kedideki yerinden en çok bir piksel uzaktaysa yeniden bulunmuş sayılır.</p>
     <figure>
       <table class="data">
         <tr>

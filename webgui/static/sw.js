@@ -28,9 +28,10 @@ async function storeApp() {
   await Promise.all(Object.keys(FILES).map((path) => storeFile(cache, path)));
 }
 
+/* Other sites of the same address have caches too, which are not ours to delete. */
 async function removeOld() {
   for (const name of await caches.keys()) {
-    if (name !== APP_CACHE && name !== PYODIDE) await caches.delete(name);
+    if (name.includes("/pyodide/") && name !== PYODIDE) await caches.delete(name);
   }
   const cache = await caches.open(APP_CACHE);
   const current = new Set(Object.keys(FILES).map(keyOf));

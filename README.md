@@ -83,7 +83,7 @@ out = clahe(image, clip_limit=2.0, tile_grid_size=(8, 8))  # uint8 gray or RGB
 Command line:
 
 ```bash
-python -m clahe.clahe input.png output.png --clip-limit 2.0 --grid 8 8
+python -m clahe input.png output.png --clip-limit 2.0 --grid 8 8
 ```
 
 Run tests:
@@ -102,7 +102,7 @@ out = match_histogram(image, target, mode="rgb", strength=1.0)  # mode: rgb or l
 Command line:
 
 ```bash
-python -m histogram_matching.histogram_matching input.png target.png output.png --mode rgb
+python -m histogram_matching input.png target.png output.png --mode rgb
 ```
 
 Run tests: `pytest histogram_matching`
@@ -111,7 +111,8 @@ Run tests: `pytest histogram_matching`
 
 Composes images into one labeled PNG (default: `visualize/output/`), which
 can be opened in Claude Code (ask it to read/show the file) or any viewer.
-16-bit / float images (e.g. thermal, depth) are auto contrast-stretched.
+16-bit / float images (e.g. thermal, depth) are auto contrast-stretched, and
+transparent parts are shown white.
 
 ```bash
 # Contact sheet of a folder (-r recursive, --colormap jet|inferno for 1-channel)
@@ -124,7 +125,7 @@ python -m visualize compare before.png after.png --diff --hist
 python -m visualize compare input.png --apply clahe --clip-limit 3 --diff --hist
 python -m visualize compare input.png --apply histogram_matching --target target.png --hist
 
-# Any other algorithm, with its parameters
+# Any algorithm of the web GUI, with its parameters
 python -m visualize compare input.png --apply canny --set sigma=2 --set high=30
 ```
 
@@ -159,7 +160,7 @@ parameters to see the output update. Your own images stay in the list beside the
 demo images, which scrolls sideways (also with the wheel and the arrow keys), and
 the pencil takes them off it. Only the place of a file is remembered: it is read
 from there each time, never copied or deleted.
-**Save** keeps the current parameters under a name, and **Load** lists what was
+**Save** keeps the current parameters under a name, which it suggests from their values, and **Load** lists what was
 saved for that algorithm. They are stored in the browser, not on the server.
 **Lesson** explains the algorithm in three levels (Intro, Advanced, Professional),
 each with its own colour and a place for notes, which stay in the browser.
@@ -223,8 +224,9 @@ python -m http.server 8001 -d site        # try it here: http://localhost:8001
 `main`. This has to be switched on once: repository Settings, Pages, Source:
 GitHub Actions.
 
-The first visit downloads about 16 MB. After that the app and its pictures open
-from the device, also offline (`webgui/static/sw.js`). A new version is fetched
+The first visit downloads the app, about 14 MB, and the first algorithm that is opened
+downloads Python, about 10 MB more. The home page and the lessons work without it.
+After that everything opens from the device, also offline (`webgui/static/sw.js`). A new version is fetched
 in the background and shows on the home page as soon as it is complete. It needs
 Safari 16.4, Chrome 112 or newer. Images larger than 800 px are shrunk there.
 

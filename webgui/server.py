@@ -64,7 +64,6 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(reply.body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("X-Content-Type-Options", "nosniff")
         for key, value in reply.headers.items():
             self.send_header(key, value)
         self.end_headers()

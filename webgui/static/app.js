@@ -758,36 +758,6 @@ function go(action) {
   refresh();
 }
 
-/* ---------- start ---------- */
-
-/* One expandable heading per group. The cards, and with them the preview
-   runs, are only made once a group is opened. Open groups are remembered
-   while the tab lives, so coming back from an algorithm shows the same view. */
-function buildHome(groups) {
-  const remembered = new Set(JSON.parse(sessionStorage.getItem("open-groups") || "[]"));
-  $("groups").replaceChildren(...groups.filter((g) => g.algorithms.length).map((group) => {
-    const cards = el("div", { className: "cards" });
-    const n = group.algorithms.length;
-    const box = el("details", {}, el("summary", {}, el("h2", { textContent: group.title }),
-      el("span", { textContent: n === 1 ? "1 algorithm" : `${n} algorithms` })), cards);
-    box.ontoggle = () => {
-      if (box.open && !cards.children.length) cards.append(...group.algorithms.map(card));
-      remembered[box.open ? "add" : "delete"](group.title);
-      sessionStorage.setItem("open-groups", JSON.stringify([...remembered]));
-    };
-    box.open = remembered.has(group.title);
-    return box;
-  }));
-}
-
-function card(alg) {
-  return el("a", { className: "card", href: `#${alg.slug}` },
-    el("div", { className: "preview" },
-      el("img", { src: alg.before, alt: "" }), el("img", { src: alg.after, alt: "" })),
-    el("h2", { textContent: alg.title }),
-    el("p", { textContent: alg.summary }));
-}
-
 /* ---------- pages ---------- */
 
 const pages = { groups: [], homeScroll: 0, outdated: false };
@@ -836,7 +806,7 @@ function route() {
   const [slug, view] = location.hash.slice(1).split("/");
   const alg = pages.groups.flatMap((g) => g.algorithms).find((a) => a.slug === slug) || null;
   if (alg !== state.alg) {
-    if (!state.alg) pages.homeScroll = scrollY;
+    if (!state.alg) pages.homeScroll = $("home").scrollTop;
     leaveAlgorithm();
   }
   $("home").hidden = Boolean(alg);
@@ -845,7 +815,9 @@ function route() {
   if (!alg) {
     showLoading();
     if (pages.outdated) location.reload();
-    scrollTo(0, pages.homeScroll);
+    $("home").scrollTop = pages.homeScroll;
+    $("home").focus({ preventScroll: true });  // so that the arrow keys scroll it
+    updateHome();
     return;
   }
   if (!state.alg) openAlgorithm(alg);
@@ -860,6 +832,7 @@ function setup() {
   setupZoom();
   setupPopup();
   setupSaved();
+  setupHome();
   $("tracker-toggle").onclick = () => {
     location.hash = state.tracking ? state.alg.slug : `${state.alg.slug}/tracker`;
   };

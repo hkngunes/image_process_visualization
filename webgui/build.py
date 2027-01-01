@@ -42,7 +42,7 @@ def _bundle(path: Path) -> None:
     with zipfile.ZipFile(path, "w") as bundle:
         for package in PACKAGES:
             for file in sorted((ROOT / package).rglob("*.py")):
-                if not file.name.startswith("test_") and file.name not in ("build.py", "server.py"):
+                if not file.name.startswith("test_") and file.name not in ("build.py", "server.py", "backdrops.py"):
                     add(file)
         for file in DEMOS.values():
             add(file)

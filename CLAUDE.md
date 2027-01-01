@@ -29,6 +29,10 @@ keeps all files on the device (same Pyodide address in both). So keep
 everything the GUI needs importable with NumPy and Pillow alone. The phone
 layout is the last part of `static/style.css` plus `arrange()` in `app.js`.
 
+The home page is `static/home.js`: one full screen per group, moved by
+`move()` while scrolling. A new group needs an entry in `BACKDROPS` there, with
+pictures from `python -m webgui.backdrops`.
+
 New algorithm: `<id>/` (self-contained source, tests, README) plus
 `webgui/algorithms/<id>.py`, and its id in `GROUPS` in
 `webgui/algorithms/__init__.py`. Loop over rows, levels or iterations, not

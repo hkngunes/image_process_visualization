@@ -15,7 +15,8 @@ from .algorithms import ALGORITHMS
 from .api import MAX_UPLOAD_BYTES, TOO_LARGE, Api, Reply
 
 MIME = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
-        ".js": "text/javascript; charset=utf-8", ".png": "image/png",
+        ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".webp": "image/webp",
+        ".woff2": "font/woff2",
         ".webmanifest": "application/manifest+json"}
 STATIC = {f"/{p.name}": p for p in (Path(__file__).resolve().parent / "static").iterdir()
           if p.suffix in MIME}

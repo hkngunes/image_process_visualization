@@ -143,8 +143,10 @@ Run tests: `pytest visualize`
 python -m webgui            # then open http://localhost:8000
 ```
 
-Open a group on the home page and choose an algorithm. On its page, pick demo
-images or upload your own, and move the parameters to see the output update.
+Scroll through the groups on the home page and choose an algorithm. The objects
+behind them were made with the algorithms of each group (`webgui/backdrops.py`).
+On an algorithm's page, pick demo images or upload your own, and move the
+parameters to see the output update.
 **Save** keeps the current parameters under a name, and **Load** lists what was
 saved for that algorithm. They are stored in the browser, not on the server.
 **Algorithm tracker** opens the source next to the image and steps through the
@@ -198,6 +200,7 @@ Demo images from [scikit-image](https://scikit-image.org): `moon`, `text`
 `cat` (Stefan van der Walt), `coffee` (Rachel Michetti), `camera` (Lav
 Varshney) and `brick` (CC0Textures). `dim_table`, `noisy_cat` and `salt_pepper`
 are altered copies of `coffee`, `cat` and `camera`. `shapes` and the images
-named after an algorithm are synthetic.
+named after an algorithm are synthetic. Headings on the home page use
+[Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (SIL Open Font License).
 
 Run tests: `pytest webgui`. Run `pytest` for everything (about 1 to 2 minutes).

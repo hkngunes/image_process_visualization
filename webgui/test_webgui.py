@@ -144,6 +144,11 @@ def test_browser_build(tmp_path):
     pyodide = [re.search(r'PYODIDE = "(.+?)"', (site / f).read_text())[1] for f in ("sw.js", "worker.js")]
     assert pyodide[0] == pyodide[1]
 
+    # The objects behind the home page belong to groups that exist.
+    home = (site / "home.js").read_text()
+    assert all((site / f"bg-{name}.webp").is_file() for name in re.findall(r'file: "(.+?)"', home))
+    assert set(re.findall(r'^  "(.+?)": \{$', home, re.M)) == set(GROUPS)
+
     # File dates must not make it look new.
     with zipfile.ZipFile(site / "app.zip") as bundle:
         assert {entry.date_time[0] for entry in bundle.infolist()} == {1980}

@@ -2,6 +2,11 @@
 
 One file per algorithm and level: `webgui/lessons/<id>/{intro,advanced,professional}.html`.
 `lab` holds the lessons about image processing in general, without the details of single algorithms.
+They introduce the whole subject, so they are about three times as long as the others: 10 to 13, 11 to 14 and 14 to 18
+sections, up to 14 figures, and at least 1550, 2200 and 3050 English words. All three levels cover the history, what an
+image is, why it is processed, and processing for people and for other algorithms. `intro` is for somebody who knows
+nothing about computers, `advanced` for a student of computer engineering who is new to images, `professional` for
+somebody who has worked with images before.
 `canny/intro.html` is the example to follow. `webgui/static/lesson.js` shows the lessons.
 
 ## Voice

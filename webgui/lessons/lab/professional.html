@@ -1,14 +1,105 @@
 <article>
-  <h1 lang="en">From light to a result you can trust</h1>
-  <h1 lang="tr">Işıktan güvenilir bir sonuca</h1>
-  <p class="lead" lang="en">Most mistakes in image processing do not come from a clever algorithm. They come from what lies around it: how the image was sampled, which number type was used, what happens at the border, and how the result was judged.</p>
-  <p class="lead" lang="tr">Görüntü işlemede hataların çoğu karmaşık algoritmalardan doğmaz. Algoritmanın çevresinden gelir: görüntü nasıl örneklendi, hangi sayı türü kullanıldı, sınırda ne oluyor ve sonuç nasıl değerlendirildi.</p>
+  <h1 lang="en">What an image can tell you, and how to get it out</h1>
+  <h1 lang="tr">Bir görüntü sana ne söyleyebilir ve bunu nasıl alırsın</h1>
+  <p class="lead" lang="en">You know filters, thresholds and edges. This lesson is about what holds them together: an image is a measurement with errors, every algorithm is an assumption about the world, and the result is only as good as the question it answers.</p>
+  <p class="lead" lang="tr">Filtreleri, eşikleri ve kenarları biliyorsun. Bu ders onları bir arada tutan şeyi anlatıyor: görüntü hatalı bir ölçümdür, her algoritma dünya hakkında bir varsayımdır ve sonuç, ancak cevapladığı soru kadar iyidir.</p>
+
+  <section>
+    <h2 lang="en">What is the work, really?</h2>
+    <h2 lang="tr">İş aslında nedir?</h2>
+    <p lang="en">Seen from far enough away, every program in this field does the same: it turns measurements into something a decision can be based on. What differs is the output, and the output tells you which rules apply.</p>
+    <p lang="tr">Yeterince uzaktan bakınca bu alandaki her program aynı şeyi yapar: ölçümleri, bir kararın dayanabileceği bir şeye çevirir. Değişen, çıktıdır. Hangi kuralların geçerli olduğunu da çıktı söyler.</p>
+    <figure>
+      <table class="data">
+        <tr>
+          <th lang="en">output</th>
+          <th lang="tr">çıktı</th>
+          <th lang="en">example</th>
+          <th lang="tr">örnek</th>
+          <th lang="en">judged by</th>
+          <th lang="tr">ölçütü</th>
+        </tr>
+        <tr>
+          <td lang="en">an image for a person</td>
+          <td lang="tr">insan için görüntü</td>
+          <td lang="en">clearer X-ray</td>
+          <td lang="tr">daha net röntgen</td>
+          <td lang="en">does the person decide better?</td>
+          <td lang="tr">insan daha iyi karar veriyor mu?</td>
+        </tr>
+        <tr>
+          <td lang="en">an image close to the truth</td>
+          <td lang="tr">gerçeğe yakın görüntü</td>
+          <td lang="en">removed blur</td>
+          <td lang="tr">giderilmiş bulanıklık</td>
+          <td lang="en">distance to the truth</td>
+          <td lang="tr">gerçeğe uzaklık</td>
+        </tr>
+        <tr>
+          <td lang="en">a mask or a label per pixel</td>
+          <td lang="tr">piksel başına maske ya da etiket</td>
+          <td lang="en">tumour, road, coin</td>
+          <td lang="tr">tümör, yol, para</td>
+          <td lang="en">overlap with the real area</td>
+          <td lang="tr">gerçek alanla örtüşme</td>
+        </tr>
+        <tr>
+          <td lang="en">measurements</td>
+          <td lang="tr">ölçümler</td>
+          <td lang="en">count, length, angle</td>
+          <td lang="tr">sayı, uzunluk, açı</td>
+          <td lang="en">error in real units</td>
+          <td lang="tr">gerçek birimle hata</td>
+        </tr>
+        <tr>
+          <td lang="en">a decision</td>
+          <td lang="tr">karar</td>
+          <td lang="en">good part or scrap</td>
+          <td lang="tr">sağlam parça ya da hurda</td>
+          <td lang="en">cost of both kinds of mistake</td>
+          <td lang="tr">iki tür yanlışın bedeli</td>
+        </tr>
+      </table>
+      <figcaption lang="en">The same filter can be right in one row and wrong in another.</figcaption>
+      <figcaption lang="tr">Aynı filtre bir satırda doğru, başka bir satırda yanlış olabilir.</figcaption>
+    </figure>
+    <p lang="en">Most disappointments come from mixing up these rows: an image is made pretty and then measured, or a cleaning step is tuned by its error in gray levels although only the edges are needed later. We will see such a case with numbers.</p>
+    <p lang="tr">Hayal kırıklıklarının çoğu bu satırları karıştırmaktan doğar: bir görüntü güzelleştirilir, sonra da üzerinde ölçüm yapılır. Ya da sonradan yalnızca kenarlar gerekeceği hâlde bir temizleme adımı gri düzeylerdeki hatasına göre ayarlanır. Böyle bir durumu az sonra sayılarla göreceğiz.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">How the ideas grew</h2>
+    <h2 lang="tr">Fikirler nasıl gelişti?</h2>
+    <p lang="en">Each era added one idea, and none of them went away. First came <b>coding</b>: the Bartlane pictures of 1921 showed that an image survives being cut into a few levels, and Kirsch’s scan of 1957 brought it into a computer. Then came <b>restoration</b>: for the Moon pictures of 1964 the faults of the camera were known, so they could be calculated out again.</p>
+    <p lang="tr">Her dönem bir fikir ekledi ve hiçbiri ortadan kalkmadı. Önce <b>kodlama</b> geldi: 1921 tarihli Bartlane resimleri, bir görüntünün birkaç düzeye bölünmeye dayandığını gösterdi. Kirsch’in 1957 tarihli taraması onu bilgisayara taşıdı. Ardından <b>onarma</b> geldi: 1964 tarihli Ay görüntülerinde kameranın kusurları biliniyordu, bu yüzden hesapla geri alınabildiler.</p>
+    <p lang="en">Computer tomography went further in 1971. Its image is the solution of a system of equations, and nobody ever took a photo of it. Hounsfield and Cormack received the Nobel Prize in 1979. In the same years <b>analysis</b> got its foundations. Otsu published his threshold in 1979 and Canny his edge detector in 1986. Both did something new: they first wrote down what “good” means, and then derived the algorithm from it.</p>
+    <p lang="tr">Bilgisayarlı tomografi 1971 yılında bir adım öteye gitti. Görüntüsü bir denklem sisteminin çözümüdür, kimse onun fotoğrafını çekmemiştir. Hounsfield ve Cormack 1979 yılında Nobel Ödülü aldı. Aynı yıllarda <b>çözümlemenin</b> temelleri atıldı. Otsu eşiğini 1979, Canny kenar bulucusunu 1986 yılında yayımladı. İkisi de yeni bir şey yaptı: önce “iyi” ne demek, onu yazdılar, sonra algoritmayı bundan türettiler.</p>
+    <p lang="en">That step leads directly to <b>learning</b>. If you can write down what is good, you can let a computer search for the filter. In 2012 AlexNet lowered the error in a large recognition contest from 26.2 % to 15.3 %, with filters that no person had designed. The goal is now set by examples. But the old questions remain: what was measured, what was lost before, and what does “good” mean here?</p>
+    <p lang="tr">Bu adım doğrudan <b>öğrenmeye</b> götürür. Neyin iyi olduğunu yazabiliyorsan filtreyi aramayı bilgisayara bırakabilirsin. 2012 yılında AlexNet, büyük bir tanıma yarışmasında hatayı, hiçbir insanın tasarlamadığı filtrelerle % 26.2 değerinden % 15.3 değerine indirdi. Artık hedefi örnekler belirliyor. Ama eski sorular duruyor: Ne ölçüldü, öncesinde ne kayboldu ve burada “iyi” ne demek?</p>
+  </section>
+
+  <section>
+    <h2 lang="en">The image as a measurement</h2>
+    <h2 lang="tr">Bir ölçüm olarak görüntü</h2>
+    <p lang="en">A model used everywhere says what happens between scene and file:</p>
+    <p lang="tr">Her yerde kullanılan bir model, sahne ile dosya arasında ne olduğunu söyler:</p>
+    <p class="formula"><var>g</var> = <var>h</var> ∗ <var>f</var> + <var>n</var></p>
+    <p lang="en"><var>f</var> is the scene as a perfect camera would see it. <var>h</var> is the blur of lens, motion and pixel size, and ∗ means convolution. <var>n</var> is the noise, and <var>g</var> is what you get. You never see <var>f</var>. Nearly every algorithm is an attempt to say something about <var>f</var> although only <var>g</var> is known.</p>
+    <p lang="tr"><var>f</var>, kusursuz bir kameranın göreceği sahnedir. <var>h</var>; merceğin, hareketin ve piksel boyunun yaptığı bulanıklıktır, ∗ ise evrişim demektir. <var>n</var> gürültü, <var>g</var> eline geçendir. <var>f</var> değerini hiçbir zaman görmezsin. Neredeyse her algoritma, yalnızca <var>g</var> bilinirken <var>f</var> hakkında bir şey söyleme çabasıdır.</p>
+    <p lang="en">Part of the noise is not the camera’s fault. Light arrives in single photons, and they come at random. If a pixel receives <var>N</var> of them on average, the count varies by about √<var>N</var>. The ratio of signal to noise is therefore</p>
+    <p lang="tr">Gürültünün bir kısmı kameranın suçu değildir. Işık tek tek fotonlar hâlinde gelir ve bunlar rastgele varır. Bir piksele ortalama <var>N</var> foton düşüyorsa sayı yaklaşık √<var>N</var> kadar oynar. Bu yüzden sinyalin gürültüye oranı şudur:</p>
+    <p class="formula">SNR = <var>N</var> / √<var>N</var> = √<var>N</var></p>
+    <p lang="en">100 photons give a ratio of 10. To double it you need four times the light: a longer exposure, a larger lens, larger pixels, or the average of 4 shots. This is why phones take several photos at night, and why dark areas are always the noisiest compared with their brightness. No filter creates light. It can only trade detail against noise.</p>
+    <p lang="tr">100 foton 10 oranını verir. Bunu iki katına çıkarmak için dört kat ışık gerekir: daha uzun poz, daha büyük mercek, daha büyük piksel ya da 4 çekimin ortalaması. Telefonlar gece bu yüzden birkaç fotoğraf çeker. Karanlık alanlar da parlaklıklarına oranla bu yüzden hep en gürültülü yerlerdir. Hiçbir filtre ışık yaratmaz. Yalnızca ayrıntı ile gürültüyü takas edebilir.</p>
+    <p lang="en">And the file is already processed. Most sensors measure only one colour per pixel, so two of the three channels are estimated from neighbours. Then follow noise reduction, white balance, a tone curve, sharpening and JPEG. If you want to measure light, ask the camera for raw data.</p>
+    <p lang="tr">Üstelik dosya zaten işlenmiştir. Çoğu algılayıcı piksel başına tek renk ölçer, yani üç kanalın ikisi komşulardan tahmin edilir. Ardından gürültü azaltma, beyaz dengesi, ton eğrisi, keskinleştirme ve JPEG gelir. Işığı ölçmek istiyorsan kameradan ham veri al.</p>
+  </section>
 
   <section>
     <h2 lang="en">Sampling: how many pixels?</h2>
     <h2 lang="tr">Örnekleme: kaç piksel?</h2>
-    <p lang="en">An image is a scene measured at regular points. A pattern can only be recorded if there are more than two samples per period. A finer one does not just vanish. It comes back as a coarse pattern that was never there, which is called <b>aliasing</b>.</p>
-    <p lang="tr">Görüntü, bir sahnenin düzenli aralıklı noktalarda ölçülmüş hâlidir. Bir desen ancak periyodu başına ikiden fazla örnek varsa kaydedilebilir. Daha ince olanı öylece kaybolmaz. Aslında hiç olmayan kaba bir desen olarak geri gelir. Buna <b>örtüşme</b> (aliasing) denir.</p>
+    <p lang="en">A pattern can only be recorded if there are more than two samples per period. A finer one does not just vanish. It comes back as a coarse pattern that was never there, which is called <b>aliasing</b>. Once it is in the image, it cannot be told apart from a real pattern.</p>
+    <p lang="tr">Bir desen ancak periyodu başına ikiden fazla örnek varsa kaydedilebilir. Daha ince olanı öylece kaybolmaz. Aslında hiç olmayan kaba bir desen olarak geri gelir. Buna <b>örtüşme</b> (aliasing) denir. Bir kez görüntüye girdi mi, gerçek bir desenden ayırt edilemez.</p>
     <figure class="compare">
       <img data-figure="rings_skipped" alt="Every fourth pixel kept | Her dördüncü piksel alındı"/>
       <img data-figure="rings_averaged" alt="Blocks of pixels averaged | Piksel bloklarının ortalaması alındı"/>
@@ -52,8 +143,8 @@ out = np.round(out).astype(np.uint8)</pre>
     <p class="formula"><var>Y</var> = 0.299 <var>R</var> + 0.587 <var>G</var> + 0.114 <var>B</var></p>
     <p lang="en">Green counts most, because our eyes are most sensitive to it. Two different colours can have the same <var>Y</var>, and an edge between them is invisible to every algorithm that looks at brightness alone.</p>
     <p lang="tr">En çok yeşil sayılır, çünkü gözümüz en çok ona duyarlıdır. İki farklı rengin <var>Y</var> değeri aynı olabilir. O zaman aralarındaki kenar, yalnızca parlaklığa bakan her algoritma için görünmezdir.</p>
-    <p lang="en">Stored values are also not proportional to light. Files use a curve (sRGB) that spends more levels on the dark tones. A fine pattern of black and white, seen from far away, sends half the light of white. That corresponds to the stored value 188, not to the average 128. Nearly all simple programs, this one included, average the stored values. That is fine for finding shapes. For realistic blur or resizing, convert to linear light first.</p>
-    <p lang="tr">Saklanan değerler ışıkla orantılı da değildir. Dosyalar, koyu tonlara daha çok düzey ayıran bir eğri (sRGB) kullanır. İnce bir siyah beyaz desen uzaktan bakınca beyazın yarısı kadar ışık gönderir. Bunun saklanan karşılığı 188 değeridir, ortalama olan 128 değil. Bu uygulama da dahil basit programların neredeyse hepsi saklanan değerlerin ortalamasını alır. Şekil bulmak için bu yeterlidir. Gerçekçi bulanıklık ya da boyutlandırma için önce doğrusal ışığa dönüştür.</p>
+    <p lang="en">Stored values are also not proportional to light. Files use a curve (sRGB) that spends more levels on the dark tones, where the eye notices steps most easily. A fine pattern of black and white, seen from far away, sends half the light of white. That corresponds to the stored value 188, not to the average 128. Nearly all simple programs, this one included, average the stored values. That is fine for finding shapes. For realistic blur, resizing or the model <var>g</var> = <var>h</var> ∗ <var>f</var> + <var>n</var>, convert to linear light first.</p>
+    <p lang="tr">Saklanan değerler ışıkla orantılı da değildir. Dosyalar, gözün basamakları en kolay fark ettiği koyu tonlara daha çok düzey ayıran bir eğri (sRGB) kullanır. İnce bir siyah beyaz desen uzaktan bakınca beyazın yarısı kadar ışık gönderir. Bunun saklanan karşılığı 188 değeridir, ortalama olan 128 değil. Bu uygulama da dahil basit programların neredeyse hepsi saklanan değerlerin ortalamasını alır. Şekil bulmak için bu yeterlidir. Gerçekçi bulanıklık, boyutlandırma ya da <var>g</var> = <var>h</var> ∗ <var>f</var> + <var>n</var> modeli için önce doğrusal ışığa dönüştür.</p>
   </section>
 
   <section>
@@ -62,10 +153,180 @@ out = np.round(out).astype(np.uint8)</pre>
     <p lang="en">Many filters are a <b>convolution</b>: each new pixel is a weighted sum of its neighbours, with the same weights everywhere.</p>
     <p lang="tr">Birçok filtre bir <b>evrişimdir</b>: her yeni piksel, komşularının ağırlıklı toplamıdır ve ağırlıklar her yerde aynıdır.</p>
     <p class="formula"><var>g</var>(<var>x</var>, <var>y</var>) = Σ<sub><var>i</var>, <var>j</var></sub> <var>w</var>(<var>i</var>, <var>j</var>) · <var>f</var>(<var>x</var> − <var>i</var>, <var>y</var> − <var>j</var>)</p>
-    <p lang="en"><var>f</var> is the input, <var>g</var> the output and <var>w</var> the weights, the kernel. Apart from rounding and borders, such filters can be swapped with each other or merged into one. That is why two blurs in a row can be replaced by a single wider one.</p>
-    <p lang="tr"><var>f</var> girdi, <var>g</var> çıktı, <var>w</var> ise ağırlıklar, yani çekirdektir. Yuvarlama ve sınırlar dışında böyle filtrelerin sırası değişebilir ya da hepsi tek bir filtrede birleşebilir. Bu yüzden art arda iki bulanıklaştırmanın yerine daha geniş bir tanesi geçebilir.</p>
-    <p lang="en">Thresholds, sorting, clipping and everything that adapts to the image are not linear. For them the order changes the result. This is also where information is lost on purpose: a threshold leaves one bit per pixel. Put such steps late.</p>
-    <p lang="tr">Eşikleme, sıralama, kırpma ve görüntüye uyum sağlayan her şey doğrusal değildir. Onlarda sıra sonucu değiştirir. Bilgi bilerek burada atılır: eşikleme piksel başına tek bit bırakır. Böyle adımları sona yakın koy.</p>
+    <p lang="en"><var>f</var> is the input here, <var>g</var> the output and <var>w</var> the weights, the kernel. Such a filter can be read in a second way: split the image into waves, multiply each by a number, add them up again. A blur multiplies fine waves by nearly 0. Sharpening multiplies them by more than 1, and the noise among them too. That explains at once why sharpening a noisy image goes wrong.</p>
+    <p lang="tr">Burada <var>f</var> girdi, <var>g</var> çıktı, <var>w</var> ise ağırlıklar, yani çekirdektir. Böyle bir filtre ikinci bir yoldan da okunabilir: görüntüyü dalgalara ayır, her birini bir sayıyla çarp, yeniden topla. Bulanıklaştırma ince dalgaları neredeyse 0 ile çarpar. Keskinleştirme onları 1 değerinden büyük bir sayıyla çarpar, aralarındaki gürültüyü de. Gürültülü bir görüntüyü keskinleştirmenin neden ters gittiği böylece anlaşılır.</p>
+    <p lang="en">Apart from rounding and borders, convolutions can be swapped with each other or merged into one. Thresholds, sorting, clipping and everything that adapts to the image are not linear. For them the order changes the result. This is also where information is lost on purpose: a threshold leaves one bit per pixel. Put such steps late.</p>
+    <p lang="tr">Yuvarlama ve sınırlar dışında evrişimlerin sırası değişebilir ya da hepsi tek bir evrişimde birleşebilir. Eşikleme, sıralama, kırpma ve görüntüye uyum sağlayan her şey ise doğrusal değildir. Onlarda sıra sonucu değiştirir. Bilgi bilerek burada atılır: eşikleme piksel başına tek bit bırakır. Böyle adımları sona yakın koy.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Everything has a size</h2>
+    <h2 lang="tr">Her şeyin bir boyu var</h2>
+    <p lang="en">What is an edge? In the cat photo every hair has one, and so has the head. Both answers are right, at different <b>scales</b>. An image has no meaning of its own about which one you want. You choose it, usually without noticing, with the width of a blur or the size of a window.</p>
+    <p lang="tr">Kenar nedir? Kedi fotoğrafında her tüyün bir kenarı vardır, başın da. İki cevap da doğrudur, yalnızca <b>ölçekleri</b> farklıdır. Hangisini istediğini görüntü bilemez. Onu sen seçersin. Çoğunlukla farkına varmadan, bir bulanıklığın genişliğiyle ya da bir pencerenin boyuyla.</p>
+    <p lang="en">So derive sizes from the object, not from habit. A window that should separate coins from their background has to be clearly larger than a coin, or it takes the coin itself for the background. A filter against specks must be larger than a speck and smaller than the thinnest line you want to keep. If both are equally small, no window size helps, and you need another property to tell them apart, such as length or direction.</p>
+    <p lang="tr">Bu yüzden boyutları alışkanlıktan değil, nesneden çıkar. Paraları arka plandan ayıracak bir pencere paradan belirgin biçimde büyük olmalıdır, yoksa paranın kendisini arka plan sanır. Beneklere karşı bir filtre benekten büyük, korumak istediğin en ince çizgiden küçük olmalıdır. İkisi aynı incelikteyse hiçbir pencere boyu işe yaramaz. O zaman onları ayıracak başka bir özellik gerekir, uzunluk ya da yön gibi.</p>
+    <p lang="en">If the size is unknown, search at several. Shrink the image step by step, each time by half, and run the same small window over every version. Such a stack is called an <b>image pyramid</b>. It is cheap, because all the smaller versions together have only a third as many pixels as the original. Many neural networks do something similar: they shrink the image from layer to layer, so that a small window finally covers a whole face.</p>
+    <p lang="tr">Boy bilinmiyorsa birkaç boyda ara. Görüntüyü adım adım, her seferinde yarıya küçült ve aynı küçük pencereyi her sürümün üzerinde gezdir. Böyle bir yığına <b>görüntü piramidi</b> denir. Ucuzdur, çünkü bütün küçük sürümlerin piksel sayısı toplamda asıl görüntünün yalnızca üçte biri kadardır. Birçok sinir ağı benzer bir şey yapar: görüntüyü katmandan katmana küçültür, böylece küçük bir pencere sonunda koca bir yüzü kaplar.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Undoing damage</h2>
+    <h2 lang="tr">Hasarı geri almak</h2>
+    <p lang="en">If the blur <var>h</var> is known, why not simply undo it? In the world of waves, blurring is a multiplication by <var>H</var>, so a division should bring <var>f</var> back. Try it on a photo with a mild blur and a noise you can hardly see.</p>
+    <p lang="tr">Bulanıklık, yani <var>h</var> biliniyorsa neden onu öylece geri almayalım? Dalgalar dünyasında bulanıklaştırma <var>H</var> ile çarpmaktır, öyleyse bir bölme <var>f</var> görüntüsünü geri getirmelidir. Bunu hafif bulanık ve gürültüsü zar zor görünen bir fotoğrafta dene.</p>
+    <figure class="slides">
+      <img data-figure="camera_sharp" alt="The sharp photo | Net fotoğraf" data-label="Original | Asıl görüntü"/>
+      <img data-figure="camera_blurred" alt="Blurred, with a little noise | Bulanık ve biraz gürültülü" data-label="Blurred, 25.7 dB | Bulanık, 25.7 dB"/>
+      <img data-figure="camera_divided" alt="Only patterns of noise | Yalnızca gürültü desenleri" data-label="Divided, 4.5 dB | Bölündü, 4.5 dB"/>
+      <img data-figure="camera_restored" alt="Sharper again, a little grainy | Yeniden daha net, biraz grenli" data-label="With a brake, 28.6 dB | Frenli, 28.6 dB"/>
+      <figcaption lang="en">The pure division destroys everything. With one small extra term, the same idea works. The numbers are the PSNR, where higher means closer to the original.</figcaption>
+      <figcaption lang="tr">Saf bölme her şeyi yok eder. Küçük bir ek terimle aynı fikir işe yarar. Sayılar PSNR değeridir, yüksek olan asıl görüntüye daha yakındır.</figcaption>
+    </figure>
+    <p lang="en">For fine waves <var>H</var> is almost 0. The signal there has vanished, but the noise was added afterwards and is still complete. Dividing by almost 0 makes it gigantic. Such a problem, in which a tiny error of the input becomes a huge one in the result, is called <b>ill-posed</b>. The cure is to add something you believe:</p>
+    <p lang="tr">İnce dalgalarda <var>H</var> neredeyse 0 olur. Oradaki sinyal yok olmuştur, ama gürültü sonradan eklendiği için eksiksiz durur. Neredeyse 0 olan bir sayıya bölmek onu devleştirir. Girdideki küçücük bir hatanın sonuçta dev bir hataya dönüştüğü böyle bir probleme <b>kötü konumlanmış</b> denir. Çaresi, inandığın bir şeyi eklemektir:</p>
+    <p class="formula"><var>F</var> = <var>G</var> · <var>H</var> / (<var>H</var><sup>2</sup> + λ)</p>
+    <p lang="en">Capital letters are the images as waves, for a symmetric blur whose <var>H</var> is real. Where <var>H</var> is large, λ hardly matters and the formula divides. Where <var>H</var> is small, λ wins and the result is set close to 0 instead of being guessed. We used λ = 0.01. It says: I do not believe in details that I cannot tell from noise.</p>
+    <p lang="tr">Büyük harfler görüntülerin dalga hâlidir, formül <var>H</var> değeri gerçel olan simetrik bir bulanıklık içindir. <var>H</var> büyükse λ pek önemli değildir ve formül böler. <var>H</var> küçükse λ kazanır ve sonuç tahmin edilmek yerine 0 yakınına çekilir. Biz λ = 0.01 kullandık. Şunu söyler: gürültüden ayıramadığım ayrıntıya inanmam.</p>
+    <p lang="en">This is the essence of restoration, whether simple or modern: <b>data plus an assumption</b>. A Gaussian blur assumes that neighbours are alike. A median assumes that outliers are rare. A neural network has an assumption made from millions of photos. It is much stronger, and that is its danger as well: where the data are silent, it speaks anyway.</p>
+    <p lang="tr">Basit ya da modern, onarmanın özü budur: <b>veri artı varsayım</b>. Gauss bulanıklaştırma komşuların benzediğini varsayar. Medyan, aykırı değerlerin seyrek olduğunu varsayar. Sinir ağının varsayımı ise milyonlarca fotoğraftan oluşur. Çok daha güçlüdür, tehlikesi de buradadır: verinin sustuğu yerde o yine konuşur.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Processing for the eye</h2>
+    <h2 lang="tr">Göz için işlemek</h2>
+    <p lang="en">When a person looks, the last stage of the chain is their vision, and it has its own filters. The eye reacts to ratios more than to absolute light, it adapts to its surroundings, and it forgives errors in texture that it does not forgive in a smooth area. Good enhancement uses this: it changes local contrast, because that is what we see, and leaves the average brightness almost alone.</p>
+    <p lang="tr">Bakan bir insansa zincirin son aşaması onun görmesidir ve onun da kendi filtreleri vardır. Göz mutlak ışıktan çok oranlara tepki verir, çevresine uyum sağlar ve düz bir alanda affetmediği hataları dokuda affeder. İyi bir iyileştirme bundan yararlanır: gördüğümüz şey yerel kontrast olduğu için onu değiştirir, ortalama parlaklığa ise pek dokunmaz.</p>
+    <p lang="en">But enhancement is not neutral. Strong local contrast turns noise into texture, and strong sharpening draws bright and dark seams along edges. In medicine such a seam can look like a finding. So keep the original next to the result, make the processing repeatable, and never measure gray values in an enhanced image: the relation to the physical quantity is gone.</p>
+    <p lang="tr">Ama iyileştirme tarafsız değildir. Güçlü yerel kontrast gürültüyü dokuya çevirir, güçlü keskinleştirme kenarlar boyunca açık ve koyu şeritler çizer. Tıpta böyle bir şerit bir bulgu gibi görünebilir. Bu yüzden asıl görüntüyü sonucun yanında tut, işlemi tekrarlanabilir yap ve iyileştirilmiş görüntüde asla gri değer ölçme: fiziksel büyüklükle olan ilişki kopmuştur.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Processing for the next algorithm</h2>
+    <h2 lang="tr">Sonraki algoritma için işlemek</h2>
+    <p lang="en">When an algorithm comes next, the chain is judged only at its end. Here is the promised case. We take the noisy cat, blur it with different strengths, and run the same edge detector with the same settings. We compare with the clean cat twice: once all pixels (PSNR), once the edges that were found again (recall).</p>
+    <p lang="tr">Sırada bir algoritma varsa zincir yalnızca sonunda değerlendirilir. İşte söz verdiğimiz örnek. Gürültülü kediyi alıyor, farklı güçlerde bulanıklaştırıyor ve aynı kenar bulucuyu aynı ayarlarla çalıştırıyoruz. Temiz kediyle iki kez karşılaştırıyoruz: bir kez bütün pikselleri (PSNR), bir kez de yeniden bulunan kenarları (duyarlılık).</p>
+    <figure>
+      <table class="data">
+        <tr>
+          <th>σ</th>
+          <th lang="en">PSNR</th>
+          <th lang="tr">PSNR</th>
+          <th lang="en">edges found</th>
+          <th lang="tr">bulunan kenar</th>
+        </tr>
+        <tr>
+          <td lang="en">none</td>
+          <td lang="tr">yok</td>
+          <td>21.3 dB</td>
+          <td>67 %</td>
+        </tr>
+        <tr>
+          <td>0.5</td>
+          <td>25.1 dB</td>
+          <td>68 %</td>
+        </tr>
+        <tr>
+          <td>1.0</td>
+          <td>29.8 dB</td>
+          <td>49 %</td>
+        </tr>
+        <tr>
+          <td>1.5</td>
+          <td>29.8 dB</td>
+          <td>16 %</td>
+        </tr>
+        <tr>
+          <td>2.0</td>
+          <td>29.2 dB</td>
+          <td>0 %</td>
+        </tr>
+      </table>
+      <figcaption lang="en">σ is the strength of the blur. By the error of the pixels, σ between 1 and 1.5 is best. By the edges, hardly any blur is best, and at the “best” image most of them are gone.</figcaption>
+      <figcaption lang="tr">σ, bulanıklığın gücüdür. Piksel hatasına göre en iyisi 1 ile 1.5 arasındaki σ değeridir. Kenarlara göre en iyisi neredeyse hiç bulanıklaştırmamaktır. “En iyi” görüntüde kenarların çoğu kaybolmuştur.</figcaption>
+    </figure>
+    <figure class="row">
+      <img data-figure="noisy_cat_edges" alt="Edges after a weak blur | Hafif bulanıklıktan sonra kenarlar"/>
+      <img data-figure="noisy_cat_soft_edges" alt="Edges after a stronger blur | Daha güçlü bulanıklıktan sonra kenarlar"/>
+      <figcaption lang="en">The edges for σ = 0.5 and then for σ = 1.5. The second came from the image with the better PSNR.</figcaption>
+      <figcaption lang="tr">Önce σ = 0.5, sonra σ = 1.5 için kenarlar. İkincisi, PSNR değeri daha iyi olan görüntüden geldi.</figcaption>
+    </figure>
+    <p lang="en">The reason is simple. The detector already smooths inside, and its thresholds are fixed. An extra blur lowers every slope until none passes. You could lower the thresholds as well, and that is the point: <b>steps cannot be tuned one by one</b>. Change the preprocessing, and everything after it has to be set again.</p>
+    <p lang="tr">Nedeni basit. Kenar bulucu kendi içinde zaten yumuşatır ve eşikleri sabittir. Fazladan bulanıklık her eğimi düşürür, sonunda hiçbiri eşiği geçemez. Eşikleri de düşürebilirsin, zaten mesele de bu: <b>adımlar tek tek ayarlanamaz</b>. Ön işlemeyi değiştirirsen ondan sonra gelen her şeyin yeniden ayarlanması gerekir.</p>
+    <p lang="en">Good preprocessing does two things. It removes variation that has nothing to do with the question, such as light, size or tilt. And it keeps the differences the next step lives on. The same is true in front of a neural network: use exactly the preparation it was trained with. A different way of resizing or a swapped channel order gives no error message, only worse answers.</p>
+    <p lang="tr">İyi bir ön işleme iki şey yapar. Soruyla ilgisi olmayan değişkenliği siler: ışık, boyut, eğiklik gibi. Ve sonraki adımın beslendiği farkları korur. Sinir ağının önünde de aynısı geçerlidir: eğitildiği hazırlığın tıpatıp aynısını kullan. Farklı bir boyutlandırma yöntemi ya da yer değiştirmiş kanallar hata mesajı vermez, yalnızca daha kötü cevaplar verir.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">The right number for the wrong reason</h2>
+    <h2 lang="tr">Yanlış nedenle doğru sayı</h2>
+    <p lang="en">Results can deceive. There are 24 coins on this table. A chain of blur, threshold and counting answers: 24. Finished?</p>
+    <p lang="tr">Sonuçlar aldatabilir. Bu masada 24 para var. Bulanıklaştırma, eşikleme ve saymadan oluşan bir zincir cevap veriyor: 24. Bitti mi?</p>
+    <figure class="row">
+      <img data-demo="demo_7" alt="24 coins, one corner of the table is bright | 24 para, masanın bir köşesi aydınlık"/>
+      <img data-figure="coins_split" alt="24 pieces, but not the 24 coins | 24 parça, ama 24 para değil"/>
+      <img data-figure="coins_split_well" alt="24 pieces, one for each coin | 24 parça, her para için bir tane"/>
+      <figcaption lang="en">The photo, the first result and a better one. In the first result the bright corner has melted together with three coins into one piece, and two tiny specks were counted as well: 21 + 1 + 2 = 24.</figcaption>
+      <figcaption lang="tr">Fotoğraf, ilk sonuç ve daha iyi bir sonuç. İlk sonuçta aydınlık köşe üç parayla birleşip tek parça olmuş, iki minik leke de sayılmış: 21 + 1 + 2 = 24.</figcaption>
+    </figure>
+    <p lang="en">Two errors cancelled each other out by chance. On the next photo they will not. For the better result the slow changes of the light were estimated with a very wide blur and subtracted, and pieces below 300 pixels were dropped. Again 24, but this time each piece is a coin.</p>
+    <p lang="tr">İki hata birbirini şans eseri götürdü. Sonraki fotoğrafta götürmeyecek. Daha iyi sonuç için ışığın yavaş değişimi çok geniş bir bulanıklaştırmayla tahmin edilip çıkarıldı, 300 pikselden küçük parçalar da atıldı. Yine 24 çıktı, ama bu kez her parça bir para.</p>
+    <p lang="en">So never check only the last number. Look at the stages in between, and draw the result on top of the input. It takes a minute and finds most mistakes.</p>
+    <p lang="tr">Bu yüzden asla yalnızca son sayıyı denetleme. Ara aşamalara bak ve sonucu girdinin üzerine çiz. Bir dakika sürer ve hataların çoğunu buldurur.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Write rules or let it learn?</h2>
+    <h2 lang="tr">Kural yazmak mı, öğretmek mi?</h2>
+    <p lang="en">Both are the same kind of thing, a function with parameters. In one case you choose a handful by understanding, in the other millions are chosen by examples. Which one fits depends on the task, not on fashion.</p>
+    <p lang="tr">İkisi de aynı türden bir şeydir: parametreli bir fonksiyon. Birinde bir avuç parametreyi anlayarak seçersin, diğerinde milyonlarcasını örnekler seçer. Hangisinin uygun olduğuna moda değil, görev karar verir.</p>
+    <figure>
+      <table class="data">
+        <tr>
+          <th></th>
+          <th lang="en">rules</th>
+          <th lang="tr">kurallar</th>
+          <th lang="en">learning</th>
+          <th lang="tr">öğrenme</th>
+        </tr>
+        <tr>
+          <td lang="en">fits if</td>
+          <td lang="tr">uygun</td>
+          <td lang="en">light is under control</td>
+          <td lang="tr">ışık kontrol altında</td>
+          <td lang="en">the world is varied</td>
+          <td lang="tr">dünya çok çeşitli</td>
+        </tr>
+        <tr>
+          <td lang="en">needs</td>
+          <td lang="tr">ister</td>
+          <td lang="en">a few images</td>
+          <td lang="tr">birkaç görüntü</td>
+          <td lang="en">many examples</td>
+          <td lang="tr">çok sayıda örnek</td>
+        </tr>
+        <tr>
+          <td lang="en">fails</td>
+          <td lang="tr">hata</td>
+          <td lang="en">for a clear reason</td>
+          <td lang="tr">nedeni belli</td>
+          <td lang="en">silently</td>
+          <td lang="tr">sessizce</td>
+        </tr>
+        <tr>
+          <td lang="en">task</td>
+          <td lang="tr">görev</td>
+          <td lang="en">measuring a part</td>
+          <td lang="tr">parça ölçmek</td>
+          <td lang="en">recognising a dog</td>
+          <td lang="tr">köpek tanımak</td>
+        </tr>
+      </table>
+      <figcaption lang="en">A rough guide, not a law. “Silently” is the dangerous entry: a network is often sure of itself even when it is wrong.</figcaption>
+      <figcaption lang="tr">Kaba bir rehber, yasa değil. Tehlikeli olan “sessizce” sözü: ağ, yanıldığında bile çoğu zaman kendinden emindir.</figcaption>
+    </figure>
+    <p lang="en">In practice they work together. Classical steps rectify, crop and normalise. A network finds the object. Classical steps then measure it, join the pieces and check whether the result is plausible. If you can say in one sentence what distinguishes the object from its background, try the rule first. If you need “it depends” three times, collect examples.</p>
+    <p lang="tr">Uygulamada birlikte çalışırlar. Klasik adımlar düzeltir, kırpar ve normalleştirir. Ağ, nesneyi bulur. Sonra yine klasik adımlar onu ölçer, parçaları birleştirir ve sonucun akla yatkın olup olmadığını denetler. Nesneyi arka plandan neyin ayırdığını tek cümlede söyleyebiliyorsan önce kuralı dene. Üç kez “duruma göre” demen gerekiyorsa örnek topla.</p>
   </section>
 
   <section>
@@ -76,56 +337,46 @@ out = np.round(out).astype(np.uint8)</pre>
     <figure>
       <table class="data">
         <tr>
-          <td>          <th lang="en">outside is</th>
+          <th lang="en">outside is</th>
           <th lang="tr">dışarısı</th>
-</td>
           <th>a b c | …</th>
-          <td>          <th lang="en">effect</th>
+          <th lang="en">effect</th>
           <th lang="tr">etkisi</th>
-</td>
         </tr>
         <tr>
-          <td>          <td lang="en">zero</td>
+          <td lang="en">zero</td>
           <td lang="tr">sıfır</td>
-</td>
           <td>0 0 | a b c</td>
-          <td>          <td lang="en">dark frame, false edges</td>
+          <td lang="en">dark frame, false edges</td>
           <td lang="tr">koyu çerçeve, sahte kenarlar</td>
-</td>
         </tr>
         <tr>
-          <td>          <td lang="en">the last pixel, repeated</td>
+          <td lang="en">the last pixel, repeated</td>
           <td lang="tr">son pikselin tekrarı</td>
-</td>
           <td>a a | a b c</td>
-          <td>          <td lang="en">calm, the last pixel counts more</td>
+          <td lang="en">calm, the last pixel counts more</td>
           <td lang="tr">sakin, son piksel daha çok sayılır</td>
-</td>
         </tr>
         <tr>
-          <td>          <td lang="en">mirrored</td>
+          <td lang="en">mirrored</td>
           <td lang="tr">ayna görüntüsü</td>
-</td>
           <td>b a | a b c</td>
-          <td>          <td lang="en">texture goes on naturally</td>
+          <td lang="en">texture goes on naturally</td>
           <td lang="tr">doku doğal biçimde sürer</td>
-</td>
         </tr>
         <tr>
-          <td>          <td lang="en">wrapped around</td>
+          <td lang="en">wrapped around</td>
           <td lang="tr">karşı kenar</td>
-</td>
           <td>y z | a b c</td>
-          <td>          <td lang="en">opposite sides mix</td>
+          <td lang="en">opposite sides mix</td>
           <td lang="tr">karşılıklı kenarlar karışır</td>
-</td>
         </tr>
       </table>
       <figcaption lang="en">The filters of this app mostly repeat the last pixel. CLAHE and the Fourier filter use a mirror image.</figcaption>
       <figcaption lang="tr">Bu uygulamadaki filtreler çoğunlukla son pikseli tekrarlar. CLAHE ve Fourier filtresi ise ayna görüntüsü kullanır.</figcaption>
     </figure>
-    <p lang="en">The wider the window, the wider the strip you should not trust. If measurements matter, leave that strip out of them.</p>
-    <p lang="tr">Pencere ne kadar genişse güvenmemen gereken şerit de o kadar geniştir. Ölçüm önemliyse o şeridi hesaba katma.</p>
+    <p lang="en">The wider the window, the wider the strip you should not trust, and in a chain the strips add up. If measurements matter, leave that strip out of them.</p>
+    <p lang="tr">Pencere ne kadar genişse güvenmemen gereken şerit de o kadar geniştir, bir zincirde şeritler de toplanır. Ölçüm önemliyse o şeridi hesaba katma.</p>
   </section>
 
   <section>
@@ -143,42 +394,67 @@ out = np.round(out).astype(np.uint8)</pre>
     <p lang="en">Your eye is a good start, but it gets used to what it sees. If a perfect version <var>f</var> exists, measure the distance of the result <var>g</var> to it, over all <var>N</var> values:</p>
     <p lang="tr">Gözün iyi bir başlangıçtır ama gördüğüne alışır. Elinde kusursuz bir <var>f</var> varsa, sonucun yani <var>g</var> görüntüsünün ona uzaklığını <var>N</var> değerin hepsi üzerinden ölç:</p>
     <p class="formula">MSE = (1 / <var>N</var>) Σ (<var>f</var> − <var>g</var>)<sup>2</sup><br/>PSNR = 10 log<sub>10</sub>(255<sup>2</sup> / MSE)</p>
-    <p lang="en">MSE is the mean squared error, and PSNR expresses it in decibels, where higher is better. An MSE of 100 gives about 28.1 dB. Both only compare pixel by pixel: a blurred image can score better than a sharp one that is shifted by one pixel. For finding things, count instead: how many of the hits are right (precision), and how many of the real ones were found (recall)?</p>
-    <p lang="tr">MSE ortalama kare hatadır. PSNR bunu desibel olarak verir, yüksek olan daha iyidir. 100 değerindeki bir MSE yaklaşık 28.1 dB eder. İkisi de yalnızca piksel piksel karşılaştırır: bulanık bir görüntü, bir piksel kaymış keskin bir görüntüden daha iyi puan alabilir. Bir şey arıyorsan bunun yerine say: bulduklarının kaçı doğru (kesinlik), gerçekte var olanların kaçını buldun (duyarlılık)?</p>
+    <p lang="en">MSE is the mean squared error, and PSNR expresses it in decibels, where higher is better. An MSE of 100 gives about 28.1 dB. Both compare pixel by pixel and do not know what matters. Take our part of the photo with the camera man and shift it by a single pixel: its PSNR is only 25.4 dB, although nobody sees a difference. Blur it clearly with σ = 2, and it gets a better 26.4 dB.</p>
+    <p lang="tr">MSE ortalama kare hatadır. PSNR bunu desibel olarak verir, yüksek olan daha iyidir. 100 değerindeki bir MSE yaklaşık 28.1 dB eder. İkisi de piksel piksel karşılaştırır ve neyin önemli olduğunu bilmez. Kameralı adam fotoğrafından aldığımız parçayı tek piksel kaydır: kimse fark görmediği hâlde PSNR yalnızca 25.4 dB çıkar. Onu σ = 2 ile belirgin biçimde bulanıklaştır, daha iyi bir değer alır: 26.4 dB.</p>
+    <p lang="en">For finding things, count instead. Of everything reported, how much is right (<b>precision</b>)? Of everything that is really there, how much was found (<b>recall</b>)? For areas, divide the overlap by the union of both areas. Which of the two mistakes is worse, no formula can tell you. A missed tumour and a false alarm do not cost the same, and that decides where the threshold belongs. Also ask where the truth comes from. If people drew the real outlines, let two of them draw the same image. Where they disagree, no algorithm can be right, and their distance from each other is the accuracy you can reasonably ask for.</p>
+    <p lang="tr">Bir şey arıyorsan bunun yerine say. Bildirdiklerinin kaçı doğru (<b>kesinlik</b>)? Gerçekte var olanların kaçını buldun (<b>duyarlılık</b>)? Alanlar için, kesişimi iki alanın birleşimine böl. İki yanlıştan hangisinin daha kötü olduğunu ise hiçbir formül söyleyemez. Gözden kaçan bir tümör ile yanlış alarmın bedeli aynı değildir ve eşiğin nereye konacağını bu belirler. Doğrunun nereden geldiğini de sor. Gerçek sınırları insanlar çizdiyse aynı görüntüyü iki kişiye çizdir. Anlaşamadıkları yerde hiçbir algoritma haklı olamaz. Aralarındaki fark, makul olarak bekleyebileceğin doğruluktur.</p>
     <aside>
-      <p lang="en">Choose your settings on some images and judge them on others. Settings judged on the images they were tuned for always look better than they are.</p>
-      <p lang="tr">Ayarlarını bazı görüntülerde seç, başka görüntülerde değerlendir. Ayarlandığı görüntülerde değerlendirilen ayarlar hep olduğundan iyi görünür.</p>
+      <p lang="en">Choose your settings on some images and judge them on others. Settings judged on the images they were tuned for usually look better than they are.</p>
+      <p lang="tr">Ayarlarını bazı görüntülerde seç, başka görüntülerde değerlendir. Ayarlandığı görüntülerde değerlendirilen ayarlar genellikle olduğundan iyi görünür.</p>
     </aside>
+  </section>
+
+  <section>
+    <h2 lang="en">Designing a chain</h2>
+    <h2 lang="tr">Bir zincir tasarlamak</h2>
+    <p lang="en">Put together, this gives a way of working.</p>
+    <p lang="tr">Bunların hepsi bir araya gelince bir çalışma yolu çıkar.</p>
+    <ul>
+      <li lang="en"><b>Begin at the end.</b> Which decision depends on the result, and how large may the error be?</li>
+      <li lang="tr"><b>Sondan başla.</b> Sonuca hangi karar bağlı ve hata ne kadar büyük olabilir?</li>
+      <li lang="en"><b>Check the measurement.</b> Does the smallest important detail cover enough pixels, and does it stand out from the noise? If not, change the camera or the light, not the code.</li>
+      <li lang="tr"><b>Ölçümü denetle.</b> Önemli en küçük ayrıntının üzerine yeterince piksel düşüyor mu ve gürültüden ayrılıyor mu? Hayırsa kodu değil, kamerayı ya da ışığı değiştir.</li>
+      <li lang="en"><b>Write down the assumptions.</b> “Coins are brighter than the table” is one. Each step either needs an assumption or makes one true.</li>
+      <li lang="tr"><b>Varsayımları yaz.</b> “Paralar masadan parlaktır” bunlardan biridir. Her adım ya bir varsayıma ihtiyaç duyar ya da birini doğru kılar.</li>
+      <li lang="en"><b>Build the shortest chain</b> that answers at all, and measure it. Then improve the step that causes the most errors.</li>
+      <li lang="tr"><b>Cevap verebilen en kısa zinciri kur</b> ve ölç. Sonra en çok hataya yol açan adımı iyileştir.</li>
+      <li lang="en"><b>Say how sure you are.</b> A result without its uncertainty invites others to trust it too much.</li>
+      <li lang="tr"><b>Ne kadar emin olduğunu söyle.</b> Belirsizliği belirtilmemiş bir sonuca başkaları gereğinden çok güvenir.</li>
+    </ul>
+    <p lang="en">In the lab you can try exactly this with the image Coins. A Fourier Filter (high pass, cutoff radius 1, soft edge 2) evens out the light. Gaussian Blur (kernel size 13, sigma 2), Otsu Threshold and Connected Components (minimum area 300) do the rest. Then set the cutoff radius to 4. The filter now takes the middle of each coin for background, and the coins get holes: the size was wrong. Look at each stage in <b>Tracker</b> and ask: which assumption does it make true?</p>
+    <p lang="tr">Laboratuvarda tam olarak bunu Madeni paralar görüntüsüyle deneyebilirsin. Fourier Filtresi (yüksek geçiren, kesim yarıçapı 1, yumuşak kenar 2) ışığı dengeler. Gerisini Gauss Bulanıklaştırma (çekirdek boyutu 13, sigma 2), Otsu Eşikleme ve Bağlı Bileşenler (en küçük alan 300) yapar. Sonra kesim yarıçapını 4 yap. Filtre artık her paranın ortasını arka plan sanar ve paralar delinir: boy yanlıştı. Her aşamaya <b>Takip</b> ile bak ve sor: hangi varsayımı doğru kılıyor?</p>
   </section>
 
   <section>
     <h2 lang="en">Check yourself</h2>
     <h2 lang="tr">Kendini dene</h2>
     <details>
-      <summary lang="en">Why does a picture get false patterns when you keep only every fourth pixel?</summary>
-      <summary lang="tr">Yalnızca her dördüncü pikseli alınca neden sahte desenler oluşur?</summary>
-      <p lang="en">Patterns with a period of less than eight pixels then have fewer than two samples per period, and appear as coarser ones. Smooth first.</p>
-      <p lang="tr">Periyodu sekiz pikselden kısa desenlere periyot başına ikiden az örnek düşer ve bunlar daha kaba desenler gibi görünür. Önce yumuşat.</p>
+      <summary lang="en">A new denoising step raises the PSNR by 2 dB, but the edge detector after it finds fewer edges. Is the step bad?</summary>
+      <summary lang="tr">Yeni bir gürültü temizleme adımı PSNR değerini 2 dB artırıyor, ama arkasındaki kenar bulucu daha az kenar buluyor. Adım kötü mü?</summary>
+      <p lang="en">Not necessarily. The detector was set for the old input. Set it again, then compare both chains by their edges, because these are what you need.</p>
+      <p lang="tr">Şart değil. Kenar bulucu eski girdiye göre ayarlanmıştı. Onu yeniden ayarla, sonra iki zinciri kenarlarına göre karşılaştır, çünkü sana gereken onlar.</p>
     </details>
     <details>
-      <summary lang="en">Two Gaussian blurs and a threshold: which two may change places?</summary>
-      <summary lang="tr">İki Gauss bulanıklaştırma ve bir eşikleme: hangi ikisi yer değiştirebilir?</summary>
-      <p lang="en">The two blurs, apart from rounding and borders. The threshold is not linear, so it has to keep its place.</p>
-      <p lang="tr">Yuvarlama ve sınırlar dışında iki bulanıklaştırma. Eşikleme doğrusal değildir, yerinde kalmalıdır.</p>
+      <summary lang="en">Why can a known blur not simply be divided out?</summary>
+      <summary lang="tr">Bilinen bir bulanıklık neden bölerek giderilemez?</summary>
+      <p lang="en">It has pushed fine waves almost to 0, below the noise. Dividing makes this noise huge. You need an assumption that holds it back.</p>
+      <p lang="tr">İnce dalgaları neredeyse 0 değerine, gürültünün altına itmiştir. Bölmek bu gürültüyü devleştirir. Onu dizginleyen bir varsayım gerekir.</p>
     </details>
     <details>
-      <summary lang="en">What is 250 + 10 in uint8?</summary>
-      <summary lang="tr">uint8 türünde 250 + 10 kaçtır?</summary>
-      <p lang="en">4, because counting starts again at 0 after 255. Calculate in a wider type and clip at the end.</p>
-      <p lang="tr">4 eder, çünkü 255 değerinden sonra sayma 0 değerinden yeniden başlar. Daha geniş bir türde hesapla ve sonda kırp.</p>
+      <summary lang="en">You average 16 shots of a still scene. How much does the noise fall?</summary>
+      <summary lang="tr">Hareketsiz bir sahnenin 16 çekiminin ortalamasını alıyorsun. Gürültü ne kadar azalır?</summary>
+      <p lang="en">To a quarter, because √16 = 4. This holds if the noise of the shots is independent.</p>
+      <p lang="tr">Dörtte birine iner, çünkü √16 = 4. Bu, çekimlerin gürültüsü birbirinden bağımsızsa geçerlidir.</p>
     </details>
     <ul class="recap">
-      <li lang="en">Smooth before shrinking, calculate in a wide type, clip once at the end.</li>
-      <li lang="tr">Küçültmeden önce yumuşat, geniş bir türde hesapla, sonda bir kez kırp.</li>
-      <li lang="en">Linear steps can change places, the others cannot.</li>
-      <li lang="tr">Doğrusal adımlar yer değiştirebilir, diğerleri değiştiremez.</li>
-      <li lang="en">Judge a chain on images it was not tuned for.</li>
-      <li lang="tr">Bir zinciri, ayarlanmadığı görüntülerde değerlendir.</li>
+      <li lang="en">An image is a measurement: blurred, noisy, sampled and already processed.</li>
+      <li lang="tr">Görüntü bir ölçümdür: bulanık, gürültülü, örneklenmiş ve zaten işlenmiş.</li>
+      <li lang="en">Every algorithm combines data with an assumption. Know which one.</li>
+      <li lang="tr">Her algoritma veriyi bir varsayımla birleştirir. Hangisi olduğunu bil.</li>
+      <li lang="en">Judge a chain at its end, by the task, on images it was not tuned for.</li>
+      <li lang="tr">Zinciri sonunda, göreve göre ve ayarlanmadığı görüntülerde değerlendir.</li>
+      <li lang="en">A right number is not yet a right result. Look at the stages.</li>
+      <li lang="tr">Doğru sayı henüz doğru sonuç değildir. Aşamalara bak.</li>
     </ul>
   </section>
 </article>

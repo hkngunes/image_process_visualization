@@ -18,6 +18,9 @@ TAGS = {"article", "section", "h1", "h2", "h3", "li", "ol", "b", "i", "code", "v
         "details", "summary", "pre", "figcaption", "tr", "th", "svg", "g", "tspan", *CLASSES}
 WORDS = {"intro": (300, 750), "advanced": (500, 1000), "professional": (650, 1250)}
 SECTIONS = {"intro": (5, 7), "advanced": (6, 8), "professional": (6, 9)}
+# The lessons of the lab are about the whole subject, so they are longer.
+LAB_WORDS = {"intro": (1550, 2400), "advanced": (2200, 3300), "professional": (3050, 4800)}
+LAB_SECTIONS = {"intro": (10, 13), "advanced": (11, 14), "professional": (14, 18)}
 # Without lang they have to be the same in both languages.
 NEUTRAL = {"formula", "pixels", "plain"}
 
@@ -54,10 +57,10 @@ def _check_languages(node):
 
 
 def test_structure(lesson):
-    _, level, root = lesson
+    id_, level, root = lesson
     assert root.tag == "article"
     sections = root.findall("section")
-    low, high = SECTIONS[level]
+    low, high = (LAB_SECTIONS if id_ == "lab" else SECTIONS)[level]
     assert low <= len(sections) <= high
     assert all(s[0].tag == "h2" for s in sections)
     assert [e.tag for e in root][:4] == ["h1", "h1", "p", "p"] and len(root) == 4 + len(sections)
@@ -70,14 +73,14 @@ def test_structure(lesson):
     _check_languages(root)
     for lang in ("en", "tr"):
         text = " ".join("".join(e.itertext()) for e in root.iter() if e.get("lang") == lang)
-        low, high = WORDS[level]
-        assert low * .9 <= len(text.split()) <= high, (lang, len(text.split()))
+        low, high = (LAB_WORDS if id_ == "lab" else WORDS)[level]
+        assert low * (.75 if id_ == "lab" else .9) <= len(text.split()) <= high, (lang, len(text.split()))
         assert "—" not in text and "–" not in text
 
 
 def test_figures(lesson):
     id_, _, root = lesson
-    assert 2 <= len(root.findall(".//figure")) <= 7
+    assert 2 <= len(root.findall(".//figure")) <= (14 if id_ == "lab" else 7)
     for figure in root.iter("figure"):
         assert figure.find("figcaption") is not None
         shapes = []
@@ -99,6 +102,7 @@ def test_figures(lesson):
             assert svg.get("viewBox").startswith("0 0 360 ") and svg.get("aria-label").count(" | ") == 1
         for table in figure.iter("table"):
             assert table.get("class") and max(len(row) for row in table.iter("tr")) <= 9
+            assert not table.findall(".//td//td") + table.findall(".//td//th"), "a cell inside a cell"
 
 
 def test_served(lesson):

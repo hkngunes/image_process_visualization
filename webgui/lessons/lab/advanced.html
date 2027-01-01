@@ -1,28 +1,116 @@
 <article>
-  <h1 lang="en">Three ways to make a new pixel</h1>
-  <h1 lang="tr">Yeni bir piksel yapmanın üç yolu</h1>
-  <p class="lead" lang="en">There are hundreds of algorithms. Ask one question about each: to calculate a new pixel, which old pixels does it look at? The answers fall into three groups, and they tell you what to expect.</p>
-  <p class="lead" lang="tr">Yüzlerce algoritma var. Her biri için tek bir soru sor: yeni bir pikseli hesaplarken hangi eski piksellere bakıyor? Cevaplar üç gruba ayrılır ve sana ne bekleyeceğini söyler.</p>
+  <h1 lang="en">Image processing for people who know computers</h1>
+  <h1 lang="tr">Bilgisayar bilenler için görüntü işleme</h1>
+  <p class="lead" lang="en">You know what a byte is, how an array lies in memory and why a file is compressed. Then you already know half of image processing. The other half is a way of thinking: what is in these numbers, who needs it, and what may be thrown away?</p>
+  <p class="lead" lang="tr">Bayt nedir, bir dizi bellekte nasıl durur, dosyalar neden sıkıştırılır, bunları biliyorsun. O hâlde görüntü işlemenin yarısını da biliyorsun. Öbür yarısı bir düşünme biçimidir: Bu sayıların içinde ne var, kime lazım ve ne atılabilir?</p>
 
   <section>
-    <h2 lang="en">Numbers in layers</h2>
-    <h2 lang="tr">Katman katman sayılar</h2>
-    <p lang="en">A gray image is a table with one number per pixel, from 0 to 255. That makes 256 levels, as many as fit into one byte. A colour image has three such tables, the <b>channels</b> red, green and blue.</p>
-    <p lang="tr">Gri görüntü, her piksel için 0 ile 255 arasında bir sayı tutan bir tablodur. Bu 256 düzey eder, yani tam bir bayta sığan kadar. Renkli görüntüde böyle üç tablo vardır: kırmızı, yeşil ve mavi <b>kanallar</b>.</p>
+    <h2 lang="en">From light to an array</h2>
+    <h2 lang="tr">Işıktan diziye</h2>
+    <p lang="en">A lens throws a picture of the world onto a chip. The chip is a grid of millions of small light meters. During the exposure each of them collects light, and its charge is then measured and turned into a whole number. Two things are made digital here. The place becomes a grid, which is called <b>sampling</b>. The brightness becomes a step on a scale, which is called <b>quantisation</b>. Sound is digitised in the same way, only that an image has two directions instead of time.</p>
+    <p lang="tr">Mercek, dünyanın bir görüntüsünü bir çipin üzerine düşürür. Çip, milyonlarca küçük ışıkölçerden oluşan bir ızgaradır. Pozlama boyunca her biri ışık toplar, sonra biriken yük ölçülür ve bir tam sayıya çevrilir. Burada iki şey sayısallaşır. Konum bir ızgaraya dönüşür, buna <b>örnekleme</b> denir. Parlaklık bir ölçekte basamağa dönüşür, buna <b>nicemleme</b> denir. Ses de aynı şekilde sayısallaştırılır, yalnızca görüntüde zaman yerine iki yön vardır.</p>
+    <p lang="en">What you get is a two-dimensional array. With 8 bits per value there are 256 levels, from 0 for black to 255 for white. A colour image has three such tables, the <b>channels</b> red, green and blue.</p>
+    <p lang="tr">Elde ettiğin şey iki boyutlu bir dizidir. Değer başına 8 bit ile 256 düzey vardır: siyah için 0, beyaz için 255. Renkli görüntüde böyle üç tablo bulunur: kırmızı, yeşil ve mavi <b>kanallar</b>.</p>
     <figure class="row">
       <img data-figure="red_part" alt="The red channel | Kırmızı kanal"/>
       <img data-figure="green_part" alt="The green channel | Yeşil kanal"/>
       <img data-figure="blue_part" alt="The blue channel | Mavi kanal"/>
-      <figcaption lang="en">The three channels of the coffee photo, each drawn as a gray image. The red saucer is bright in the first and almost black in the others. The white cup is bright in all three.</figcaption>
-      <figcaption lang="tr">Kahve fotoğrafının üç kanalı, her biri gri bir görüntü olarak. Kırmızı tabak ilkinde açık, diğerlerinde neredeyse siyah. Beyaz fincan üçünde de açık.</figcaption>
+      <figcaption lang="en">The three channels of the coffee photo, each drawn as a gray image: first red, then green, then blue. The red saucer is bright in the first and almost black in the others. The white cup is bright in all three.</figcaption>
+      <figcaption lang="tr">Kahve fotoğrafının üç kanalı, her biri gri bir görüntü olarak: önce kırmızı, sonra yeşil, sonra mavi. Kırmızı tabak ilkinde açık, diğerlerinde neredeyse siyah. Beyaz fincan üçünde de açık.</figcaption>
     </figure>
-    <p lang="en">The photo has 600 × 400 pixels with 3 numbers each: 720,000 numbers. Many algorithms first reduce the three to one, the <b>brightness</b>, because shapes can be seen without colour.</p>
-    <p lang="tr">Fotoğrafta 600 × 400 piksel ve her birinde 3 sayı var: toplam 720.000 sayı. Birçok algoritma önce bu üçünü bire indirir: <b>parlaklık</b>. Çünkü şekiller renk olmadan da görülür.</p>
+    <p lang="en">In code the first index is the row, so <var>y</var> comes before <var>x</var>, and <var>y</var> grows downwards. Nearly everybody mixes this up once.</p>
+    <p lang="tr">Kodda ilk indis satırdır. Yani önce <var>y</var>, sonra <var>x</var> yazılır ve <var>y</var> aşağı doğru büyür. Bunu neredeyse herkes bir kez karıştırır.</p>
+    <pre>img.shape      # (400, 600, 3)
+img.nbytes     # 720000
+img[30, 50]    # row 30, column 50
+img[30, 50, 0] # its red value</pre>
+  </section>
+
+  <section>
+    <h2 lang="en">The file is not the image</h2>
+    <h2 lang="tr">Dosya, görüntü değildir</h2>
+    <p lang="en">A JPEG or PNG file is a compressed package. Before anything can be calculated, it is unpacked into the array. Compression works because neighbouring pixels resemble each other. If you know one, you can nearly guess the next, and only the surprise has to be stored.</p>
+    <p lang="tr">JPEG ya da PNG dosyası sıkıştırılmış bir pakettir. Hesap yapılabilmesi için önce açılıp diziye çevrilir. Sıkıştırma işe yarar, çünkü komşu pikseller birbirine benzer. Birini biliyorsan sonrakini neredeyse tahmin edersin, saklanması gereken yalnızca sürprizdir.</p>
+    <figure>
+      <table class="data">
+        <tr>
+          <th lang="en">coffee photo</th>
+          <th lang="tr">kahve fotoğrafı</th>
+          <th lang="en">bytes</th>
+          <th lang="tr">bayt</th>
+        </tr>
+        <tr>
+          <td lang="en">array in memory</td>
+          <td lang="tr">bellekteki dizi</td>
+          <td>720 000</td>
+        </tr>
+        <tr>
+          <td lang="en">PNG</td>
+          <td lang="tr">PNG</td>
+          <td>414 000</td>
+        </tr>
+        <tr>
+          <td lang="en">JPEG, quality 75</td>
+          <td lang="tr">JPEG, kalite 75</td>
+          <td>43 000</td>
+        </tr>
+        <tr>
+          <td lang="en">JPEG, quality 20</td>
+          <td lang="tr">JPEG, kalite 20</td>
+          <td>15 000</td>
+        </tr>
+      </table>
+      <figcaption lang="en">Measured with our coffee photo and rounded. PNG loses nothing. JPEG leaves out what the eye hardly notices, and at quality 20 you begin to see its blocks of 8 × 8 pixels.</figcaption>
+      <figcaption lang="tr">Kendi kahve fotoğrafımızla ölçüldü ve yuvarlandı. PNG hiçbir şey kaybettirmez. JPEG, gözün pek fark etmediğini dışarıda bırakır, kalite 20 olunca 8 × 8 piksellik blokları görünmeye başlar.</figcaption>
+    </figure>
+    <p lang="en">Here is a first hint of what this subject is about. JPEG was designed for <b>eyes</b>. A program that searches for faint edges may stumble over exactly the blocks that you do not see. So measure on originals, and save steps in between as PNG.</p>
+    <p lang="tr">Burada bu alanın özüne dair ilk ipucu var. JPEG <b>gözler</b> için tasarlandı. Silik kenarları arayan bir program, tam da senin görmediğin o bloklara takılabilir. Bu yüzden ölçümü asıl dosyada yap, ara adımları PNG olarak sakla.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">How many pixels are enough?</h2>
+    <h2 lang="tr">Kaç piksel yeter?</h2>
+    <p lang="en">More is not automatically better. What counts is how many pixels fall on the thing you care about. A face 200 pixels wide can be recognised, one of 10 pixels can at best be noticed, no matter whether the whole photo has 1 or 50 megapixels. So ask first: how large is the smallest detail I need, and how many pixels does it get? A line that is narrower than one pixel only tints it a little.</p>
+    <p lang="tr">Çok olması kendiliğinden iyi değildir. Önemli olan, ilgilendiğin şeyin üzerine kaç piksel düştüğüdür. 200 piksel genişliğindeki bir yüz tanınır, 10 piksellik bir yüz ise olsa olsa fark edilir. Fotoğrafın tamamının 1 ya da 50 megapiksel olması bunu değiştirmez. Bu yüzden önce şunu sor: Bana gereken en küçük ayrıntı ne kadar büyük ve üzerine kaç piksel düşüyor? Bir pikselden ince bir çizgi, o pikseli yalnızca biraz boyar.</p>
+    <p lang="en">More pixels also cost more. Twice the width and twice the height is four times the data, and a window that should cover the same part of the scene has to grow as well. Many programs therefore shrink the image on purpose before they begin. But they average while shrinking. Simply skipping pixels can invent patterns that were never there, like the strange waves you sometimes see on a striped shirt on television.</p>
+    <p lang="tr">Çok piksel daha pahalıdır da. İki kat genişlik ve iki kat yükseklik, dört kat veri demektir. Sahnenin aynı kısmını kaplaması gereken pencere de büyümek zorundadır. Bu yüzden birçok program başlamadan önce görüntüyü bilerek küçültür. Ama küçültürken ortalama alır. Pikselleri öylece atlamak, aslında hiç olmayan desenler uydurabilir. Televizyonda çizgili bir gömlekte bazen gördüğün tuhaf dalgalar gibi.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Where does it come from?</h2>
+    <h2 lang="tr">Nereden geliyor?</h2>
+    <p lang="en">The history can be read as three questions, one after another.</p>
+    <p lang="tr">Bu alanın tarihi, birbiri ardına gelen üç soru gibi okunabilir.</p>
+    <p lang="en"><b>How do I send and store a picture?</b> In 1921 the Bartlane system sent newspaper pictures through the cable under the Atlantic, coded in five gray levels. In 1957 Russell Kirsch and his colleagues scanned a photo into the computer SEAC: 176 × 176 pixels with one bit each. That is 30,976 bits, less than 4 kilobytes, and still a large amount for the memory of that time.</p>
+    <p lang="tr"><b>Bir resmi nasıl gönderir ve saklarım?</b> 1921 yılında Bartlane sistemi, gazete resimlerini beş gri düzeyle kodlayıp Atlas Okyanusu’nun altındaki kablodan gönderdi. 1957 yılında Russell Kirsch ve arkadaşları bir fotoğrafı SEAC bilgisayarına taradı: 176 × 176 piksel, her biri bir bit. Bu 30 976 bit eder, yani 4 kilobayttan az. O dönemin belleği için yine de büyük bir miktardı.</p>
+    <p lang="en"><b>How do I make it better?</b> In 1964 the probe Ranger 7 radioed over 4,300 pictures from the Moon, and computers at the Jet Propulsion Laboratory removed disturbances from them. In 1971 the first patient was examined by computer tomography. There the picture does not even exist before the calculation: it is computed from X-ray measurements taken from many directions.</p>
+    <p lang="tr"><b>Onu nasıl iyileştiririm?</b> 1964 yılında Ranger 7 uzay aracı Ay’dan 4300’den fazla görüntü gönderdi ve Jet Propulsion Laboratory’deki bilgisayarlar bozulmaları temizledi. 1971 yılında ilk hasta bilgisayarlı tomografiyle incelendi. Orada görüntü, hesaptan önce ortada bile yoktur: birçok yönden alınmış röntgen ölçümlerinden hesaplanır.</p>
+    <p lang="en"><b>What is in it?</b> Since the 1960s people have written rules that find edges, lines and regions. Later, programs began to learn such rules from examples. In 2012 a neural network called AlexNet won a contest in recognising 1,000 kinds of things. The right answer was missing from its five guesses in only 15.3 % of the pictures. The second best team missed it in 26.2 %. Since then, learning has been the usual way to recognise things. Preparing, measuring and checking images has stayed.</p>
+    <p lang="tr"><b>İçinde ne var?</b> 1960’lardan beri insanlar kenar, çizgi ve bölge bulan kurallar yazdı. Sonra programlar bu tür kuralları örneklerden öğrenmeye başladı. 2012 yılında AlexNet adlı bir sinir ağı, 1000 tür nesneyi tanıma yarışmasını kazandı. Doğru cevap, yaptığı beş tahminin içinde görüntülerin yalnızca % 15.3 kadarında yoktu. İkinci ekipte bu oran % 26.2 idi. O günden beri nesne tanımanın alışılmış yolu öğrenmedir. Görüntüyü hazırlamak, ölçmek ve denetlemek ise yerinde kaldı.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Look at the numbers first</h2>
+    <h2 lang="tr">Önce sayılara bak</h2>
+    <p lang="en">Before you change an image, find out what is in it. The simplest tool is the <b>histogram</b>: count how many pixels have each level. It is one loop over the array, and it says a lot about the photo without showing it.</p>
+    <p lang="tr">Bir görüntüyü değiştirmeden önce içinde ne olduğuna bak. En basit araç <b>histogramdır</b>: her düzeyde kaç piksel olduğunu say. Dizi üzerinde tek bir döngüdür ve fotoğrafı göstermeden onun hakkında çok şey söyler.</p>
+    <figure class="row">
+      <img data-demo="demo_1" alt="A dark photo | Karanlık bir fotoğraf"/>
+      <img data-figure="table_histogram" alt="Its histogram: all bars at the dark end | Histogramı: bütün çubuklar karanlık uçta"/>
+      <img data-figure="table_brighter" alt="The brighter photo | Aydınlatılmış fotoğraf"/>
+      <img data-figure="table_brighter_histogram" alt="Its histogram: bars over the whole range | Histogramı: çubuklar tüm aralığa yayılmış"/>
+      <figcaption lang="en">First the dark photo and its histogram, then the brighter one and its histogram. In the dark photo 99 % of the pixels are below level 89, so more than half of the scale is not used.</figcaption>
+      <figcaption lang="tr">Önce karanlık fotoğraf ve histogramı, sonra aydınlatılmış hâli ve histogramı. Karanlık fotoğrafta piksellerin % 99 kadarı 89 düzeyinin altında, yani ölçeğin yarısından fazlası kullanılmıyor.</figcaption>
+    </figure>
+    <p lang="en">But the histogram does not know where the pixels are. Shuffle them at random and it stays exactly the same, although nobody recognises the photo any more. Everything that makes a shape lies in the <b>relation between neighbours</b>. Keep this in mind, it leads to the most important distinction of all.</p>
+    <p lang="tr">Ama histogram piksellerin nerede olduğunu bilmez. Hepsini rastgele karıştır, histogram tıpatıp aynı kalır, oysa fotoğrafı artık kimse tanıyamaz. Bir şekli şekil yapan her şey <b>komşular arasındaki ilişkidedir</b>. Bunu aklında tut, çünkü en önemli ayrıma götürür.</p>
   </section>
 
   <section>
     <h2 lang="en">One, some, or all</h2>
     <h2 lang="tr">Biri, birkaçı ya da hepsi</h2>
+    <p lang="en">There are hundreds of algorithms. Ask the same question about each: to calculate one new pixel, which old pixels does it read? There are only three answers.</p>
+    <p lang="tr">Yüzlerce algoritma var. Her biri için aynı soruyu sor: tek bir yeni pikseli hesaplarken hangi eski pikselleri okuyor? Yalnızca üç cevap vardır.</p>
     <figure>
       <svg viewBox="0 0 360 236" role="img" aria-label="Which pixels decide about a new pixel: one, its neighbours, or all | Yeni pikseli hangi pikseller belirler: bir tanesi, komşuları ya da hepsi">
         <rect class="panel" x="20" y="12" width="16" height="16"/>
@@ -189,20 +277,15 @@
       <figcaption lang="tr">Üstte okunan eski pikseller, altta onların belirlediği tek yeni piksel.</figcaption>
     </figure>
     <ul>
-      <li lang="en"><b>Point operations</b> look only at the pixel itself. Brightening and thresholds are of this kind. They can change levels, but they know nothing about shapes.</li>
-      <li lang="tr"><b>Nokta işlemleri</b> yalnızca pikselin kendisine bakar. Aydınlatma ve eşikleme böyledir. Düzeyleri değiştirebilirler ama şekillerden haberleri yoktur.</li>
-      <li lang="en"><b>Neighbourhood operations</b> look at a small window around it. Blurring, sharpening and finding edges need this, because an edge is a difference between neighbours.</li>
-      <li lang="tr"><b>Komşuluk işlemleri</b> pikselin çevresindeki küçük bir pencereye bakar. Bulanıklaştırma, keskinleştirme ve kenar bulma bunu gerektirir, çünkü kenar, komşular arasındaki farktır.</li>
-      <li lang="en"><b>Global operations</b> use the whole image, for example to count its levels, to group its colours or to split it into waves.</li>
-      <li lang="tr"><b>Genel işlemler</b> görüntünün tamamını kullanır. Örneğin düzeyleri saymak, renkleri gruplamak ya da görüntüyü dalgalara ayırmak için.</li>
+      <li lang="en"><b>Point operations</b> read only the pixel itself. Brightening and thresholds are of this kind. Since there are only 256 possible inputs, a table with 256 entries is enough. They know nothing about shapes.</li>
+      <li lang="tr"><b>Nokta işlemleri</b> yalnızca pikselin kendisini okur. Aydınlatma ve eşikleme böyledir. Yalnızca 256 olası girdi olduğu için 256 satırlık bir tablo yeter. Şekillerden haberleri yoktur.</li>
+      <li lang="en"><b>Neighbourhood operations</b> read a small window around it. Blurring, sharpening and finding edges need this, because an edge is a difference between neighbours. Each new pixel can be calculated independently, so this work suits a graphics card.</li>
+      <li lang="tr"><b>Komşuluk işlemleri</b> pikselin çevresindeki küçük bir pencereyi okur. Bulanıklaştırma, keskinleştirme ve kenar bulma bunu gerektirir, çünkü kenar, komşular arasındaki farktır. Her yeni piksel diğerlerinden bağımsız hesaplanabilir, bu yüzden bu iş ekran kartına çok uygundur.</li>
+      <li lang="en"><b>Global operations</b> use the whole image, for example to count its levels, to group its colours or to split it into waves. They have to have read everything before the first result can be written.</li>
+      <li lang="tr"><b>Genel işlemler</b> görüntünün tamamını kullanır. Örneğin düzeyleri saymak, renkleri gruplamak ya da görüntüyü dalgalara ayırmak için. İlk sonucu yazabilmek için her şeyi okumuş olmaları gerekir.</li>
     </ul>
-  </section>
-
-  <section>
-    <h2 lang="en">The same pixel, three answers</h2>
-    <h2 lang="tr">Aynı piksel, üç cevap</h2>
-    <p lang="en">Take nine pixels. The one in the middle is a bright speck.</p>
-    <p lang="tr">Dokuz piksel al. Ortadaki, parlak bir benek.</p>
+    <p lang="en">Now take nine pixels. The one in the middle is a bright speck.</p>
+    <p lang="tr">Şimdi dokuz piksel al. Ortadaki, parlak bir benek.</p>
     <figure>
       <table class="pixels">
         <tr><td>50</td><td>52</td><td>54</td></tr>
@@ -215,48 +298,108 @@
     <ul>
       <li lang="en">Point: add 40 to every pixel. The speck becomes 240, its neighbours about 90. It is as visible as before.</li>
       <li lang="tr">Nokta: her piksele 40 ekle. Benek 240, komşuları 90 civarı olur. Benek eskisi kadar belirgindir.</li>
-      <li lang="en">Neighbourhood: take the average. The sum is 616, and 616 / 9 is about 68. The speck has almost melted away, but it has also made its surroundings a little brighter.</li>
-      <li lang="tr">Komşuluk: ortalamasını al. Toplam 616, 616 / 9 ise yaklaşık 68. Benek neredeyse erimiştir, ama çevresini de biraz aydınlatmıştır.</li>
+      <li lang="en">Neighbourhood: take the average. The sum is 616, and 616 / 9 is about 68. The speck has almost melted away, but its neighbours get a share of it too and become a little brighter.</li>
+      <li lang="tr">Komşuluk: ortalamasını al. Toplam 616, 616 / 9 ise yaklaşık 68. Benek neredeyse erimiştir, ama komşuları da ondan pay alıp biraz aydınlanır.</li>
       <li lang="en">Global: suppose 200 is the brightest level of the whole image. Stretching the levels to the full range turns it into 255. The answer depends on pixels that are far away.</li>
       <li lang="tr">Genel: 200 tüm görüntünün en parlak düzeyi olsun. Düzeyleri tüm aralığa germek onu 255 yapar. Cevap, çok uzaktaki piksellere bağlıdır.</li>
     </ul>
   </section>
 
   <section>
+    <h2 lang="en">One window, many effects</h2>
+    <h2 lang="tr">Tek pencere, çok etki</h2>
+    <p lang="en">Most neighbourhood operations share one small piece of machinery. Put a window on the image, multiply each pixel in it by a weight, add everything up, write the sum, move the window by one. This is called <b>convolution</b>, and the weights are the <b>kernel</b>. The code never changes. Only the weights decide what comes out.</p>
+    <p lang="tr">Komşuluk işlemlerinin çoğu aynı küçük düzeneği paylaşır. Görüntünün üzerine bir pencere koy, içindeki her pikseli bir ağırlıkla çarp, hepsini topla, toplamı yaz, pencereyi bir piksel kaydır. Buna <b>evrişim</b>, ağırlıklara da <b>çekirdek</b> denir. Kod hiç değişmez. Ne çıkacağını yalnızca ağırlıklar belirler.</p>
+    <p lang="en">Try it on a single row, where a dark area meets a bright one:</p>
+    <p lang="tr">Bunu tek bir satırda dene. Karanlık bir alan parlak bir alanla buluşuyor:</p>
+    <figure>
+      <table class="plain">
+        <tr><td>10</td><td>10</td><td>10</td><td>200</td><td>200</td><td>200</td></tr>
+        <tr><td>·</td><td>10</td><td>73</td><td>137</td><td>200</td><td>·</td></tr>
+        <tr><td>·</td><td>0</td><td>190</td><td>190</td><td>0</td><td>·</td></tr>
+      </table>
+      <figcaption lang="en">Top: the row. Middle: its result with the weights ⅓ ⅓ ⅓. Bottom: with the weights −1 0 1. Equal weights make a soft ramp out of the jump: a blur. Opposite signs give 0 wherever nothing changes and a large number at the jump: an edge detector.</figcaption>
+      <figcaption lang="tr">Üstte satırın kendisi. Ortada ⅓ ⅓ ⅓ ağırlıklarıyla, altta −1 0 1 ağırlıklarıyla çıkan sonuç. Eşit ağırlıklar sıçramadan yumuşak bir yokuş yapar: bulanıklaştırma. Ters işaretler, hiçbir şeyin değişmediği yerde 0, sıçramada büyük bir sayı verir: kenar bulucu.</figcaption>
+    </figure>
+    <p lang="en">The window in many neural networks for images works in the same way. The difference is who chooses the weights. Here a person thinks them up. There they are found by training on examples. If you understand this table, you have understood the basic building block of both.</p>
+    <p lang="tr">Görüntülerle çalışan birçok sinir ağındaki pencere de aynı şekilde işler. Fark, ağırlıkları kimin seçtiğidir. Burada onları bir insan düşünür. Orada örneklerle yapılan eğitim sırasında bulunurlar. Bu tabloyu anladıysan ikisinin de temel yapı taşını anlamışsın demektir.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">When a person looks</h2>
+    <h2 lang="tr">Bakan bir insansa</h2>
+    <p lang="en">Now to the purpose. If a person looks at the result, the output is an image, and the eye is the measure. Three kinds of work belong here.</p>
+    <p lang="tr">Şimdi amaca gelelim. Sonuca bir insan bakacaksa çıktı bir görüntüdür ve ölçü gözdür. Buraya üç tür iş girer.</p>
+    <ul>
+      <li lang="en"><b>Enhancing</b> brings out what is there: more contrast in an X-ray, more light in the shadows. It need not be true to nature, it has to be useful.</li>
+      <li lang="tr"><b>İyileştirme</b>, var olanı öne çıkarır: röntgende daha çok kontrast, gölgelerde daha çok ışık. Gerçeğe sadık olması gerekmez, işe yaraması gerekir.</li>
+      <li lang="en"><b>Restoring</b> tries to undo a known damage: noise, blur, scratches. Here there is a right answer, the undamaged image, and you try to get close to it.</li>
+      <li lang="tr"><b>Onarma</b>, bilinen bir hasarı geri almaya çalışır: gürültü, bulanıklık, çizik. Burada doğru bir cevap vardır, o da hasarsız görüntüdür. Ona yaklaşmaya çalışırsın.</li>
+      <li lang="en"><b>Composing</b> makes one image out of several: a panorama, a night photo from many short exposures, a slice through the body from many X-ray measurements.</li>
+      <li lang="tr"><b>Birleştirme</b>, birçok görüntüden ya da ölçümden tek görüntü yapar: panorama, çok sayıda kısa pozdan bir gece fotoğrafı, birçok röntgen ölçümünden vücudun bir kesiti.</li>
+    </ul>
+    <p lang="en">The eye has habits that you can use. It is better at noticing differences in brightness than in colour, which is why JPEG usually stores colour more coarsely. It sees noise in a smooth sky at once and overlooks it in grass. And it compares instead of measuring. A level of 128 looks light next to black and dark next to white.</p>
+    <p lang="tr">Gözün, yararlanabileceğin alışkanlıkları vardır. Parlaklık farklarını renk farklarından daha iyi seçer, JPEG bu yüzden rengi çoğunlukla daha kaba saklar. Pürüzsüz gökyüzündeki gürültüyü hemen görür, çimendekini atlar. Ayrıca ölçmez, karşılaştırır. 128 düzeyi siyahın yanında açık, beyazın yanında koyu görünür.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">When a program looks</h2>
+    <h2 lang="tr">Bakan bir programsa</h2>
+    <p lang="en">If another algorithm works with the result, beauty does not count. The image should then contain less of everything that is not part of the question. Three things are usually done.</p>
+    <p lang="tr">Sonuçla başka bir algoritma çalışacaksa güzellik sayılmaz. O zaman görüntüde, sorunun parçası olmayan her şey azalmalıdır. Genellikle üç şey yapılır.</p>
+    <ul>
+      <li lang="en"><b>Remove accidents.</b> The same object in the morning and in the evening gives different numbers. Evening out light and noise makes different photos comparable.</li>
+      <li lang="tr"><b>Rastlantıları sil.</b> Aynı nesne sabah ve akşam farklı sayılar verir. Işığı ve gürültüyü dengelemek, farklı fotoğrafları karşılaştırılabilir kılar.</li>
+      <li lang="en"><b>Reduce.</b> From 720,000 numbers to the outlines, to a few regions, to ten measurements. What comes after has less to search and runs faster.</li>
+      <li lang="tr"><b>Azalt.</b> 720 bin sayıdan dış çizgilere, birkaç bölgeye, on ölçüme in. Sonra gelenin arayacağı yer azalır ve daha hızlı çalışır.</li>
+      <li lang="en"><b>Adapt the form.</b> A program for reading text wants black ink on white paper. A neural network wants a fixed size, for example 224 × 224, and values in a small range around 0.</li>
+      <li lang="tr"><b>Biçime uydur.</b> Metin okuyan program beyaz kâğıtta siyah mürekkep ister. Sinir ağı ise sabit bir boyut, örneğin 224 × 224, ve 0 çevresinde küçük bir aralıkta değerler ister.</li>
+    </ul>
+    <p lang="en">Here is a real case: how many coins are on the table? The plan is short. Blur a little, call everything above a threshold a coin, count the pieces that hang together.</p>
+    <p lang="tr">Gerçek bir örnek: masada kaç para var? Plan kısa. Biraz bulanıklaştır, eşiğin üstündeki her şeye para de, birbirine bağlı parçaları say.</p>
+    <figure class="row">
+      <img data-demo="demo_7" alt="Coins on a table, bright in one corner | Masada paralar, bir köşe aydınlık"/>
+      <img data-figure="coins_split" alt="Pieces in colours, one of them swallowed three coins | Renkli parçalar, biri üç parayı yutmuş"/>
+      <img data-figure="coins_even_light" alt="The photo with even light | Işığı dengelenmiş fotoğraf"/>
+      <img data-figure="coins_split_well" alt="Each coin is a piece of its own | Her para ayrı bir parça"/>
+      <figcaption lang="en">First the photo, then the pieces found in it, each in its own colour. The bright corner has swallowed three coins. Third, the photo after the light was evened out, and last the pieces found then: 24 coins, each on its own.</figcaption>
+      <figcaption lang="tr">Önce fotoğraf, sonra içinde bulunan parçalar, her biri ayrı renkte. Aydınlık köşe üç parayı yutmuş. Üçüncü resim, ışığı dengelenmiş fotoğraf. Sonuncusu, o zaman bulunan parçalar: 24 para, her biri tek başına.</figcaption>
+    </figure>
+    <p lang="en">The step that saved the result is not clever. The counting itself did not change at all. It only got an image in which its simple assumption, coins are brighter than the table, is true. That is what <b>preprocessing</b> means: you do not make the algorithm smarter, you make its world simpler.</p>
+    <p lang="tr">Sonucu kurtaran adımda bir deha yok. Saymanın kendisi hiç değişmedi. Yalnızca, basit varsayımının, yani paralar masadan parlaktır varsayımının doğru olduğu bir görüntü aldı. <b>Ön işleme</b> bu demektir: algoritmayı daha zeki yapmazsın, dünyasını daha basit yaparsın.</p>
+  </section>
+
+  <section>
     <h2 lang="en">What is lost stays lost</h2>
     <h2 lang="tr">Kaybolan geri gelmez</h2>
-    <p lang="en">Levels end at 0 and 255. A result outside is set to the nearest end, which is called <b>clipping</b>. Add 100 to three pixels, then subtract 100 again:</p>
-    <p lang="tr">Düzeyler 0 ile 255 arasındadır. Dışarı taşan sonuç en yakın uca çekilir. Buna <b>kırpma</b> denir. Üç piksele 100 ekle, sonra yine 100 çıkar:</p>
+    <p lang="en">Every step is a function, and most of them cannot be reversed, because different inputs give the same output. The simplest example: levels end at 0 and 255, and a result outside is set to the nearest end. This is called <b>clipping</b>. Add 100 to three pixels, then subtract 100 again:</p>
+    <p lang="tr">Her adım bir fonksiyondur ve çoğunun tersi yoktur, çünkü farklı girdiler aynı çıktıyı verir. En basit örnek: düzeyler 0 ile 255 arasındadır, dışarı taşan sonuç en yakın uca çekilir. Buna <b>kırpma</b> denir. Üç piksele 100 ekle, sonra yine 100 çıkar:</p>
     <figure>
       <table class="data">
         <tr>
-          <td>          <th lang="en">step</th>
+          <th lang="en">step</th>
           <th lang="tr">adım</th>
-</td>
           <th>A</th>
           <th>B</th>
           <th>C</th>
         </tr>
         <tr>
-          <td>          <td lang="en">start</td>
+          <td lang="en">start</td>
           <td lang="tr">başlangıç</td>
-</td>
           <td>50</td>
           <td>170</td>
           <td>210</td>
         </tr>
         <tr>
-          <td>          <td lang="en">add 100</td>
+          <td lang="en">add 100</td>
           <td lang="tr">100 ekle</td>
-</td>
           <td>150</td>
           <td>255</td>
           <td>255</td>
         </tr>
         <tr>
-          <td>          <td lang="en">subtract 100</td>
+          <td lang="en">subtract 100</td>
           <td lang="tr">100 çıkar</td>
-</td>
           <td>50</td>
           <td>155</td>
           <td>155</td>
@@ -267,104 +410,94 @@
     </figure>
     <p lang="en">Subtract first and add afterwards, and other pixels suffer: everything below 100 becomes 100. So the order decides <b>what</b> is lost. Blurring loses too: fine detail that was averaged away does not come back by sharpening.</p>
     <p lang="tr">Önce çıkarıp sonra eklersen bu kez başka pikseller zarar görür: 100 altındaki her şey 100 olur. Yani sıra, <b>neyin</b> kaybolacağını belirler. Bulanıklaştırma da kaybettirir: ortalamada eriyen ince ayrıntı, keskinleştirmeyle geri gelmez.</p>
+    <p lang="en">Losing is not a mistake, though. To answer “how many coins?” with the number 24, you have to throw away nearly everything. Image processing is the art of losing the right things, in the right order.</p>
+    <p lang="tr">Yine de kaybetmek bir hata değildir. “Kaç para var?” sorusuna 24 diyebilmek için neredeyse her şeyi atman gerekir. Görüntü işleme, doğru şeyleri doğru sırayla kaybetme sanatıdır.</p>
   </section>
 
   <section>
     <h2 lang="en">A chain with a plan</h2>
     <h2 lang="tr">Planlı bir zincir</h2>
-    <p lang="en">Most real programs follow the same plan, from pixels to an answer.</p>
-    <p lang="tr">Gerçek programların çoğu, piksellerden bir cevaba giden aynı planı izler.</p>
+    <p lang="en">Most real programs follow the same plan, from pixels to an answer. Software people call it a <b>pipeline</b>.</p>
+    <p lang="tr">Gerçek programların çoğu, piksellerden bir cevaba giden aynı planı izler. Yazılımcılar buna <b>boru hattı</b> (pipeline) der.</p>
     <figure>
       <table class="data">
         <tr>
-          <td>          <th lang="en">stage</th>
+          <th lang="en">stage</th>
           <th lang="tr">aşama</th>
-</td>
-          <td>          <th lang="en">question</th>
+          <th lang="en">question</th>
           <th lang="tr">soru</th>
-</td>
-          <td>          <th lang="en">example: counting coins</th>
-          <th lang="tr">örnek: para saymak</th>
-</td>
+          <th lang="en">counting coins</th>
+          <th lang="tr">para saymak</th>
         </tr>
         <tr>
-          <td>          <td lang="en">prepare</td>
+          <td lang="en">prepare</td>
           <td lang="tr">hazırla</td>
-</td>
-          <td>          <td lang="en">Can I see everything?</td>
+          <td lang="en">Can I see everything?</td>
           <td lang="tr">Her şeyi görebiliyor muyum?</td>
-</td>
-          <td>          <td lang="en">even out the light</td>
+          <td lang="en">even out the light</td>
           <td lang="tr">ışığı dengele</td>
-</td>
         </tr>
         <tr>
-          <td>          <td lang="en">clean</td>
+          <td lang="en">clean</td>
           <td lang="tr">temizle</td>
-</td>
-          <td>          <td lang="en">What disturbs?</td>
+          <td lang="en">What disturbs?</td>
           <td lang="tr">Ne rahatsız ediyor?</td>
-</td>
-          <td>          <td lang="en">blur away scratches</td>
+          <td lang="en">blur away scratches</td>
           <td lang="tr">çizikleri bulanıklaştır</td>
-</td>
         </tr>
         <tr>
-          <td>          <td lang="en">find</td>
+          <td lang="en">find</td>
           <td lang="tr">bul</td>
-</td>
-          <td>          <td lang="en">What belongs together?</td>
+          <td lang="en">What belongs together?</td>
           <td lang="tr">Ne birbirine ait?</td>
-</td>
-          <td>          <td lang="en">separate coins from the table</td>
+          <td lang="en">separate coins from the table</td>
           <td lang="tr">paraları masadan ayır</td>
-</td>
         </tr>
         <tr>
-          <td>          <td lang="en">repair</td>
+          <td lang="en">repair</td>
           <td lang="tr">onar</td>
-</td>
-          <td>          <td lang="en">What went wrong?</td>
+          <td lang="en">What went wrong?</td>
           <td lang="tr">Ne yanlış gitti?</td>
-</td>
-          <td>          <td lang="en">fill small holes</td>
-          <td lang="tr">küçük delikleri doldur</td>
-</td>
+          <td lang="en">drop tiny pieces</td>
+          <td lang="tr">minik parçaları at</td>
         </tr>
         <tr>
-          <td>          <td lang="en">measure</td>
+          <td lang="en">measure</td>
           <td lang="tr">ölç</td>
-</td>
-          <td>          <td lang="en">How many, how large?</td>
+          <td lang="en">How many, how large?</td>
           <td lang="tr">Kaç tane, ne kadar büyük?</td>
-</td>
-          <td>          <td lang="en">count the pieces</td>
+          <td lang="en">count the pieces</td>
           <td lang="tr">parçaları say</td>
-</td>
         </tr>
       </table>
       <figcaption lang="en">The image gets simpler from stage to stage, until only the answer is left.</figcaption>
       <figcaption lang="tr">Görüntü her aşamada sadeleşir, sonunda geriye yalnızca cevap kalır.</figcaption>
     </figure>
-    <p lang="en">You can rebuild this in the lab with the image Coins. Look at the result after each step, and change one thing at a time. Otherwise you will not know what helped.</p>
-    <p lang="tr">Bunu laboratuvarda Madeni paralar görüntüsüyle kurabilirsin. Her adımdan sonra sonuca bak ve her seferinde tek bir şeyi değiştir. Yoksa neyin işe yaradığını bilemezsin.</p>
+    <p lang="en">Work on it from the end: what answer do I need, and what must the image look like so that the last step is easy? Then look at every result in between, as you would read the output of each function while debugging. In the lab, <b>Tracker</b> does this for you. Try it with the image Coins and four steps: Fourier Filter (high pass, cutoff radius 1, soft edge 2), Gaussian Blur (kernel size 13, sigma 2), Otsu Threshold, Connected Components (minimum area 300). Then take the first step out and look again.</p>
+    <p lang="tr">Onu sondan başa doğru düşün: hangi cevaba ihtiyacım var ve son adımın kolay olması için görüntü nasıl görünmeli? Sonra her ara sonuca bak. Hata ayıklarken her fonksiyonun çıktısını okumak gibidir. Laboratuvarda bunu <b>Takip</b> senin için yapar. Madeni paralar görüntüsüyle ve dört adımla dene: Fourier Filtresi (yüksek geçiren, kesim yarıçapı 1, yumuşak kenar 2), Gauss Bulanıklaştırma (çekirdek boyutu 13, sigma 2), Otsu Eşikleme, Bağlı Bileşenler (en küçük alan 300). Sonra ilk adımı çıkar ve yeniden bak.</p>
   </section>
 
   <section>
     <h2 lang="en">When does it go wrong?</h2>
     <h2 lang="tr">Ne zaman ters gider?</h2>
-    <p lang="en">Settings that fit one photo may fail on the next, because the light, the noise or the size of things is different. So test a chain on several images. Every step also has a price: stronger cleaning removes more detail. Use the weakest setting that does the job, and leave out steps that change nothing you need.</p>
-    <p lang="tr">Bir fotoğrafa uyan ayarlar bir sonrakinde işe yaramayabilir, çünkü ışık, gürültü ya da nesnelerin boyu farklıdır. Bu yüzden zinciri birkaç görüntüde dene. Her adımın bir bedeli de var: daha güçlü temizlik daha çok ayrıntı siler. İşi gören en hafif ayarı kullan, sana gerekeni değiştirmeyen adımları çıkar.</p>
+    <p lang="en">Settings that fit one photo may fail on the next, because the light, the noise or the size of things is different. A threshold of 120 is a magic number like any other in your code. So test a chain on several images, above all on ugly ones: dark, tilted, out of focus.</p>
+    <p lang="tr">Bir fotoğrafa uyan ayarlar bir sonrakinde işe yaramayabilir, çünkü ışık, gürültü ya da nesnelerin boyu farklıdır. 120 değerindeki bir eşik, kodundaki herhangi bir sihirli sayıdan farksızdır. Bu yüzden zinciri birkaç görüntüde, özellikle de çirkin olanlarda dene: karanlık, eğik, odağı kaçmış.</p>
+    <p lang="en">Every step also has a price. Stronger cleaning removes more detail. Use the weakest setting that does the job, leave out steps that change nothing you need, and change one thing at a time. Otherwise you will not know what helped.</p>
+    <p lang="tr">Her adımın bir bedeli de vardır. Daha güçlü temizlik daha çok ayrıntı siler. İşi gören en hafif ayarı kullan, sana gerekeni değiştirmeyen adımları çıkar ve her seferinde tek bir şeyi değiştir. Yoksa neyin işe yaradığını bilemezsin.</p>
+    <aside>
+      <p lang="en">The cheapest improvement often happens before the first line of code: better light, a steady camera, a plain background. What the camera gets right, no algorithm has to repair.</p>
+      <p lang="tr">En ucuz iyileştirme çoğu zaman ilk kod satırından önce yapılır: daha iyi ışık, sabit bir kamera, sade bir arka plan. Kameranın doğru yaptığını hiçbir algoritmanın onarması gerekmez.</p>
+    </aside>
   </section>
 
   <section>
     <h2 lang="en">Check yourself</h2>
     <h2 lang="tr">Kendini dene</h2>
     <details>
-      <summary lang="en">You want to find edges. Can a point operation do it?</summary>
-      <summary lang="tr">Kenar bulmak istiyorsun. Nokta işlemi bunu yapabilir mi?</summary>
-      <p lang="en">No. An edge is a difference between neighbours, and a point operation sees only one pixel.</p>
-      <p lang="tr">Hayır. Kenar, komşular arasındaki farktır. Nokta işlemi ise tek bir piksel görür.</p>
+      <summary lang="en">You shuffle all pixels of an image. Which result stays the same: the histogram or the edges?</summary>
+      <summary lang="tr">Bir görüntünün bütün piksellerini karıştırıyorsun. Hangisi aynı kalır: histogram mı, kenarlar mı?</summary>
+      <p lang="en">The histogram, because it only counts. Edges are differences between neighbours, and every pixel now has new neighbours.</p>
+      <p lang="tr">Histogram, çünkü yalnızca sayar. Kenarlar komşular arasındaki farktır ve artık her pikselin yeni komşuları vardır.</p>
     </details>
     <details>
       <summary lang="en">A pixel has the value 230. You add 50, then subtract 50. What is left?</summary>
@@ -372,13 +505,21 @@
       <p lang="en">205. Adding gives 280, which is clipped to 255, and 255 − 50 = 205.</p>
       <p lang="tr">205 kalır. Ekleyince 280 çıkar, 255 değerine kırpılır ve 255 − 50 = 205 olur.</p>
     </details>
+    <details>
+      <summary lang="en">Your program reads number plates and fails in the evening. Do you look for a better reading algorithm first?</summary>
+      <summary lang="tr">Programın plaka okuyor ve akşamları başarısız oluyor. İlk iş daha iyi bir okuma algoritması mı ararsın?</summary>
+      <p lang="en">First look at the image that reaches it. If light and contrast have changed, evening them out is simpler and helps every later step.</p>
+      <p lang="tr">Önce ona ulaşan görüntüye bak. Işık ve kontrast değiştiyse bunları dengelemek daha basittir ve sonraki her adıma yarar.</p>
+    </details>
     <ul class="recap">
+      <li lang="en">An image is an array. Shapes lie in the relation between neighbours.</li>
+      <li lang="tr">Görüntü bir dizidir. Şekiller, komşular arasındaki ilişkidedir.</li>
       <li lang="en">A new pixel comes from one pixel, from its neighbours, or from the whole image.</li>
       <li lang="tr">Yeni piksel; tek pikselden, komşulardan ya da tüm görüntüden gelir.</li>
-      <li lang="en">Steps can lose information for good, and the order decides which.</li>
-      <li lang="tr">Adımlar bilgiyi kalıcı olarak kaybettirebilir. Hangisinin kaybolacağını sıra belirler.</li>
-      <li lang="en">A good chain goes from preparing to measuring, and changes one thing at a time.</li>
-      <li lang="tr">İyi bir zincir hazırlamaktan ölçmeye gider ve denerken tek bir şeyi değiştirir.</li>
+      <li lang="en">For people, bring out what matters. For programs, remove what does not.</li>
+      <li lang="tr">İnsan için önemli olanı öne çıkar. Program için önemsiz olanı çıkar.</li>
+      <li lang="en">Steps lose information for good, so plan from the answer backwards.</li>
+      <li lang="tr">Adımlar bilgiyi kalıcı olarak kaybettirir, bu yüzden cevaptan geriye doğru planla.</li>
     </ul>
   </section>
 </article>

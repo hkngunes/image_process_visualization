@@ -143,3 +143,14 @@ def test_start(api):
     assert api.handle("GET", info["after"]).status == 200
     assert lab.ID not in ALGORITHMS
     assert all(set(s["params"]) == {p.name for p in ALGORITHMS[s["id"]].params} for s in info["steps"])
+
+
+@pytest.mark.parametrize("cutoff, counts_right", [(1, True), (4, False)])
+def test_coins_of_the_lessons(api, cutoff, counts_right):
+    """The lessons advanced and professional name these steps and settings."""
+    picture = _pixels(_ask(api, "run", [
+        {"id": "fourier_filter", "params": {"filter_type": "high", "cutoff": cutoff, "soft_edge": 2}},
+        {"id": "gaussian_blur", "params": {"size": 13, "sigma": 2}}, {"id": "otsu_threshold"},
+        {"id": "connected_components", "params": {"min_area": 300}}], image="demo_7"))
+    colours = np.unique(picture.reshape(-1, 3), axis=0)
+    assert (len(colours) - 1 == 24) == counts_right

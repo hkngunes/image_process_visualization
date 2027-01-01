@@ -15,10 +15,22 @@
 <main id="home" tabindex="-1" hidden>
   <div id="behind" class="layer" aria-hidden="true"></div>
   <h1>Image Processes</h1>
+  <button id="settings-open" type="button" aria-label="Settings"><span class="wide">Settings</span></button>
   <nav id="rail" aria-label="Groups"></nav>
   <div id="groups"></div>
   <div id="before" class="layer" aria-hidden="true"></div>
 </main>
+
+<section id="settings" aria-labelledby="settings-title" inert>
+  <div class="settings-bar">
+    <h2 id="settings-title">Settings</h2>
+    <button id="settings-close" type="button">Close</button>
+  </div>
+  <div class="setting" role="radiogroup" aria-labelledby="language-title">
+    <h3 id="language-title">Language</h3>
+    <div id="languages"></div>
+  </div>
+</section>
 
 <header id="page-header" hidden>
   <a class="button" href="#" aria-label="All algorithms"><span class="wide">All algorithms</span><span class="narrow">‹</span></a>
@@ -62,7 +74,7 @@
     <button type="button" role="tab" data-pane="views">Views</button>
     <button type="button" role="tab" data-pane="settings">Settings</button>
   </div>
-  <div id="phone-views"></div>
+  <div id="phone-views" data-empty="Nothing extra to show at this step."></div>
 
   <section class="panel params" aria-labelledby="params-title">
     <div class="bar">
@@ -126,9 +138,12 @@
 </dialog>
 <p id="fatal" role="alert"></p>
 <p id="loading" role="status" hidden></p>
+<script src="turkish.js"></script>
+<script src="language.js"></script>
 <script src="backend.js"></script>
 <script src="home.js"></script>
 <script src="saved.js"></script>
+<script src="settings.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

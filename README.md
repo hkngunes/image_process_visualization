@@ -143,7 +143,9 @@ Run tests: `pytest visualize`
 python -m webgui            # then open http://localhost:8000
 ```
 
-Scroll through the groups on the home page and choose an algorithm. The objects
+Scroll through the groups on the home page and choose an algorithm. Pull down at
+the top, or press the bar there, for the settings: the language is English or
+Turkish, at first the one of the device. The objects
 behind them were made with the algorithms of each group (`webgui/backdrops.py`).
 On an algorithm's page, pick demo images or upload your own, and move the
 parameters to see the output update.

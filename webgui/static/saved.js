@@ -28,7 +28,7 @@ function usableParams(saved) {
 
 const describeParams = (params) => state.alg.params.map((p) => {
   const option = p.options?.find(([value]) => value === params[p.name]);
-  return `${p.label}: ${option ? option[1] : params[p.name]}`;
+  return `${ta(p.label)}: ${option ? ta(option[1]) : params[p.name]}`;
 }).join(", ");
 
 function openSave() {
@@ -42,8 +42,8 @@ function checkSaveName() {
   const name = $("save-name").value.trim();
   const taken = readSaved().some((s) => s.name === name);
   $("save-confirm").disabled = !name;
-  $("save-confirm").textContent = taken ? "Replace" : "Save";
-  $("save-message").textContent = taken ? "This name is already used. Saving replaces it." : "";
+  $("save-confirm").textContent = taken ? t("Replace") : t("Save");
+  $("save-message").textContent = taken ? t("This name is already used. Saving replaces it.") : "";
 }
 
 function save(event) {
@@ -54,7 +54,7 @@ function save(event) {
     writeSaved([{ name, params: { ...state.params } }, ...readSaved().filter((s) => s.name !== name)]);
     $("save-dialog").close();
   } catch {
-    $("save-message").textContent = "This browser does not allow saving, or its storage is full.";
+    $("save-message").textContent = t("This browser does not allow saving, or its storage is full.");
   }
 }
 
@@ -65,7 +65,7 @@ function openLoad() {
 
 function showSaved() {
   const list = readSaved();
-  $("load-title").textContent = `Saved for ${state.alg.title}`;
+  $("load-title").textContent = t(`Saved for ${ta(state.alg.title)}`);
   $("load-empty").hidden = list.length > 0;
   $("load-list").replaceChildren(...list.map(({ name, params }) => {
     const usable = usableParams(params);
@@ -76,12 +76,12 @@ function showSaved() {
       buildControls(usable);
       refresh();
     };
-    const remove = el("button", { type: "button", textContent: "Delete", ariaLabel: `Delete ${name}` });
+    const remove = el("button", { type: "button", textContent: t("Delete"), ariaLabel: t(`Delete ${name}`) });
     remove.onclick = () => {
       if (!remove.classList.contains("sure")) {  // the first press only asks
         remove.classList.add("sure");
-        remove.textContent = "Sure?";
-        remove.ariaLabel = `Really delete ${name}?`;
+        remove.textContent = t("Sure?");
+        remove.ariaLabel = t(`Really delete ${name}?`);
         return;
       }
       writeSaved(readSaved().filter((s) => s.name !== name));
@@ -90,8 +90,8 @@ function showSaved() {
     };
     remove.onblur = () => {
       remove.classList.remove("sure");
-      remove.textContent = "Delete";
-      remove.ariaLabel = `Delete ${name}`;
+      remove.textContent = t("Delete");
+      remove.ariaLabel = t(`Delete ${name}`);
     };
     return el("li", {}, load, remove);
   }));

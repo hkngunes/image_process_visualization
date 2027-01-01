@@ -33,6 +33,11 @@ The home page is `static/home.js`: one full screen per group, moved by
 `move()` while scrolling. A new group needs an entry in `BACKDROPS` there, with
 pictures from `python -m webgui.backdrops`.
 
+Texts are written in English and translated in `static/turkish.js`: wrap page texts
+in `t()` and texts from Python in `ta()` (`static/language.js`). `{}` stands for a
+number or name. After changing any text run `.venv/bin/python -m pytest webgui/test_language.py`.
+The settings page (`static/settings.js`) is pulled down from the top of the home page.
+
 New algorithm: `<id>/` (self-contained source, tests, README) plus
 `webgui/algorithms/<id>.py`, and its id in `GROUPS` in
 `webgui/algorithms/__init__.py`. Loop over rows, levels or iterations, not

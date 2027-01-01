@@ -40,11 +40,40 @@ a.button:hover { background: var(--control-hover); }
 #fatal { margin: 0 12px; color: var(--stop); }
 #fatal:empty { display: none; }
 
+/* ---------- settings ----------
+   Waits above the screen and comes down over the home page. settings.js moves it. */
+#settings {
+  position: fixed; inset: 0; z-index: 5; overflow: hidden auto; overscroll-behavior: none;
+  padding: calc(20px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background: #15171f; box-shadow: 0 0 50px rgb(0 0 0 / .7);
+  transform: translateY(-100%); visibility: hidden; transition: transform .35s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s;
+}
+#settings.open { transform: none; visibility: visible; transition-delay: 0s; }
+.pulling { user-select: none; -webkit-user-select: none; }
+.pulling #settings { visibility: visible; transition: none; }
+#settings > * { max-width: 560px; margin: 0 auto; }
+.settings-bar { display: flex; align-items: center; justify-content: space-between; }
+#settings h2 { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 34px; font-weight: 750; letter-spacing: -.03em; }
+#settings .setting { margin-top: 28px; }
+.setting h3 { margin: 0 0 10px; font-size: 16px; font-weight: 600; }
+#languages { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+#languages label { position: relative; cursor: pointer; }
+#languages input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+#languages span { display: block; padding: 13px 14px; text-align: center; font-size: 16px; border: 1px solid rgb(255 255 255 / .16); border-radius: 12px; }
+#languages label:hover span { border-color: rgb(255 255 255 / .45); }
+#languages input:checked + span { color: #15171f; background: #fff; border-color: #fff; font-weight: 600; }
+#languages input:focus-visible + span { outline: 2px solid #8ab8ff; outline-offset: 2px; }
+
 /* ---------- home ----------
    One screen per group. home.js moves the parts while scrolling. */
 @font-face {
   font-family: "Bricolage Grotesque"; src: url("bricolage-grotesque.woff2") format("woff2");
   font-weight: 200 800; font-display: swap;
+}
+/* The Turkish letters the file above lacks. Loaded only when one is used. */
+@font-face {
+  font-family: "Bricolage Grotesque"; src: url("bricolage-grotesque-turkish.woff2") format("woff2");
+  font-weight: 200 800; font-display: swap; unicode-range: U+11E-11F, U+130, U+15E-15F;
 }
 #home {
   --edge: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
@@ -54,6 +83,15 @@ a.button:hover { background: var(--control-hover); }
 #home::-webkit-scrollbar { display: none; }
 #home h1, #home h2, #home h3, .next, #rail { font-family: "Bricolage Grotesque", system-ui, sans-serif; }
 #home h1 { position: fixed; z-index: 3; top: calc(18px + env(safe-area-inset-top)); left: clamp(16px, 5vw, 88px); font-size: 15px; }
+
+/* The bar at the top edge shows that something can be pulled down there. */
+#settings-open {
+  position: fixed; z-index: 3; top: env(safe-area-inset-top); left: 50%; translate: -50% 0;
+  display: grid; justify-items: center; gap: 5px; min-width: 64px; padding: 8px 14px; background: none; border: 0; color: #c3c6d2; font-size: 13px;
+}
+#settings-open::before { content: ""; width: 36px; height: 4px; border-radius: 4px; background: rgb(255 255 255 / .5); }
+#settings-open:hover { background: none; color: #fff; }
+#settings-open:hover::before { background: #fff; }
 
 .screen {
   position: relative; z-index: 1; min-height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always;
@@ -131,6 +169,7 @@ a.button:hover { background: var(--control-hover); }
 
 @media (prefers-reduced-motion: reduce) {
   .floating img, .next::after { animation: none; }
+  #settings { transition: none; }
 }
 
 header { display: flex; align-items: center; gap: 16px; padding: 8px 12px; }
@@ -329,6 +368,7 @@ dialog h2 { white-space: normal; overflow-wrap: anywhere; }
    tracking the step buttons at the bottom, in reach of the thumb. */
 @media (max-width: 860px), (max-height: 500px) {
   .wide { display: none; }
+  #settings-open { align-content: start; }
   .narrow { display: inline; }
   button, a.button { min-height: 40px; touch-action: manipulation; }
   a.button { display: flex; align-items: center; font-size: 24px; line-height: 1; padding: 0 14px 4px; }
@@ -428,7 +468,7 @@ dialog h2 { white-space: normal; overflow-wrap: anywhere; }
   th:first-child, td:first-child { padding-left: 12px; }
 
   .tracking[data-pane="views"] #phone-views { display: flex; overflow: auto; background: var(--panel); }
-  .tracking.no-views[data-pane="views"] #phone-views::before { content: "Nothing extra to show at this step."; margin: auto; color: var(--muted); }
+  .tracking.no-views[data-pane="views"] #phone-views::before { content: attr(data-empty); margin: auto; color: var(--muted); }
   #panels { flex: 1; min-width: 0; min-height: 150px; border: 0; padding: 8px 10px; }
   .extra { max-width: none; }
   .extra div { flex: 1; height: auto; }

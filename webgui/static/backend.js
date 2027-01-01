@@ -22,14 +22,14 @@ function startPython() {
       python.waiting.delete(data.id);
     }
   };
-  python.worker.onerror = () => stopPython("this browser may be too old");
+  python.worker.onerror = () => stopPython(t("this browser may be too old"));
 }
 
 function stopPython(reason) {
   python.worker.terminate();
   python.worker = null;  // the next request tries again
   python.onProgress("");
-  const error = new Error(`Python could not start (${reason}). Check the connection and reload the page.`);
+  const error = new Error(t(`Python could not start (${reason}). Check the connection and reload the page.`));
   for (const { reject } of python.waiting.values()) reject(error);
   python.waiting.clear();
 }

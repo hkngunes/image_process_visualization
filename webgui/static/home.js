@@ -69,20 +69,22 @@ const BACKDROPS = {
 const home = { screens: [], frame: 0, current: -1 };
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
+/* Also called again when the language changes. */
 function buildHome(groups) {
+  home.current = -1;
   home.screens = groups.filter((g) => g.algorithms.length).map((group, i, all) => {
     const { accent = "150 150 150", objects = [] } = BACKDROPS[group.title] || {};
     const next = all[i + 1];
-    const title = el("h2", { id: `group-${i}`, ariaLabel: group.title },
-      ...group.title.split(" ").flatMap((word) => [el("span", { textContent: word, ariaHidden: "true" }), " "]));
+    const title = el("h2", { id: `group-${i}`, ariaLabel: ta(group.title) },
+      ...ta(group.title).split(" ").flatMap((word) => [el("span", { textContent: word, ariaHidden: "true" }), " "]));
     const cards = el("div", { className: "cards" }, ...group.algorithms.map((alg) => card(alg)));
     cards.dataset.count = group.algorithms.length;
-    const below = el("button", { type: "button", className: "next", textContent: next?.title || "" });
+    const below = el("button", { type: "button", className: "next", textContent: next ? ta(next.title) : "" });
     below.onclick = () => showScreen(i + 1);
     below.hidden = !next;
     const screen = el("section", { className: "screen" }, title, cards, below);
     screen.setAttribute("aria-labelledby", title.id);
-    const dot = el("button", { type: "button", ariaLabel: group.title }, el("span", { textContent: group.title }));
+    const dot = el("button", { type: "button", ariaLabel: ta(group.title) }, el("span", { textContent: ta(group.title) }));
     dot.onclick = () => showScreen(i);
     const layer = (front) => {
       const box = el("div", { className: "backdrop" }, ...objects.filter((o) => Boolean(o.front) === front).map(floating));
@@ -116,7 +118,7 @@ function card(alg) {
   const picture = el("div", { className: "preview" },
     el("img", { src: alg.before, alt: "" }), el("img", { src: alg.after, alt: "" }));
   const link = el("a", { className: "card", href: `#${alg.slug}` }, picture,
-    el("h3", { textContent: alg.title }), el("p", { textContent: alg.summary }));
+    el("h3", { textContent: ta(alg.title) }), el("p", { textContent: ta(alg.summary) }));
   // The border between before and after follows the mouse.
   link.onpointermove = (e) => {
     if (e.pointerType !== "mouse") return;
@@ -168,6 +170,7 @@ function updateHome() {
   });
   if (current !== home.current) {
     home.current = current;
+    $("settings-open").hidden = current !== 0;
     home.screens.forEach(({ dot }, i) => dot.setAttribute("aria-current", i === current));
   }
 }

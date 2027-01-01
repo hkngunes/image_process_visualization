@@ -145,7 +145,8 @@ python -m webgui            # then open http://localhost:8000
 
 Scroll through the groups on the home page and choose an algorithm. Pull down at
 the top, or press the bar there, for the settings: the language is English or
-Turkish, at first the one of the device. The objects
+Turkish, at first the one of the device. The pseudocode follows it until you
+choose its language separately. The objects
 behind them were made with the algorithms of each group (`webgui/backdrops.py`).
 On an algorithm's page, pick demo images or upload your own, and move the
 parameters to see the output update.
@@ -155,7 +156,9 @@ saved for that algorithm. They are stored in the browser, not on the server.
 real run. The image starts as the input and turns into the output. Small
 panels below it show what drives the algorithm, such as a kernel, a histogram
 with its threshold or a frequency spectrum.
-Variables the current line will change are listed first. Click a line number to
+It starts with the pseudocode. The tab beside it
+holds the real source: both show the same run, so switching keeps the place and
+the values. Variables the current line will change are listed first. Click a line number to
 set a breakpoint.
 
 Zoom the tracker image with the magnifier buttons, a touchpad pinch or the mouse
@@ -165,7 +168,7 @@ preview or a panel to enlarge it.
 | Key | Action |
 | --- | --- |
 | F10 / Shift+F10 | Step over / step back |
-| F11 / Shift+F11 | Step into / step out |
+| F11 / Shift+F11 | Step into / step out (in the pseudocode: out of the loop) |
 | F8 | Continue to the next breakpoint |
 
 The server only listens on this computer, and uploads stay in memory. Images

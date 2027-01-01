@@ -1,0 +1,101 @@
+names
+image = image | görüntü
+classes = class_count | sınıf_sayısı
+gray = brightness | parlaklık
+hist = histogram | histogram
+pixels_up_to = pixels_up_to | buraya_kadar_piksel
+sum_up_to = sum_up_to | buraya_kadar_toplam
+score = dark_score | koyu_puanı
+end = end_level | son_düzey
+candidates = candidates | adaylar
+last_threshold = best_split | en_iyi_bölme
+new_score = new_score | yeni_puan
+mean = mean | ortalama
+variance = variance | varyans
+best = best_threshold | en_iyi_eşik
+best_variance = best_variance | en_iyi_varyans
+threshold = threshold | eşik
+_sweep.pixels = bright_pixels | açık_pikseller
+_sweep.total = bright_sum | açık_toplam
+bright_score = bright_score | açık_puanı
+thresholds = thresholds | eşikler
+class_index = class_number | sınıf_numarası
+
+pseudocode
+{brightness} ← brightness of every pixel of {image}
+~ {brightness} ← {image} içindeki her pikselin parlaklığı
+@ otsu_threshold: gray =
+{histogram} ← how many pixels have each brightness
+~ {histogram} ← her parlaklıkta kaç piksel var
+@ otsu_threshold: hist =
+{pixels_up_to} ← running count of the pixels, from dark to bright
+~ {pixels_up_to} ← koyudan açığa birikimli piksel sayısı
+@ _find_thresholds: pixels_up_to =
+{sum_up_to} ← running sum of their brightness
+~ {sum_up_to} ← parlaklıklarının birikimli toplamı
+@ _find_thresholds: sum_up_to =
+{dark_score} ← {sum_up_to}² / {pixels_up_to}
+~ {dark_score} ← {sum_up_to}² / {pixels_up_to}
+@ _find_thresholds: score =
+for each class beyond two, up to {class_count}:
+~ her ikiden sonraki sınıf için, {class_count} olana kadar:
+@ _find_thresholds: for _ in
+    # Split the dark levels once more.
+    ~ # Koyu düzeyleri bir kez daha böl.
+    for each {end_level} from 0 to 255:
+    ~ her {end_level} için, 0'dan 255'e:
+    @ _add_class: for end in
+        {candidates} ← score of every way to split the levels 0 to {end_level}
+        ~ {candidates} ← 0 ile {end_level} arasını bölmenin her yolunun puanı
+        @ _add_class: candidates =
+        {best_split}[{end_level}] ← the split with the highest of the {candidates}
+        ~ {best_split}[{end_level}] ← {candidates} içinde en yüksek puanlı bölme
+        @ _add_class: last_threshold[end] =
+        {new_score}[{end_level}] ← its score
+        ~ {new_score}[{end_level}] ← onun puanı
+        @ _add_class: new_score[end] =
+    {dark_score} ← {new_score}
+    ~ {dark_score} ← {new_score}
+    @ _add_class: return
+{mean} ← average brightness of all pixels
+~ {mean} ← tüm piksellerin ortalama parlaklığı
+@ _sweep: mean =
+{best_threshold}, {best_variance} ← 0, −1
+~ {best_threshold}, {best_variance} ← 0, −1
+@ _sweep: best, best_variance = 0
+for each {threshold} from 0 to 254:
+~ her {threshold} için, 0'dan 254'e:
+@ _sweep: for threshold in
+    {bright_pixels} ← pixels brighter than {threshold}
+    ~ {bright_pixels} ← {threshold} değerinden açık piksel sayısı
+    @ _sweep: pixels =
+    {bright_sum} ← sum of their brightness
+    ~ {bright_sum} ← parlaklıklarının toplamı
+    @ _sweep: total =
+    {bright_score} ← {bright_sum}² / {bright_pixels}
+    ~ {bright_score} ← {bright_sum}² / {bright_pixels}
+    @ _sweep: bright_score =
+    {variance}[{threshold}] ← ({dark_score}[{threshold}] + {bright_score}) / all pixels − {mean}²
+    ~ {variance}[{threshold}] ← ({dark_score}[{threshold}] + {bright_score}) / tüm pikseller − {mean}²
+    @ _sweep: variance[threshold] =
+    if {variance}[{threshold}] > {best_variance}:
+    ~ eğer {variance}[{threshold}] > {best_variance} ise:
+    @ _sweep: if variance
+        {best_threshold}, {best_variance} ← {threshold}, {variance}[{threshold}]
+        ~ {best_threshold}, {best_variance} ← {threshold}, {variance}[{threshold}]
+        @ _sweep: best, best_variance = threshold
+{thresholds} ← {best_threshold}, and below it the best splits found before
+~ {thresholds} ← {best_threshold} ve altında daha önce bulunan en iyi bölmeler
+@ _find_thresholds: thresholds =
+{class_number} ← 0 for every pixel
+~ {class_number} ← her piksel için 0
+@ _paint: class_index = 
+for each {threshold} in {thresholds}:
+~ her {threshold} için, {thresholds} içinde:
+@ _paint: for threshold in
+    {class_number} ← {class_number} + 1 where {brightness} > {threshold}
+    ~ {class_number} ← {class_number} + 1, {brightness} > {threshold} olan yerde
+    @ _paint: class_index +=
+return one shade of gray for each {class_number}
+~ her {class_number} için bir gri ton döndür
+@ return

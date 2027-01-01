@@ -55,14 +55,15 @@ a.button:hover { background: var(--control-hover); }
 .settings-bar { display: flex; align-items: center; justify-content: space-between; }
 #settings h2 { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 34px; font-weight: 750; letter-spacing: -.03em; }
 #settings .setting { margin-top: 28px; }
-.setting h3 { margin: 0 0 10px; font-size: 16px; font-weight: 600; }
-#languages { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
-#languages label { position: relative; cursor: pointer; }
-#languages input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-#languages span { display: block; padding: 13px 14px; text-align: center; font-size: 16px; border: 1px solid rgb(255 255 255 / .16); border-radius: 12px; }
-#languages label:hover span { border-color: rgb(255 255 255 / .45); }
-#languages input:checked + span { color: #15171f; background: #fff; border-color: #fff; font-weight: 600; }
-#languages input:focus-visible + span { outline: 2px solid #8ab8ff; outline-offset: 2px; }
+.setting h3 { margin: 0; font-size: 20px; font-weight: 600; }
+.setting h4 { margin: 16px 0 8px; font-size: 14px; font-weight: 400; color: #c3c6d2; }
+.choices { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.choices label { position: relative; cursor: pointer; }
+.choices input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.choices span { display: block; padding: 13px 14px; text-align: center; font-size: 16px; border: 1px solid rgb(255 255 255 / .16); border-radius: 12px; }
+.choices label:hover span { border-color: rgb(255 255 255 / .45); }
+.choices input:checked + span { color: #15171f; background: #fff; border-color: #fff; font-weight: 600; }
+.choices input:focus-visible + span { outline: 2px solid #8ab8ff; outline-offset: 2px; }
 
 /* ---------- home ----------
    One screen per group. home.js moves the parts while scrolling. */
@@ -258,6 +259,13 @@ input[type="range"] { accent-color: #cfcfcf; }
 .steps { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px; }
 #timeline { margin: 8px 10px; accent-color: var(--now); }
 #step-count { text-align: right; font-variant-numeric: tabular-nums; }
+/* The two open files, as in an editor. */
+#sheets { display: flex; gap: 2px; padding: 0 10px; }
+#sheets button {
+  padding: 6px 14px; font: 13px var(--mono); color: var(--muted); background: none;
+  border: 0; border-top: 2px solid transparent; border-radius: 5px 5px 0 0;
+}
+#sheets [aria-selected="true"] { color: var(--text); background: var(--well); border-top-color: var(--text); }
 #code { flex: 3; min-height: 0; overflow: auto; background: var(--well); font: 13px/1.55 var(--mono); position: relative; }
 .row { display: flex; width: max-content; min-width: 100%; }
 .row .gutter {
@@ -268,6 +276,9 @@ input[type="range"] { accent-color: #cfcfcf; }
 .row button.gutter:hover { color: var(--text); background: var(--control); }
 .row .gutter[aria-pressed="true"]::before { content: "●"; float: left; padding-left: 8px; color: var(--stop); }
 .row pre { margin: 0; font: inherit; padding-right: 16px; tab-size: 4; }
+/* Long lines of pseudocode go on below, a little further in. */
+.wrap .row { width: auto; }
+.wrap pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: calc((var(--indent) + 2) * 1ch); text-indent: calc((var(--indent) + 2) * -1ch); }
 .row.now { background: var(--now-bg); }
 .row.now .gutter { background: var(--now); color: #1b1300; font-weight: 600; }
 .kw { color: #c9a5f5; } .str { color: #a3cf8e; } .num { color: #f0a884; }
@@ -275,6 +286,7 @@ input[type="range"] { accent-color: #cfcfcf; }
 
 #vars { flex: 2; min-height: 0; overflow: auto; border-top: 1px solid var(--line); }
 #stack { position: sticky; top: 0; z-index: 1; background: var(--panel); padding: 6px 10px; font: 13px var(--mono); color: var(--muted); }
+#stack:empty { display: none; }
 #stack b { color: var(--text); }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { padding: 3px 10px; text-align: left; vertical-align: middle; border-top: 1px solid #303030; }
@@ -453,7 +465,9 @@ dialog h2 { white-space: normal; overflow-wrap: anywhere; }
   .tracker > .bar { display: none; }
   .tracking:not([data-pane="settings"]) :is(.params, #phone-pickers) { display: none; }
   .tracking:not([data-pane="code"], [data-pane="vars"]) .tracker { display: none; }
-  .tracking[data-pane="code"] #vars, .tracking[data-pane="vars"] #code { display: none; }
+  .tracking[data-pane="code"] #vars, .tracking[data-pane="vars"] :is(#code, #sheets) { display: none; }
+  #sheets { padding: 0 8px; }
+  #sheets button { min-height: 36px; }
   .tracking[data-pane="settings"] .picker { display: flex; }
   .tracking .picker .label { width: 44px; }
   #code { flex: 1; font-size: 12px; line-height: 24px; overscroll-behavior: contain; }

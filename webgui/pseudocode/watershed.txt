@@ -1,0 +1,139 @@
+names
+image = image | görüntü
+watershed.threshold = threshold | eşik
+smoothing = smoothing | yumuşatma
+gray = brightness | parlaklık
+kernel = weights | ağırlıklar
+across = smoothed_sideways | yatay_yumuşak
+smooth = smoothed | yumuşatılmış
+k = shift | kayma
+steepness = steepness | diklik
+watershed.height = height | yükseklik
+_flood.height = height | yükseklik
+low = marker_height | işaret_yüksekliği
+is_marker = is_marker | işaret_mi
+root = root | kök
+before = old_root | eski_kök
+joined = all_joined | hepsi_birleşti
+first = first | birinci
+second = second | ikinci
+markers = markers | işaretler
+watershed.labels = regions | bölgeler
+_flood.labels = regions | bölgeler
+level = water_level | su_düzeyi
+shore = shore | kıyı
+touching = touching_water | değdiği_su
+wet = wet | ıslak
+border = borders | sınırlar
+_paint.out = result | sonuç
+
+pseudocode
+{brightness} ← brightness of every pixel of {image}
+~ {brightness} ← {image} içindeki her pikselin parlaklığı
+@ watershed: gray =
+# 1. Smooth, so that texture does not become ridges.
+~ # 1. Yumuşat, böylece doku sırtlara dönüşmez.
+{weights} ← bell curve of width {smoothing}, adding up to 1
+~ {weights} ← {smoothing} genişliğinde çan eğrisi, toplamı 1
+@ _blur: kernel = np.exp
+{smoothed_sideways} ← 0 for every pixel
+~ {smoothed_sideways} ← her piksel için 0
+@ _blur: across =
+for each {shift} of {weights}:
+~ her {shift} için, {weights} içinde:
+@ _blur: for k in
+    {smoothed_sideways} ← {smoothed_sideways} + {weights}[{shift}] × {brightness} shifted sideways
+    ~ {smoothed_sideways} ← {smoothed_sideways} + {weights}[{shift}] × yatay kaydırılmış {brightness}
+    @ _blur: across +=
+{smoothed} ← 0 for every pixel
+~ {smoothed} ← her piksel için 0
+@ _blur: smooth =
+for each {shift} of {weights}:
+~ her {shift} için, {weights} içinde:
+@ _blur: for k in #2
+    {smoothed} ← {smoothed} + {weights}[{shift}] × {smoothed_sideways} shifted up or down
+    ~ {smoothed} ← {smoothed} + {weights}[{shift}] × dikey kaydırılmış {smoothed_sideways}
+    @ _blur: smooth +=
+# 2. Edge strength is the height of the landscape.
+~ # 2. Kenar gücü arazinin yüksekliğidir.
+{steepness} ← how fast {smoothed} changes at every pixel
+~ {steepness} ← {smoothed} değerinin her pikselde ne kadar hızlı değiştiği
+@ _edge_height: steepness =
+{height} ← {steepness} in percent of the strongest edge
+~ {height} ← {steepness}, en güçlü kenarın yüzdesi olarak
+@ _edge_height: return
+# 3. Low ground becomes the markers.
+~ # 3. Alçak zemin işaret olur.
+{marker_height} ← {threshold}, or the lowest {height} if that is higher
+~ {marker_height} ← {threshold}, ya da daha yüksekse en alçak {height}
+@ watershed: low =
+{is_marker} ← {height} ≤ {marker_height}
+~ {is_marker} ← {height} ≤ {marker_height}
+@ watershed: is_marker =
+{root} ← every pixel is its own root
+~ {root} ← her piksel kendi kökü
+@ _number_markers: root =
+{all_joined} ← no
+~ {all_joined} ← hayır
+@ _number_markers: joined = False
+while not {all_joined}:
+~ {all_joined} olmadığı sürece:
+@ _number_markers: while not joined
+    {old_root} ← {root} of the marker pixels
+    ~ {old_root} ← işaret piksellerinin {root} değeri
+    @ _number_markers: before =
+    for each pair of touching marker pixels, beside and then below:
+    ~ her birbirine değen işaret pikseli çifti için, önce yan sonra alt:
+    @ _number_markers: for a, b, touch in
+        {first}, {second} ← the {root} of both pixels
+        ~ {first}, {second} ← iki pikselin {root} değeri
+        @ _number_markers: first, second =
+        {root} of the larger one ← the smaller one
+        ~ büyük olanın {root} değeri ← küçük olan
+        @ _number_markers: np.minimum.at
+    {all_joined} ← {root} = {old_root}
+    ~ {all_joined} ← {root} = {old_root}
+    @ _number_markers: joined = np
+{markers} ← the groups, numbered 1, 2, 3, …
+~ {markers} ← 1, 2, 3, … diye numaralanmış gruplar
+@ _number_markers: numbers =
+# 4. Let the water rise.
+~ # 4. Suyu yükselt.
+{regions} ← {markers}
+~ {regions} ← {markers}
+@ _flood: labels =
+for each {water_level} from {marker_height} + 1 to 100:
+~ her {water_level} için, {marker_height} + 1'den 100'e:
+@ _flood: for level in
+    {shore} ← dry pixels with {height} = {water_level}
+    ~ {shore} ← {height} = {water_level} olan kuru pikseller
+    @ _flood: shore = by_height
+    while there are pixels on the {shore}:
+    ~ {shore} boş olmadığı sürece:
+    @ _flood: while shore
+        {touching_water} ← highest region number among the 4 neighbours
+        ~ {touching_water} ← 4 komşudaki en yüksek bölge numarası
+        @ _flood: touching =
+        {wet} ← {shore} pixels that have {touching_water}
+        ~ {wet} ← {touching_water} değeri olan {shore} pikselleri
+        @ _flood: wet =
+        {regions} of the {wet} pixels ← {touching_water}
+        ~ {wet} piksellerinin {regions} değeri ← {touching_water}
+        @ _flood: water[shore] =
+        {shore} ← their dry neighbours, no higher than {water_level}
+        ~ {shore} ← kuru komşuları, en çok {water_level} yüksekliğinde
+        @ _flood: around =
+# 5. Draw the result.
+~ # 5. Sonucu çiz.
+{borders} ← pixels next to another one of the {regions}
+~ {borders} ← {regions} içinde başka bir bölgeye komşu pikseller
+@ watershed: border =
+{result} ← {image}, tinted with one colour per region
+~ {result} ← {image}, bölge başına bir renkle boyanmış
+@ _paint: out = np.round
+{result} ← white at the {borders}
+~ {result} ← {borders} üzerinde beyaz
+@ _paint: out[border]
+return {result}
+~ {result} döndür
+@ return

@@ -1,0 +1,31 @@
+names
+image = image | görüntü
+median_filter.size = window_size | pencere_boyutu
+padded = padded | genişletilmiş
+y = row | satır
+windows = windows | pencereler
+ordered = sorted_windows | sıralı_pencereler
+out = result | sonuç
+
+pseudocode
+{padded} ← {image}, with the border pixels repeated outwards
+~ {padded} ← {image}, kenar pikselleri dışarı doğru tekrarlanmış
+@ median_filter: padded = np.pad
+{result} ← copy of {image}
+~ {result} ← {image} kopyası
+@ median_filter: out =
+for each {row} of {image}:
+~ her {row} için, {image} içinde:
+@ median_filter: for y in
+    {windows} ← the {window_size} × {window_size} values around each pixel of {row}
+    ~ {windows} ← {row} içindeki her pikselin çevresindeki {window_size} × {window_size} değer
+    @ _median_row: picked =
+    {sorted_windows} ← each of the {windows}, sorted from dark to bright
+    ~ {sorted_windows} ← {windows}, her biri koyudan açığa sıralanmış
+    @ _median_row: ordered =
+    {result}[{row}] ← the middle value of each of the {sorted_windows}
+    ~ {result}[{row}] ← {sorted_windows} içinden her birinin ortadaki değeri
+    @ _median_row: return
+return {result}
+~ {result} döndür
+@ return

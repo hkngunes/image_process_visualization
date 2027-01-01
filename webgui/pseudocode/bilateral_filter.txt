@@ -1,0 +1,60 @@
+names
+image = image | görüntü
+spatial_sigma = spatial_sigma | uzaysal_sigma
+colour_sigma = colour_sigma | renk_sigması
+channels = pixels | pikseller
+offsets = offsets | kaymalar
+padded = padded | genişletilmiş
+average = average | ortalama
+weight_sum = weight_sum | ağırlık_toplamı
+_weighted_average.dy = down | aşağı
+_weighted_average.dx = right | sağa
+neighbour = neighbour | komşu
+spatial_weight = spatial_weight | uzaklık_ağırlığı
+difference2 = colour_difference | renk_farkı
+colour_weight = colour_weight | renk_ağırlığı
+weight = weight | ağırlık
+
+pseudocode
+{pixels} ← {image}, with fractions allowed
+~ {pixels} ← {image}, kesirli değerlere izin verilerek
+@ bilateral_filter: channels =
+{offsets} ← steps to all neighbours within 2 × {spatial_sigma}, the nearest first
+~ {offsets} ← 2 × {spatial_sigma} içindeki tüm komşulara adımlar, önce en yakınlar
+@ bilateral_filter: offsets =
+{padded} ← {pixels}, with the border pixels repeated outwards
+~ {padded} ← {pixels}, kenar pikselleri dışarı doğru tekrarlanmış
+@ _weighted_average: padded =
+{average} ← copy of {pixels}
+~ {average} ← {pixels} kopyası
+@ _weighted_average: average =
+{weight_sum} ← 0 for every pixel
+~ {weight_sum} ← her piksel için 0
+@ _weighted_average: weight_sum =
+for each {down}, {right} in {offsets}:
+~ her {down}, {right} için, {offsets} içinde:
+@ _weighted_average: for dy, dx in
+    {neighbour} ← for every pixel, the one {down} below and {right} to the right
+    ~ {neighbour} ← her piksel için {down} altındaki ve {right} sağındaki piksel
+    @ _weighted_average: neighbour =
+    {spatial_weight} ← exp(−({down}² + {right}²) / (2 × {spatial_sigma}²))
+    ~ {spatial_weight} ← exp(−({down}² + {right}²) / (2 × {spatial_sigma}²))
+    @ _weighted_average: spatial_weight =
+    {colour_difference} ← ({neighbour} − {pixels})², averaged over the channels
+    ~ {colour_difference} ← ({neighbour} − {pixels})², kanalların ortalaması
+    @ _weighted_average: difference2 =
+    {colour_weight} ← exp(−{colour_difference} / (2 × {colour_sigma}²))
+    ~ {colour_weight} ← exp(−{colour_difference} / (2 × {colour_sigma}²))
+    @ _weighted_average: colour_weight =
+    {weight} ← {spatial_weight} × {colour_weight}
+    ~ {weight} ← {spatial_weight} × {colour_weight}
+    @ _weighted_average: weight =
+    {weight_sum} ← {weight_sum} + {weight}
+    ~ {weight_sum} ← {weight_sum} + {weight}
+    @ _weighted_average: weight_sum +=
+    {average} ← {average} + ({neighbour} − {average}) × {weight} / {weight_sum}
+    ~ {average} ← {average} + ({neighbour} − {average}) × {weight} / {weight_sum}
+    @ _weighted_average: average +=
+return {average}, rounded
+~ {average} değerlerini yuvarlayıp döndür
+@ return

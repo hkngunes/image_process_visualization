@@ -26,7 +26,8 @@ from PIL import Image, ImageOps
 from visualize.visualize import to_display
 
 from .algorithms import ALGORITHMS, GROUPS, Algorithm, Images
-from .algorithms.base import Picture, Plot
+from .algorithms.base import Picture, Plot, finished
+from .pseudocode import LANGUAGES, load
 from .tracker import Snapshot, assigned_names, executable_lines, highlight, record, replay
 
 HERE = Path(__file__).resolve().parent
@@ -187,23 +188,34 @@ def _ints(tile: Any) -> list[int] | None:
     return [int(v) for v in tile] if tile is not None else None
 
 
-def describe_state(alg: Algorithm, images: Images, snap: Snapshot) -> dict:
-    frame = snap.frames[-1]
+def _shown_variables(alg: Algorithm, snap: Snapshot, pseudo: str | None) -> dict[str, tuple[str, Any]]:
+    """Name on the page -> (name in the source, value)."""
+    if pseudo:
+        return load(alg.id, alg.source).variables(snap.frames, pseudo)
+    return {name: (name, value) for name, value in snap.frames[-1].f_locals.items()}
+
+
+def describe_state(alg: Algorithm, images: Images, snap: Snapshot, pseudo: str | None = None) -> dict:
+    """``pseudo`` is the language of the pseudocode, or None for the real code."""
+    line = snap.frames[-1].f_lineno
     variables = []
     if snap.kind == "return":
         variables.append({**describe_value("return value", snap.value), "returned": True})
-    for name, value in frame.f_locals.items():
+    for name, (variable, value) in _shown_variables(alg, snap, pseudo).items():
         item = describe_value(name, value)
-        partial = alg.partial(name, value, snap) if isinstance(value, np.ndarray) else None
+        partial = alg.partial(variable, value, snap) if isinstance(value, np.ndarray) else None
         if partial:
             valid, note = partial
             text = note if valid.size == 0 else f"{note}, {_describe_array(valid)['text']}"
             item = {"name": name, "type": item["type"], "text": text}
         variables.append(item)
+    if pseudo:
+        code = load(alg.id, alg.source)
+        line = code.end if finished(snap) else code.at.get(line, code.end)
     view = alg.view(images, snap)
     return {
-        "stack": [f.f_code.co_name for f in snap.frames],
-        "line": frame.f_lineno,
+        "stack": [] if pseudo else [f.f_code.co_name for f in snap.frames],
+        "line": line,
         "variables": variables,
         "image": data_url(view.image),
         "caption": view.caption,
@@ -212,14 +224,14 @@ def describe_state(alg: Algorithm, images: Images, snap: Snapshot) -> dict:
     }
 
 
-def find_variable(snap: Snapshot, name: str) -> dict:
+def find_variable(alg: Algorithm, snap: Snapshot, name: str, pseudo: str | None = None) -> dict:
     """One variable in full, for the enlarged preview."""
     if name == "return value" and snap.kind == "return":
         return describe_value(name, snap.value, full=True)
-    variables = snap.frames[-1].f_locals
+    variables = _shown_variables(alg, snap, pseudo)
     if name not in variables:
         raise RequestError(404, f"{name} does not exist at this step.")
-    return describe_value(name, variables[name], full=True)
+    return describe_value(name, variables[name][1], full=True)
 
 
 # --------------------------------------------------------------------------
@@ -236,6 +248,11 @@ class Reply:
 
 def _json(value: Any, status: int = 200) -> Reply:
     return Reply(json.dumps(value).encode(), "application/json", status)
+
+
+def _language(query: dict) -> str | None:
+    """The language of the pseudocode, if the request is about that."""
+    return query.get("pseudo") if query.get("pseudo") in LANGUAGES else None
 
 
 class Api:
@@ -301,18 +318,20 @@ class Api:
 
     def _source(self, alg: Algorithm, query: dict) -> Reply:
         return _json({"lines": highlight(alg.source), "executable": executable_lines(alg.source),
-                      "assigns": assigned_names(alg.source)})
+                      "assigns": assigned_names(alg.source),
+                      "pseudo": load(alg.id, alg.source).describe(_language(query) or LANGUAGES[0])})
 
     def _trace(self, alg: Algorithm, query: dict) -> Reply:
         images, params = self._inputs(alg, query)
-        return _json(record(alg.source, lambda: alg.run(images, params)))
+        trace = record(alg.source, lambda: alg.run(images, params))
+        return _json({**trace, "pseudo": load(alg.id, alg.source).steps(trace)})
 
     def _state(self, alg: Algorithm, query: dict) -> Reply:
-        return self._replay(alg, query, lambda images, snap: describe_state(alg, images, snap))
+        return self._replay(alg, query, lambda images, snap: describe_state(alg, images, snap, _language(query)))
 
     def _variable(self, alg: Algorithm, query: dict) -> Reply:
         name = query.get("name", "")
-        return self._replay(alg, query, lambda images, snap: find_variable(snap, name))
+        return self._replay(alg, query, lambda images, snap: find_variable(alg, snap, name, _language(query)))
 
     def _replay(self, alg: Algorithm, query: dict, inspect) -> Reply:
         images, params = self._inputs(alg, query)

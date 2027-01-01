@@ -1,0 +1,70 @@
+names
+image = image | görüntü
+strength = strength | güç
+channel = channel | kanal
+histogram = histogram | histogram
+cumulative = cumulative | kümülatif
+pixels = pixel_count | piksel_sayısı
+darkest = darkest_count | en_koyu_sayısı
+mapping = new_level | yeni_düzey
+level = level | düzey
+pixels_below = pixels_below | alttaki_pikseller
+share = share | oran
+equalized = equalized | eşitlenmiş
+equalize_histogram.y = brightness | parlaklık
+y_new = new_brightness | yeni_parlaklık
+shift = shift | kayma
+equalize_histogram.out = result | sonuç
+
+pseudocode
+# One channel: the brightness. Or three: red, green and blue.
+~ # Tek kanal: parlaklık. Ya da üç kanal: kırmızı, yeşil ve mavi.
+for each {channel} of {image} to equalize:
+~ her eşitlenecek {channel} için ({image} içinden):
+@ equalize_histogram: return _equalize_channel
+@ equalize_histogram: y_new =
+@ equalize_histogram: out[..., c] =
+    {histogram} ← how many pixels of {channel} have each level
+    ~ {histogram} ← {channel} içinde her düzeyde kaç piksel var
+    @ _equalize_channel: histogram =
+    {cumulative} ← running sum of {histogram}, from dark to bright
+    ~ {cumulative} ← {histogram} değerlerinin koyudan açığa birikimli toplamı
+    @ _level_map: cumulative =
+    {pixel_count} ← last value of {cumulative}
+    ~ {pixel_count} ← {cumulative} dizisinin son değeri
+    @ _level_map: pixels =
+    {darkest_count} ← pixels at the darkest level in use
+    ~ {darkest_count} ← kullanılan en koyu düzeydeki piksel sayısı
+    @ _level_map: darkest =
+    {new_level} ← every level stays itself
+    ~ {new_level} ← her düzey kendisi olarak kalır
+    @ _level_map: mapping = np.arange
+    for each {level} from 0 to 255:
+    ~ her {level} için, 0'dan 255'e:
+    @ _level_map: for level in
+        {pixels_below} ← {cumulative}[{level}] − {darkest_count}, at least 0
+        ~ {pixels_below} ← {cumulative}[{level}] − {darkest_count}, en az 0
+        @ _level_map: pixels_below =
+        {share} ← {pixels_below} / ({pixel_count} − {darkest_count})
+        ~ {share} ← {pixels_below} / ({pixel_count} − {darkest_count})
+        @ _level_map: share =
+        {new_level}[{level}] ← {share} × 255, rounded
+        ~ {new_level}[{level}] ← {share} × 255, yuvarlanmış
+        @ _level_map: mapping[level] =
+    {equalized} ← {channel}, with every level replaced by its {new_level}
+    ~ {equalized} ← {channel}, her düzeyin yerine {new_level} değeri konmuş
+    @ _equalize_channel: equalized =
+    mix {channel} and {equalized} by {strength}
+    ~ {channel} ile {equalized} değerlerini {strength} oranında karıştır
+    @ _equalize_channel: out =
+if only the brightness was equalized:
+~ eğer yalnızca parlaklık eşitlendi ise:
+    {shift} ← {new_brightness} − {brightness}
+    ~ {shift} ← {new_brightness} − {brightness}
+    @ equalize_histogram: shift =
+    {result} ← {image} + {shift}, the same for red, green and blue
+    ~ {result} ← {image} + {shift}, kırmızı, yeşil ve mavi için aynı
+    @ equalize_histogram: out = image + shift
+return {result}
+~ {result} döndür
+@ return

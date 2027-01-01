@@ -1,0 +1,116 @@
+names
+image = image | görüntü
+vote_threshold = vote_threshold | oy_eşiği
+max_lines = max_lines | en_fazla_çizgi
+_find_edges.gray = brightness | parlaklık
+_smooth.gray = smoothed | yumuşatılmış
+smooth = smoothed | yumuşatılmış
+change_x = change_right | sağa_değişim
+change_y = change_down | aşağı_değişim
+strength = strength | güç
+ridge = ridge | sırt
+limit = lowest_strength | en_düşük_güç
+edges = edges | kenarlar
+hough_lines.x = point_x | nokta_x
+hough_lines.y = point_y | nokta_y
+hough_lines.angles = angles | açılar
+_collect_votes.angles = angles | açılar
+_collect_votes.x = point_x | nokta_x
+_collect_votes.y = point_y | nokta_y
+votes = votes | oylar
+_collect_votes.top = first_row | ilk_satır
+band = band_points | bant_noktaları
+found = lines_drawn | çizilen_çizgi
+best_votes = most_votes | en_çok_oy
+best_row = best_row | en_iyi_satır
+best_col = best_column | en_iyi_sütun
+hough_lines.angle = angle | açı
+hough_lines.distance = distance | uzaklık
+on_line = on_line | çizgi_üstündekiler
+hough_lines.out = result | sonuç
+
+pseudocode
+# 1. Find edge points.
+~ # 1. Kenar noktalarını bul.
+{brightness} ← brightness of every pixel of {image}
+~ {brightness} ← {image} içindeki her pikselin parlaklığı
+@ hough_lines: edges =
+for each of 2 smoothing passes:
+~ her yumuşatma geçişi için, toplam 2:
+@ _smooth: for _ in
+    {smoothed} ← average of every pixel with its neighbours
+    ~ {smoothed} ← her pikselin komşularıyla ortalaması
+    @ _smooth: p =
+{change_right}, {change_down} ← how fast {smoothed} changes in each direction
+~ {change_right}, {change_down} ← {smoothed} değerinin her yönde ne kadar hızlı değiştiği
+@ _find_edges: change_x, change_y =
+{strength} ← √({change_right}² + {change_down}²)
+~ {strength} ← √({change_right}² + {change_down}²)
+@ _find_edges: strength =
+{ridge} ← pixels where {strength} peaks across the edge
+~ {ridge} ← {strength} değerinin kenara dik yönde tepe yaptığı pikseller
+@ _find_edges: p =
+{lowest_strength} ← 20 percent of the strongest edge
+~ {lowest_strength} ← en güçlü kenarın yüzde 20'si
+@ _find_edges: limit =
+{edges} ← {ridge} pixels with {strength} ≥ {lowest_strength}
+~ {edges} ← {strength} ≥ {lowest_strength} olan {ridge} pikselleri
+@ _find_edges: return
+{point_x}, {point_y} ← positions of the {edges}, from the image centre
+~ {point_x}, {point_y} ← {edges} konumları, görüntünün merkezinden
+@ hough_lines: y, x = np.nonzero
+{angles} ← all line angles to try, 0° to 180°
+~ {angles} ← denenecek tüm çizgi açıları, 0° ile 180° arası
+@ hough_lines: angles =
+# 2. Every edge point votes for all lines through it.
+~ # 2. Her kenar noktası içinden geçen tüm çizgilere oy verir.
+{votes} ← table of zeros, one cell per distance and angle
+~ {votes} ← sıfırlardan tablo, her uzaklık ve açı için bir hücre
+@ _collect_votes: votes =
+for each {first_row} of a band of 4 rows:
+~ her {first_row} için, 4 satırlık bantların başında:
+@ _collect_votes: for top in
+    {band_points} ← edge points in these rows
+    ~ {band_points} ← bu satırlardaki kenar noktaları
+    @ _collect_votes: band =
+    {votes} ← {votes} + 1 in the cell of every line through the {band_points}
+    ~ {votes} ← {votes} + 1, {band_points} içinden geçen her çizginin hücresinde
+    @ _collect_votes: _vote(
+# 3. Draw the line with the most votes, again and again.
+~ # 3. En çok oy alan çizgiyi çiz, tekrar tekrar.
+{result} ← copy of {image}
+~ {result} ← {image} kopyası
+@ hough_lines: out =
+for each {lines_drawn} from 0 to {max_lines} − 1:
+~ her {lines_drawn} için, 0'dan {max_lines} − 1'e:
+@ hough_lines: for found in
+    {best_row}, {best_column} ← the cell of {votes} with the highest count
+    ~ {best_row}, {best_column} ← {votes} tablosunda en yüksek hücre
+    @ hough_lines: best_row, best_col =
+    {most_votes} ← {votes}[{best_row}, {best_column}]
+    ~ {most_votes} ← {votes}[{best_row}, {best_column}]
+    @ hough_lines: best_votes =
+    if {most_votes} < {vote_threshold}:
+    ~ eğer {most_votes} < {vote_threshold} ise:
+    @ hough_lines: if best_votes
+        stop
+        ~ dur
+        @ hough_lines: break
+    {angle}, {distance} ← the line this cell stands for
+    ~ {angle}, {distance} ← bu hücrenin temsil ettiği çizgi
+    @ hough_lines: angle, distance =
+    draw the line at {angle}, {distance} on {result}
+    ~ {angle}, {distance} çizgisini {result} üzerine çiz
+    @ hough_lines: _draw_line(
+    {on_line} ← edge points at most 3 pixels from the line
+    ~ {on_line} ← çizgiye en çok 3 piksel uzaktaki kenar noktaları
+    @ hough_lines: on_line =
+    {votes} ← {votes} − the votes of the points {on_line}
+    ~ {votes} ← {votes} − {on_line} noktalarının oyları
+    @ hough_lines: _vote(
+    {point_x}, {point_y} ← the remaining points
+    ~ {point_x}, {point_y} ← geriye kalan noktalar
+    @ hough_lines: x, y = x[
+return {result}
+~ {result} döndür
+@ return

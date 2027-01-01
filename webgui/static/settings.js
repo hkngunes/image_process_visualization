@@ -93,16 +93,23 @@ function pullable(area, way, canStart, done) {
   });
 }
 
-function setupSettings() {
-  $("languages").replaceChildren(...Object.entries(LANGUAGES).map(([code, name]) => {
-    const choice = el("input", { type: "radio", name: "language", value: code, checked: code === language });
-    choice.onchange = () => {
-      setLanguage(code);
-      buildHome(pages.groups);
-      updateHome();
-    };
+function buildChoices(box, current, choose) {
+  box.replaceChildren(...Object.entries(LANGUAGES).map(([code, name]) => {
+    const choice = el("input", { type: "radio", name: box.id, value: code, checked: code === current });
+    choice.onchange = () => choose(code);
     return el("label", { lang: code }, choice, el("span", { textContent: name }));
   }));
+}
+
+function setupSettings() {
+  const showPseudoLanguage = () => buildChoices($("pseudo-languages"), pseudoLanguage(), setPseudoLanguage);
+  buildChoices($("languages"), language, (code) => {
+    setLanguage(code);
+    showPseudoLanguage();  // may follow
+    buildHome(pages.groups);
+    updateHome();
+  });
+  showPseudoLanguage();
   $("settings-open").onclick = openSettings;
   $("settings-close").onclick = closeSettings;
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSettings(); });

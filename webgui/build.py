@@ -44,7 +44,7 @@ def _bundle(path: Path) -> None:
             for file in sorted((ROOT / package).rglob("*.py")):
                 if not file.name.startswith("test_") and file.name not in ("build.py", "server.py", "backdrops.py"):
                     add(file)
-        for file in DEMOS.values():
+        for file in (*sorted((HERE / "pseudocode").glob("*.txt")), *DEMOS.values()):
             add(file)
 
 

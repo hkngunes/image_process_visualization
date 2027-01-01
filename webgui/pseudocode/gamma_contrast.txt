@@ -1,0 +1,76 @@
+names
+image = image | görüntü
+gamma = gamma | gama
+low_cut = dark_cut | koyu_kesim
+high_cut = bright_cut | açık_kesim
+hist = histogram | histogram
+allowed = allowed_pixels | izinli_pikseller
+lost = lost_pixels | kaybedilen_pikseller
+black = black_point | siyah_noktası
+white = white_point | beyaz_noktası
+curve = curve | eğri
+level = level | düzey
+position = position | konum
+
+pseudocode
+{histogram} ← how many pixels of {image} have each brightness
+~ {histogram} ← {image} içinde her parlaklıkta kaç piksel var
+@ gamma_contrast: hist =
+# Black point: walk up from the darkest level.
+~ # Siyah noktası: en koyu düzeyden yukarı yürü.
+{allowed_pixels} ← {dark_cut} percent of all pixels
+~ {allowed_pixels} ← tüm piksellerin yüzde {dark_cut} kadarı
+@ _find_black: allowed =
+{black_point} ← 0
+~ {black_point} ← 0
+@ _find_black: black = 0
+{lost_pixels} ← {histogram}[0]
+~ {lost_pixels} ← {histogram}[0]
+@ _find_black: lost =
+while {lost_pixels} ≤ {allowed_pixels}:
+~ {lost_pixels} ≤ {allowed_pixels} olduğu sürece:
+@ _find_black: while lost
+    {black_point} ← {black_point} + 1
+    ~ {black_point} ← {black_point} + 1
+    @ _find_black: black += 1
+    {lost_pixels} ← {lost_pixels} + {histogram}[{black_point}]
+    ~ {lost_pixels} ← {lost_pixels} + {histogram}[{black_point}]
+    @ _find_black: lost +=
+# White point: walk down from the brightest level.
+~ # Beyaz noktası: en açık düzeyden aşağı yürü.
+{allowed_pixels} ← {bright_cut} percent of all pixels
+~ {allowed_pixels} ← tüm piksellerin yüzde {bright_cut} kadarı
+@ _find_white: allowed =
+{white_point} ← 255
+~ {white_point} ← 255
+@ _find_white: white = LEVELS
+{lost_pixels} ← {histogram}[255]
+~ {lost_pixels} ← {histogram}[255]
+@ _find_white: lost =
+while {lost_pixels} ≤ {allowed_pixels}:
+~ {lost_pixels} ≤ {allowed_pixels} olduğu sürece:
+@ _find_white: while lost
+    {white_point} ← {white_point} − 1
+    ~ {white_point} ← {white_point} − 1
+    @ _find_white: white -= 1
+    {lost_pixels} ← {lost_pixels} + {histogram}[{white_point}]
+    ~ {lost_pixels} ← {lost_pixels} + {histogram}[{white_point}]
+    @ _find_white: lost +=
+{curve} ← every level stays itself
+~ {curve} ← her düzey kendisi olarak kalır
+@ _build_curve: curve = np.arange
+for each {level} from 0 to 255:
+~ her {level} için, 0'dan 255'e:
+@ _build_curve: for level in
+    {position} ← ({level} − {black_point}) / ({white_point} − {black_point})
+    ~ {position} ← ({level} − {black_point}) / ({white_point} − {black_point})
+    @ _build_curve: position = (level
+    {position} ← {position}, kept between 0 and 1
+    ~ {position} ← {position}, 0 ile 1 arasında tutulmuş
+    @ _build_curve: position = min
+    {curve}[{level}] ← 255 × {position} ^ (1 / {gamma}), rounded
+    ~ {curve}[{level}] ← 255 × {position} ^ (1 / {gamma}), yuvarlanmış
+    @ _build_curve: curve[level] =
+return {image}, with every level replaced through {curve}
+~ {image} içindeki her düzeyi {curve} ile değiştirip döndür
+@ return

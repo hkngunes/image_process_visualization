@@ -1,0 +1,74 @@
+names
+image = image | görüntü
+match_histogram.target = target | hedef
+strength = strength | güç
+source = channel | kanal
+_match_channel.target = target_channel | hedef_kanal
+source_hist = image_histogram | görüntü_histogramı
+target_hist = target_histogram | hedef_histogramı
+source_share = image_share | görüntü_oranı
+target_share = target_share | hedef_oranı
+mapping = new_level | yeni_düzey
+match = matching_level | eşleşen_düzey
+level = level | düzey
+matched = matched | eşlenmiş
+match_histogram.y = brightness | parlaklık
+y_new = new_brightness | yeni_parlaklık
+shift = shift | kayma
+match_histogram.out = result | sonuç
+
+pseudocode
+# One channel: the brightness. Or three: red, green and blue.
+~ # Tek kanal: parlaklık. Ya da üç kanal: kırmızı, yeşil ve mavi.
+for each {channel}, {target_channel} of {image} and {target}:
+~ her {channel}, {target_channel} çifti için ({image} ve {target} içinden):
+@ match_histogram: return _match_channel
+@ match_histogram: y_new =
+@ match_histogram: out[..., c] =
+    {image_histogram} ← how many pixels of {channel} have each level
+    ~ {image_histogram} ← {channel} içinde her düzeyde kaç piksel var
+    @ _match_channel: source_hist =
+    {target_histogram} ← how many pixels of {target_channel} have each level
+    ~ {target_histogram} ← {target_channel} içinde her düzeyde kaç piksel var
+    @ _match_channel: target_hist =
+    {image_share} ← share of the pixels at or below each level
+    ~ {image_share} ← her düzeyde ve altında kalan piksellerin oranı
+    @ _level_map: source_share =
+    {target_share} ← the same for {target_histogram}
+    ~ {target_share} ← aynısı, {target_histogram} için
+    @ _level_map: target_share =
+    {new_level} ← every level stays itself
+    ~ {new_level} ← her düzey kendisi olarak kalır
+    @ _level_map: mapping =
+    {matching_level} ← 0
+    ~ {matching_level} ← 0
+    @ _level_map: match = 0
+    for each {level} from 0 to 255:
+    ~ her {level} için, 0'dan 255'e:
+    @ _level_map: for level in
+        while {target_share}[{matching_level}] < {image_share}[{level}]:
+        ~ {target_share}[{matching_level}] < {image_share}[{level}] olduğu sürece:
+        @ _level_map: while target_share
+            {matching_level} ← {matching_level} + 1
+            ~ {matching_level} ← {matching_level} + 1
+            @ _level_map: match += 1
+        {new_level}[{level}] ← {matching_level}
+        ~ {new_level}[{level}] ← {matching_level}
+        @ _level_map: mapping[level] =
+    {matched} ← {channel}, with every level replaced by its {new_level}
+    ~ {matched} ← {channel}, her düzeyin yerine {new_level} değeri konmuş
+    @ _match_channel: matched =
+    mix {channel} and {matched} by {strength}
+    ~ {channel} ile {matched} değerlerini {strength} oranında karıştır
+    @ _match_channel: out =
+if only the brightness was matched:
+~ eğer yalnızca parlaklık eşlendi ise:
+    {shift} ← {new_brightness} − {brightness}
+    ~ {shift} ← {new_brightness} − {brightness}
+    @ match_histogram: shift =
+    {result} ← {image} + {shift}, the same for red, green and blue
+    ~ {result} ← {image} + {shift}, kırmızı, yeşil ve mavi için aynı
+    @ match_histogram: out = image + shift
+return {result}
+~ {result} döndür
+@ return

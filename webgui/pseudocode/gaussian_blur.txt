@@ -1,0 +1,66 @@
+names
+image = image | görüntü
+gaussian_blur.size = kernel_size | çekirdek_boyutu
+sigma = sigma | sigma
+gaussian_blur.weights = weights | ağırlıklar
+_gaussian_weights.weights = weights | ağırlıklar
+_blur_sideways.weights = weights | ağırlıklar
+_blur_up_and_down.weights = weights | ağırlıklar
+distance = distance | uzaklık
+pixels = pixels | pikseller
+padded = padded | genişletilmiş
+y = row | satır
+neighbours = neighbours | komşular
+products = products | çarpımlar
+blurred = blurred | bulanık
+sideways = blurred_sideways | yatay_bulanık
+both = blurred_both_ways | iki_yönde_bulanık
+
+pseudocode
+{distance} ← steps from the middle of a kernel of {kernel_size} pixels
+~ {distance} ← {kernel_size} piksellik çekirdeğin ortasına uzaklıklar
+@ _gaussian_weights: distance =
+{weights} ← exp(−{distance}² / (2 × {sigma}²))
+~ {weights} ← exp(−{distance}² / (2 × {sigma}²))
+@ _gaussian_weights: weights =
+{weights} ← {weights} / their sum
+~ {weights} ← {weights} / toplamları
+@ _gaussian_weights: return
+{pixels} ← {image}, with fractions allowed
+~ {pixels} ← {image}, kesirli değerlere izin verilerek
+@ gaussian_blur: pixels =
+for each direction, first sideways and then up and down:
+~ her yön için, önce yatay sonra dikey:
+@ gaussian_blur: sideways =
+@ gaussian_blur: both =
+    {padded} ← {pixels}, with the border pixels repeated outwards
+    ~ {padded} ← {pixels}, kenar pikselleri dışarı doğru tekrarlanmış
+    @ _blur_sideways: padded =
+    @ _blur_up_and_down: padded =
+    {blurred} ← empty image
+    ~ {blurred} ← boş görüntü
+    @ _blur_sideways: blurred =
+    @ _blur_up_and_down: blurred =
+    for each {row} of {pixels}:
+    ~ her {row} için, {pixels} içinde:
+    @ _blur_sideways: for y in
+    @ _blur_up_and_down: for y in
+        {neighbours} ← the pixels of {padded} under the kernel, for each pixel of {row}
+        ~ {neighbours} ← {row} içindeki her piksel için çekirdeğin altındaki {padded} pikselleri
+        @ _blur_sideways: neighbours =
+        @ _blur_up_and_down: neighbours =
+        {products} ← {neighbours} × {weights}
+        ~ {products} ← {neighbours} × {weights}
+        @ _blur_sideways: products =
+        @ _blur_up_and_down: products =
+        {blurred}[{row}] ← sum of the {products} of each pixel
+        ~ {blurred}[{row}] ← her pikselin {products} toplamı
+        @ _blur_sideways: blurred[y] =
+        @ _blur_up_and_down: blurred[y] =
+    {blurred_sideways}, then {blurred_both_ways} ← {blurred}
+    ~ {blurred_sideways}, sonra {blurred_both_ways} ← {blurred}
+    @ _blur_sideways: return
+    @ _blur_up_and_down: return
+return {blurred_both_ways}, rounded
+~ {blurred_both_ways} değerlerini yuvarlayıp döndür
+@ return

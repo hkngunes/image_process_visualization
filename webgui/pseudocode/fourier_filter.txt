@@ -1,0 +1,98 @@
+names
+image = image | görüntü
+cutoff = cutoff | kesim
+soft_edge = soft_edge | yumuşak_kenar
+radius = wave_speed | dalga_hızı
+mask = mask | maske
+channel = channel | kanal
+padded = padded | genişletilmiş
+spectrum = spectrum | spektrum
+centred = centred | ortalanmış
+masked = masked | maskelenmiş
+waves = pixels_again | yeniden_piksel
+filtered = filtered | filtrelenmiş
+fourier_filter.out = result | sonuç
+_transform_columns.values = columns | sütunlar
+data = data | veri
+_transform_columns.size = piece_length | parça_uzunluğu
+half = half | yarım
+twiddle = turns | dönüşler
+odd = odd | tekler
+even = even | çiftler
+
+pseudocode
+{wave_speed} ← how fast the wave at every place of the spectrum is, in percent
+~ {wave_speed} ← spektrumun her yerindeki dalganın hızı, yüzde olarak
+@ _build_mask: radius =
+{mask} ← 1 up to {cutoff}, then fading to 0 over {soft_edge}
+~ {mask} ← {cutoff} değerine kadar 1, sonra {soft_edge} boyunca 0'a iner
+@ _build_mask: if soft_edge
+if the fast waves are to be kept:
+~ eğer hızlı dalgalar kalacak ise:
+@ _build_mask: if filter_type
+    {mask} ← 1 − {mask}
+    ~ {mask} ← 1 − {mask}
+    @ _build_mask: mask = 1 -
+for each {channel} of {image}:
+~ her {channel} için, {image} içinde:
+@ fourier_filter: filtered = _filter_channel(image, mask)
+@ fourier_filter: filtered = _filter_channel(image[
+    {padded} ← {channel}, continued by its mirror image on all sides
+    ~ {padded} ← {channel}, her yanda ayna görüntüsüyle genişletilmiş
+    @ _filter_channel: padded =
+    {spectrum} ← transform({padded})
+    ~ {spectrum} ← dönüştür({padded})
+    @ _filter_channel: spectrum =
+    {centred} ← {spectrum} with the slowest wave in the middle
+    ~ {centred} ← {spectrum}, en yavaş dalga ortada
+    @ _filter_channel: centred =
+    {masked} ← {centred} × {mask}
+    ~ {masked} ← {centred} × {mask}
+    @ _filter_channel: masked =
+    {pixels_again} ← transform({masked}), this time backwards
+    ~ {pixels_again} ← dönüştür({masked}), bu kez geriye doğru
+    @ _filter_channel: waves =
+    {filtered} ← {pixels_again} / number of pixels
+    ~ {filtered} ← {pixels_again} / piksel sayısı
+    @ _filter_channel: filtered =
+    {result} ← {filtered} without the padding, rounded
+    ~ {result} ← {filtered}, genişletme kesilmiş ve yuvarlanmış
+    @ fourier_filter: return np.clip
+    @ fourier_filter: out[..., c] =
+return {result}
+~ {result} döndür
+@ return
+
+# transform(image): all columns at once, then all rows the same way
+~ # dönüştür(görüntü): önce tüm sütunlar, sonra aynı şekilde tüm satırlar
+    for each {columns} of the image, then of the image turned on its side:
+    ~ her {columns} için, önce görüntüde, sonra yan çevrilmişinde:
+    @ _transform_image: columns_done =
+    @ _transform_image: rows_done =
+        {data} ← {columns}, shuffled so that partners are neighbours
+        ~ {data} ← {columns}, eşler yan yana gelecek şekilde karıştırılmış
+        @ _transform_columns: data =
+        {piece_length} ← 1
+        ~ {piece_length} ← 1
+        @ _transform_columns: size = 1
+        while {piece_length} < length of the {columns}:
+        ~ {piece_length} < {columns} uzunluğu olduğu sürece:
+        @ _transform_columns: while size
+            {half}, {piece_length} ← {piece_length}, 2 × {piece_length}
+            ~ {half}, {piece_length} ← {piece_length}, 2 × {piece_length}
+            @ _transform_columns: half =
+            {turns} ← one rotation for each place in {half} a piece
+            ~ {turns} ← {half} parçanın her yeri için bir dönüş
+            @ _transform_columns: turns =
+            {odd} ← second half of each piece × {turns}
+            ~ {odd} ← her parçanın ikinci yarısı × {turns}
+            @ _transform_columns: odd =
+            {even} ← first half of each piece
+            ~ {even} ← her parçanın ilk yarısı
+            @ _transform_columns: even =
+            first halves in {data} ← {even} + {odd}
+            ~ {data} içinde ilk yarılar ← {even} + {odd}
+            @ _transform_columns: pieces[:, :half] =
+            second halves in {data} ← {even} − {odd}
+            ~ {data} içinde ikinci yarılar ← {even} − {odd}
+            @ _transform_columns: pieces[:, half:] =

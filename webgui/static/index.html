@@ -26,9 +26,12 @@
     <h2 id="settings-title">Settings</h2>
     <button id="settings-close" type="button">Close</button>
   </div>
-  <div class="setting" role="radiogroup" aria-labelledby="language-title">
-    <h3 id="language-title">Language</h3>
-    <div id="languages"></div>
+  <div class="setting">
+    <h3>Language</h3>
+    <h4 id="language-title">Page and descriptions</h4>
+    <div id="languages" class="choices" role="radiogroup" aria-labelledby="language-title"></div>
+    <h4 id="pseudo-language-title">Pseudocode</h4>
+    <div id="pseudo-languages" class="choices" role="radiogroup" aria-labelledby="pseudo-language-title"></div>
   </div>
 </section>
 
@@ -89,7 +92,7 @@
 
   <section class="panel tracker" aria-labelledby="tracker-title" hidden>
     <div class="bar">
-      <h2 id="tracker-title"></h2>
+      <h2 id="tracker-title">Tracker</h2>
       <span class="note" id="step-count"></span>
     </div>
     <div class="steps">
@@ -101,6 +104,10 @@
       <button type="button" data-go="run" title="F8. Runs to the next breakpoint, or to the end">Continue</button>
     </div>
     <input id="timeline" type="range" min="0" max="0" value="0" aria-label="Position in the run">
+    <div id="sheets" role="tablist" aria-label="Code">
+      <button type="button" role="tab" aria-controls="code" data-sheet="pseudo">Pseudocode</button>
+      <button type="button" role="tab" aria-controls="code" data-sheet="code"></button>
+    </div>
     <div id="code" tabindex="0" aria-label="Source code"></div>
     <div id="vars">
       <div id="stack"></div>

@@ -1,0 +1,107 @@
+names
+image = image | görüntü
+k = colour_count | renk_sayısı
+max_rounds = max_rounds | en_fazla_tur
+pixels = pixels | pikseller
+average = average | ortalama
+nearest = nearest_distance | en_yakın_uzaklık
+chosen = chosen_pixel | seçilen_piksel
+start = start_centres | başlangıç_merkezleri
+centres = centres | merkezler
+labels = labels | etiketler
+r = round | tur
+errors = errors | hatalar
+before = old_centres | eski_merkezler
+c = centre | merkez
+_assign.distance = distance | uzaklık
+closer = closer | daha_yakın
+member = members | üyeler
+all_labels = all_labels | tüm_etiketler
+
+pseudocode
+# Choose starting centres that are far apart.
+~ # Birbirinden uzak başlangıç merkezleri seç.
+{average} ← average colour of the {pixels}
+~ {average} ← {pixels} ortalama rengi
+@ _choose_start: average =
+{chosen_pixel} ← the one closest to {average}
+~ {chosen_pixel} ← {average} rengine en yakın olan
+@ _choose_start: nearest =
+{start_centres} ← colour of {chosen_pixel}
+~ {start_centres} ← {chosen_pixel} rengi
+@ _choose_start: start =
+{nearest_distance} ← distance of every pixel to it
+~ {nearest_distance} ← her pikselin ona uzaklığı
+@ _choose_start: nearest = #2
+while there are fewer than {colour_count} {start_centres}:
+~ {start_centres} sayısı {colour_count} değerinden az olduğu sürece:
+@ _choose_start: while len
+    {chosen_pixel} ← the pixel with the largest {nearest_distance}
+    ~ {chosen_pixel} ← {nearest_distance} değeri en büyük piksel
+    @ _choose_start: chosen = #2
+    {start_centres} ← {start_centres} and the colour of {chosen_pixel}
+    ~ {start_centres} ← {start_centres} ve {chosen_pixel} rengi
+    @ _choose_start: start = np.vstack
+    {nearest_distance} ← distance of every pixel to the nearest of them
+    ~ {nearest_distance} ← her pikselin en yakınına uzaklığı
+    @ _choose_start: nearest = np.minimum
+{centres} ← {start_centres}
+~ {centres} ← {start_centres}
+@ kmeans_segmentation: centres =
+{labels} ← 0 for every pixel, the first centre
+~ {labels} ← her piksel için 0, ilk merkez
+@ kmeans_segmentation: labels =
+for each {round} from 0 to {max_rounds} − 1:
+~ her {round} için, 0'dan {max_rounds} − 1'e:
+@ kmeans_segmentation: for r in
+    {old_centres} ← {centres}
+    ~ {old_centres} ← {centres}
+    @ kmeans_segmentation: before =
+    # Assign: every pixel goes to its nearest centre.
+    ~ # Ata: her piksel en yakın merkeze gider.
+    {nearest_distance} ← distance of every pixel to its own centre
+    ~ {nearest_distance} ← her pikselin kendi merkezine uzaklığı
+    @ _assign: nearest =
+    for each {centre} of {centres}:
+    ~ her {centre} için, {centres} içinde:
+    @ _assign: for c in
+        {distance} ← distance of every pixel to this {centre}
+        ~ {distance} ← her pikselin bu {centre} noktasına uzaklığı
+        @ _assign: distance =
+        {closer} ← {distance} < {nearest_distance}
+        ~ {closer} ← {distance} < {nearest_distance}
+        @ _assign: closer =
+        {labels} of the {closer} pixels ← {centre}
+        ~ {closer} piksellerinin {labels} değeri ← {centre}
+        @ _assign: labels[closer]
+        {nearest_distance} of the {closer} pixels ← {distance}
+        ~ {closer} piksellerinin {nearest_distance} değeri ← {distance}
+        @ _assign: nearest[closer]
+    {errors}[{round}] ← sum of {nearest_distance}
+    ~ {errors}[{round}] ← {nearest_distance} toplamı
+    @ _assign: return
+    # Update: every centre goes to the middle of its pixels.
+    ~ # Güncelle: her merkez piksellerinin ortasına gider.
+    for each {centre} of {centres}:
+    ~ her {centre} için, {centres} içinde:
+    @ _update: for c in
+        {members} ← pixels with {labels} = {centre}
+        ~ {members} ← {labels} = {centre} olan pikseller
+        @ _update: member =
+        {centres}[{centre}] ← average colour of its {members}
+        ~ {centres}[{centre}] ← {members} ortalama rengi
+        @ _update: centres[c] =
+    if {centres} = {old_centres}:
+    ~ eğer {centres} = {old_centres} ise:
+    @ kmeans_segmentation: if np.array_equal
+        stop
+        ~ dur
+        @ kmeans_segmentation: break
+# The centres came from a sample. Now take every pixel, and assign once more.
+~ # Merkezler bir örnekten bulundu. Şimdi her pikseli al ve bir kez daha ata.
+{all_labels} ← {labels}, enlarged to the full {image}
+~ {all_labels} ← {labels}, {image} boyutuna büyütülmüş
+@ kmeans_segmentation: all_labels =
+return the colour in {centres} for every pixel of {all_labels}
+~ {all_labels} içindeki her piksel için {centres} rengini döndür
+@ return

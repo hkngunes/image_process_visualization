@@ -1,0 +1,120 @@
+names
+image = image | görüntü
+threshold = threshold | eşik
+min_area = min_area | en_küçük_alan
+brightness = brightness | parlaklık
+foreground = foreground | ön_plan
+runs = runs | parçalar
+labels = labels | etiketler
+label_count = label_count | etiket_sayısı
+row = row | satır
+label_above = label_above | üstteki_etiket
+label_of_run = label_of_run | parça_etiketi
+new_runs = new_runs | yeni_parçalar
+offset = offset | kayma
+touching = touching | değenler
+links = links | bağlantılar
+root = root | kök
+root_a = root_a | kök_a
+root_b = root_b | kök_b
+regions = regions | bölgeler
+sizes = sizes | boyutlar
+kept = kept | kalanlar
+colours = colours | renkler
+coloured = coloured | renklendirilen
+palette = palette | palet
+
+pseudocode
+{brightness} ← brightness of every pixel of {image}
+~ {brightness} ← {image} içindeki her pikselin parlaklığı
+@ label_components: brightness =
+{foreground} ← {brightness} ≥ {threshold}
+~ {foreground} ← {brightness} ≥ {threshold}
+@ label_components: foreground =
+{runs} ← unbroken stretches of {foreground}, numbered in each row
+~ {runs} ← kesintisiz {foreground} parçaları, her satırda numaralanmış
+@ label_components: runs =
+# First pass: a label for every run.
+~ # İlk geçiş: her parçaya bir etiket.
+{labels} ← 0 for every pixel
+~ {labels} ← her piksel için 0
+@ _label_rows: labels =
+{label_count} ← 0
+~ {label_count} ← 0
+@ _label_rows: label_count = 0
+for each {row} of {runs}:
+~ her {row} için, {runs} içinde:
+@ _label_rows: for row in
+    {label_above} ← the label each pixel touches in the row above
+    ~ {label_above} ← her pikselin üst satırda değdiği etiket
+    @ _label_rows: label_above =
+    {label_of_run} ← the highest {label_above} along each run
+    ~ {label_of_run} ← her parça boyunca en yüksek {label_above}
+    @ _label_rows: label_of_run =
+    {new_runs} ← runs that touch no label
+    ~ {new_runs} ← hiçbir etikete değmeyen parçalar
+    @ _label_rows: new_runs =
+    {label_of_run}[{new_runs}] ← new labels after {label_count}
+    ~ {label_of_run}[{new_runs}] ← {label_count} sonrasındaki yeni etiketler
+    @ _label_rows: label_of_run[new_runs]
+    {label_count} ← {label_count} + number of {new_runs}
+    ~ {label_count} ← {label_count} + {new_runs} sayısı
+    @ _label_rows: label_count +=
+    {labels}[{row}] ← the {label_of_run} of every pixel
+    ~ {labels}[{row}] ← her pikselin {label_of_run} değeri
+    @ _label_rows: labels[row + 1
+# Which labels belong together?
+~ # Hangi etiketler birbirine ait?
+{links} ← empty list of label pairs
+~ {links} ← boş etiket çifti listesi
+@ _find_links: links = np.zeros
+for each {offset} to a neighbour above:
+~ her {offset} için, üstteki komşulara:
+@ _find_links: for offset in
+    {touching} ← pixels whose neighbour has another label
+    ~ {touching} ← komşusunun etiketi farklı olan pikseller
+    @ _find_links: touching =
+    {links} ← {links} and the label pairs at the {touching} pixels
+    ~ {links} ← {links} ve {touching} piksellerindeki etiket çiftleri
+    @ _find_links: found =
+{root} ← every label is its own root
+~ {root} ← her etiket kendi kökü
+@ _merge_labels: root = np.arange
+while the two sides of any of the {links} have different roots:
+~ {links} içinde iki tarafın kökü farklı olduğu sürece:
+@ _merge_labels: while True
+    {root_a}, {root_b} ← {root} of the two labels of each link
+    ~ {root_a}, {root_b} ← her bağlantının iki etiketinin {root} değeri
+    @ _merge_labels: root_a, root_b =
+    {root} of the larger one ← the smaller one
+    ~ büyük olanın {root} değeri ← küçük olan
+    @ _merge_labels: np.minimum.at
+    follow {root} until every label points straight to its root
+    ~ her etiket doğrudan köküne gidene kadar {root} zincirini izle
+    @ _merge_labels: while not
+# Second pass: count and colour.
+~ # İkinci geçiş: say ve renklendir.
+{regions} ← the {root} of every pixel's label
+~ {regions} ← her pikselin etiketinin {root} değeri
+@ label_components: regions =
+{sizes} ← pixels in each of the {regions}
+~ {sizes} ← {regions} içinde bölge başına piksel sayısı
+@ label_components: sizes =
+{kept} ← regions with {sizes} ≥ {min_area}, the largest first
+~ {kept} ← {sizes} ≥ {min_area} olan bölgeler, önce en büyükler
+@ _colour_regions: kept =
+{colours} ← one bright colour for each region in {kept}
+~ {colours} ← {kept} içindeki her bölgeye canlı bir renk
+@ _colour_regions: colours =
+{palette} ← black for every region
+~ {palette} ← her bölge için siyah
+@ _colour_regions: palette =
+for each {coloured} in {kept}:
+~ her {coloured} için, {kept} içinde:
+@ _colour_regions: for coloured in
+    {palette} of this region ← its colour from {colours}
+    ~ bu bölgenin {palette} değeri ← {colours} içindeki rengi
+    @ _colour_regions: palette[kept
+return the {palette} colour of every pixel in {regions}
+~ {regions} içindeki her pikselin {palette} rengini döndür
+@ return

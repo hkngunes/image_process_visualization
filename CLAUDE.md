@@ -20,7 +20,9 @@ Any GUI algorithm works with `--apply <id> --set name=value`.
 `.venv/bin/python -m webgui` serves http://localhost:8000 (standard library
 server, plain JS in `webgui/static/`). The step-through view is called "Tracker"
 (`webgui/tracker.py`). Each algorithm's `view` function reads variables of its
-source file by name, so update it when renaming them.
+source file by name, so update it when renaming them. So does the pseudocode,
+`webgui/pseudocode/<id>.txt` (format: `webgui/pseudocode.py`), whose lines point to
+source lines: check with `.venv/bin/python -m pytest webgui/test_pseudocode.py -k <id>`.
 
 Requests are answered in `webgui/api.py`; `server.py` only adds HTTP.
 `python -m webgui.build site` builds the server-less version for phones, where
@@ -39,7 +41,7 @@ number or name. After changing any text run `.venv/bin/python -m pytest webgui/t
 The settings page (`static/settings.js`) is pulled down from the top of the home page.
 
 New algorithm: `<id>/` (self-contained source, tests, README) plus
-`webgui/algorithms/<id>.py`, and its id in `GROUPS` in
+`webgui/algorithms/<id>.py` and `webgui/pseudocode/<id>.txt`, and its id in `GROUPS` in
 `webgui/algorithms/__init__.py`. Loop over rows, levels or iterations, not
 pixels: the tracker allows 6000 steps. Check it with
 `.venv/bin/pytest webgui/test_algorithms.py -k <id>`.

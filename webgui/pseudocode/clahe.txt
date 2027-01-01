@@ -1,0 +1,106 @@
+names
+clahe.image = image | görüntü
+clahe_gray.image = brightness | parlaklık
+clip_limit = clip_limit | kırpma_sınırı
+grid_r = tile_rows | karo_satırları
+grid_c = tile_columns | karo_sütunları
+tile_h = tile_height | karo_yüksekliği
+tile_w = tile_width | karo_genişliği
+i = row | satır
+j = column | sütun
+tile = tile | karo
+hist = histogram | histogram
+limit = highest_count | en_yüksek_sayı
+excess = excess | fazlalık
+cdf = cumulative | kümülatif
+luts = new_levels | yeni_düzeyler
+wy = weight_down | alt_ağırlık
+wx = weight_right | sağ_ağırlık
+top_left = upper_left | sol_üst
+top_right = upper_right | sağ_üst
+bot_left = lower_left | sol_alt
+bot_right = lower_right | sağ_alt
+clahe_gray.top = upper | üst
+bot = lower | alt
+clahe_gray.out = new_brightness | yeni_parlaklık
+y_eq = new_brightness | yeni_parlaklık
+clahe.out = result | sonuç
+
+pseudocode
+{brightness} ← brightness of every pixel of {image}
+~ {brightness} ← {image} içindeki her pikselin parlaklığı
+@ clahe: return clahe_gray
+@ clahe: y = 0.299
+{tile_height}, {tile_width} ← size of a tile in a grid of {tile_rows} × {tile_columns}
+~ {tile_height}, {tile_width} ← {tile_rows} × {tile_columns} ızgarada bir karonun boyutu
+@ clahe_gray: tile_h =
+for each {row} of the tile grid:
+~ her {row} için, karo ızgarasında:
+@ clahe_gray: for i in
+    for each {column} of the tile grid:
+    ~ her {column} için, karo ızgarasında:
+    @ clahe_gray: for j in
+        {tile} ← the part of {brightness} at {row}, {column}
+        ~ {tile} ← {brightness} içinde {row}, {column} konumundaki parça
+        @ clahe_gray: tile =
+        {histogram} ← how many pixels of {tile} have each level
+        ~ {histogram} ← {tile} içinde her düzeyde kaç piksel var
+        @ _tile_lut: hist = np.bincount
+        if {clip_limit} > 0:
+        ~ eğer {clip_limit} > 0 ise:
+        @ _tile_lut: if clip_limit
+            {highest_count} ← {clip_limit} × average count per level
+            ~ {highest_count} ← {clip_limit} × düzey başına ortalama sayı
+            @ _tile_lut: limit =
+            {excess} ← all counts above {highest_count}, added up
+            ~ {excess} ← {highest_count} üstünde kalan sayıların toplamı
+            @ _clip_histogram: excess =
+            {histogram} ← {histogram}, cut off at {highest_count}
+            ~ {histogram} ← {histogram}, {highest_count} değerinde kesilmiş
+            @ _clip_histogram: hist = np.minimum
+            {histogram} ← {histogram} + {excess}, spread evenly over all levels
+            ~ {histogram} ← {histogram} + tüm düzeylere eşit dağıtılan {excess}
+            @ _clip_histogram: increment, residual
+        {cumulative} ← running sum of {histogram}
+        ~ {cumulative} ← {histogram} değerlerinin birikimli toplamı
+        @ _tile_lut: cdf =
+        {new_levels}[{row}, {column}] ← {cumulative}, scaled to 0–255
+        ~ {new_levels}[{row}, {column}] ← {cumulative}, 0–255 aralığına ölçeklenmiş
+        @ _tile_lut: return
+# Mix the four nearest tiles, so that no tile borders show.
+~ # En yakın dört karoyu karıştır, böylece karo sınırları görünmez.
+find the four nearest tile centres of every pixel
+~ her pikselin en yakın dört karo merkezini bul
+@ clahe_gray: y0 =
+{weight_down}, {weight_right} ← how far the pixel is from the upper and the left centre, 0–1
+~ {weight_down}, {weight_right} ← pikselin üst ve sol merkeze uzaklığı, 0–1
+@ clahe_gray: wy =
+{upper_left} ← {brightness} through the {new_levels} of the upper left tile
+~ {upper_left} ← {brightness}, sol üst karonun {new_levels} tablosundan geçmiş
+@ clahe_gray: top_left =
+{upper_right} ← the same with the upper right tile
+~ {upper_right} ← aynısı, sağ üst karoyla
+@ clahe_gray: top_right =
+{lower_left} ← the same with the lower left tile
+~ {lower_left} ← aynısı, sol alt karoyla
+@ clahe_gray: bot_left =
+{lower_right} ← the same with the lower right tile
+~ {lower_right} ← aynısı, sağ alt karoyla
+@ clahe_gray: bot_right =
+{upper} ← mix of {upper_left} and {upper_right} by {weight_right}
+~ {upper} ← {upper_left} ve {upper_right} karışımı, {weight_right} oranında
+@ clahe_gray: top =
+{lower} ← mix of {lower_left} and {lower_right} by {weight_right}
+~ {lower} ← {lower_left} ve {lower_right} karışımı, {weight_right} oranında
+@ clahe_gray: bot =
+{new_brightness} ← mix of {upper} and {lower} by {weight_down}
+~ {new_brightness} ← {upper} ve {lower} karışımı, {weight_down} oranında
+@ clahe_gray: out =
+if {image} has colours:
+~ eğer {image} renkli ise:
+    {result} ← the colours of {image} with {new_brightness}
+    ~ {result} ← {image} renkleri, {new_brightness} ile
+    @ clahe: r2 =
+return {result}
+~ {result} döndür
+@ return

@@ -9,16 +9,36 @@
 const LANGUAGES = { en: "English", tr: "Türkçe" };
 const TABLES = { tr: TURKISH };
 const LANGUAGE_KEY = "image-algorithms/language";
+const PSEUDO_LANGUAGE_KEY = "image-algorithms/pseudocode-language";
+
+/* The language saved under a key, or null. */
+function savedLanguage(key) {
+  let saved = null;
+  try { saved = localStorage.getItem(key); } catch { /* storage is blocked */ }
+  return Object.hasOwn(LANGUAGES, saved ?? "") ? saved : null;
+}
+
+function saveLanguage(key, code) {
+  try { localStorage.setItem(key, code); } catch { /* lasts until the page is closed */ }
+}
 
 function preferredLanguage() {
-  let saved = null;
-  try { saved = localStorage.getItem(LANGUAGE_KEY); } catch { /* storage is blocked */ }
-  if (Object.hasOwn(LANGUAGES, saved ?? "")) return saved;
+  const saved = savedLanguage(LANGUAGE_KEY);
+  if (saved) return saved;
   const known = navigator.languages.map((tag) => tag.split("-")[0]).find((code) => Object.hasOwn(LANGUAGES, code));
   return known || "en";
 }
 
 let language = preferredLanguage();
+let chosenPseudoLanguage = savedLanguage(PSEUDO_LANGUAGE_KEY);
+
+/* The pseudocode is in the language of the page until another one is chosen. */
+const pseudoLanguage = () => chosenPseudoLanguage || language;
+
+function setPseudoLanguage(code) {
+  chosenPseudoLanguage = code;
+  saveLanguage(PSEUDO_LANGUAGE_KEY, code);
+}
 
 const patterns = new Map();  // table -> its entries with {}, the most specific first
 function patternsOf(table) {
@@ -85,7 +105,7 @@ function translatePage() {
 
 function setLanguage(code) {
   language = code;
-  try { localStorage.setItem(LANGUAGE_KEY, code); } catch { /* lasts until the page is closed */ }
+  saveLanguage(LANGUAGE_KEY, code);
   translatePage();
 }
 

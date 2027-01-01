@@ -1,0 +1,75 @@
+names
+morphology.image = image | görüntü
+operation = action | işlem
+shape = shape | şekil
+size = size | boyut
+element = element | eleman
+_erode.image = source | kaynak
+_dilate.image = source | kaynak
+_erode.offsets = offsets | kaymalar
+_dilate.offsets = offsets | kaymalar
+_erode.padded = padded | genişletilmiş
+_dilate.padded = padded | genişletilmiş
+_erode.dy = down | aşağı
+_erode.dx = right | sağa
+_dilate.dy = down | aşağı
+_dilate.dx = right | sağa
+shifted = shifted | kaydırılmış
+result = pass_result | geçiş_sonucu
+eroded = eroded | aşındırılmış
+dilated = dilated | genişletilen
+
+pseudocode
+{element} ← {shape} of {size} × {size} pixels
+~ {element} ← {size} × {size} piksellik {shape}
+@ morphology: element =
+# Open: erosion, then dilation. Close: the other way round.
+~ # Aç: önce aşındırma, sonra genişletme. Kapa: tersi.
+for each {source} of the passes that {action} needs, starting with {image}:
+~ her {source} için, {action} işleminin geçişleri boyunca, {image} ile başlayarak:
+@ morphology: return _erode(image
+@ morphology: return _dilate(image
+@ morphology: eroded =
+@ morphology: return _dilate(eroded
+@ morphology: dilated =
+@ morphology: return _erode(dilated
+@ morphology: dilated = #2
+@ morphology: eroded = #2
+    {padded} ← {source} with a border that has no influence
+    ~ {padded} ← etkisi olmayan bir kenarla genişletilmiş {source}
+    @ _erode: padded =
+    @ _dilate: padded =
+    {offsets} ← steps from the centre to each pixel of {element}
+    ~ {offsets} ← merkezden {element} içindeki her piksele adımlar
+    @ _erode: offsets =
+    @ _dilate: offsets =
+    {pass_result} ← copy of {source}
+    ~ {pass_result} ← {source} kopyası
+    @ _erode: result =
+    @ _dilate: result =
+    for each {down}, {right} in {offsets}:
+    ~ her {down}, {right} için, {offsets} içinde:
+    @ _erode: for dy, dx in
+    @ _dilate: for dy, dx in
+        {shifted} ← {padded}, moved by {down} and {right}
+        ~ {shifted} ← {padded}, {down} ve {right} kadar kaydırılmış
+        @ _erode: shifted =
+        @ _dilate: shifted =
+        if this pass is an erosion:
+        ~ eğer bu geçiş aşındırma ise:
+            {pass_result} ← the darker one of {pass_result} and {shifted}
+            ~ {pass_result} ← {pass_result} ve {shifted} içinden koyu olan
+            @ _erode: result = np.minimum
+        otherwise:
+        ~ değilse:
+            {pass_result} ← the brighter one of {pass_result} and {shifted}
+            ~ {pass_result} ← {pass_result} ve {shifted} içinden açık olan
+            @ _dilate: result = np.maximum
+if {action} is gradient:
+~ eğer {action} gradyan ise:
+    return {dilated} − {eroded}
+    ~ {dilated} − {eroded} döndür
+    @ morphology: return dilated - eroded
+return the last {pass_result}
+~ son {pass_result} değerini döndür
+@ return

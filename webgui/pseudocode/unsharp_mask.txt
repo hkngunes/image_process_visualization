@@ -1,0 +1,65 @@
+names
+image = image | görüntü
+amount = amount | miktar
+unsharp_mask.radius = radius | yarıçap
+threshold = threshold | eşik
+gray = brightness | parlaklık
+kernel = weights | ağırlıklar
+across = blurred_sideways | yatay_bulanık
+blurred = blurred | bulanık
+k = shift | kayma
+difference = difference | fark
+unsharp_mask.top = first_row | ilk_satır
+detail = detail | ayrıntı
+change = change | değişim
+out = result | sonuç
+
+pseudocode
+{brightness} ← brightness of every pixel of {image}
+~ {brightness} ← {image} içindeki her pikselin parlaklığı
+@ unsharp_mask: gray =
+{weights} ← bell curve of width {radius}, adding up to 1
+~ {weights} ← {radius} genişliğinde çan eğrisi, toplamı 1
+@ unsharp_mask: kernel =
+{blurred_sideways} ← 0 for every pixel
+~ {blurred_sideways} ← her piksel için 0
+@ _blur: across =
+for each {shift} of {weights}:
+~ her {shift} için, {weights} içinde:
+@ _blur: for k in
+    {blurred_sideways} ← {blurred_sideways} + {weights}[{shift}] × {brightness} shifted sideways
+    ~ {blurred_sideways} ← {blurred_sideways} + {weights}[{shift}] × yatay kaydırılmış {brightness}
+    @ _blur: across +=
+{blurred} ← 0 for every pixel
+~ {blurred} ← her piksel için 0
+@ _blur: blurred =
+for each {shift} of {weights}:
+~ her {shift} için, {weights} içinde:
+@ _blur: for k in #2
+    {blurred} ← {blurred} + {weights}[{shift}] × {blurred_sideways} shifted up or down
+    ~ {blurred} ← {blurred} + {weights}[{shift}] × dikey kaydırılmış {blurred_sideways}
+    @ _blur: blurred +=
+for each {first_row} of a block of rows:
+~ her {first_row} için, satır bloklarının başında:
+@ unsharp_mask: for top in
+    {difference} of these rows ← {brightness} − {blurred}
+    ~ bu satırlarda {difference} ← {brightness} − {blurred}
+    @ unsharp_mask: difference[rows] =
+{result} ← copy of {image}
+~ {result} ← {image} kopyası
+@ unsharp_mask: out =
+for each {first_row} of a block of rows:
+~ her {first_row} için, satır bloklarının başında:
+@ unsharp_mask: for top in #2
+    {detail} ← {difference} of these rows
+    ~ {detail} ← bu satırlardaki {difference}
+    @ unsharp_mask: detail =
+    {change} ← {amount} × {detail} where it is larger than {threshold}, otherwise 0
+    ~ {change} ← {amount} × {detail}, {threshold} değerinden büyük olduğu yerde, yoksa 0
+    @ unsharp_mask: change = np.where
+    {result} of these rows ← {image} + {change}, kept between 0 and 255
+    ~ bu satırlarda {result} ← {image} + {change}, 0 ile 255 arasında tutulmuş
+    @ unsharp_mask: out[rows] =
+return {result}
+~ {result} döndür
+@ return

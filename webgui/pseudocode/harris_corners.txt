@@ -1,0 +1,110 @@
+names
+image = image | görüntü
+k = k | k
+threshold = threshold | eşik
+sigma = sigma | sigma
+change_x = change_right | sağa_değişim
+change_y = change_down | aşağı_değişim
+harris_corners.weights = weights | ağırlıklar
+_window_sum.weights = weights | ağırlıklar
+product = product | çarpım
+vertical = summed_down | dikey_toplam
+total = window_sum | pencere_toplamı
+_window_sum.i = offset | kayma
+sum_xx = sum_right_right | toplam_sağ_sağ
+sum_yy = sum_down_down | toplam_aşağı_aşağı
+sum_xy = sum_right_down | toplam_sağ_aşağı
+determinant = determinant | determinant
+trace = trace | iz
+score = score | puan
+limit = lowest_score | en_düşük_puan
+peaks = peaks | tepeler
+_pick_corners.y = corner_y | köşe_y
+_pick_corners.x = corner_x | köşe_x
+harris_corners.y = corner_y | köşe_y
+harris_corners.x = corner_x | köşe_x
+blocked = blocked | kapalı_alan
+corners = corners | köşeler
+harris_corners.out = result | sonuç
+
+pseudocode
+{change_right}, {change_down} ← how fast the brightness of {image} changes
+~ {change_right}, {change_down} ← {image} parlaklığının ne kadar hızlı değiştiği
+@ harris_corners: change_x, change_y =
+{weights} ← bell curve of width {sigma}, adding up to 1
+~ {weights} ← {sigma} genişliğinde çan eğrisi, toplamı 1
+@ harris_corners: weights =
+for each {product} of {change_right}², {change_down}², {change_right} × {change_down}:
+~ her {product} için: {change_right}², {change_down}², {change_right} × {change_down}
+@ harris_corners: sum_xx =
+@ harris_corners: sum_yy =
+@ harris_corners: sum_xy =
+    {summed_down} ← 0 for every pixel
+    ~ {summed_down} ← her piksel için 0
+    @ _window_sum: vertical =
+    for each {offset} of {weights}:
+    ~ her {offset} için, {weights} içinde:
+    @ _window_sum: for i in
+        {summed_down} ← {summed_down} + {weights}[{offset}] × {product} shifted up or down
+        ~ {summed_down} ← {summed_down} + {weights}[{offset}] × dikey kaydırılmış {product}
+        @ _window_sum: vertical +=
+    {window_sum} ← 0 for every pixel
+    ~ {window_sum} ← her piksel için 0
+    @ _window_sum: total =
+    for each {offset} of {weights}:
+    ~ her {offset} için, {weights} içinde:
+    @ _window_sum: for i in #2
+        {window_sum} ← {window_sum} + {weights}[{offset}] × {summed_down} shifted sideways
+        ~ {window_sum} ← {window_sum} + {weights}[{offset}] × yatay kaydırılmış {summed_down}
+        @ _window_sum: total +=
+    {sum_right_right}, {sum_down_down} or {sum_right_down} ← {window_sum}
+    ~ {sum_right_right}, {sum_down_down} veya {sum_right_down} ← {window_sum}
+    @ _window_sum: return
+{determinant} ← {sum_right_right} × {sum_down_down} − {sum_right_down}²
+~ {determinant} ← {sum_right_right} × {sum_down_down} − {sum_right_down}²
+@ _corner_score: determinant =
+{trace} ← {sum_right_right} + {sum_down_down}
+~ {trace} ← {sum_right_right} + {sum_down_down}
+@ _corner_score: trace =
+{score} ← {determinant} − {k} × {trace}²
+~ {score} ← {determinant} − {k} × {trace}²
+@ _corner_score: return
+{lowest_score} ← {threshold} × the best {score}
+~ {lowest_score} ← {threshold} × en iyi {score}
+@ _pick_corners: limit =
+{peaks} ← pixels with the highest {score} nearby, and at least {lowest_score}
+~ {peaks} ← çevresindeki en yüksek {score} değerine sahip, en az {lowest_score} olan pikseller
+@ _pick_corners: peaks =
+{blocked} ← nothing yet
+~ {blocked} ← henüz boş
+@ _pick_corners: blocked =
+{corners} ← empty list
+~ {corners} ← boş liste
+@ _pick_corners: corners =
+for each of the {peaks}, the best {score} first:
+~ her tepe için ({peaks}, en iyi {score} önce):
+@ _pick_corners: for i in
+    {corner_y}, {corner_x} ← its position
+    ~ {corner_y}, {corner_x} ← konumu
+    @ _pick_corners: y, x =
+    if ({corner_y}, {corner_x}) is not {blocked}:
+    ~ eğer ({corner_y}, {corner_x}) {blocked} içinde değil ise:
+    @ _pick_corners: if blocked
+        {corners} ← {corners} with ({corner_y}, {corner_x}) added
+        ~ {corners} ← {corners}, ({corner_y}, {corner_x}) eklenmiş
+        @ _pick_corners: corners.append
+        {blocked} ← {blocked} and the area around this corner
+        ~ {blocked} ← {blocked} ve bu köşenin çevresi
+        @ _pick_corners: blocked[
+{result} ← copy of {image}
+~ {result} ← {image} kopyası
+@ harris_corners: out =
+for each {corner_y}, {corner_x} in {corners}:
+~ her {corner_y}, {corner_x} için, {corners} içinde:
+@ harris_corners: for y, x in
+    draw a ring around ({corner_y}, {corner_x}) on {result}
+    ~ {result} üzerinde ({corner_y}, {corner_x}) çevresine halka çiz
+    @ harris_corners: _draw_marker(
+return {result}
+~ {result} döndür
+@ return

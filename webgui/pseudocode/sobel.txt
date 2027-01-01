@@ -1,0 +1,71 @@
+names
+image = image | görüntü
+sobel.threshold = threshold | eşik
+gray = brightness | parlaklık
+kernel = kernel | çekirdek
+cell = cell | hücre
+neighbour = neighbour | komşu
+total = sum | toplam
+dx = change_right | sağa_değişim
+dy = change_down | aşağı_değişim
+strength = strength | güç
+kept = kept | kalan
+shown = result | sonuç
+sixth = direction | yön
+channel = colour_channel | renk_kanalı
+distance = distance | uzaklık
+colours = colours | renkler
+
+pseudocode
+{brightness} ← brightness of every pixel of {image}
+~ {brightness} ← {image} içindeki her pikselin parlaklığı
+@ sobel: gray =
+for each {kernel} of left to right, top to bottom:
+~ her {kernel} için, soldan sağa ve yukarıdan aşağıya:
+@ sobel: dx =
+@ sobel: dy =
+    {sum} ← 0 for every pixel
+    ~ {sum} ← her piksel için 0
+    @ _derivative: total =
+    for each {cell} of the 3 × 3 {kernel}:
+    ~ her {cell} için, 3 × 3 {kernel} içinde:
+    @ _derivative: for cell in
+        {neighbour} ← for every pixel, its neighbour at this {cell}
+        ~ {neighbour} ← her pikselin bu {cell} konumundaki komşusu
+        @ _derivative: neighbour =
+        {sum} ← {sum} + {kernel}[{cell}] × {neighbour}
+        ~ {sum} ← {sum} + {kernel}[{cell}] × {neighbour}
+        @ _derivative: total +=
+    {change_right} or {change_down} ← {sum} / 4
+    ~ {change_right} veya {change_down} ← {sum} / 4
+    @ _derivative: return
+{strength} ← √({change_right}² + {change_down}²)
+~ {strength} ← √({change_right}² + {change_down}²)
+@ sobel: strength =
+{kept} ← {strength} where it reaches {threshold}, otherwise 0
+~ {kept} ← {threshold} değerine ulaşan {strength}, yoksa 0
+@ sobel: kept =
+{result} ← 2 × {kept}, at most 255
+~ {result} ← 2 × {kept}, en çok 255
+@ sobel: shown = np.minimum
+if the direction is shown:
+~ eğer yön gösterilecek ise:
+@ sobel: if output == "direction"
+    {direction} ← angle of ({change_right}, {change_down}) on the colour circle
+    ~ {direction} ← ({change_right}, {change_down}) açısının renk çemberindeki yeri
+    @ _direction_colours: sixth =
+    for each {colour_channel} of red, green, blue:
+    ~ her {colour_channel} için, kırmızı, yeşil, mavi:
+    @ _direction_colours: for channel in
+        {distance} ← how far {direction} is from this colour on the circle
+        ~ {distance} ← {direction} ile bu rengin çemberdeki uzaklığı
+        @ _direction_colours: distance =
+        {colours}[{colour_channel}] ← brighter the smaller {distance} is, times {result}
+        ~ {colours}[{colour_channel}] ← {distance} küçüldükçe artan pay × {result}
+        @ _direction_colours: colours[..., channel] =
+    {result} ← {colours}
+    ~ {result} ← {colours}
+    @ _direction_colours: return
+return {result}
+~ {result} döndür
+@ return

@@ -13,11 +13,12 @@ const state = {
 const phone = matchMedia("(max-width: 860px), (max-height: 500px)");
 const track = {
   key: "",          // inputs the current trace belongs to
-  trace: null,      // {lines, depths, returns}
+  trace: null,      // {lines, depths, returns}, and steps: those of the real run, for the pseudocode
+  sheet: "pseudo",  // the open file: "pseudo" or "code". Its rows, breakpoints... are copied here
+  sheets: null,     // all files: name -> {rows, assigns, breakpoints, trace}
   step: 0,
   breakpoints: new Set(),
   rows: [],
-  executable: new Set(),
   assigns: {},      // line -> variables that line sets
   shown: null,      // {query, step} the variables on screen belong to
   previous: null,   // last shown variables, to mark what changed
@@ -188,7 +189,7 @@ function arrange() {
     $("phone-views").append($("panels"));
     document.body.append($("popup"), $("error"));
   } else {
-    $("code").before(document.querySelector(".steps"), $("timeline"));
+    $("sheets").before(document.querySelector(".steps"), $("timeline"));
     $("output-hist").after($("panels"));
     tracker.append($("popup"));
     $("save").before($("error"));
@@ -421,8 +422,28 @@ function buildControls(values = {}) {
 
 /* ---------- tracker ---------- */
 
+/* Both files show the same run. Another file opens at the same moment of it. */
+function openSheet(name) {
+  const now = track.trace && (track.trace.steps?.[track.step] ?? track.step);  // step of the real run
+  if (name !== track.sheet) {
+    closePopup();
+    track.previous = null;
+  }
+  track.sheet = name;
+  selectTab($("sheets"), (tab) => tab.dataset.sheet === name);
+  $("code").classList.toggle("wrap", name === "pseudo");
+  if (!track.sheets) return;
+  Object.assign(track, track.sheets[name]);
+  $("code").replaceChildren(...track.rows);
+  if (!track.trace) return;
+  const { steps } = track.trace;
+  track.step = steps ? Math.max(0, steps.findLastIndex((step) => step <= now)) : now;
+  showPosition();
+}
+
 function setTracking(on) {
   state.tracking = on;
+  if (on) openSheet("pseudo");
   closePopup();
   $("workspace").classList.toggle("tracking", on);
   document.querySelector(".tracker").hidden = !on;
@@ -436,12 +457,19 @@ function setTracking(on) {
 }
 
 async function loadSource() {
-  const { lines, executable, assigns } = await getJson(`api/${state.alg.id}/source`);
-  track.executable = new Set(executable);
-  track.assigns = assigns;
-  track.rows = lines.map((pieces, i) => {
+  const visit = state.visit;
+  const { pseudo, ...code } = await getJson(`api/${state.alg.id}/source?pseudo=${pseudoLanguage()}`);
+  if (visit !== state.visit) return;
+  track.sheets = { pseudo: makeSheet(pseudo), code: makeSheet(code) };
+  openSheet(track.sheet);
+}
+
+function makeSheet({ lines, executable, assigns }) {
+  const canStop = new Set(executable);
+  const breakpoints = new Set();
+  const rows = lines.map((pieces, i) => {
     const n = i + 1;
-    const canBreak = track.executable.has(n);
+    const canBreak = canStop.has(n);
     const gutter = el(canBreak ? "button" : "span", { className: "gutter", textContent: n });
     if (canBreak) {
       gutter.type = "button";
@@ -450,15 +478,16 @@ async function loadSource() {
       gutter.ariaLabel = t(`Breakpoint on line ${n}`);
       gutter.setAttribute("aria-pressed", "false");
       gutter.onclick = () => {
-        if (!track.breakpoints.delete(n)) track.breakpoints.add(n);
-        gutter.setAttribute("aria-pressed", track.breakpoints.has(n));
+        if (!breakpoints.delete(n)) breakpoints.add(n);
+        gutter.setAttribute("aria-pressed", breakpoints.has(n));
       };
     }
     const pre = el("pre", {}, ...pieces.map(([cls, text]) =>
       cls ? el("span", { className: cls, textContent: text }) : text));
+    pre.style.setProperty("--indent", pre.textContent.search(/\S|$/));
     return el("div", { className: "row" }, gutter, pre);
   });
-  $("code").replaceChildren(...track.rows);
+  return { rows, assigns, breakpoints, trace: null };
 }
 
 /* After an input change, stay at the same place in the code: the same visit
@@ -479,26 +508,31 @@ function samePlace(old, step, trace) {
 async function refreshTracker() {
   const visit = state.visit;
   const left = () => !state.tracking || visit !== state.visit;
-  if (!track.rows.length) await loadSource();
+  if (!track.sheets) await loadSource();
   if (left()) return;
   const image = state.images.image;
   const query = inputQuery();
   if (track.key !== query) {
-    const trace = await getJson(`api/${state.alg.id}/trace?${query}`);
+    const { pseudo, ...code } = await getJson(`api/${state.alg.id}/trace?${query}`);
     if (left()) return;
+    track.sheets.pseudo.trace = pseudo;
+    track.sheets.code.trace = code;
+    const { trace } = track.sheets[track.sheet];
     track.step = samePlace(track.trace, track.step, trace);
     track.trace = trace;
     track.key = query;
   }
-  const step = track.step;
+  const { sheet } = track;
+  const step = track.trace.steps?.[track.step] ?? track.step;
+  const place = sheet === "pseudo" ? `${query}&pseudo=${pseudoLanguage()}` : query;
   showPosition();
-  const now = await getJson(`api/${state.alg.id}/state?${query}&step=${step}`);
-  if (left()) return;
+  const now = await getJson(`api/${state.alg.id}/state?${place}&step=${step}`);
+  if (left() || sheet !== track.sheet) return;
   $("output-image").src = now.image;
   $("output-note").textContent = ta(now.caption);
   showTile(now.tile, image);
   showPanels(now.panels);
-  track.shown = { query, step };
+  track.shown = { query: place, step };
   showVariables(now);
 }
 
@@ -781,8 +815,8 @@ function leaveAlgorithm() {
     ui.picker.remove();
     delete inputUi[name];
   }
-  Object.assign(track, { key: "", trace: null, step: 0, rows: [], shown: null, previous: null });
-  track.breakpoints.clear();
+  Object.assign(track, { key: "", trace: null, sheets: null, step: 0, rows: [], shown: null, previous: null });
+  $("code").replaceChildren();
   $("output-image").removeAttribute("src");
   $("output-hist").replaceChildren();
   $("output-note").textContent = $("error").textContent = "";
@@ -792,7 +826,7 @@ function openAlgorithm(alg) {
   startPython();
   $("page-title").textContent = ta(alg.title);
   $("summary").textContent = ta(alg.summary);
-  $("tracker-title").textContent = alg.file;
+  $("sheets").lastElementChild.textContent = alg.file.split("/").pop();
   state.alg = alg;
   for (const input of alg.inputs) state.images[input.name] = input.demos[0];
   buildInputs();
@@ -850,6 +884,7 @@ function setup() {
   $("tracker-toggle").onclick = () => {
     location.hash = state.tracking ? state.alg.slug : `${state.alg.slug}/tracker`;
   };
+  for (const tab of $("sheets").children) tab.onclick = () => { openSheet(tab.dataset.sheet); refresh(); };
   for (const tab of $("pane-tabs").children) tab.onclick = () => showPane(tab.dataset.pane);
   phone.onchange = () => { if (state.alg) arrange(); };
   addEventListener("resize", () => { if (state.alg) applyZoom(); });

@@ -1,0 +1,128 @@
+names
+image = image | görüntü
+sigma = sigma | sigma
+low = low | alt_eşik
+high = high | üst_eşik
+gray = brightness | parlaklık
+kernel = weights | ağırlıklar
+sideways = blurred_sideways | yatay_bulanık
+blurred = blurred | bulanık
+i = shift | kayma
+grad_x = change_right | sağa_değişim
+grad_y = change_down | aşağı_değişim
+strength = strength | güç
+nearest = gradient_direction | gradyan_yönü
+thin = thin_edges | ince_kenarlar
+direction = direction | yön
+ahead = ahead | öndeki
+behind = behind | arkadaki
+peak = is_peak | tepe_mi
+strong = strong | güçlü
+weak = weak | zayıf
+edges = edges | kenarlar
+waiting = waiting | bekleyenler
+newest = newest | en_yeniler
+neighbours = neighbours | komşular
+touched = touched | değilenler
+
+pseudocode
+{brightness} ← brightness of every pixel of {image}
+~ {brightness} ← {image} içindeki her pikselin parlaklığı
+@ canny: gray =
+# 1. Blur, so that noise does not become edges.
+~ # 1. Bulanıklaştır, böylece gürültü kenara dönüşmez.
+{weights} ← bell curve of width {sigma}, adding up to 1
+~ {weights} ← {sigma} genişliğinde çan eğrisi, toplamı 1
+@ canny: kernel =
+{blurred_sideways} ← 0 for every pixel
+~ {blurred_sideways} ← her piksel için 0
+@ _blur: sideways =
+for each {shift} of {weights}:
+~ her {shift} için, {weights} içinde:
+@ _blur: for i in
+    {blurred_sideways} ← {blurred_sideways} + {weights}[{shift}] × {brightness} shifted sideways
+    ~ {blurred_sideways} ← {blurred_sideways} + {weights}[{shift}] × yatay kaydırılmış {brightness}
+    @ _blur: sideways +=
+{blurred} ← 0 for every pixel
+~ {blurred} ← her piksel için 0
+@ _blur: blurred =
+for each {shift} of {weights}:
+~ her {shift} için, {weights} içinde:
+@ _blur: for i in #2
+    {blurred} ← {blurred} + {weights}[{shift}] × {blurred_sideways} shifted up or down
+    ~ {blurred} ← {blurred} + {weights}[{shift}] × dikey kaydırılmış {blurred_sideways}
+    @ _blur: blurred +=
+# 2. Measure how fast the brightness changes.
+~ # 2. Parlaklığın ne kadar hızlı değiştiğini ölç.
+{change_right} ← right neighbours − left neighbours in {blurred}
+~ {change_right} ← {blurred} içinde sağ komşular − sol komşular
+@ _gradient: change = padded[:, 2:]
+{change_down} ← lower neighbours − upper neighbours in {blurred}
+~ {change_down} ← {blurred} içinde alt komşular − üst komşular
+@ _gradient: change = padded[2:]
+{strength} ← √({change_right}² + {change_down}²)
+~ {strength} ← √({change_right}² + {change_down}²)
+@ _gradient: strength =
+# 3. Thin the edges to one pixel.
+~ # 3. Kenarları bir piksele incelt.
+{gradient_direction} ← angle of ({change_right}, {change_down}), rounded to one of 4 directions
+~ {gradient_direction} ← ({change_right}, {change_down}) açısı, 4 yönden birine yuvarlanmış
+@ _thin: nearest =
+{thin_edges} ← copy of {strength}
+~ {thin_edges} ← {strength} kopyası
+@ _thin: thin =
+for each {direction} of the 4 directions:
+~ her {direction} için, 4 yön içinde:
+@ _thin: for direction in
+    {ahead} ← {strength} of the next pixel in this {direction}
+    ~ {ahead} ← bu {direction} boyunca sonraki pikselin {strength} değeri
+    @ _thin: ahead =
+    {behind} ← {strength} of the previous pixel
+    ~ {behind} ← önceki pikselin {strength} değeri
+    @ _thin: behind =
+    {is_peak} ← {strength} > {behind} and {strength} ≥ {ahead}
+    ~ {is_peak} ← {strength} > {behind} ve {strength} ≥ {ahead}
+    @ _thin: peak =
+    {thin_edges} ← 0 where {gradient_direction} = {direction} and not {is_peak}
+    ~ {thin_edges} ← 0, {gradient_direction} = {direction} olan ve {is_peak} olmayan yerde
+    @ _thin: thin[(nearest
+# 4. Split by strength.
+~ # 4. Güce göre ayır.
+{strong} ← {thin_edges} ≥ {high}
+~ {strong} ← {thin_edges} ≥ {high}
+@ _threshold: strong =
+{weak} ← {thin_edges} ≥ {low}, but not {strong}
+~ {weak} ← {thin_edges} ≥ {low}, ama {strong} değil
+@ _threshold: weak =
+# 5. Weak pixels count if they are connected to a strong one.
+~ # 5. Zayıf pikseller güçlü birine bağlıysa sayılır.
+{edges} ← {strong}
+~ {edges} ← {strong}
+@ _track: edges =
+{waiting} ← {weak}
+~ {waiting} ← {weak}
+@ _track: waiting =
+{newest} ← all pixels of {edges}
+~ {newest} ← {edges} içindeki tüm pikseller
+@ _track: newest = np.flatnonzero
+while there are {newest} pixels:
+~ {newest} boş olmadığı sürece:
+@ _track: while newest
+    {neighbours} ← the 8 pixels around each of the {newest}
+    ~ {neighbours} ← {newest} içindeki her pikselin çevresindeki 8 piksel
+    @ _track: neighbours =
+    {touched} ← those of the {neighbours} that are {waiting}
+    ~ {touched} ← {neighbours} içinden {waiting} arasında olanlar
+    @ _track: touched =
+    {newest} ← {touched}, each pixel once
+    ~ {newest} ← {touched}, her piksel bir kez
+    @ _track: newest = np.unique
+    {edges} ← {edges} with the {newest} added
+    ~ {edges} ← {edges}, {newest} eklenmiş
+    @ _track: edges.flat
+    {waiting} ← {waiting} without the {newest}
+    ~ {waiting} ← {waiting}, {newest} çıkarılmış
+    @ _track: waiting.flat
+return {edges}, drawn in white
+~ {edges} piksellerini beyaz çizip döndür
+@ return

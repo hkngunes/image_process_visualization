@@ -32,7 +32,7 @@ function preferredLanguage() {
 let language = preferredLanguage();
 let chosenPseudoLanguage = savedLanguage(PSEUDO_LANGUAGE_KEY);
 
-/* The pseudocode is in the language of the page until another one is chosen. */
+/* Both languages start as that of the browser. Changing one keeps the other. */
 const pseudoLanguage = () => chosenPseudoLanguage || language;
 
 function setPseudoLanguage(code) {
@@ -104,6 +104,7 @@ function translatePage() {
 }
 
 function setLanguage(code) {
+  setPseudoLanguage(pseudoLanguage());  // it would follow if it was never chosen
   language = code;
   saveLanguage(LANGUAGE_KEY, code);
   translatePage();

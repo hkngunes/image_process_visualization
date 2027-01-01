@@ -102,14 +102,12 @@ function buildChoices(box, current, choose) {
 }
 
 function setupSettings() {
-  const showPseudoLanguage = () => buildChoices($("pseudo-languages"), pseudoLanguage(), setPseudoLanguage);
   buildChoices($("languages"), language, (code) => {
     setLanguage(code);
-    showPseudoLanguage();  // may follow
     buildHome(pages.groups);
     updateHome();
   });
-  showPseudoLanguage();
+  buildChoices($("pseudo-languages"), pseudoLanguage(), setPseudoLanguage);
   $("settings-open").onclick = openSettings;
   $("settings-close").onclick = closeSettings;
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSettings(); });

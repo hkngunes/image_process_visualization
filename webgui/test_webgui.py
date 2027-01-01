@@ -15,9 +15,10 @@ from PIL import Image
 
 from clahe import clahe
 from histogram_matching import match_histogram
+from webgui import __version__
 from webgui.algorithms import ALGORITHMS, FAILED, GROUPS
 from webgui.tracker import assigned_names, executable_lines, highlight, record, replay
-from webgui.api import FORMATS, MAX_UPLOAD_BYTES, describe_state
+from webgui.api import FORMATS, HERE, MAX_UPLOAD_BYTES, describe_state
 from webgui.build import build
 from webgui.server import make_server
 
@@ -109,13 +110,35 @@ def test_assigned_names(tmp_path):
 
 
 def test_pages(url):
-    groups = json.load(urlopen(f"{url}/api/config"))["groups"]
+    config = json.load(urlopen(f"{url}/api/config"))
+    groups = config["groups"]
+    assert config["version"] == __version__
     assert {"clahe", "histogram-matching"} <= {a["slug"] for g in groups for a in g["algorithms"]}
     home = urlopen(url)
     assert home.headers["Content-Type"].startswith("text/html")
     assert urlopen(f"{url}/histogram-matching").geturl().endswith("/#histogram-matching")
     for file in ("app.js", "backend.js", "style.css", "app.webmanifest", "icon-192.png"):
         assert urlopen(f"{url}/{file}").status == 200
+
+
+def test_themes():
+    css = re.sub(r"/\*.*?\*/", "", (HERE / "static" / "style.css").read_text(), flags=re.S)
+    blocks = {name: re.search(rf"^{re.escape(name)} \{{(.*?)^\s*\}}", css, re.M | re.S)[1]
+              for name in (":root", ':root[data-theme="light"]', "#lesson", ':root[data-theme="light"] #lesson')}
+    values = [dict(re.findall(r"(--[\w-]+): (.+?);", block)) for block in blocks.values()]
+    dark, light, lesson, light_lesson = values
+    same = {"--now-fill", "--on-now", "--mono"}  # in both themes
+    assert set(dark) - set(light) == same and set(light) <= set(dark)
+    assert set(lesson) - set(light_lesson) == {"--h", "--side", "--column", "--cut-line"}
+
+    # All other rules use the variables, so that they work in both themes.
+    for block in blocks.values():
+        css = css.replace(block, "")
+    assert set(re.findall(r":[^;{}]*(#[0-9a-f]{3,8})\b", css)) == {"#10130f"}  # text on a light pixel
+
+    script, page = ((HERE / "static" / name).read_text() for name in ("theme.js", "index.html"))
+    assert f'light ? "{light["--bg"]}" : "{dark["--bg"]}"' in script
+    assert page.index('"theme-color"') < page.index("theme.js") < page.index("style.css")
 
 
 def test_too_large_upload(url):
@@ -131,6 +154,7 @@ def test_browser_build(tmp_path):
     config = json.loads((site / "config.json").read_text())
     algorithms = [a for g in config["groups"] for a in g["algorithms"]]
     assert len(algorithms) == len(ALGORITHMS)
+    assert config["version"] == __version__
     demos = [d for a in algorithms for i in a["inputs"] for d in i["demos"]]
     files = [a[k] for a in algorithms for k in ("before", "after")] + [d[k] for d in demos for k in ("src", "thumb")]
     assert all((site / f).is_file() for f in files)

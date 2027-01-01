@@ -48,7 +48,8 @@ No `style`, `script`, links or other classes than these.
   - `<svg viewBox="0 0 360 H" role="img" aria-label="...">`: the width is always 360, so that it is readable
     on a phone. Classes: `line` `thin` `hotline` `coolline` (strokes), `hot` `cool` `fill` `panel`
     (areas), `dash`, and for `text`: `small` `mid` `end` `onhot`. `hot` is the colour of the level.
-    `fill="#808080"` only for the colour of a pixel.
+    `fill="#808080"` only for the colour of a pixel, with text on it in `onlight` or `ondark`. There is a
+    light and a dark theme, so captions should not name the colour of a class.
 - Pictures of `img`: `data-demo`, `data-run` or `data-figure`, see `webgui/lessons.py`. Add
   `class="pixels"` when single pixels should be seen. Use `figures.py` for real steps in between,
   such as a gradient or a histogram: functions without arguments that return uint8 arrays, gray or RGB, at

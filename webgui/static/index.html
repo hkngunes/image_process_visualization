@@ -28,7 +28,8 @@
     <button id="settings-close" type="button">Close</button>
   </div>
   <div class="setting" id="theme-setting">
-    <h3>Theme</h3>
+    <h3 id="theme-title">Theme</h3>
+    <div id="themes" class="choices" role="radiogroup" aria-labelledby="theme-title"></div>
   </div>
   <div class="setting">
     <h3>Language</h3>
@@ -42,6 +43,24 @@
   </div>
   <div class="setting" id="about-setting">
     <h3>About</h3>
+    <details id="about">
+      <summary>Image Processes</summary>
+      <p>Try classic image algorithms on your own images and change their parameters live. Follow the real code step by step, and learn how it works in lessons on three levels.</p>
+      <p id="about-browser">Everything is computed on this device, inside the browser. Your images, notes and saved parameters are not uploaded.</p>
+      <p id="about-server">Everything is computed on the computer that runs this app. Your images, notes and saved parameters are not sent to the internet.</p>
+      <dl>
+        <dt>Version</dt>
+        <dd id="about-version"></dd>
+        <dt>Author</dt>
+        <dd>hkngunes</dd>
+        <dt>On GitHub</dt>
+        <dd><a href="https://github.com/hkngunes/image_process_visualization" target="_blank" rel="noopener">hkngunes/image_process_visualization</a></dd>
+        <dt>Font</dt>
+        <dd>Bricolage Grotesque (SIL Open Font License)</dd>
+        <dt>Demo images</dt>
+        <dd>From scikit-image or made for this app. The README on GitHub names the sources.</dd>
+      </dl>
+    </details>
   </div>
 </section>
 
@@ -202,8 +221,6 @@
 <!-- dialogs of user-images.js -->
 
 <!-- dialogs of backup.js -->
-
-<!-- dialogs of about.js -->
 
 <p id="fatal" role="alert"></p>
 <p id="loading" role="status" hidden></p>

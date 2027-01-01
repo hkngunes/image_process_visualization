@@ -62,7 +62,7 @@ function shadePixels(table) {
     const value = Number(cell.textContent);
     if (!cell.textContent.trim() || Number.isNaN(value)) continue;
     cell.style.background = `rgb(${value} ${value} ${value})`;
-    cell.style.color = value > 127 ? "#111" : "#eee";
+    cell.style.color = value > 127 ? "#111" : value > 117 ? "#000" : "#eee";
   }
 }
 

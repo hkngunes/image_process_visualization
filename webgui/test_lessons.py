@@ -11,7 +11,7 @@ from webgui.lessons import KINDS, LEVELS, parse, picture
 
 CLASSES = {
     "p": {"lead", "formula"}, "ul": {"recap"}, "figure": {"row", "compare", "slides"}, "img": {"pixels"},
-    "table": {"pixels", "plain", "data"}, "td": {"mark"}, "text": {"small", "mid", "end", "onhot", "hot", "cool"},
+    "table": {"pixels", "plain", "data"}, "td": {"mark"}, "text": {"small", "mid", "end", "onhot", "onlight", "ondark", "hot", "cool"},
     **dict.fromkeys(("path", "line", "circle", "rect", "polyline", "polygon", "ellipse"),
                     {"line", "thin", "hotline", "coolline", "hot", "cool", "fill", "panel", "dash"}),
 }

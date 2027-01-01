@@ -146,8 +146,9 @@ python -m webgui            # then open http://localhost:8000
 Scroll through the groups on the home page and choose an algorithm. Pull down at
 the top, or press the bar there, for the settings: the language is English or
 Turkish, chosen separately for the page and the pseudocode. Both start as the
-one of the device. The objects
-behind them were made with the algorithms of each group (`webgui/backdrops.py`).
+one of the device. The theme is light, dark or that of the system. **About** shows the
+version and where the app comes from. The objects
+behind the groups were made with the algorithms of each group (`webgui/backdrops.py`).
 On an algorithm's page, pick demo images or upload your own, and move the
 parameters to see the output update.
 **Save** keeps the current parameters under a name, and **Load** lists what was

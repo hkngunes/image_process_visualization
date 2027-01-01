@@ -1,0 +1,160 @@
+<article>
+  <h1 lang="en">Two passes over the image</h1>
+  <h1 lang="tr">Görüntünün üzerinden iki geçiş</h1>
+  <p class="lead" lang="en">You want to know which bright pixels hang together. Reading the image row by row, you never see a whole region at once. Two passes and a short list of notes are enough anyway.</p>
+  <p class="lead" lang="tr">Hangi parlak piksellerin birbirine bağlı olduğunu bulmak istiyorsun. Görüntüyü satır satır okurken hiçbir bölgeyi bütün olarak göremezsin. Yine de iki geçiş ve kısa bir not listesi yeter.</p>
+
+  <section>
+    <h2 lang="en">The plan</h2>
+    <h2 lang="tr">Plan</h2>
+    <ol>
+      <li lang="en"><b>Split:</b> pixels with a brightness of at least the threshold are foreground, the rest is background.</li>
+      <li lang="tr"><b>Ayır:</b> Parlaklığı en az eşik kadar olan pikseller ön plan, kalanlar arka plandır.</li>
+      <li lang="en"><b>First pass:</b> go down row by row and give every bright stretch a number, its <b>label</b>. Note which labels touch.</li>
+      <li lang="tr"><b>İlk geçiş:</b> Yukarıdan aşağıya satır satır in ve her parlak parçaya bir numara ver. Bu numaraya <b>etiket</b> denir. Hangi etiketlerin birbirine değdiğini not et.</li>
+      <li lang="en"><b>Merge:</b> labels that touch belong to one region. They all get the smallest label among them.</li>
+      <li lang="tr"><b>Birleştir:</b> Birbirine değen etiketler tek bölgeye aittir. Hepsi aralarındaki en küçük etiketi alır.</li>
+      <li lang="en"><b>Second pass:</b> replace the labels, count the pixels of each region, drop small regions and colour the others.</li>
+      <li lang="tr"><b>İkinci geçiş:</b> Etiketleri değiştir, her bölgenin piksellerini say, küçükleri at, kalanları renklendir.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2 lang="en">When do two pixels touch?</h2>
+    <h2 lang="tr">İki piksel ne zaman birbirine değer?</h2>
+    <p lang="en">A pixel has four neighbours that share a side with it. Four more share only a corner. Do corners count? That is your choice, and it is the parameter <b>Neighbours</b>.</p>
+    <p lang="tr">Bir pikselin, onunla bir kenarı paylaşan dört komşusu vardır. Dört komşusu daha ona yalnızca köşesinden değer. Köşeler sayılsın mı? Buna <b>Komşular</b> parametresiyle sen karar verirsin.</p>
+    <figure>
+      <svg viewBox="0 0 360 172" role="img" aria-label="Four neighbours form a plus, eight neighbours a full ring | Dört komşu bir artı, sekiz komşu tam bir halka oluşturur">
+        <g>
+          <rect class="panel" x="30" y="12" width="40" height="40"/><rect class="cool" x="70" y="12" width="40" height="40"/><rect class="panel" x="110" y="12" width="40" height="40"/>
+          <rect class="cool" x="30" y="52" width="40" height="40"/><rect class="hot" x="70" y="52" width="40" height="40"/><rect class="cool" x="110" y="52" width="40" height="40"/>
+          <rect class="panel" x="30" y="92" width="40" height="40"/><rect class="cool" x="70" y="92" width="40" height="40"/><rect class="panel" x="110" y="92" width="40" height="40"/>
+          <path class="thin" d="M30 12H150V132H30ZM70 12V132M110 12V132M30 52H150M30 92H150"/>
+        </g>
+        <g>
+          <rect class="cool" x="210" y="12" width="120" height="120"/><rect class="hot" x="250" y="52" width="40" height="40"/>
+          <path class="thin" d="M210 12H330V132H210ZM250 12V132M290 12V132M210 52H330M210 92H330"/>
+        </g>
+        <text class="mid" x="90" y="158" lang="en">4: sides only</text>
+        <text class="mid" x="90" y="158" lang="tr">4: yalnızca kenarlar</text>
+        <text class="mid" x="270" y="158" lang="en">8: corners too</text>
+        <text class="mid" x="270" y="158" lang="tr">8: köşeler de</text>
+      </svg>
+      <figcaption lang="en">The pixel in the middle and the neighbours it can join with.</figcaption>
+      <figcaption lang="tr">Ortadaki piksel ve birleşebileceği komşular.</figcaption>
+    </figure>
+    <p lang="en">In the app, 8 is the default. Thin slanted lines show why: from one row to the next, their pixels often meet only at a corner.</p>
+    <p lang="tr">Uygulamada başlangıç değeri 8'dir. Nedenini ince, eğik çizgilerde görürsün: Bir satırdan ötekine geçerken pikselleri çoğu yerde birbirine yalnızca köşeden değer.</p>
+    <figure class="compare">
+      <img class="pixels" data-run="image=demo_17&amp;connectivity=4&amp;min_area=1" alt="Thin lines broken into many colours | Birçok renge bölünmüş ince çizgiler"/>
+      <img class="pixels" data-run="image=demo_17&amp;connectivity=8&amp;min_area=1" alt="Every thin line in one colour | Her ince çizgi tek renkte"/>
+      <figcaption lang="en">With 4 neighbours the strokes fall into 819 pieces. With 8 there are 11 regions: two spiral arms, five waves and four zigzags. Minimum area is 1 in both.</figcaption>
+      <figcaption lang="tr">4 komşuyla çizgiler 819 parçaya dağılır. 8 komşuyla 11 bölge kalır: iki sarmal kol, beş dalga, dört zikzak. İkisinde de en küçük alan 1.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 lang="en">The first pass by hand</h2>
+    <h2 lang="tr">İlk geçişi elle yapalım</h2>
+    <p lang="en">Take a small image with a bright U and a few pixels to its right. In each row, an unbroken bright stretch is one <b>run</b>. Every run looks at the row above, here with 8 neighbours:</p>
+    <p lang="tr">Parlak bir U harfi ve sağında birkaç piksel olan küçük bir görüntü düşün. Bir satırdaki kesintisiz her parlak dilim bir <b>parçadır</b>. Her parça üstündeki satıra bakar. Burada 8 komşu sayıyoruz:</p>
+    <ul>
+      <li lang="en">It touches nothing: it gets a new label.</li>
+      <li lang="tr">Hiçbir şeye değmiyorsa yeni bir etiket alır.</li>
+      <li lang="en">It touches a labelled run: it takes over that label.</li>
+      <li lang="tr">Etiketli bir parçaya değiyorsa onun etiketini alır.</li>
+      <li lang="en">It touches several labels: it takes the highest, and the others are noted as links.</li>
+      <li lang="tr">Birden çok etikete değiyorsa en yükseğini alır, ötekiler bağlantı olarak not edilir.</li>
+    </ul>
+    <figure>
+      <table class="plain">
+        <tr><td>1</td><td>0</td><td>0</td><td>0</td><td>2</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td class="mark">1</td><td>0</td><td>0</td><td>0</td><td>2</td><td>0</td><td>0</td><td>3</td></tr>
+        <tr><td class="mark">2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>2</td><td>0</td><td>0</td></tr>
+      </table>
+      <figcaption lang="en">Labels after the first pass, 0 is background. The outlined cells show where label 2 meets label 1.</figcaption>
+      <figcaption lang="tr">İlk geçişten sonraki etiketler; 0 arka plandır. Çerçeveli hücreler, 2 ile 1'in buluştuğu yeri gösterir.</figcaption>
+    </figure>
+    <p lang="en">At the top, nobody can know that the two arms of the U are one shape. So they get labels 1 and 2. Only the third row reveals it: its run touches both. It becomes 2, and the link 2 and 1 goes on the list.</p>
+    <p lang="tr">En üstte U'nun iki kolunun tek şekil olduğunu kimse bilemez. Bu yüzden 1 ve 2 etiketlerini alırlar. Gerçek ancak üçüncü satırda ortaya çıkar: Oradaki parça ikisine de değer. Kendisi 2 olur, 2 ile 1 arasındaki bağlantı da listeye girer.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Merging and the second pass</h2>
+    <h2 lang="tr">Birleştirme ve ikinci geçiş</h2>
+    <p lang="en">The smallest label of a linked group is its <b>root</b>. Here the root of 2 is 1, while 3 has no link and stays 3. The second pass writes the root into every pixel, so each 2 becomes a 1.</p>
+    <p lang="tr">Bağlantılı bir grubun en küçük etiketine <b>kök</b> denir. Burada 2'nin kökü 1'dir. 3'ün bağlantısı yoktur, 3 olarak kalır. İkinci geçiş her piksele kökü yazar, yani her 2 artık 1 olur.</p>
+    <p lang="en">Then the pixels are counted: region 1 has 10 pixels, region 3 has 1. With a minimum area of 5, only region 1 would stay. The remaining regions are coloured from the largest to the smallest.</p>
+    <p lang="tr">Sonra pikseller sayılır: 1 numaralı bölgede 10 piksel, 3 numaralıda 1 piksel var. En küçük alan 5 olsaydı yalnızca 1 numaralı bölge kalırdı. Kalan bölgeler büyükten küçüğe doğru renklendirilir.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Threshold and minimum area</h2>
+    <h2 lang="tr">Eşik ve en küçük alan</h2>
+    <p lang="en">The <b>Threshold</b> decides most of the result. If it is too low, bright background joins the objects. If it is too high, objects break apart.</p>
+    <p lang="tr">Sonucu en çok <b>Eşik</b> belirler. Çok düşükse parlak arka plan nesnelere karışır. Çok yüksekse nesneler parçalanır.</p>
+    <figure class="slides">
+      <img data-run="image=demo_7&amp;threshold=100" alt="Coins, threshold 100 | Paralar, eşik 100" data-label="Threshold 100 | Eşik 100"/>
+      <img data-run="image=demo_7&amp;threshold=110" alt="Coins, threshold 110 | Paralar, eşik 110" data-label="Threshold 110 | Eşik 110"/>
+      <img data-run="image=demo_7&amp;threshold=120" alt="Coins, threshold 120 | Paralar, eşik 120" data-label="Threshold 120 | Eşik 120"/>
+      <img data-run="image=demo_7&amp;threshold=160" alt="Coins, threshold 160 | Paralar, eşik 160" data-label="Threshold 160 | Eşik 160"/>
+      <figcaption lang="en">At 100, the bright background swallows three coins. At 120, all 24 are separate. At 160, several fall apart and one is gone.</figcaption>
+      <figcaption lang="tr">100'de parlak arka plan üç parayı yutar. 120'de 24 paranın hepsi ayrıdır. 160'ta birkaçı parçalanır, biri de tamamen kaybolur.</figcaption>
+    </figure>
+    <aside>
+      <p lang="en">Do not trust the count alone. At 110 there are exactly 24 regions, as many as coins. But one of them is background and coin in one piece. Always look at the picture too.</p>
+      <p lang="tr">Yalnızca sayıya güvenme. 110'da tam 24 bölge çıkar, yani para sayısı kadar. Ama bunlardan biri, arka planla birleşmiş bir paradır. Görüntüye de mutlaka bak.</p>
+    </aside>
+    <p lang="en"><b>Minimum area</b> removes what is small. At threshold 128, the coins give 119 regions, but only 25 of them have 50 pixels or more. Choose a value well below the smallest object you care about.</p>
+    <p lang="tr"><b>En küçük alan</b> ufak tefek olanı temizler. Eşik 128 iken paralardan 119 bölge çıkar, ama yalnızca 25'inde 50 ya da daha fazla piksel vardır. Değeri, aradığın en küçük nesnenin epey altında seç.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">When it goes wrong</h2>
+    <h2 lang="tr">Ne zaman yanılır?</h2>
+    <p lang="en">The method looks for bright regions. On a page with dark writing, it finds the paper. Then invert the image first: replace every gray value <var>v</var> by 255 − <var>v</var>.</p>
+    <p lang="tr">Yöntem parlak bölgeleri arar. Koyu yazılı bir sayfada kâğıdı bulur. Böyle durumlarda önce görüntüyü tersine çevir: her gri değer <var>v</var> yerine 255 − <var>v</var> yaz.</p>
+    <figure class="slides">
+      <img data-demo="demo_9" alt="Dark handwriting on paper | Kâğıt üzerinde koyu el yazısı" data-label="Input | Girdi"/>
+      <img data-run="image=demo_9" alt="The paper in a few large colours | Birkaç büyük renkte kâğıt" data-label="Bright regions | Parlak bölgeler"/>
+      <img data-figure="ink" alt="The strokes of the writing in many colours | Birçok renkte yazı çizgileri" data-label="Inverted first | Önce ters çevrilmiş"/>
+      <figcaption lang="en">Directly, the paper is coloured. Inverted, with threshold 160 and minimum area 20, the writing is.</figcaption>
+      <figcaption lang="tr">Doğrudan çalıştırınca kâğıt renklenir. Ters çevirip eşiği 160, en küçük alanı 20 yapınca yazı renklenir.</figcaption>
+    </figure>
+    <p lang="en">Two more limits: objects that touch become one region, and one threshold rarely suits an image that is bright on one side and dark on the other.</p>
+    <p lang="tr">İki sınır daha var: Birbirine değen nesneler tek bölge olur. Bir yanı aydınlık, öbür yanı karanlık bir görüntüye de tek eşik çoğu zaman uymaz.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">In the U example, what changes with 4 neighbours?</summary>
+      <summary lang="tr">U örneğinde 4 komşu kullansan ne değişirdi?</summary>
+      <p lang="en">The pixel in the last row touches the U only at a corner. It would get the new label 4 and be a region of its own. The U would have 9 pixels.</p>
+      <p lang="tr">Son satırdaki piksel U'ya yalnızca köşeden değiyor. Yeni bir etiket, yani 4 alır ve ayrı bir bölge olurdu. U'da 9 piksel kalırdı.</p>
+    </details>
+    <details>
+      <summary lang="en">Why is one pass not enough?</summary>
+      <summary lang="tr">Neden tek geçiş yetmez?</summary>
+      <p lang="en">Two labels can turn out to be one region further down. By then, the rows above already hold the old labels.</p>
+      <p lang="tr">İki etiketin aynı bölge olduğu daha aşağıda ortaya çıkabilir. O sırada üstteki satırlara eski etiketler çoktan yazılmıştır.</p>
+    </details>
+    <details>
+      <summary lang="en">Your objects break into many pieces. What do you try first?</summary>
+      <summary lang="tr">Nesnelerin birçok parçaya bölünüyor. Önce ne denersin?</summary>
+      <p lang="en">A lower threshold, so that their darker parts become foreground as well.</p>
+      <p lang="tr">Eşiği düşürmeyi. Böylece nesnelerin daha koyu yerleri de ön plana geçer.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">First pass: label the runs and note which labels touch.</li>
+      <li lang="tr">İlk geçiş: parçaları etiketle, birbirine değen etiketleri not et.</li>
+      <li lang="en">Merge: the smallest label of a linked group is its root.</li>
+      <li lang="tr">Birleştirme: bağlantılı grubun en küçük etiketi köktür.</li>
+      <li lang="en">Second pass: write the roots, count, drop, colour.</li>
+      <li lang="tr">İkinci geçiş: kökleri yaz, say, küçükleri at, renklendir.</li>
+    </ul>
+  </section>
+</article>

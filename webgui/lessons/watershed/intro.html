@@ -1,0 +1,137 @@
+<article>
+  <h1 lang="en">Flooding a photo with water</h1>
+  <h1 lang="tr">Bir fotoğrafı suyla doldurmak</h1>
+  <p class="lead" lang="en">Photograph a handful of coins and ask: which pixels belong to which coin? Watershed answers with an idea from nature. It lets water rise.</p>
+  <p class="lead" lang="tr">Masadaki madeni paraların fotoğrafını çek ve sor: Hangi piksel hangi paraya ait? Watershed yöntemi, yani su havzası, yanıtı doğada bulur: Suyu yükseltir.</p>
+  
+  <section>
+    <h2 lang="en">A photo in pieces</h2>
+    <h2 lang="tr">Parçalara ayrılan fotoğraf</h2>
+    <p lang="en">A photo is a grid of small squares called <b>pixels</b>. The computer knows the brightness of each one, but not that a few hundred of them form a coin. Watershed divides the photo into <b>regions</b>: groups of connected pixels that belong together.</p>
+    <p lang="tr">Fotoğraf, <b>piksel</b> denen küçük karelerden oluşur. Bilgisayar her pikselin parlaklığını bilir, ama birkaç yüz pikselin birlikte bir para oluşturduğunu bilmez. Watershed fotoğrafı <b>bölgelere</b> ayırır. Bölge, birbirine bağlı ve birbirine ait piksellerden oluşan bir gruptur.</p>
+  </section>
+  
+  <section>
+    <h2 lang="en">From photo to landscape</h2>
+    <h2 lang="tr">Fotoğraftan araziye</h2>
+    <p lang="en">First the photo becomes a landscape. Where the brightness hardly changes, the ground is low. Where it changes quickly, at an <b>edge</b>, a ridge rises.</p>
+    <p lang="tr">Önce fotoğraf bir araziye dönüşür. Parlaklığın pek değişmediği yerde zemin alçaktır. Hızla değiştiği yerde, yani <b>kenarda</b>, bir sırt yükselir.</p>
+    <figure>
+      <svg viewBox="0 0 360 232" role="img" aria-label="Brightness along a row above, the landscape made from it below | Üstte bir satır boyunca parlaklık, altta ondan oluşan arazi">
+        <text class="small" x="20" y="18" lang="en">brightness along one row</text>
+        <text class="small" x="20" y="18" lang="tr">bir satır boyunca parlaklık</text>
+        <path class="line" d="M20 90H100C115 90 115 38 130 38H230C245 38 245 90 260 90H340"/>
+        <text class="small mid" x="180" y="62" lang="en">bright coin</text>
+        <text class="small mid" x="180" y="62" lang="tr">parlak para</text>
+        <path class="thin dash" d="M115 30V205M245 30V205"/>
+        <text class="small" x="20" y="128" lang="en">landscape</text>
+        <text class="small" x="20" y="128" lang="tr">arazi</text>
+        <path class="hotline" d="M20 205H85C105 205 105 135 115 135S125 205 145 205H215C235 205 235 135 245 135S255 205 275 205H340"/>
+        <text class="small mid" x="180" y="225" lang="en">valley</text>
+        <text class="small mid" x="180" y="225" lang="tr">vadi</text>
+        <text class="small mid" x="52" y="225" lang="en">valley</text>
+        <text class="small mid" x="52" y="225" lang="tr">vadi</text>
+        <text class="small mid" x="308" y="225" lang="en">valley</text>
+        <text class="small mid" x="308" y="225" lang="tr">vadi</text>
+      </svg>
+      <figcaption lang="en">Each jump in brightness, up or down, becomes a ridge. The coin lies in a valley between its ridges.</figcaption>
+      <figcaption lang="tr">Parlaklıktaki her sıçrama, ister yukarı ister aşağı olsun, bir sırt olur. Para, iki sırtın arasındaki vadide kalır.</figcaption>
+    </figure>
+    <p lang="en">Notice that a valley is not a dark place. It is an even place. The bright coin and the dark table both become valleys.</p>
+    <p lang="tr">Dikkat et: Vadi, koyu yer demek değildir. Parlaklığın aynı kaldığı yer demektir. Parlak para da koyu masa da birer vadi olur.</p>
+  </section>
+  
+  <section>
+    <h2 lang="en">The water rises</h2>
+    <h2 lang="tr">Su yükseliyor</h2>
+    <p lang="en">Each connected piece of low ground gets its own spring. Such a starting piece is called a <b>marker</b>. Imagine that every spring has water of a different colour. Now the water rises everywhere at the same speed.</p>
+    <p lang="tr">Birbirine bağlı her alçak zemin parçası kendi kaynağını alır. Bu başlangıç parçasına <b>işaret</b> denir. Her kaynaktan başka renkte su çıktığını düşün. Şimdi su her yerde aynı hızla yükselsin.</p>
+    <figure class="slides">
+      <img data-figure="coins_landscape" data-label="Landscape | Arazi" alt="Gray landscape with a bright ring around every coin | Her paranın çevresinde açık renkli bir halka olan gri arazi"/>
+      <img data-figure="coins_markers" data-label="Markers | İşaretler" alt="Coloured patches inside the coins and around them | Paraların içinde ve çevresinde renkli parçalar"/>
+      <img data-figure="coins_water_40" data-label="Water at 40 | Su 40'ta" alt="The colours have grown towards the rings | Renkler halkalara doğru büyümüş"/>
+      <img data-figure="coins_water_70" data-label="Water at 70 | Su 70'te" alt="Most rings are under water, with white borders | Halkaların çoğu su altında, beyaz sınırlar oluşmuş"/>
+      <figcaption lang="en">Move the slider. Gray is land that is still dry, and brighter gray is higher. The highest ridge has height 100.</figcaption>
+      <figcaption lang="tr">Sürgüyü oynat. Gri yerler henüz kuru olan arazidir, açık gri daha yüksektir. En yüksek sırtın yüksekliği 100'dür.</figcaption>
+    </figure>
+  </section>
+  
+  <section>
+    <h2 lang="en">Where waters meet</h2>
+    <h2 lang="tr">Suların buluştuğu yer</h2>
+    <p lang="en">Sooner or later, water of two colours meets, usually near the top of a ridge. The colours may not mix. So that is where the <b>border</b> between the two regions is drawn.</p>
+    <p lang="tr">Er ya da geç iki ayrı renkte su karşılaşır. Bu çoğunlukla bir sırtın tepesine yakın olur. Renkler birbirine karışamaz. Bu yüzden iki bölge arasındaki <b>sınır</b> oraya çizilir.</p>
+    <figure>
+      <svg viewBox="0 0 360 200" role="img" aria-label="Side view of two valleys filled with water, with a ridge between them | Suyla dolu iki vadinin yandan görünüşü, aralarında bir sırt">
+        <rect class="hot" x="10" y="88" width="170" height="100"/>
+        <rect class="cool" x="180" y="88" width="170" height="100"/>
+        <path class="fill" d="M10 190V50C40 50 50 155 100 155S150 70 180 70S210 145 260 145S320 50 350 50V190Z"/>
+        <path class="line" d="M10 50C40 50 50 155 100 155S150 70 180 70S210 145 260 145S320 50 350 50"/>
+        <path class="line dash" d="M180 30V62"/>
+        <text class="mid" x="180" y="20" lang="en">the border will be here</text>
+        <text class="mid" x="180" y="20" lang="tr">sınır burada olacak</text>
+        <text class="onhot mid" x="98" y="112" lang="en">water 1</text>
+        <text class="onhot mid" x="98" y="112" lang="tr">1. su</text>
+        <text class="onhot mid" x="260" y="112" lang="en">water 2</text>
+        <text class="onhot mid" x="260" y="112" lang="tr">2. su</text>
+      </svg>
+      <figcaption lang="en">A cut through the landscape, seen from the side. When the water has climbed a little more, the two will meet on the ridge.</figcaption>
+      <figcaption lang="tr">Arazinin yandan görünen bir kesiti. Su biraz daha yükselince ikisi sırtın üzerinde buluşacak.</figcaption>
+    </figure>
+    <aside>
+      <p lang="en">The name comes from geography. A watershed is the mountain ridge that decides into which river the rain flows.</p>
+      <p lang="tr">Adı coğrafyadan gelir. Su havzası, yağmuru aynı ırmağa akan alandır. Komşu iki havzayı bir dağ sırtı ayırır.</p>
+    </aside>
+  </section>
+  
+  <section>
+    <h2 lang="en">The finished regions</h2>
+    <h2 lang="tr">Biten bölgeler</h2>
+    <figure class="compare">
+      <img data-demo="demo_7" alt="Old coins on a dark table | Koyu bir zeminde eski paralar"/>
+      <img data-run="image=demo_7" alt="Every coin in its own colour with a white border | Her para kendi renginde, beyaz sınırlı"/>
+      <figcaption lang="en">Drag the line. All 24 coins are separated from the table. Two of them, one at the top and one at the bottom, have been cut into two pieces.</figcaption>
+      <figcaption lang="tr">Çizgiyi sürükle. 24 paranın hepsi zeminden ayrıldı. Ama biri üstte, biri altta olmak üzere iki para ikiye bölündü.</figcaption>
+    </figure>
+    <p lang="en">With regions, a program can count things, measure their size or cut one of them out. The background is a region too, so do not count it as a coin.</p>
+    <p lang="tr">Bölgeler hazır olunca bir program nesneleri sayabilir, boyutlarını ölçebilir ya da birini kesip alabilir. Arka plan da bir bölgedir. Onu para diye sayma.</p>
+  </section>
+  
+  <section>
+    <h2 lang="en">Calm the ground first</h2>
+    <h2 lang="tr">Önce zemini düzelt</h2>
+    <p lang="en">Scratches and grain make small ridges too, and then there are far too many valleys. So the photo is blurred a little at the start. In the app this is called <b>Smoothing</b>.</p>
+    <p lang="tr">Çizikler ve ince dokular da küçük sırtlar oluşturur. O zaman gereğinden çok vadi ortaya çıkar. Bu yüzden fotoğraf en başta biraz bulanıklaştırılır. Uygulamada bunun adı <b>Yumuşatma</b>.</p>
+    <figure class="slides">
+      <img data-run="image=demo_7&amp;smoothing=0" data-label="Smoothing 0 | Yumuşatma 0" alt="Coins full of tiny white rings | İçi küçük beyaz halkalarla dolu paralar"/>
+      <img data-run="image=demo_7&amp;smoothing=8" data-label="Smoothing 8 | Yumuşatma 8" alt="Coins with extra regions in the gaps between them | Aralarındaki boşluklarda fazladan bölgeler olan paralar"/>
+      <figcaption lang="en">Without smoothing there are 536 regions, many of them specks on the coins. At 8 it is too much: the blurred coins nearly touch, and the gaps between some of them become regions of their own.</figcaption>
+      <figcaption lang="tr">Yumuşatma yokken 536 bölge var, çoğu paraların üzerindeki minik lekeler. 8 ise fazla: Bulanıklaşan paralar birbirine yaklaşmış, aralarındaki bazı boşluklar ayrı bölge olmuş.</figcaption>
+    </figure>
+  </section>
+  
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">Does a dark coin become a valley or a ridge?</summary>
+      <summary lang="tr">Koyu bir para vadi mi olur, sırt mı?</summary>
+      <p lang="en">Its even inside becomes a valley. The ridge is at its edge, where the brightness changes.</p>
+      <p lang="tr">Düzgün olan içi vadi olur. Sırt, parlaklığın değiştiği yerde, paranın kenarındadır.</p>
+    </details>
+    <details>
+      <summary lang="en">Two springs are in the same coin. What happens?</summary>
+      <summary lang="tr">Aynı paranın içinde iki kaynak var. Ne olur?</summary>
+      <p lang="en">The coin is cut into two regions, because every spring makes one region.</p>
+      <p lang="tr">Para iki bölgeye ayrılır. Çünkü her kaynak bir bölge oluşturur.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">Edges are ridges, even areas are valleys.</li>
+      <li lang="tr">Kenarlar sırt, düz alanlar vadidir.</li>
+      <li lang="en">Water rises from the markers, one colour for each.</li>
+      <li lang="tr">Su işaretlerden yükselir, her işaretin rengi ayrıdır.</li>
+      <li lang="en">Where two colours meet, there is a border.</li>
+      <li lang="tr">İki rengin buluştuğu yer sınırdır.</li>
+    </ul>
+  </section>
+</article>

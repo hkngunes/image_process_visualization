@@ -90,7 +90,7 @@ const pageTexts = [];
         else parent.textContent = translated;  // a script has set this text since
       });
     } else {
-      for (const name of ["aria-label", "title", "alt", "data-empty"]) {
+      for (const name of ["aria-label", "title", "alt", "data-empty", "placeholder"]) {
         const text = node.getAttribute(name);
         if (text) pageTexts.push(() => node.setAttribute(name, t(text)));
       }

@@ -1,0 +1,178 @@
+<article>
+  <h1 lang="en">A kernel that adapts to the image</h1>
+  <h1 lang="tr">Görüntüye uyan bir çekirdek</h1>
+  <p class="lead" lang="en">The bilateral filter is a Gaussian blur with one more factor. That factor saves the edges, and it also costs us the shortcuts that make a Gaussian blur cheap. This is what you gain and what you pay.</p>
+  <p class="lead" lang="tr">İki yönlü filtre, bir çarpan eklenmiş Gauss bulanıklığıdır. O çarpan kenarları kurtarır ama Gauss bulanıklığını ucuzlatan kestirmeleri de elimizden alır. Ne kazandığına ve ne ödediğine bakalım.</p>
+
+  <section>
+    <h2 lang="en">The formula</h2>
+    <h2 lang="tr">Formül</h2>
+    <p lang="en">The new value of pixel <var>p</var> is a weighted average of its neighbours <var>q</var> in the window <var>W</var>:</p>
+    <p lang="tr"><var>p</var> pikselinin yeni değeri, <var>W</var> penceresindeki <var>q</var> komşularının ağırlıklı ortalamasıdır:</p>
+    <p class="formula"><var>J</var>(<var>p</var>) = ∑ <var>w</var>(<var>p</var>,<var>q</var>) <var>I</var>(<var>q</var>) / ∑ <var>w</var>(<var>p</var>,<var>q</var>)</p>
+    <p class="formula"><var>w</var>(<var>p</var>,<var>q</var>) = exp(−<var>r</var><sup>2</sup> / 2<var>σ</var><sub>s</sub><sup>2</sup>) · exp(−<var>d</var><sup>2</sup> / 2<var>σ</var><sub>c</sub><sup>2</sup>)</p>
+    <ul>
+      <li lang="en"><var>I</var> is the input, <var>J</var> the output. Both sums run over all <var>q</var> in <var>W</var>.</li>
+      <li lang="tr"><var>I</var> girdi, <var>J</var> çıktıdır. İki toplam da <var>W</var> içindeki bütün <var>q</var>'lar üzerinden alınır.</li>
+      <li lang="en"><var>r</var> is the distance from <var>p</var> to <var>q</var> in pixels, <var>σ</var><sub>s</sub> the spatial sigma.</li>
+      <li lang="tr"><var>r</var>, <var>p</var> ile <var>q</var> arasındaki piksel uzaklığı, <var>σ</var><sub>s</sub> uzaysal sigmadır.</li>
+      <li lang="en"><var>d</var> is their colour difference in levels, <var>σ</var><sub>c</sub> the colour sigma.</li>
+      <li lang="tr"><var>d</var>, aralarındaki renk farkı (düzey olarak), <var>σ</var><sub>c</sub> renk sigmasıdır.</li>
+    </ul>
+    <p lang="en">The weights of a Gaussian blur can be scaled once so that they add up to 1. Here the sum is different at every pixel, so the division belongs to the formula.</p>
+    <p lang="tr">Gauss bulanıklığında ağırlıklar, toplamları 1 olacak biçimde bir kez ölçeklenir. Burada toplam her pikselde başkadır, bu yüzden bölme formülün parçasıdır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Each pixel has its own kernel</h2>
+    <h2 lang="tr">Her pikselin çekirdeği kendine özgü</h2>
+    <figure class="row">
+      <img class="pixels" data-figure="window" alt="A window of 13 by 13 pixels across an edge | Kenarın üzerinde 13'e 13 piksellik pencere"/>
+      <img class="pixels" data-figure="weight_spatial" alt="A round spot, bright in the middle | Ortası parlak, yuvarlak bir leke"/>
+      <img class="pixels" data-figure="weight_colour" alt="White on the dark side of the edge, black on the other | Kenarın koyu tarafında beyaz, öbür tarafında siyah"/>
+      <img class="pixels" data-figure="weight_both" alt="The round spot, cut off along the edge | Kenar boyunca kesilmiş yuvarlak leke"/>
+      <figcaption lang="en">A real window where a dark coat meets a bright sky. In order: the pixels, the spatial weights, the colour weights, the product. White is weight 1. The product is a round spot cut off along the edge.</figcaption>
+      <figcaption lang="tr">Koyu paltonun parlak gökyüzüyle buluştuğu yerden gerçek bir pencere. Sırayla: pikseller, uzaklık ağırlıkları, renk ağırlıkları, çarpım. Beyaz, 1 ağırlığıdır. Çarpım, kenar boyunca kesilmiş yuvarlak bir lekedir.</figcaption>
+    </figure>
+    <p lang="en">The spatial weights are the same everywhere. The colour weights depend on the pixels themselves, so the filter is not linear. Two useful tricks are lost: it cannot be split exactly into a horizontal and a vertical pass, and it cannot be computed as one product of frequencies.</p>
+    <p lang="tr">Uzaklık ağırlıkları her yerde aynıdır. Renk ağırlıkları ise piksellerin kendisine bağlıdır, bu yüzden filtre doğrusal değildir. Böylece iki işe yarar yol kapanır: filtre, bire bir aynı sonucu verecek biçimde yatay ve dikey geçişlere bölünemez, frekansları tek seferde çarparak da hesaplanamaz.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Window and cost</h2>
+    <h2 lang="tr">Pencere ve maliyet</h2>
+    <p lang="en">The bell never quite reaches 0, so it has to be cut somewhere. We take a disc with a radius of 2<var>σ</var><sub>s</sub>, rounded up. Beyond it the spatial weight is below 0.14. A disc is rounder than a square and spares the corners.</p>
+    <p lang="tr">Çan eğrisi hiçbir zaman tam 0 olmaz, bir yerde kesmek gerekir. Biz, yarıçapı yukarı yuvarlanmış 2<var>σ</var><sub>s</sub> olan bir daire alıyoruz. Dışında uzaklık ağırlığı 0.14'ün altındadır. Daire her yöne eşit uzanır, karenin köşelerine de boşuna iş harcamaz.</p>
+    <figure>
+      <svg viewBox="0 0 360 215" role="img" aria-label="Neighbours per pixel for spatial sigma 1 to 5 | Uzaysal sigma 1'den 5'e kadar piksel başına komşu sayısı">
+        <rect class="hot" x="38" y="165" width="40" height="5"/>
+        <rect class="hot" x="100" y="150" width="40" height="20"/>
+        <rect class="hot" x="162" y="125" width="40" height="45"/>
+        <rect class="hot" x="224" y="91" width="40" height="79"/>
+        <rect class="hot" x="286" y="43" width="40" height="127"/>
+        <path class="thin" d="M24 170H340"/>
+        <text class="mid" x="58" y="157">13</text>
+        <text class="mid" x="120" y="142">49</text>
+        <text class="mid" x="182" y="117">113</text>
+        <text class="mid" x="244" y="83">197</text>
+        <text class="mid" x="306" y="35">317</text>
+        <text class="small mid" x="58" y="187">1</text>
+        <text class="small mid" x="120" y="187">2</text>
+        <text class="small mid" x="182" y="187">3</text>
+        <text class="small mid" x="244" y="187">4</text>
+        <text class="small mid" x="306" y="187">5</text>
+        <text class="small mid" x="182" y="207" lang="en">spatial sigma</text>
+        <text class="small mid" x="182" y="207" lang="tr">uzaysal sigma</text>
+        <text class="small" x="24" y="18" lang="en">pixels in the window</text>
+        <text class="small" x="24" y="18" lang="tr">penceredeki piksel sayısı</text>
+      </svg>
+      <figcaption lang="en">The count grows with the square of sigma, roughly 4π<var>σ</var><sub>s</sub><sup>2</sup>. Colour sigma does not change it.</figcaption>
+      <figcaption lang="tr">Sayı sigmanın karesiyle büyür, aşağı yukarı 4π<var>σ</var><sub>s</sub><sup>2</sup> kadardır. Renk sigması onu değiştirmez.</figcaption>
+    </figure>
+    <p lang="en">For an image of <var>N</var> pixels the cost is O(<var>N</var> <var>σ</var><sub>s</sub><sup>2</sup>). In our test on a 256 × 256 gray image, sigma 5 took about 2.8 times as long as sigma 3, just as 317 / 113 suggests. With the same reach, a Gaussian blur in two passes would need only 13 + 13 values per pixel instead of 113.</p>
+    <p lang="tr"><var>N</var> piksellik bir görüntüde maliyet O(<var>N</var> <var>σ</var><sub>s</sub><sup>2</sup>) olur. 256 × 256'lık gri bir görüntüyle yaptığımız denemede sigma 5, sigma 3'ün yaklaşık 2.8 katı sürdü; 317 / 113 oranı da bunu söyler. Aynı uzaklığa bakan iki geçişli Gauss bulanıklığına ise piksel başına 113 yerine 13 + 13 değer yeter.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">How our code walks</h2>
+    <h2 lang="tr">Kodumuz nasıl ilerliyor?</h2>
+    <p lang="en">A loop over pixels would be slow in Python. We loop over the offsets of the window instead. One round handles the same neighbour, say “2 up, 1 left”, for all pixels at once:</p>
+    <p lang="tr">Pikseller üzerinde dönen bir döngü Python'da yavaş kalır. Biz onun yerine penceredeki kaymalar üzerinde dönüyoruz. Her tur, aynı komşuyu, örneğin “2 yukarı, 1 sol”, bütün pikseller için bir kerede işler:</p>
+    <pre>weight = (spatial_weight
+          * colour_weight)
+weight_sum += weight
+average += ((neighbour - average)
+    * (weight / weight_sum))</pre>
+    <p lang="en">This running average gives the same result as dividing two sums at the end. Its advantage: <code>average</code> is a valid image after every round, which the Tracker shows. The centre comes first with weight 1, so the division is never by 0. Memory does not grow with the window, apart from the border strip.</p>
+    <p lang="tr">Bu yürüyen ortalama, iki toplamı en sonda bölmekle aynı sonucu verir. Üstünlüğü şu: <code>average</code> her turun sonunda geçerli bir görüntüdür, Tracker da onu gösterir. Merkez, 1 ağırlığıyla ilk sırada gelir; böylece hiçbir zaman 0'a bölünmez. Sınıra eklenen şerit dışında bellek, pencereyle birlikte büyümez.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">One difference for three channels</h2>
+    <h2 lang="tr">Üç kanala tek fark</h2>
+    <p lang="en">A colour pixel has three values. We combine their differences into one number, the root mean square:</p>
+    <p lang="tr">Renkli bir pikselin üç değeri vardır. Aradaki farkları tek sayıda birleştiriyoruz; kareleri alınır, ortalanır, karekökü bulunur:</p>
+    <p class="formula"><var>d</var><sup>2</sup> = (Δ<var>R</var><sup>2</sup> + Δ<var>G</var><sup>2</sup> + Δ<var>B</var><sup>2</sup>) / 3</p>
+    <p lang="en">Filtering each channel alone would be wrong at a coloured edge. Where only red jumps, green and blue would still be mixed across it, and new colours could appear. With one shared weight, a neighbour counts for all channels or for none. Dividing by 3 gives a gray image the same result, whether it is stored with one channel or three.</p>
+    <p lang="tr">Kanalları ayrı ayrı filtrelemek renkli kenarlarda sorun çıkarır. Yalnızca kırmızının sıçradığı yerde yeşil ile mavi karşı tarafla karışmaya devam eder, ortaya yeni renkler çıkabilir. Ağırlık ortak olunca komşu ya üç kanalda birden sayılır ya da hiçbirinde. 3'e böldüğümüz için gri bir görüntü, ister tek ister üç kanalla saklansın, aynı sonucu verir.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Colour sigma follows the noise</h2>
+    <h2 lang="tr">Renk sigması gürültüye göre seçilir</h2>
+    <p lang="en">We filtered a flat gray area with random noise of standard deviation 20, at spatial sigma 3. The table shows how much noise was left.</p>
+    <p lang="tr">Standart sapması 20 olan rastgele gürültü eklenmiş düz gri bir alanı, uzaysal sigma 3 ile filtreledik. Tabloda geriye kalan gürültü var.</p>
+    <figure>
+      <table class="data">
+        <tr><th lang="en">Colour sigma</th><th lang="tr">Renk sigması</th><th lang="en">Noise left</th><th lang="tr">Kalan gürültü</th></tr>
+        <tr><td>10</td><td>16.8</td></tr>
+        <tr><td>20</td><td>10.9</td></tr>
+        <tr><td>40</td><td>4.9</td></tr>
+        <tr><td>60</td><td>3.2</td></tr>
+        <tr><td>100</td><td>2.4</td></tr>
+        <tr><td>∞</td><td>2.2</td></tr>
+      </table>
+      <figcaption lang="en">The last row is a blur without colour weight. Two to three times the noise comes near to it. Beyond that there is little to gain.</figcaption>
+      <figcaption lang="tr">Son satır, renk ağırlığı olmayan bulanıklıktır. Gürültünün iki üç katı ona epey yaklaşır. Daha fazlasının getirisi azdır.</figcaption>
+    </figure>
+    <p lang="en">The reason: two noisy pixels differ by more than one noisy pixel does from the truth, on average by a factor of √2. If colour sigma is no larger than the noise, the filter protects the noise as if it were edges. The price of a large value is that edges of the same size are blurred.</p>
+    <p lang="tr">Nedeni şu: İki gürültülü pikselin farkı, tek bir pikselin gerçek değerden sapmasının ortalama √2 katıdır. Renk sigması gürültüden büyük değilse filtre, gürültüyü kenar sanıp korur. Büyük değerin bedeli ise o boydaki kenarların da bulanıklaşmasıdır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Side effects and borders</h2>
+    <h2 lang="tr">Yan etkiler ve görüntünün sınırı</h2>
+    <figure class="row">
+      <img data-figure="removed_by_blur" alt="Coins with strong dark and bright bands around them | Çevresinde belirgin koyu ve açık bantlar olan paralar"/>
+      <img data-figure="removed_by_bilateral" alt="Coins with only thin lines around them | Çevresinde yalnızca ince çizgiler olan paralar"/>
+      <figcaption lang="en">What was removed from a photo of coins, three times as strong; gray is nothing. Left, the plain blur: wide bands around every coin. Right, the bilateral filter: mostly texture, and thin lines at the rims.</figcaption>
+      <figcaption lang="tr">Bir para fotoğrafından silinenler, üç kat güçlendirilmiş; gri, değişmeyen yerdir. Solda düz bulanıklık: her paranın çevresinde geniş bantlar. Sağda iki yönlü filtre: çoğu doku, para çevrelerinde ise ince çizgiler.</figcaption>
+    </figure>
+    <p lang="en">This is why the filter is used to split a photo into large shapes and detail. The thin lines show a limit: edges are not left exactly as they were. Soft edges can even become steeper. In a test with spatial sigma 5 and colour sigma 25, the largest step of a soft edge grew from 24 to 33 levels, because each half was pulled to its own side.</p>
+    <p lang="tr">Fotoğrafı büyük şekiller ve ayrıntı diye ikiye ayırmak için bu filtrenin kullanılması bundandır. İnce çizgiler ise bir sınırı gösterir: kenarlar tam olduğu gibi kalmaz. Yumuşak kenarlar dikleşebilir bile. Uzaysal sigma 5, renk sigması 25 ile yaptığımız denemede yumuşak bir kenarın en büyük basamağı 24 düzeyden 33'e çıktı, çünkü her yarı kendi tarafına çekildi.</p>
+    <p lang="en">At the margin of the image, the border pixels are repeated outwards, so they count several times. On an even ramp 40, 44, 48, … the defaults turn the first value into 44. The result is rounded once, at the very end.</p>
+    <p lang="tr">Görüntünün sınırındaki pikseller dışarı doğru tekrarlanır, yani birkaç kez sayılır. 40, 44, 48, … diye düzgün artan bir satırda varsayılan ayarlar ilk değeri 44 yapar. Yuvarlama yalnızca bir kez, en sonda yapılır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Variants and alternatives</h2>
+    <h2 lang="tr">Türevleri ve seçenekler</h2>
+    <ul>
+      <li lang="en"><b>Bilateral grid:</b> treats brightness as a third axis, and blurs on a coarse grid. An approximation that pays off for large windows.</li>
+      <li lang="tr"><b>İki yönlü ızgara:</b> parlaklığı üçüncü eksen sayar, bulanıklaştırmayı seyrek bir ızgarada yapar. Yaklaşık sonuç verir, büyük pencerelerde kazandırır.</li>
+      <li lang="en"><b>Joint bilateral filter:</b> takes the colour differences from a second image, for example a cleaner photo of the same scene.</li>
+      <li lang="tr"><b>Ortak iki yönlü filtre:</b> renk farklarını ikinci bir görüntüden alır, örneğin aynı sahnenin daha temiz bir fotoğrafından.</li>
+      <li lang="en"><b>Guided filter:</b> also keeps edges, at a cost that does not depend on the window size. It can leave halos at strong edges.</li>
+      <li lang="tr"><b>Kılavuzlu filtre:</b> o da kenarları korur, maliyeti pencere boyuna bağlı değildir. Güçlü kenarlarda hale bırakabilir.</li>
+      <li lang="en"><b>Non-local means:</b> compares small patches instead of single pixels. This tells texture from noise better, and costs more.</li>
+      <li lang="tr"><b>Yerel olmayan ortalamalar:</b> tek pikselleri değil, küçük parçaları karşılaştırır. Dokuyu gürültüden daha iyi ayırır, maliyeti de daha yüksektir.</li>
+      <li lang="en"><b>Median filter:</b> the better choice for single black and white dots.</li>
+      <li lang="tr"><b>Medyan filtresi:</b> tek tek siyah ve beyaz noktalar için daha doğru seçimdir.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">You double the spatial sigma. How does the time change?</summary>
+      <summary lang="tr">Uzaysal sigmayı iki katına çıkardın. Süre nasıl değişir?</summary>
+      <p lang="en">About four times as long: the area of the disc grows with the square.</p>
+      <p lang="tr">Yaklaşık dört katına çıkar, çünkü dairenin alanı kareyle büyür.</p>
+    </details>
+    <details>
+      <summary lang="en">A single pixel of 255 lies in an area of 120. What do the defaults make of it?</summary>
+      <summary lang="tr">120'lik bir alanda tek bir 255 pikseli var. Varsayılan ayarlar onu ne yapar?</summary>
+      <p lang="en">236. Each neighbour has a colour weight of only exp(−135<sup>2</sup> / 3200) ≈ 0.003, so together they barely move it.</p>
+      <p lang="tr">236. Her komşunun renk ağırlığı yalnızca exp(−135<sup>2</sup> / 3200) ≈ 0.003'tür, hepsi birlikte bile onu pek kıpırdatamaz.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">The kernel depends on the pixels, so the weights must be summed anew at each one.</li>
+      <li lang="tr">Çekirdek piksellere bağlıdır, bu yüzden ağırlıkların toplamı her pikselde yeniden bulunur.</li>
+      <li lang="en">Cost grows with the square of spatial sigma. Colour sigma is free.</li>
+      <li lang="tr">Maliyet uzaysal sigmanın karesiyle büyür. Renk sigmasının maliyete etkisi yoktur.</li>
+      <li lang="en">Set colour sigma to two or three times the noise, and below the edges you need.</li>
+      <li lang="tr">Renk sigmasını gürültünün iki üç katı seç, korumak istediğin kenarların ise altında tut.</li>
+    </ul>
+  </section>
+</article>

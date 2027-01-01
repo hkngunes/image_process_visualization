@@ -1,0 +1,181 @@
+<article>
+<h1 lang="en">The middle of a sorted window</h1>
+<h1 lang="tr">Sıralanmış pencerenin ortası</h1>
+<p class="lead" lang="en">An average listens to every value in the window. A median counts which side has more of them. This small difference removes specks, saves edges, and also decides which details are lost.</p>
+<p class="lead" lang="tr">Ortalama, penceredeki her değeri hesaba katar. Medyan ise hangi tarafın daha kalabalık olduğuna bakar. Bu küçük fark benekleri siler, kenarları korur, hangi ayrıntıların kaybolacağını da belirler.</p>
+
+<section>
+<h2 lang="en">The steps, with numbers</h2>
+<h2 lang="tr">Adım adım, sayılarla</h2>
+<p lang="en">The same thing happens at every pixel:</p>
+<p lang="tr">Her pikselde aynı şey yapılır:</p>
+<ol>
+<li lang="en">Take the values in the square window around the pixel.</li>
+<li lang="tr">Pikselin çevresindeki kare pencereden değerleri al.</li>
+<li lang="en">Sort them from dark to bright.</li>
+<li lang="tr">Onları koyudan açığa sırala.</li>
+<li lang="en">The middle one becomes the new pixel.</li>
+<li lang="tr">Ortadakini yeni piksel yap.</li>
+</ol>
+<figure>
+<table class="pixels">
+<tr><td>52</td><td>55</td><td>54</td></tr>
+<tr><td>53</td><td class="mark">255</td><td>56</td></tr>
+<tr><td>0</td><td>54</td><td>57</td></tr>
+</table>
+<p lang="en">The same numbers in order:</p>
+<p lang="tr">Aynı sayılar, sırayla:</p>
+<table class="pixels">
+<tr><td>0</td><td>52</td><td>53</td><td>54</td><td class="mark">54</td><td>55</td><td>56</td><td>57</td><td>255</td></tr>
+</table>
+<figcaption lang="en">A 3 × 3 window with a white and a black speck, then its values in order. The fifth of nine is 54.</figcaption>
+<figcaption lang="tr">İçinde bir beyaz, bir siyah benek olan 3 × 3 pencere ve sıraya dizilmiş değerleri. Dokuz değerin beşincisi 54.</figcaption>
+</figure>
+<p lang="en">The new pixel is 54. The average would be 636 / 9 = 70.7, pulled up by the 255. In the sorted row it does not matter how extreme a speck is. With 90 instead of 255 the median would still be 54.</p>
+<p lang="tr">Yeni piksel 54 olur. Ortalama ise 636 / 9 = 70.7 çıkardı, çünkü 255 onu yukarı çeker. Sıralamada beneğin ne kadar aşırı olduğu önemli değildir. 255 yerine 90 yazsaydı medyan yine 54 olurdu.</p>
+</section>
+
+<section>
+<h2 lang="en">Why an edge stays sharp</h2>
+<h2 lang="tr">Kenar neden keskin kalır?</h2>
+<p lang="en">Take a single row with a jump from 40 to 200, and a window of three neighbours.</p>
+<p lang="tr">40'tan 200'e sıçrayan tek bir satır al. Pencere de yan yana üç piksel olsun.</p>
+<figure>
+<table class="pixels">
+<tr><td>40</td><td>40</td><td>40</td><td>200</td><td>200</td><td>200</td></tr>
+<tr><td>40</td><td>40</td><td class="mark">93</td><td class="mark">147</td><td>200</td><td>200</td></tr>
+<tr><td>40</td><td>40</td><td>40</td><td>200</td><td>200</td><td>200</td></tr>
+</table>
+<figcaption lang="en">Top: the input. Middle: the average invents 93 and 147. Bottom: the median leaves the jump as it was.</figcaption>
+<figcaption lang="tr">Üstte girdi. Ortada ortalama: girdide olmayan 93 ve 147 ortaya çıkmış. Altta medyan: sıçrama olduğu gibi duruyor.</figcaption>
+</figure>
+<p lang="en">At the last dark pixel the window holds 40, 40, 200. Dark has the majority, so the pixel stays dark. One step further, bright has the majority. The median always picks a value that is really in the window, so no gray in between is invented.</p>
+<p lang="tr">Son koyu pikselde pencerede 40, 40, 200 vardır. Çoğunluk koyudadır, piksel koyu kalır. Bir adım sonra çoğunluk parlağa geçer. Medyan her zaman pencerede gerçekten bulunan bir değeri seçer, bu yüzden arada yeni bir gri oluşmaz.</p>
+</section>
+
+<section>
+<h2 lang="en">Window size: who has the majority?</h2>
+<h2 lang="tr">Pencere boyutu: çoğunluk kimde?</h2>
+<p lang="en">The app has one parameter, <b>Window size</b>. It takes odd numbers from 1 to 11 and starts at 5. It is odd so that there is a pixel in the centre and a single value in the middle.</p>
+<p lang="tr">Uygulamada tek bir parametre var: <b>Pencere boyutu</b>. 1'den 11'e kadar tek sayılar seçilir, başlangıç değeri 5'tir. Tek sayı olmasının nedeni, hem merkezde bir piksel hem de sıranın ortasında tek bir değer bulunmasıdır.</p>
+<p lang="en">White specks win only if they fill more than half of the window:</p>
+<p lang="tr">Beyaz benekler ancak pencerenin yarısından fazlasını doldururlarsa kazanır:</p>
+<ul>
+<li lang="en">Size 3: 9 values. Up to 4 white ones are harmless.</li>
+<li lang="tr">Boyut 3: 9 değer. En çok 4 beyaz değer zarar vermez.</li>
+<li lang="en">Size 5: 25 values, up to 12.</li>
+<li lang="tr">Boyut 5: 25 değer, en çok 12.</li>
+<li lang="en">Size 11: 121 values, up to 60.</li>
+<li lang="tr">Boyut 11: 121 değer, en çok 60.</li>
+</ul>
+<figure class="slides">
+<img data-demo="demo_16" alt="Shapes with many specks | Çok benekli şekiller" data-label="Input | Girdi"/>
+<img data-run="image=demo_16&amp;size=3" alt="Result with window size 3 | Pencere boyutu 3 ile sonuç" data-label="Size 3 | Boyut 3"/>
+<img data-run="image=demo_16&amp;size=5" alt="Result with window size 5 | Pencere boyutu 5 ile sonuç" data-label="Size 5 | Boyut 5"/>
+<img data-run="image=demo_16&amp;size=7" alt="Result with window size 7 | Pencere boyutu 7 ile sonuç" data-label="Size 7 | Boyut 7"/>
+<img data-run="image=demo_16&amp;size=11" alt="Result with window size 11 | Pencere boyutu 11 ile sonuç" data-label="Size 11 | Boyut 11"/>
+<figcaption lang="en">Size 3 removes only the smallest dots. At 7 few are left, at 11 none, but the corners of the square are round by then.</figcaption>
+<figcaption lang="tr">Boyut 3 yalnızca en küçük noktaları siler. 7'de çok az benek kalır, 11'de hiç kalmaz. Ama o zaman karenin köşeleri de yuvarlanmıştır.</figcaption>
+</figure>
+<p lang="en">With size 1 the window is the pixel itself, so nothing changes.</p>
+<p lang="tr">Boyut 1 olunca pencere pikselin kendisidir, hiçbir şey değişmez.</p>
+</section>
+
+<section>
+<h2 lang="en">Thin lines lose</h2>
+<h2 lang="tr">İnce çizgiler kaybeder</h2>
+<p lang="en">The same counting decides about lines. A line is no speck to you, but the filter only sees how many pixels it fills.</p>
+<p lang="tr">Çizgilerin kaderini de aynı sayım belirler. Sen çizgiye benek demezsin ama filtre yalnızca kaç piksel doldurduğuna bakar.</p>
+<figure>
+<svg viewBox="0 0 360 166" role="img" aria-label="Windows of size 5 on a line 2 and a line 3 pixels wide | 2 ve 3 piksel kalınlığında çizgiler üzerinde 5 boyutlu pencereler">
+<rect fill="#404040" x="16" y="10" width="147" height="105"/>
+<rect fill="#d8d8d8" x="79" y="10" width="42" height="105"/>
+<path class="thin" d="M37 10V115M58 10V115M79 10V115M100 10V115M121 10V115M142 10V115M16 31H163M16 52H163M16 73H163M16 94H163"/>
+<rect class="hotline" x="37" y="10" width="105" height="105"/>
+<circle class="hot" cx="89.5" cy="62.5" r="5"/>
+<rect fill="#404040" x="197" y="10" width="147" height="105"/>
+<rect fill="#d8d8d8" x="239" y="10" width="63" height="105"/>
+<path class="thin" d="M218 10V115M239 10V115M260 10V115M281 10V115M302 10V115M323 10V115M197 31H344M197 52H344M197 73H344M197 94H344"/>
+<rect class="hotline" x="218" y="10" width="105" height="105"/>
+<circle class="hot" cx="270.5" cy="62.5" r="5"/>
+<text class="mid" x="89.5" y="137" lang="en">2 wide: 10 of 25</text>
+<text class="mid" x="89.5" y="137" lang="tr">2 piksel: 10 / 25</text>
+<text class="small mid" x="89.5" y="157" lang="en">becomes dark</text>
+<text class="small mid" x="89.5" y="157" lang="tr">koyu olur</text>
+<text class="mid" x="270.5" y="137" lang="en">3 wide: 15 of 25</text>
+<text class="mid" x="270.5" y="137" lang="tr">3 piksel: 15 / 25</text>
+<text class="small mid" x="270.5" y="157" lang="en">stays bright</text>
+<text class="small mid" x="270.5" y="157" lang="tr">parlak kalır</text>
+</svg>
+<figcaption lang="en">The frame is the window, the dot its centre. A bright line must be 3 pixels wide to win a window of size 5.</figcaption>
+<figcaption lang="tr">Çerçeve pencereyi, nokta merkezini gösteriyor. Parlak çizginin 5 boyutlu pencereyi kazanması için 3 piksel kalınlıkta olması gerekir.</figcaption>
+</figure>
+<p lang="en">So a straight line survives if it is wider than half the window. Thinner ones break or vanish:</p>
+<p lang="tr">Demek ki düz bir çizgi, pencerenin yarısından kalınsa kurtulur. Daha incesi kopar ya da kaybolur:</p>
+<figure class="row">
+<img class="pixels" data-demo="demo_17" alt="A spiral, waves and zigzags | Sarmal, dalgalar ve zikzaklar"/>
+<img class="pixels" data-run="image=demo_17&amp;size=3" alt="Broken waves, the rest is gone | Kopuk dalgalar, gerisi yok"/>
+<figcaption lang="en">Strokes, before and after size 3. The waves break into dashes, the zigzags are gone, and of the spiral only a few dots remain.</figcaption>
+<figcaption lang="tr">Çizgiler, boyut 3'ten önce ve sonra. Dalgalar parça parça olmuş, zikzaklar silinmiş, sarmaldan birkaç nokta kalmış.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2 lang="en">Corners, colours, borders</h2>
+<h2 lang="tr">Köşeler, renkler, sınırlar</h2>
+<p lang="en"><b>Corners</b> are rounded. Put a window of size 5 on the corner pixel of a large white square: only 3 × 3 = 9 of the 25 values are white. The corner turns dark.</p>
+<p lang="tr"><b>Köşeler</b> yuvarlanır. Büyük beyaz bir karenin köşe pikseline 5 boyutlu pencereyi koy: 25 değerden yalnızca 3 × 3 = 9 tanesi beyazdır. Köşe koyulaşır.</p>
+<p lang="en"><b>Colours</b> are three numbers: red, green and blue. Each is sorted separately. The three middle values can come from three different neighbours, so the result can be a colour that was not in the window.</p>
+<p lang="tr"><b>Renk</b> üç sayıdır: kırmızı, yeşil, mavi. Her biri ayrı sıralanır. Ortadaki üç değer üç ayrı komşudan gelebilir. Bu yüzden sonuç, pencerede hiç olmayan bir renk olabilir.</p>
+<p lang="en">At the <b>border</b> of the image part of the window hangs outside. There the nearest border pixel is repeated, so that every window is full.</p>
+<p lang="tr">Görüntünün <b>sınırında</b> pencerenin bir bölümü dışarı taşar. Orada en yakın sınır pikseli tekrarlanır, böylece her pencere dolu olur.</p>
+</section>
+
+<section>
+<h2 lang="en">When to choose something else</h2>
+<h2 lang="tr">Ne zaman başka bir yol seçmeli?</h2>
+<ul>
+<li lang="en"><b>Fine grain on every pixel.</b> The median has no clean values to choose from. It calms the grain, but a bilateral filter is often the better choice.</li>
+<li lang="tr"><b>Her pikselde ince kumlanma varsa.</b> Medyanın seçebileceği temiz bir değer yoktur. Kumlanmayı azaltır ama iki yönlü filtre çoğu zaman daha uygundur.</li>
+<li lang="en"><b>Specks in large clumps.</b> They hold the majority in a small window and stay. A larger one removes them, along with details of that size.</li>
+<li lang="tr"><b>Benekler iri öbekler hâlindeyse.</b> Küçük pencerede çoğunluk onlardadır ve yerlerinde kalırlar. Büyük pencere onları siler, ama aynı irilikteki ayrıntıları da götürür.</li>
+<li lang="en"><b>Thin text or hair.</b> Stay at 3, or leave the filter out.</li>
+<li lang="tr"><b>İnce yazı ya da saç teli varsa.</b> 3'te kal ya da filtreyi hiç kullanma.</li>
+</ul>
+<aside>
+<p lang="en">Start with size 3. If specks remain, go up one step at a time and stop as soon as they are gone.</p>
+<p lang="tr">3 ile başla. Benek kalırsa boyutu birer adım artır, benekler biter bitmez dur.</p>
+</aside>
+</section>
+
+<section>
+<h2 lang="en">Check yourself</h2>
+<h2 lang="tr">Kendini dene</h2>
+<details>
+<summary lang="en">Sort 12, 255, 10, 11, 13. What is the median?</summary>
+<summary lang="tr">12, 255, 10, 11, 13 sayılarını sırala. Medyan kaçtır?</summary>
+<p lang="en">In order: 10, 11, 12, 13, 255. The third of five is 12.</p>
+<p lang="tr">Sırasıyla 10, 11, 12, 13, 255. Beş sayının üçüncüsü 12'dir.</p>
+</details>
+<details>
+<summary lang="en">The window size is 7. How many white specks may a window on a dark area hold?</summary>
+<summary lang="tr">Pencere boyutu 7. Koyu bir bölgedeki pencerede en çok kaç beyaz benek olabilir?</summary>
+<p lang="en">24. There are 49 values and the middle one is the 25th. With 25 white ones, white would win.</p>
+<p lang="tr">24. Toplam 49 değer vardır, ortadaki 25'incidir. 25 beyaz olsaydı beyaz kazanırdı.</p>
+</details>
+<details>
+<summary lang="en">Will a straight line 3 pixels wide survive size 7?</summary>
+<summary lang="tr">3 piksel kalınlığında düz bir çizgi 7 boyutunda kurtulur mu?</summary>
+<p lang="en">No. It fills 3 × 7 = 21 of 49 values, less than half.</p>
+<p lang="tr">Hayır. 49 değerden 3 × 7 = 21 tanesini doldurur, bu yarıdan azdır.</p>
+</details>
+<ul class="recap">
+<li lang="en">Sort the window, take the middle value.</li>
+<li lang="tr">Pencereyi sırala, ortadaki değeri al.</li>
+<li lang="en">Whatever fills less than half of the window goes: specks, thin lines, corners.</li>
+<li lang="tr">Pencerenin yarısından azını dolduran gider: benekler, ince çizgiler, köşeler.</li>
+<li lang="en">Straight edges stay where they are, without grays in between.</li>
+<li lang="tr">Düz kenarlar yerinde kalır, arada yeni griler oluşmaz.</li>
+</ul>
+</section>
+</article>

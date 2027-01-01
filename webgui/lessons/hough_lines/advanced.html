@@ -1,0 +1,181 @@
+<article>
+  <h1 lang="en">From points to votes to lines</h1>
+  <h1 lang="tr">Noktadan oya, oydan çizgiye</h1>
+  <p class="lead" lang="en">Every point on an edge votes for the lines that could pass through it. Here you follow these votes with numbers, and see what each slider in the app changes.</p>
+  <p class="lead" lang="tr">Kenardaki her nokta, içinden geçebilecek doğrulara oy verir. Burada bu oyları sayılarla izleyecek, uygulamadaki her sürgünün neyi değiştirdiğini göreceksin.</p>
+  <section>
+    <h2 lang="en">Who may vote?</h2>
+    <h2 lang="tr">Kim oy verebilir?</h2>
+    <p lang="en">Only pixels on an edge vote. An <b>edge</b> is a place where the brightness changes fast. The voters are chosen in four steps:</p>
+    <p lang="tr">Yalnızca kenar üzerindeki pikseller oy verir. <b>Kenar</b>, parlaklığın hızla değiştiği yerdir. Oy verecekler dört adımda seçilir:</p>
+    <ol>
+      <li lang="en">The image is averaged lightly with its neighbours, twice. This calms noise.</li>
+      <li lang="tr">Her piksel komşularıyla hafifçe ortalanır, hem de iki kez. Bu, gürültüyü yatıştırır.</li>
+      <li lang="en">At each pixel the edge strength is measured: how fast does the brightness change?</li>
+      <li lang="tr">Her pikselde kenar gücü ölçülür: parlaklık ne kadar hızlı değişiyor?</li>
+      <li lang="en">Across each edge only the strongest pixel stays, so the edge becomes one pixel wide.</li>
+      <li lang="tr">Kenarın bir yanından öbürüne bakılır ve yalnızca en güçlü piksel kalır. Böylece kenar bir piksele iner.</li>
+      <li lang="en">Pixels weaker than 20 percent of the strongest edge are dropped.</li>
+      <li lang="tr">Gücü, en güçlü kenarın yüzde 20'sinden az olan pikseller atılır.</li>
+    </ol>
+    <figure class="compare">
+      <img data-demo="demo_11" alt="White shapes on black | Siyah üzerinde beyaz şekiller"/>
+      <img data-figure="shapes_edges" alt="Their edge points | Kenar noktaları"/>
+      <figcaption lang="en">Drag the line. The shapes shrink to thin outlines, and most of the white specks are gone.</figcaption>
+      <figcaption lang="tr">Çizgiyi sürükle. Şekillerden ince dış çizgiler kalır, beyaz beneklerin çoğu kaybolur.</figcaption>
+    </figure>
+    <p lang="en">What is left is a list of points. The brightness is no longer needed for the voting.</p>
+    <p lang="tr">Geriye bir nokta listesi kalır. Oylamada parlaklığa artık gerek yoktur.</p>
+  </section>
+  <section>
+    <h2 lang="en">A line is two numbers</h2>
+    <h2 lang="tr">Bir doğru, iki sayı</h2>
+    <p lang="en">To count votes for a line, we need a name for it. Two numbers are enough. Start at the centre of the image and walk straight towards the line, so that you meet it at a right angle. The direction you walk is the <b>angle</b>. How far you walk is the <b>distance</b>.</p>
+    <p lang="tr">Bir doğrunun oylarını saymak için ona bir ad gerekir. İki sayı yeter. Görüntünün merkezinden çık ve doğruya en kısa yoldan, yani dik açıyla ulaş. Yürüdüğün yöne <b>açı</b>, yürüdüğün yola <b>uzaklık</b> denir.</p>
+    <figure>
+      <svg viewBox="0 0 360 210" role="img" aria-label="A line given by its angle and its distance from the centre | Açısı ve merkeze uzaklığıyla verilen bir doğru">
+        <path class="thin" d="M180.0 105.0L262.0 105.0"/>
+        <path class="hotline" d="M300.0 95.6L181.6 195.0"/>
+        <path class="coolline" d="M180.0 105.0L225.0 158.6"/>
+        <rect class="thin" x="60" y="15" width="240" height="180"/>
+        <path class="thin" d="M210 105A30 30 0 0 1 199.3 128"/>
+        <circle class="cool" cx="180" cy="105" r="4"/>
+        <text class="small end" x="172" y="101" lang="en">centre</text>
+        <text class="small end" x="172" y="101" lang="tr">merkez</text>
+        <text class="small" x="214" y="122">50°</text>
+        <text class="small end" x="204" y="150" lang="en">distance 70</text>
+        <text class="small end" x="204" y="150" lang="tr">uzaklık 70</text>
+        <text class="end" x="290" y="84" lang="en">the line</text>
+        <text class="end" x="290" y="84" lang="tr">doğru</text>
+      </svg>
+      <figcaption lang="en">This line has angle 50° and distance 70. Angles are measured from the right, downwards, because rows are counted downwards.</figcaption>
+      <figcaption lang="tr">Bu doğrunun açısı 50°, uzaklığı 70. Satırlar aşağı doğru sayıldığı için açı da sağdan aşağı doğru ölçülür.</figcaption>
+    </figure>
+    <p lang="en">An upright line has angle 0°, a level one 90°. For a point at <var>x</var> to the right of the centre and <var>y</var> below it, this rule gives the distance at every angle:</p>
+    <p lang="tr">Dik bir doğrunun açısı 0°, yatay bir doğrununki 90°'dir. Merkezin <var>x</var> piksel sağında ve <var>y</var> piksel altında duran bir nokta için her açıdaki uzaklığı şu kural verir:</p>
+    <p class="formula"><var>x</var> · cos(<var>a</var>) + <var>y</var> · sin(<var>a</var>) = <var>d</var></p>
+    <p lang="en">Here <var>a</var> is the angle and <var>d</var> the distance. A negative distance means: walk the opposite way.</p>
+    <p lang="tr">Burada <var>a</var> açı, <var>d</var> uzaklıktır. Eksi uzaklık, ters yöne yürümek demektir.</p>
+  </section>
+  <section>
+    <h2 lang="en">Three points vote</h2>
+    <h2 lang="tr">Üç nokta oy veriyor</h2>
+    <p lang="en">Take three points and only four angles. Each point works out its distance at every angle, rounded to a whole number. Point B at 45°: 10 · 0.707 + 10 · 0.707 = 14.1, so 14.</p>
+    <p lang="tr">Üç nokta ve yalnızca dört açı alalım. Her nokta, her açıdaki uzaklığını hesaplar ve tam sayıya yuvarlar. B noktası 45°'de: 10 · 0.707 + 10 · 0.707 = 14.1, yani 14.</p>
+    <figure>
+      <table class="data">
+        <tr><th lang="en">Point</th><th lang="tr">Nokta</th><th>0°</th><th>45°</th><th>90°</th><th>135°</th></tr>
+        <tr><td>A (20, 0)</td><td>20</td><td class="mark">14</td><td>0</td><td>−14</td></tr>
+        <tr><td>B (10, 10)</td><td>10</td><td class="mark">14</td><td>10</td><td>0</td></tr>
+        <tr><td>C (0, 20)</td><td>0</td><td class="mark">14</td><td>20</td><td>14</td></tr>
+      </table>
+      <svg viewBox="0 0 360 180" role="img" aria-label="Three curves of votes that cross in one point | Tek bir noktada kesişen üç oy eğrisi">
+        <path class="thin" d="M40.0 76.0L328.0 76.0"/>
+        <path class="thin" d="M40.0 24.0L40.0 128.0"/>
+        <path class="thin dash" d="M112.0 107.0L112.0 136.0"/>
+        <polyline class="line" points="40,120.0 50,119.8 59,119.0 69,117.8 78,116.2 88,114.1 98,111.6 107,108.7 117,105.4 126,101.9 136,98.0 146,93.9 155,89.6 165,85.1 174,80.6 184,76.0 194,71.4 203,66.9 213,62.4 222,58.1 232,54.0 242,50.1 251,46.6 261,43.3 270,40.4 280,37.9 290,35.8 299,34.2 309,33.0 318,32.2 328,32.0"/>
+        <polyline class="coolline" points="40,98.0 50,100.2 59,102.1 69,103.7 78,105.0 88,106.1 98,106.7 107,107.1 117,107.1 126,106.7 136,106.1 146,105.0 155,103.7 165,102.1 174,100.2 184,98.0 194,95.6 203,92.9 213,90.1 222,87.1 232,84.1 242,80.9 251,77.6 261,74.4 270,71.1 280,67.9 290,64.9 299,61.9 309,59.1 318,56.4 328,54.0"/>
+        <polyline class="hotline" points="40,76.0 50,80.6 59,85.1 69,89.6 78,93.9 88,98.0 98,101.9 107,105.4 117,108.7 126,111.6 136,114.1 146,116.2 155,117.8 165,119.0 174,119.8 184,120.0 194,119.8 203,119.0 213,117.8 222,116.2 232,114.1 242,111.6 251,108.7 261,105.4 270,101.9 280,98.0 290,93.9 299,89.6 309,85.1 318,80.6 328,76.0"/>
+        <circle class="hot" cx="112" cy="107.1" r="6"/>
+        <text class="mid" x="200" y="58">A</text>
+        <text class="mid" x="246" y="100">B</text>
+        <text class="mid" x="214" y="134">C</text>
+        <text class="small end" x="34" y="80">0</text>
+        <text class="small end" x="34" y="124">20</text>
+        <text class="small end" x="34" y="36">−20</text>
+        <text class="small mid" x="40.0" y="152">0°</text>
+        <text class="small mid" x="112.0" y="152">45°</text>
+        <text class="small mid" x="184.0" y="152">90°</text>
+        <text class="small mid" x="256.0" y="152">135°</text>
+        <text class="small mid" x="328.0" y="152">180°</text>
+        <text class="small mid" x="184" y="172" lang="en">angle</text>
+        <text class="small mid" x="184" y="172" lang="tr">açı</text>
+        <text class="small" x="40" y="16" lang="en">distance ↓</text>
+        <text class="small" x="40" y="16" lang="tr">uzaklık ↓</text>
+      </svg>
+      <figcaption lang="en">In the column 45° all three get 14: three votes for one line. Below, the same votes at all angles. Each point makes a curve, and the curves cross at that line.</figcaption>
+      <figcaption lang="tr">45° sütununda üçü de 14 bulur: aynı doğruya üç oy. Altta aynı oylar bütün açılar için çizili. Her nokta bir eğri yapar, eğriler o doğruda kesişir.</figcaption>
+    </figure>
+    <p lang="en">The table in which the votes are counted is called the <b>vote space</b>. It has one column per angle and one row per distance. Each cell stands for one line.</p>
+    <p lang="tr">Oyların sayıldığı tabloya <b>oy uzayı</b> denir. Her açı için bir sütunu, her uzaklık için bir satırı vardır. Her hücre bir doğruyu temsil eder.</p>
+  </section>
+  <section>
+    <h2 lang="en">The winner leaves the table</h2>
+    <h2 lang="tr">Kazanan masadan kalkar</h2>
+    <figure>
+      <img data-figure="shapes_votes" alt="Vote space of some shapes, with bright spots | Birkaç şeklin oy uzayı, parlak noktalarla"/>
+      <figcaption lang="en">The middle part of the vote space of these shapes. Angles run across, distances down. The brightest spot, at the bottom centre, has 206 votes.</figcaption>
+      <figcaption lang="tr">Bu şekillerin oy uzayının orta bölümü. Açılar yatayda, uzaklıklar dikeyde ilerler. En parlak yer alt ortada: 206 oy.</figcaption>
+    </figure>
+    <p lang="en">That spot has angle 90° and distance 131: a level line, 131 pixels below the centre. The base of the triangle gives about 130 of its votes, the base of the rectangle next to it about 70. Both lie on the same line, so their votes add up.</p>
+    <p lang="tr">O yerin açısı 90°, uzaklığı 131: merkezin 131 piksel altında yatay bir doğru. Oyların yaklaşık 130'u üçgenin tabanından, 70 kadarı yanındaki dikdörtgenin tabanından gelir. İkisi aynı doğrunun üzerinde olduğu için oyları toplanır.</p>
+    <p lang="en">The line is drawn. Then all points at most 3 pixels away from it take back their votes, everywhere in the table. Without this, a neighbouring cell would win next with nearly the same line. Then the search starts again: 191 votes, 142, 107 and so on.</p>
+    <p lang="tr">Doğru çizilir. Sonra ona en çok 3 piksel uzaktaki bütün noktalar, tablodaki tüm oylarını geri alır. Bu yapılmasa sırada komşu bir hücre, yani neredeyse aynı doğru kazanırdı. Ardından arama yeniden başlar: 191 oy, 142, 107 diye gider.</p>
+  </section>
+  <section>
+    <h2 lang="en">Vote threshold</h2>
+    <h2 lang="tr">Oy eşiği</h2>
+    <p lang="en">The search stops when the best cell has fewer votes than the <b>Vote threshold</b>. One vote is one edge point, so the threshold is roughly the shortest length of line, in pixels, that you accept. Gaps do not count.</p>
+    <p lang="tr">En iyi hücrenin oyu <b>Oy eşiği</b> değerinin altına düşünce arama durur. Bir oy bir kenar noktası demektir. Yani eşik, aşağı yukarı, kabul ettiğin en kısa çizginin piksel olarak uzunluğudur. Boşluklar sayılmaz.</p>
+    <figure class="slides">
+      <img data-run="image=demo_11&amp;max_lines=50&amp;vote_threshold=130" alt="Shapes with the lines of 130 votes or more | En az 130 oy alan çizgileriyle şekiller" data-label="130 votes | 130 oy"/>
+      <img data-run="image=demo_11&amp;max_lines=50&amp;vote_threshold=80" alt="Shapes with the lines of 80 votes or more | En az 80 oy alan çizgileriyle şekiller" data-label="80 votes | 80 oy"/>
+      <img data-run="image=demo_11&amp;max_lines=50&amp;vote_threshold=20" alt="Shapes with the lines of 20 votes or more | En az 20 oy alan çizgileriyle şekiller" data-label="20 votes | 20 oy"/>
+      <figcaption lang="en">With 130 only 3 long level lines are found. With 80 there are 8. With 20 there are 18, and some cut across the circles, where no line is.</figcaption>
+      <figcaption lang="tr">130'da yalnızca 3 uzun yatay çizgi bulunur, 80'de 8 çizgi. 20'de 18 çizgi çıkar ve bazıları, hiç çizgi olmayan dairelerin içinden geçer.</figcaption>
+    </figure>
+  </section>
+  <section>
+    <h2 lang="en">Angle step and maximum lines</h2>
+    <h2 lang="tr">Açı adımı ve en fazla çizgi</h2>
+    <p lang="en"><b>Angle step</b> says how many degrees lie between two columns of the table. A line whose angle falls between two columns spreads its votes over several cells, and none of them gets many.</p>
+    <p lang="tr"><b>Açı adımı</b>, tablonun iki sütunu arasında kaç derece olduğunu söyler. Açısı iki sütunun arasına düşen bir çizginin oyları birkaç hücreye dağılır, hiçbiri çok oy alamaz.</p>
+    <figure class="slides">
+      <img data-run="image=demo_14&amp;angle_step=0.5" alt="Brick pavement, lines at an angle step of 0.5° | Tuğla döşeme, açı adımı 0.5° iken çizgiler" data-label="0.5° | 0.5°"/>
+      <img data-run="image=demo_14&amp;angle_step=3" alt="Brick pavement, lines at an angle step of 3° | Tuğla döşeme, açı adımı 3° iken çizgiler" data-label="3° | 3°"/>
+      <img data-run="image=demo_14&amp;angle_step=10" alt="Brick pavement, lines at an angle step of 10° | Tuğla döşeme, açı adımı 10° iken çizgiler" data-label="10° | 10°"/>
+      <figcaption lang="en">At 0.5° the lines follow the long joints. At 10° nearly all leaning joints are missed, and two level lines appear instead.</figcaption>
+      <figcaption lang="tr">0.5°'de çizgiler uzun derzleri izler. 10°'de eğik derzlerin çoğu kaçar, yerlerine iki yatay çizgi gelir.</figcaption>
+    </figure>
+    <p lang="en"><b>Maximum lines</b> ends the search early. On this pavement 12 lines are drawn because 12 is the limit. Raise it, and more joints get their line.</p>
+    <p lang="tr"><b>En fazla çizgi</b> aramayı erken bitirir. Bu döşemede sınır 12 olduğu için 12 çizgi çizilir. Sınırı yükseltirsen başka derzler de çizgisine kavuşur.</p>
+  </section>
+  <section>
+    <h2 lang="en">When does it go wrong?</h2>
+    <h2 lang="tr">Ne zaman yanılır?</h2>
+    <ul>
+      <li lang="en"><b>Many edge points.</b> In dense texture, chance alone puts many points on a line. Raise the threshold.</li>
+      <li lang="tr"><b>Çok sayıda kenar noktası.</b> Sık dokuda birçok nokta sırf rastlantıyla aynı doğruya düşer. Eşiği yükselt.</li>
+      <li lang="en"><b>Thick strokes.</b> A thick stroke has an edge on both sides, so it can give two lines.</li>
+      <li lang="tr"><b>Kalın çizgiler.</b> Kalın bir çizginin iki yanında da kenar vardır, bu yüzden iki çizgi çıkabilir.</li>
+      <li lang="en"><b>Another image size.</b> In an image of half the size, each line has about half the points. Lower the threshold with it.</li>
+      <li lang="tr"><b>Başka bir görüntü boyutu.</b> Görüntü yarıya küçülürse her çizgideki nokta sayısı da aşağı yukarı yarıya iner. Eşiği de düşür.</li>
+      <li lang="en"><b>Ends.</b> The votes do not show where a line starts or stops.</li>
+      <li lang="tr"><b>Uçlar.</b> Oylar, çizginin nerede başlayıp nerede bittiğini göstermez.</li>
+    </ul>
+  </section>
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">A point lies at x = 0, y = 20. What is its distance at 90°?</summary>
+      <summary lang="tr">Bir nokta x = 0, y = 20'de duruyor. 90°'deki uzaklığı kaçtır?</summary>
+      <p lang="en">0 · cos 90° + 20 · sin 90° = 20. It votes for the level line 20 pixels below the centre.</p>
+      <p lang="tr">0 · cos 90° + 20 · sin 90° = 20. Merkezin 20 piksel altındaki yatay doğruya oy verir.</p>
+    </details>
+    <details>
+      <summary lang="en">A line of 60 pixels is not found at the default settings. What do you change?</summary>
+      <summary lang="tr">60 piksellik bir çizgi, varsayılan ayarlarla bulunmuyor. Neyi değiştirirsin?</summary>
+      <p lang="en">Lower the vote threshold from 80 to below 60. Check then whether false lines appear.</p>
+      <p lang="tr">Oy eşiğini 80'den 60'ın altına indirirsin. Sonra yanlış çizgiler çıkıyor mu diye bakarsın.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">A line is an angle and a distance, and so one cell in the vote space.</li>
+      <li lang="tr">Bir doğru, bir açı ve bir uzaklıktır, yani oy uzayında bir hücredir.</li>
+      <li lang="en">Points on one line meet in one cell.</li>
+      <li lang="tr">Aynı doğrunun noktaları aynı hücrede buluşur.</li>
+      <li lang="en">Draw the fullest cell, take its votes back, repeat.</li>
+      <li lang="tr">En dolu hücreyi çiz, oylarını geri al, yeniden başla.</li>
+    </ul>
+  </section>
+</article>

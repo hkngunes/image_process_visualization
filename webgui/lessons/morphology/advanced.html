@@ -1,0 +1,236 @@
+<article>
+  <h1 lang="en">The darkest and the brightest neighbour</h1>
+  <h1 lang="tr">En koyu ve en parlak komşu</h1>
+  <p class="lead" lang="en">Morphology never mixes values, as an average does. It only picks: the darkest or the brightest pixel nearby. With these two choices you can clean, fill and outline.</p>
+  <p class="lead" lang="tr">Morfoloji, ortalama gibi değerleri karıştırmaz. Yalnızca seçer: yakındaki en koyu ya da en parlak pikseli. Bu iki seçimle temizleyebilir, doldurabilir ve dış çizgileri çıkarabilirsin.</p>
+
+  <section>
+    <h2 lang="en">The element says who counts</h2>
+    <h2 lang="tr">Kimin sayılacağını eleman söyler</h2>
+    <p lang="en">What does "nearby" mean? A small pattern of pixels answers that, the <b>structuring element</b>. In the app it is simply called Element. Its centre is laid on a pixel, and every pixel it covers takes part. Then it moves on to the next one.</p>
+    <p lang="tr">"Yakında" ne demek? Bunu küçük bir piksel deseni belirler. Adı <b>yapısal eleman</b>, uygulamada kısaca Eleman. Merkezi bir pikselin üstüne konur. Kapladığı bütün pikseller hesaba katılır. Sonra sıradaki piksele geçilir.</p>
+    <figure>
+      <svg viewBox="0 0 360 150" role="img" aria-label="Square, disc and cross of size 5 | 5 boyutunda kare, disk ve artı">
+        <rect class="hot" x="16" y="10" width="16" height="16"/>
+        <rect class="hot" x="34" y="10" width="16" height="16"/>
+        <rect class="hot" x="52" y="10" width="16" height="16"/>
+        <rect class="hot" x="70" y="10" width="16" height="16"/>
+        <rect class="hot" x="88" y="10" width="16" height="16"/>
+        <rect class="hot" x="16" y="28" width="16" height="16"/>
+        <rect class="hot" x="34" y="28" width="16" height="16"/>
+        <rect class="hot" x="52" y="28" width="16" height="16"/>
+        <rect class="hot" x="70" y="28" width="16" height="16"/>
+        <rect class="hot" x="88" y="28" width="16" height="16"/>
+        <rect class="hot" x="16" y="46" width="16" height="16"/>
+        <rect class="hot" x="34" y="46" width="16" height="16"/>
+        <rect class="hot" x="52" y="46" width="16" height="16"/>
+        <rect class="hot" x="70" y="46" width="16" height="16"/>
+        <rect class="hot" x="88" y="46" width="16" height="16"/>
+        <rect class="hot" x="16" y="64" width="16" height="16"/>
+        <rect class="hot" x="34" y="64" width="16" height="16"/>
+        <rect class="hot" x="52" y="64" width="16" height="16"/>
+        <rect class="hot" x="70" y="64" width="16" height="16"/>
+        <rect class="hot" x="88" y="64" width="16" height="16"/>
+        <rect class="hot" x="16" y="82" width="16" height="16"/>
+        <rect class="hot" x="34" y="82" width="16" height="16"/>
+        <rect class="hot" x="52" y="82" width="16" height="16"/>
+        <rect class="hot" x="70" y="82" width="16" height="16"/>
+        <rect class="hot" x="88" y="82" width="16" height="16"/>
+        <rect class="panel" x="136" y="10" width="16" height="16"/>
+        <rect class="hot" x="154" y="10" width="16" height="16"/>
+        <rect class="hot" x="172" y="10" width="16" height="16"/>
+        <rect class="hot" x="190" y="10" width="16" height="16"/>
+        <rect class="panel" x="208" y="10" width="16" height="16"/>
+        <rect class="hot" x="136" y="28" width="16" height="16"/>
+        <rect class="hot" x="154" y="28" width="16" height="16"/>
+        <rect class="hot" x="172" y="28" width="16" height="16"/>
+        <rect class="hot" x="190" y="28" width="16" height="16"/>
+        <rect class="hot" x="208" y="28" width="16" height="16"/>
+        <rect class="hot" x="136" y="46" width="16" height="16"/>
+        <rect class="hot" x="154" y="46" width="16" height="16"/>
+        <rect class="hot" x="172" y="46" width="16" height="16"/>
+        <rect class="hot" x="190" y="46" width="16" height="16"/>
+        <rect class="hot" x="208" y="46" width="16" height="16"/>
+        <rect class="hot" x="136" y="64" width="16" height="16"/>
+        <rect class="hot" x="154" y="64" width="16" height="16"/>
+        <rect class="hot" x="172" y="64" width="16" height="16"/>
+        <rect class="hot" x="190" y="64" width="16" height="16"/>
+        <rect class="hot" x="208" y="64" width="16" height="16"/>
+        <rect class="panel" x="136" y="82" width="16" height="16"/>
+        <rect class="hot" x="154" y="82" width="16" height="16"/>
+        <rect class="hot" x="172" y="82" width="16" height="16"/>
+        <rect class="hot" x="190" y="82" width="16" height="16"/>
+        <rect class="panel" x="208" y="82" width="16" height="16"/>
+        <rect class="panel" x="256" y="10" width="16" height="16"/>
+        <rect class="panel" x="274" y="10" width="16" height="16"/>
+        <rect class="hot" x="292" y="10" width="16" height="16"/>
+        <rect class="panel" x="310" y="10" width="16" height="16"/>
+        <rect class="panel" x="328" y="10" width="16" height="16"/>
+        <rect class="panel" x="256" y="28" width="16" height="16"/>
+        <rect class="panel" x="274" y="28" width="16" height="16"/>
+        <rect class="hot" x="292" y="28" width="16" height="16"/>
+        <rect class="panel" x="310" y="28" width="16" height="16"/>
+        <rect class="panel" x="328" y="28" width="16" height="16"/>
+        <rect class="hot" x="256" y="46" width="16" height="16"/>
+        <rect class="hot" x="274" y="46" width="16" height="16"/>
+        <rect class="hot" x="292" y="46" width="16" height="16"/>
+        <rect class="hot" x="310" y="46" width="16" height="16"/>
+        <rect class="hot" x="328" y="46" width="16" height="16"/>
+        <rect class="panel" x="256" y="64" width="16" height="16"/>
+        <rect class="panel" x="274" y="64" width="16" height="16"/>
+        <rect class="hot" x="292" y="64" width="16" height="16"/>
+        <rect class="panel" x="310" y="64" width="16" height="16"/>
+        <rect class="panel" x="328" y="64" width="16" height="16"/>
+        <rect class="panel" x="256" y="82" width="16" height="16"/>
+        <rect class="panel" x="274" y="82" width="16" height="16"/>
+        <rect class="hot" x="292" y="82" width="16" height="16"/>
+        <rect class="panel" x="310" y="82" width="16" height="16"/>
+        <rect class="panel" x="328" y="82" width="16" height="16"/>
+        <text class="mid" x="60" y="122" lang="en">Square</text>
+        <text class="mid" x="60" y="122" lang="tr">Kare</text>
+        <text class="mid" x="180" y="122" lang="en">Disc</text>
+        <text class="mid" x="180" y="122" lang="tr">Disk</text>
+        <text class="mid" x="300" y="122" lang="en">Cross</text>
+        <text class="mid" x="300" y="122" lang="tr">Artı</text>
+        <text class="small mid" x="60" y="141" lang="en">25 pixels</text>
+        <text class="small mid" x="60" y="141" lang="tr">25 piksel</text>
+        <text class="small mid" x="180" y="141" lang="en">21 pixels</text>
+        <text class="small mid" x="180" y="141" lang="tr">21 piksel</text>
+        <text class="small mid" x="300" y="141" lang="en">9 pixels</text>
+        <text class="small mid" x="300" y="141" lang="tr">9 piksel</text>
+      </svg>
+      <figcaption lang="en">The three elements at size 5. Coloured pixels take part, empty ones do not.</figcaption>
+      <figcaption lang="tr">Boyut 5 iken üç eleman. Renkli pikseller hesaba katılır, boş olanlar katılmaz.</figcaption>
+    </figure>
+    <ul>
+      <li lang="en"><b>Erosion</b> takes the darkest covered pixel. Bright shapes shrink.</li>
+      <li lang="tr"><b>Aşındırma</b> kaplanan piksellerin en koyusunu alır. Açık renkli şekiller küçülür.</li>
+      <li lang="en"><b>Dilation</b> takes the brightest covered pixel. Bright shapes grow.</li>
+      <li lang="tr"><b>Genişletme</b> en parlağını alır. Açık renkli şekiller büyür.</li>
+    </ul>
+    <p lang="en">At the margin of the image the element hangs over. The part outside is ignored.</p>
+    <p lang="tr">Görüntünün sınırında elemanın bir kısmı dışarı taşar. Taşan kısım yok sayılır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Opening, with numbers</h2>
+    <h2 lang="tr">Sayılarla açma</h2>
+    <p lang="en">Take one row of a gray image and the square of size 3, and let all rows be alike. Then only the pixel itself, its left and its right neighbour matter. Opening means erosion first, then dilation.</p>
+    <p lang="tr">Gri bir görüntünün bir satırını ve 3 boyutunda kareyi al. Bütün satırlar birbirinin aynı olsun. O zaman yalnızca pikselin kendisi, sol komşusu ve sağ komşusu önemlidir. Açma, önce aşındırma, sonra genişletme demektir.</p>
+    <figure>
+      <table class="pixels">
+        <tr><td>20</td><td class="mark">200</td><td>20</td><td>20</td><td>180</td><td>185</td><td>181</td><td>20</td></tr>
+        <tr><td>20</td><td>20</td><td>20</td><td>20</td><td>20</td><td class="mark">180</td><td>20</td><td>20</td></tr>
+        <tr><td>20</td><td>20</td><td>20</td><td>20</td><td>180</td><td>180</td><td>180</td><td>20</td></tr>
+      </table>
+      <figcaption lang="en">Top: the input. Middle: after erosion. Bottom: after dilation. The single 200 has gone. The group of three is back.</figcaption>
+      <figcaption lang="tr">Üstte girdi, ortada aşındırmadan sonrası, altta genişletmeden sonrası. Tek başına duran 200 gitti. Üçlü grup ise geri geldi.</figcaption>
+    </figure>
+    <p lang="en">Follow the marked 200. Its neighbours are 20 and 20, so the darkest of the three is 20. Erosion deletes it. In the group only the middle pixel has two bright neighbours: the darkest of 180, 185 and 181 is 180, so it survives.</p>
+    <p lang="tr">İşaretli 200'ü izle. İki komşusu da 20, yani üçünün en koyusu 20. Aşındırma onu siler. Gruptaysa yalnızca ortadaki pikselin iki yanı da parlak. 180, 185 ve 181'in en koyusu 180 olduğu için o kalır.</p>
+    <p lang="en">Dilation then spreads this 180 one pixel to each side. The group has its width of three again. Notice the small loss: 185 and 181 have both become 180. Opening also flattens fine bright texture.</p>
+    <p lang="tr">Ardından genişletme bu 180'i iki yana birer piksel yayar. Grup yeniden üç piksel genişliğinde olur. Küçük kayba da dikkat et: 185 ve 181 artık 180 oldu. Açma, ince parlak dokuyu da düzleştirir.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Closing is the mirror image</h2>
+    <h2 lang="tr">Kapama bunun aynadaki hâli</h2>
+    <p lang="en">Now the row 180, 180, 60, 180, 180, a bright bar with a dark crack. Closing dilates first: every pixel has a 180 under the element, so all five become 180. The erosion after it finds nothing dark any more. The crack is filled.</p>
+    <p lang="tr">Şimdi satırımız 180, 180, 60, 180, 180 olsun: koyu bir çatlağı olan parlak bir şerit. Kapama önce genişletir. Elemanın altında her seferinde bir 180 bulunur, yani beş piksel de 180 olur. Ardından gelen aşındırma koyu bir şey bulamaz. Çatlak kapanmıştır.</p>
+    <p lang="en">Opening the same row changes nothing. The dark crack is not its business. So look first: is the dirt brighter or darker than its surroundings?</p>
+    <p lang="tr">Aynı satıra açma uygularsan hiçbir şey değişmez. Koyu çatlak onun işi değildir. O yüzden önce bak: Kir, çevresinden daha mı parlak, daha mı koyu?</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Size decides what stays</h2>
+    <h2 lang="tr">Neyin kalacağına boyut karar verir</h2>
+    <p lang="en"><b>Size</b> is the width of the element in pixels, from 1 to 25, always odd so that there is a centre. Opening keeps a bright detail only where the whole element fits into it.</p>
+    <p lang="tr"><b>Boyut</b>, elemanın piksel olarak genişliğidir. 1 ile 25 arasında ve hep tek sayıdır, böylece bir merkezi olur. Açma, parlak bir ayrıntıyı ancak eleman bütünüyle içine sığıyorsa korur.</p>
+    <figure class="slides">
+      <img data-run="image=demo_16&amp;operation=open&amp;size=3" alt="Opened with size 3 | 3 boyutuyla açılmış" data-label="Size 3 | Boyut 3"/>
+      <img data-run="image=demo_16&amp;operation=open&amp;size=5" alt="Opened with size 5 | 5 boyutuyla açılmış" data-label="Size 5 | Boyut 5"/>
+      <img data-run="image=demo_16&amp;operation=open&amp;size=15" alt="Opened with size 15 | 15 boyutuyla açılmış" data-label="Size 15 | Boyut 15"/>
+      <img data-run="image=demo_16&amp;operation=open&amp;size=25" alt="Opened with size 25 | 25 boyutuyla açılmış" data-label="Size 25 | Boyut 25"/>
+      <figcaption lang="en">Opening with the disc. Size 3 removes the scratches, which are 2 pixels wide, but leaves many specks. Size 5 leaves only a few. At 25 the bar with the hole breaks in two.</figcaption>
+      <figcaption lang="tr">Diskle açma. Boyut 3, 2 piksel genişliğindeki çizikleri siler ama pek çok leke kalır. Boyut 5'te yalnızca birkaç leke kalır. 25'te delikli şerit ikiye bölünür.</figcaption>
+    </figure>
+    <p lang="en">Why does it break? The white strips above and below the hole are 15 pixels wide at their narrowest. A disc of 15 still passes, one of 25 does not.</p>
+    <p lang="tr">Neden bölünüyor? Deliğin üstündeki ve altındaki beyaz kısımlar en dar yerinde 15 piksel. 15'lik disk oradan geçer, 25'lik geçemez.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Shape leaves its mark</h2>
+    <h2 lang="tr">Elemanın şekli iz bırakır</h2>
+    <figure class="row">
+      <img data-figure="corner_square" alt="Triangle with cut corners | Köşeleri kesik üçgen"/>
+      <img data-figure="corner_disc" alt="Triangle with round corners | Köşeleri yuvarlak üçgen"/>
+      <img data-figure="corner_cross" alt="Triangle with a sharp tip and a rough rim | Ucu sivri, kıyısı pürüzlü üçgen"/>
+      <figcaption lang="en">The same triangle, opened at size 15 with the square, the disc and the cross, in this order.</figcaption>
+      <figcaption lang="tr">Aynı üçgen, 15 boyutunda açılmış. Sırasıyla kare, disk ve artı.</figcaption>
+    </figure>
+    <ul>
+      <li lang="en"><b>Square</b> keeps upright corners but cuts slanted tips flat.</li>
+      <li lang="tr"><b>Kare</b>, dik köşeleri korur ama eğik uçları düz keser.</li>
+      <li lang="en"><b>Disc</b> treats all directions nearly alike and rounds every corner. A good first choice.</li>
+      <li lang="tr"><b>Disk</b>, bütün yönlere neredeyse eşit davranır ve her köşeyi yuvarlatır. İlk deneme için iyi bir seçimdir.</li>
+      <li lang="en"><b>Cross</b> has thin arms and fits into narrow tips. It is the gentlest, but it also leaves small bumps on the rim.</li>
+      <li lang="tr"><b>Artı</b>'nın kolları incedir, dar uçlara sığar. En nazik olanı budur ama kıyıda küçük çıkıntılar bırakır.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 lang="en">The gradient draws the rims</h2>
+    <h2 lang="tr">Gradyan kıyıları çizer</h2>
+    <p lang="en">The action Gradient dilates the input and erodes the input, each on its own, and subtracts: brightest minus darkest under the element. In a flat area both are equal, and the result is 0, black.</p>
+    <p lang="tr">Gradyan işlemi girdiyi bir kez genişletir, bir kez de aşındırır. İkisi de doğrudan girdiden başlar. Sonra birini ötekinden çıkarır: elemanın altındaki en parlak eksi en koyu. Düz alanda ikisi eşittir, sonuç 0, yani siyah olur.</p>
+    <p lang="en">At a sharp step from 20 to 180 the result is 160. The line is size minus 1 pixels wide: 2 pixels at size 3, 8 at size 9. For fine outlines choose 3. Size 1 gives a black image.</p>
+    <p lang="tr">20'den 180'e sert bir geçişte sonuç 160 olur. Çizginin genişliği boyutun bir eksiğidir: boyut 3'te 2 piksel, 9'da 8 piksel. İnce dış çizgi için 3 seç. Boyut 1 simsiyah bir görüntü verir.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">When it fails</h2>
+    <h2 lang="tr">Ne zaman işe yaramaz?</h2>
+    <p lang="en">Opening and closing each see only one kind of dirt. If bright and dark specks are mixed, one of them gets worse.</p>
+    <p lang="tr">Açma da kapama da kirin yalnızca bir türünü görür. Parlak ve koyu lekeler karışıksa bir tür silinirken öteki azar.</p>
+    <figure class="row">
+      <img data-figure="salt" alt="Photo with black and white dots | Siyah ve beyaz noktalı fotoğraf"/>
+      <img data-figure="salt_open" alt="White dots gone, black marks larger | Beyaz noktalar gitmiş, siyah izler büyümüş"/>
+      <img data-figure="salt_close" alt="Black dots gone, white marks larger | Siyah noktalar gitmiş, beyaz izler büyümüş"/>
+      <figcaption lang="en">The input, opened and closed, size 3. Opening removes the white dots, but black dots close to each other grow together. Closing does the opposite.</figcaption>
+      <figcaption lang="tr">Girdi, açılmış hâli ve kapanmış hâli, boyut 3. Açma beyaz noktaları siler ama birbirine yakın siyah noktaları birleştirir. Kapama bunun tersini yapar.</figcaption>
+    </figure>
+    <p lang="en">For such a mixture a median filter is the better tool. The second danger is fine detail: eyelashes, thin letters or wires are as narrow as dirt, and they vanish with it.</p>
+    <p lang="tr">Böyle bir karışım için medyan filtresi daha uygundur. İkinci tehlike ince ayrıntılardır: Kirpikler, ince harfler ve teller de kir kadar dardır, onunla birlikte silinir.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">With size 3, erode the row 50, 90, 80, 30, 70. What is the middle value?</summary>
+      <summary lang="tr">50, 90, 80, 30, 70 satırını boyut 3 ile aşındır. Ortadaki değer kaç olur?</summary>
+      <p lang="en">30. The element covers 90, 80 and 30, and the darkest wins.</p>
+      <p lang="tr">30. Eleman 90, 80 ve 30'u kaplar, en koyusu kazanır.</p>
+    </details>
+    <details>
+      <summary lang="en">Scratches are 6 pixels wide, the letters 10. Which size do you open with?</summary>
+      <summary lang="tr">Çizikler 6, harfler 10 piksel genişliğinde. Açma için hangi boyutu seçersin?</summary>
+      <p lang="en">7 or 9: wider than the scratches, and it still fits into the letters.</p>
+      <p lang="tr">7 ya da 9. Çiziklerden geniştir ama harflerin içine hâlâ sığar.</p>
+    </details>
+    <details>
+      <summary lang="en">Why is an opened image never brighter than the input?</summary>
+      <summary lang="tr">Açılmış bir görüntü neden hiçbir yerde girdiden daha parlak olmaz?</summary>
+      <p lang="en">A value comes back only where the whole element lies on pixels at least that bright.</p>
+      <p lang="tr">Bir değer ancak elemanın altındaki bütün pikseller en az o kadar parlaksa geri gelir.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">Erosion takes the darkest, dilation the brightest pixel under the element.</li>
+      <li lang="tr">Aşındırma elemanın altındaki en koyu, genişletme en parlak pikseli alır.</li>
+      <li lang="en">Open against small bright things, close against small dark ones.</li>
+      <li lang="tr">Küçük parlak şeylere karşı Aç, küçük koyu şeylere karşı Kapa.</li>
+      <li lang="en">Size between the dirt and the detail you need, shape by the corners you want to keep.</li>
+      <li lang="tr">Boyutu kir ile korumak istediğin ayrıntının arasında seç, şekli köşelere göre belirle.</li>
+    </ul>
+  </section>
+</article>

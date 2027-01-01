@@ -1,0 +1,156 @@
+<article>
+  <h1 lang="en">From a photo to lines, step by step</h1>
+  <h1 lang="tr">Fotoğraftan çizgiye, adım adım</h1>
+  <p class="lead" lang="en">Canny makes its decision about a pixel in five small steps. Each one removes something that the next step should not have to deal with.</p>
+  <p class="lead" lang="tr">Canny bir pikselin kenar olup olmadığına beş küçük adımda karar verir. Her adım, sonrakinin başını ağrıtacak bir şeyi ortadan kaldırır.</p>
+
+  <section>
+    <h2 lang="en">The whole path in five pictures</h2>
+    <h2 lang="tr">Beş resimde bütün yol</h2>
+    <p lang="en">Here is a small part of the demo photo "Camera", enlarged. Follow one line, for example the back of the head, through all the steps.</p>
+    <p lang="tr">Aşağıda "Kameraman" adlı örnek fotoğrafın küçük bir parçası büyütülmüş duruyor. Bir çizgi seç, örneğin başın arkasını, ve onu bütün adımlarda izle.</p>
+    <figure class="slides">
+      <img class="pixels" data-figure="step_blurred" alt="A man looking into a camera, slightly blurred | Kameraya bakan bir adam, biraz bulanık" data-label="1. Blurred | 1. Bulanık"/>
+      <img class="pixels" data-figure="step_strength" alt="Wide bright bands along the outlines | Dış çizgiler boyunca geniş, parlak şeritler" data-label="2. Edge strength | 2. Kenar gücü"/>
+      <img class="pixels" data-figure="step_thin" alt="The same bands, one pixel wide | Aynı şeritler, bir piksel genişliğinde" data-label="3. Thinned | 3. İnceltilmiş"/>
+      <img class="pixels" data-figure="step_sorted" alt="Strong pixels white, weak pixels orange | Güçlü pikseller beyaz, zayıflar turuncu" data-label="4. Strong and weak | 4. Güçlü ve zayıf"/>
+      <img class="pixels" data-figure="step_edges" alt="Strong pixels white, joined weak pixels green | Güçlü pikseller beyaz, katılan zayıflar yeşil" data-label="5. Connected | 5. Bağlanmış"/>
+      <figcaption lang="en">In picture 4, white is strong and orange is weak. In picture 5, the weak pixels that were connected to a strong one are green. The rest, such as the loose strands of hair, is gone.</figcaption>
+      <figcaption lang="tr">4. resimde beyaz güçlü, turuncu zayıf demek. 5. resimde, güçlü bir piksele bağlı çıkan zayıflar yeşil. Saçın içindeki dağınık parçalar gibi geri kalanlar silindi.</figcaption>
+    </figure>
+    <p lang="en">The first step, the blur, replaces each pixel by a weighted average of its surroundings. Near pixels count more than far ones. This calms the <b>noise</b>, the small random errors of the camera.</p>
+    <p lang="tr">İlk adım olan bulanıklaştırma, her pikselin yerine çevresinin ağırlıklı ortalamasını koyar. Yakın pikseller uzaktakilerden daha çok sayılır. Böylece <b>gürültü</b>, yani kameranın rastgele küçük hataları yatışır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Measuring the change</h2>
+    <h2 lang="tr">Değişimi ölçmek</h2>
+    <p lang="en">How fast does the brightness change at the marked pixel? Ask twice: from left to right, and from top to bottom.</p>
+    <p lang="tr">İşaretli pikselde parlaklık ne kadar hızlı değişiyor? Bunu iki kez sor: bir soldan sağa, bir de yukarıdan aşağıya.</p>
+    <figure>
+      <table class="pixels">
+        <tr><td>20</td><td>20</td><td>50</td></tr>
+        <tr><td>20</td><td class="mark">40</td><td>60</td></tr>
+        <tr><td>30</td><td>60</td><td>80</td></tr>
+      </table>
+      <figcaption lang="en">It gets brighter to the right and also downwards.</figcaption>
+      <figcaption lang="tr">Hem sağa hem aşağıya doğru parlaklık artıyor.</figcaption>
+    </figure>
+    <p lang="en"><b>To the right:</b> in each row, take the right value minus the left one. That gives 30, 40 and 50. The middle row counts twice, so the average is:</p>
+    <p lang="tr"><b>Sağa doğru:</b> her satırda sağdaki değerden soldakini çıkar. 30, 40 ve 50 bulursun. Ortadaki satır iki kez sayılır, ortalama şöyle çıkar:</p>
+    <p class="formula">(30 + 2 · 40 + 50) / 4 = 40</p>
+    <p lang="en"><b>Downwards:</b> in each column, take the lower value minus the upper one. That gives 10, 40 and 30:</p>
+    <p lang="tr"><b>Aşağı doğru:</b> her sütunda alttaki değerden üsttekini çıkar. 10, 40 ve 30 bulursun:</p>
+    <p class="formula">(10 + 2 · 40 + 30) / 4 = 30</p>
+    <p lang="en">The two numbers together are the <b>gradient</b>: an arrow, 40 to the right and 30 down, that points to where it gets brighter. Its length is the <b>edge strength</b>, found with the theorem of Pythagoras:</p>
+    <p lang="tr">Bu iki sayı birlikte <b>gradyanı</b> verir. Gradyan bir oktur: 40 sağa, 30 aşağı gider ve parlaklığın arttığı yönü gösterir. Okun uzunluğu <b>kenar gücüdür</b>. Onu Pisagor teoremiyle buluruz:</p>
+    <p class="formula">√(40² + 30²) = 50</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Only the peak stays</h2>
+    <h2 lang="tr">Yalnızca tepe kalır</h2>
+    <p lang="en">After a blur, an edge is a band several pixels wide. We want its middle. So each pixel is compared with two neighbours: one step ahead along the arrow, and one step back. It stays only if it is the strongest of the three.</p>
+    <p lang="tr">Bulanıklaştırınca kenar, birkaç piksel genişliğinde bir şeride dönüşür. Bize bu şeridin ortası gerek. Bunun için her piksel iki komşusuyla karşılaştırılır: okun yönünde bir adım öndeki ve bir adım arkadaki. Üçünün en güçlüsü oysa kalır, değilse silinir.</p>
+    <figure>
+      <table class="plain">
+        <tr><td class="mark">28</td><td>45</td><td>52</td></tr>
+        <tr><td>40</td><td class="mark">50</td><td>41</td></tr>
+        <tr><td>47</td><td>42</td><td class="mark">33</td></tr>
+      </table>
+      <figcaption lang="en">Edge strengths. Our arrow points right and down, closest to the diagonal, so 50 is compared with 28 and 33. It stays.</figcaption>
+      <figcaption lang="tr">Kenar güçleri. Okumuz sağa ve aşağı gidiyor, en yakın olduğu yön çapraz. Bu yüzden 50, 28 ve 33 ile karşılaştırılır ve kalır.</figcaption>
+    </figure>
+    <p lang="en">What about 52 in the corner? It is stronger, but it does not count here. It lies along the same edge, not across it. Comparing with it would tear holes into the line.</p>
+    <p lang="tr">Peki köşedeki 52? Daha güçlü ama burada hesaba katılmaz. Çünkü kenarın karşı yanında değil, aynı kenarın devamında durur. Onunla da karşılaştırsaydık çizgide delikler açılırdı.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Two thresholds and a chain</h2>
+    <h2 lang="tr">İki eşik ve bir zincir</h2>
+    <p lang="en">A <b>threshold</b> is a limit that a number has to reach. With the default settings, 40 or more is strong, and 8 up to 40 is weak. Everything below 8 is dropped at once.</p>
+    <p lang="tr"><b>Eşik</b>, bir sayının ulaşması gereken sınırdır. Varsayılan ayarlarda 40 ve üstü güçlü, 8 ile 40 arası zayıftır. 8'in altında kalan her şey hemen elenir.</p>
+    <figure>
+      <table class="plain">
+        <tr><td class="mark">55</td><td class="mark">48</td><td class="mark">30</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td>0</td><td>0</td><td>0</td><td class="mark">22</td><td class="mark">12</td><td>0</td><td>0</td><td>0</td><td>25</td></tr>
+        <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="mark">9</td><td>5</td><td>0</td><td>0</td></tr>
+        <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>9</td><td>0</td></tr>
+      </table>
+      <figcaption lang="en">Thinned strengths. The marked pixels become edges.</figcaption>
+      <figcaption lang="tr">İnceltilmiş kenar güçleri. İşaretli pikseller kenar olur.</figcaption>
+    </figure>
+    <p lang="en">Start at the strong pixels, 55 and 48. In the first round 30 joins, because it touches 48. Then 22 joins, then 12, then 9. A corner touching a corner is enough. At 5 the chain breaks.</p>
+    <p lang="tr">Güçlü piksellerden, yani 55 ve 48'den başla. İlk turda 30 katılır, çünkü 48'e değiyor. Sonra 22, ardından 12, en son 9 katılır. Köşeden değmek de yeter. 5'e gelince zincir kopar.</p>
+    <p lang="en">Look at the 25 on the right. It is stronger than 12 and 9, yet it is dropped, since no chain leads to it. The last 9 is lost for the same reason.</p>
+    <p lang="tr">Sağdaki 25'e bak. 12'den de 9'dan da güçlü ama ona ulaşan bir zincir yok, o yüzden silinir. En alttaki 9 da aynı nedenle kaybolur.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">What the three settings do</h2>
+    <h2 lang="tr">Üç ayar ne yapar?</h2>
+    <figure class="slides">
+      <img data-figure="rocket_high" alt="A few broken pieces of the rocket | Roketin birkaç kopuk parçası" data-label="Low 40, high 40 | Alt 40, üst 40"/>
+      <img data-figure="rocket_default" alt="The rocket with long side lines | Uzun yan çizgileriyle roket" data-label="Low 8, high 40 | Alt 8, üst 40"/>
+      <img data-figure="rocket_low" alt="The rocket, the towers and many small pieces | Roket, kuleler ve birçok küçük parça" data-label="Low 8, high 8 | Alt 8, üst 8"/>
+      <figcaption lang="en">Part of the demo photo "Rocket". A lower low threshold makes the existing lines longer. A lower high threshold also starts new ones: the steel towers appear, together with many crumbs.</figcaption>
+      <figcaption lang="tr">"Roket" adlı örnek fotoğrafın bir parçası. Alt eşik düşünce var olan çizgiler uzar. Üst eşik de düşünce yeni çizgiler başlar: çelik kuleler görünür ama yanlarında bir sürü kırıntı da gelir.</figcaption>
+    </figure>
+    <ul>
+      <li lang="en"><b>Blur:</b> how much is smoothed before measuring. More blur hides texture, but it also lowers the strength of every sharp edge.</li>
+      <li lang="tr"><b>Bulanıklık:</b> ölçmeden önce görüntünün ne kadar yumuşatılacağı. Artırırsan doku kaybolur ama keskin kenarların da gücü azalır.</li>
+      <li lang="en"><b>High threshold:</b> what is needed to start a line. Set this one first, until the lines you need have a beginning.</li>
+      <li lang="tr"><b>Üst eşik:</b> bir çizginin başlaması için gereken güç. Önce bunu ayarla, sana gereken çizgiler başlayana kadar.</li>
+      <li lang="en"><b>Low threshold:</b> what is needed to continue a line. Lower it to close gaps.</li>
+      <li lang="tr"><b>Alt eşik:</b> bir çizginin sürmesi için gereken güç. Boşlukları kapatmak için düşür.</li>
+    </ul>
+    <aside>
+      <p lang="en">Without blur, a straight border between areas 50 gray levels apart has strength 50. At the default blur of 1.4 only half of it is left. So a sharp border has to be about 80 levels high to reach 40.</p>
+      <p lang="tr">Bulanıklık yokken, aralarında 50 gri düzey fark olan iki alanın düz sınırında kenar gücü 50'dir. Varsayılan 1.4 bulanıklıkta bunun yarısı kalır. Yani keskin bir sınırın 40'a ulaşması için yaklaşık 80 düzeylik bir fark gerekir.</p>
+    </aside>
+  </section>
+
+  <section>
+    <h2 lang="en">When it goes wrong</h2>
+    <h2 lang="tr">Ne zaman yanılır?</h2>
+    <p lang="en">Canny knows only brightness, not things. Two cases show what that means.</p>
+    <p lang="tr">Canny nesneleri tanımaz, yalnızca parlaklığa bakar. Bunun ne demek olduğunu iki örnekte gör.</p>
+    <figure class="row">
+      <img data-figure="same_brightness" alt="A red disc on a green area | Yeşil bir alanda kırmızı bir daire"/>
+      <img data-figure="same_brightness_edges" alt="A completely black output | Tamamen siyah bir çıktı"/>
+      <figcaption lang="en">Left: red on green. Right: the output is empty. We see two colours, but both have a brightness of about 76.</figcaption>
+      <figcaption lang="tr">Solda yeşil üstünde kırmızı var. Sağdaki çıktı ise bomboş. Biz iki renk görüyoruz, oysa ikisinin de parlaklığı 76 dolayında.</figcaption>
+    </figure>
+    <figure class="row">
+      <img data-demo="demo_4" alt="The face of a cat | Bir kedinin yüzü"/>
+      <img data-run="image=demo_4" alt="Edges around the eyes, the nose and some stripes | Gözlerin, burnun ve bazı çizgilerin kenarları"/>
+      <figcaption lang="en">The eyes are found, and so are a few stripes of the fur. The outline of the head is missing, because there the brightness changes too gently.</figcaption>
+      <figcaption lang="tr">Gözler bulunmuş, tüylerdeki birkaç çizgi de. Ama başın dış çizgisi yok. Çünkü orada parlaklık çok yumuşak değişiyor.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">The change is 6 to the right and 8 down. How strong is the edge, and does it pass at the default settings?</summary>
+      <summary lang="tr">Değişim sağa doğru 6, aşağı doğru 8. Kenar gücü kaç? Varsayılan ayarlarda kenar olur mu?</summary>
+      <p lang="en">√(36 + 64) = 10. That is weak: at least 8, but below 40. If it survives the thinning, it stays only when a chain connects it to a strong pixel.</p>
+      <p lang="tr">√(36 + 64) = 10. 8'den büyük, 40'tan küçük, yani zayıf. İnceltmede silinmezse ancak güçlü bir piksele zincirle bağlıysa kalır.</p>
+    </details>
+    <details>
+      <summary lang="en">An outline you need has gaps. Which setting do you try first?</summary>
+      <summary lang="tr">Sana gereken bir dış çizgide boşluklar var. Önce hangi ayarı denersin?</summary>
+      <p lang="en">Lower the low threshold. The line already has a beginning, it only needs to go on.</p>
+      <p lang="tr">Alt eşiği düşür. Çizgi zaten başlamış, yalnızca devam etmesi gerekiyor.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">The gradient points to where it gets brighter. Its length is the edge strength.</li>
+      <li lang="tr">Gradyan parlaklığın arttığı yönü gösterir. Uzunluğu kenar gücüdür.</li>
+      <li lang="en">Thinning compares across the edge, never along it.</li>
+      <li lang="tr">İnceltme, kenar boyunca değil, kenarın bir yanından öbürüne karşılaştırır.</li>
+      <li lang="en">The high threshold starts lines, the low one continues them.</li>
+      <li lang="tr">Üst eşik çizgiyi başlatır, alt eşik sürdürür.</li>
+    </ul>
+  </section>
+</article>

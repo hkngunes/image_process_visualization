@@ -1,0 +1,179 @@
+<article>
+  <h1 lang="en">CLAHE for builders</h1>
+  <h1 lang="tr">Geliştiriciler için CLAHE</h1>
+  <p class="lead" lang="en">CLAHE is one lookup table per tile, a bound on the slope of each table, and a mix of four tables per pixel. This lesson shows what follows from that.</p>
+  <p class="lead" lang="tr">CLAHE üç şeyden oluşur: karo başına bir tablo, tablonun eğimine konan bir sınır ve piksel başına dört tablonun karışımı. Bu ders, bunlardan neler çıktığını gösteriyor.</p>
+
+  <section>
+    <h2 lang="en">The table of a tile</h2>
+    <h2 lang="tr">Bir karonun tablosu</h2>
+    <p lang="en">The input is brightness in <i>B</i> = 256 levels. A tile has <i>n</i> pixels, and <i>h</i>(<i>k</i>) of them have level <i>k</i>. With the clip limit <i>c</i>, each count is cut at <i>L</i>.</p>
+    <p lang="tr">Girdi, <i>B</i> = 256 düzeyli parlaklıktır. Karoda <i>n</i> piksel vardır ve bunların <i>h</i>(<i>k</i>) tanesi <i>k</i> düzeyindedir. Kırpma sınırı <i>c</i> ise her sayı <i>L</i> değerinde kesilir.</p>
+    <p class="formula"><var>L</var> = max(⌊<var>c</var> · <var>n</var> / <var>B</var>⌋, 1)</p>
+    <p class="formula"><var>E</var> = Σ<sub><var>k</var></sub> max(<var>h</var>(<var>k</var>) − <var>L</var>, 0)</p>
+    <p lang="en"><i>E</i> is the excess, all that was cut off. Every level gets ⌊<i>E</i> / <i>B</i>⌋ of it, and the remainder is given out one by one. The running sum of the new counts <i>h</i>′ is the table <i>T</i>.</p>
+    <p lang="tr"><i>E</i> fazlalıktır, yani kesilen her şeyin toplamı. Her düzeye ⌊<i>E</i> / <i>B</i>⌋ kadarı verilir, artan kısım birer birer dağıtılır. Yeni sayılar <i>h</i>′ ile gösterilir. Bunların kümülatif toplamı <i>T</i> tablosunu verir.</p>
+    <p class="formula"><var>T</var>(<var>v</var>) = round((<var>B</var> − 1) / <var>n</var> · Σ<sub><var>k</var> ≤ <var>v</var></sub> <var>h</var>′(<var>k</var>))</p>
+    <p lang="en">Nothing is lost on the way: the new counts still add up to <i>n</i>, so <i>T</i> always ends at 255.</p>
+    <p lang="tr">Bu sırada hiçbir şey kaybolmaz. Yeni sayıların toplamı yine <i>n</i> eder, bu yüzden <i>T</i> her zaman 255'te biter.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Why clip the histogram at all?</h2>
+    <h2 lang="tr">Neden histogram kırpılıyor?</h2>
+    <p lang="en">Two neighbouring levels are pulled apart by the slope of <i>T</i>, and noise is amplified by the same factor. From one level to the next, before rounding, <i>T</i> rises by (<i>B</i> − 1) / <i>n</i> · <i>h</i>′(<i>k</i>). So a bound on the count is a bound on the slope:</p>
+    <p lang="tr">Komşu iki düzeyin arasını <i>T</i>'nin eğimi açar, gürültü de aynı oranda büyür. Yuvarlamadan önce <i>T</i>, bir düzeyden sonrakine (<i>B</i> − 1) / <i>n</i> · <i>h</i>′(<i>k</i>) kadar yükselir. Demek ki sayıya konan sınır, eğime konan sınırdır:</p>
+    <p class="formula"><var>h</var>′(<var>k</var>) ≤ <var>L</var> + ⌊<var>E</var> / <var>B</var>⌋ + 1</p>
+    <p lang="en">For tiles with many pixels per level, this makes the slope at most about <i>c</i> + 1. Here is a real tile on the dark coat of the camera photo, 64 × 64 pixels with levels 3 to 36.</p>
+    <p lang="tr">Düzey başına çok piksel düşen karolarda eğim böylece en çok <i>c</i> + 1 dolayında kalır. Aşağıda Kameraman fotoğrafındaki koyu paltodan gerçek bir karo var: 64 × 64 piksel, düzeyler 3 ile 36 arasında.</p>
+    <figure>
+      <svg viewBox="0 0 360 210" role="img" aria-label="Tables of one tile with and without clipping | Bir karonun kırpmalı ve kırpmasız tabloları">
+        <path class="thin" d="M40 20V170H320"/>
+        <path class="thin dash" d="M40 170L320 20"/>
+        <polyline class="coolline" points="40,170 43,170 47,168 50,164 53,161 56,156 60,149 63,136 66,96 70,49 73,25 76,21 80,20 83,20 93,20 145,20 198,20 251,20 320,20"/>
+        <polyline class="hotline" points="40,169 43,168 47,165 50,160 53,155 56,151 60,143 63,135 66,126 70,118 73,110 76,105 80,104 83,102 93,99 145,81 198,62 251,44 320,20"/>
+        <text class="cool" x="86" y="38" lang="en">no clipping</text>
+        <text class="cool" x="86" y="38" lang="tr">kırpma yok</text>
+        <text class="hot" x="86" y="62" lang="en">clip limit 4</text>
+        <text class="hot" x="86" y="62" lang="tr">kırpma sınırı 4</text>
+        <text class="small" x="215" y="98" lang="en">unchanged</text>
+        <text class="small" x="215" y="98" lang="tr">değişmemiş</text>
+        <text class="small end" x="34" y="25">255</text>
+        <text class="small end" x="34" y="174">0</text>
+        <text class="small mid" x="320" y="188">255</text>
+        <text class="small mid" x="180" y="202" lang="en">old level (across), new level (up)</text>
+        <text class="small mid" x="180" y="202" lang="tr">eski düzey (yatay), yeni düzey (dikey)</text>
+      </svg>
+      <figcaption lang="en">Without clipping, the table climbs by up to 29 levels at once. With a clip limit of 4 it climbs by 5 at most.</figcaption>
+      <figcaption lang="tr">Kırpma yokken tablo tek adımda 29 düzeye kadar sıçrar. Kırpma sınırı 4 iken en büyük adım 5'tir.</figcaption>
+    </figure>
+    <p lang="en">The excess acts like a little of the identity, the table that changes nothing. That is why a low <i>c</i> stays close to the input.</p>
+    <p lang="tr">Dağıtılan fazlalık, hiçbir şeyi değiştirmeyen birim tablodan bir miktar karıştırmak gibidir. Düşük <i>c</i> bu yüzden girdiye yakın kalır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Mixing, and the border of the image</h2>
+    <h2 lang="tr">Karıştırma ve görüntünün sınırı</h2>
+    <p lang="en">The four tables are applied first, and their answers are mixed afterwards. With <i>w</i><sub>x</sub> and <i>w</i><sub>y</sub> from 0 to 1, the distance to the left and upper centre in tiles:</p>
+    <p lang="tr">Önce dört tablo uygulanır, sonra cevapları karıştırılır. <i>w</i><sub>x</sub> ve <i>w</i><sub>y</sub>, sol ve üst merkeze karo cinsinden uzaklıktır ve 0 ile 1 arasındadır:</p>
+    <p class="formula">(1 − <var>w</var><sub>y</sub>) [(1 − <var>w</var><sub>x</sub>) <var>T</var><sub>00</sub> + <var>w</var><sub>x</sub> <var>T</var><sub>01</sub>]<br/>+ <var>w</var><sub>y</sub> [(1 − <var>w</var><sub>x</sub>) <var>T</var><sub>10</sub> + <var>w</var><sub>x</sub> <var>T</var><sub>11</sub>]</p>
+    <p lang="en">The first index of <i>T</i> is the row of the tile, the second its column.</p>
+    <p lang="tr"><i>T</i>'nin ilk indisi karonun satırı, ikincisi sütunudur.</p>
+    <figure>
+      <svg viewBox="0 0 360 210" role="img" aria-label="Number of tables in each zone | Her bölgede kaç tablo kullanıldığı">
+        <rect class="panel" x="80" y="10" width="200" height="190"/>
+        <rect class="fill" x="105" y="34" width="150" height="142"/>
+        <path class="thin" d="M80 10H280V200H80ZM130 10V200M180 10V200M230 10V200M80 57.5H280M80 105H280M80 152.5H280"/>
+        <path class="hotline dash" d="M105 10V200M255 10V200M80 34H280M80 176H280"/>
+        <circle class="cool" cx="105" cy="34" r="4"/><circle class="cool" cx="155" cy="34" r="4"/><circle class="cool" cx="205" cy="34" r="4"/><circle class="cool" cx="255" cy="34" r="4"/>
+        <circle class="cool" cx="105" cy="81" r="4"/><circle class="cool" cx="155" cy="81" r="4"/><circle class="cool" cx="205" cy="81" r="4"/><circle class="cool" cx="255" cy="81" r="4"/>
+        <circle class="cool" cx="105" cy="129" r="4"/><circle class="cool" cx="155" cy="129" r="4"/><circle class="cool" cx="205" cy="129" r="4"/><circle class="cool" cx="255" cy="129" r="4"/>
+        <circle class="cool" cx="105" cy="176" r="4"/><circle class="cool" cx="155" cy="176" r="4"/><circle class="cool" cx="205" cy="176" r="4"/><circle class="cool" cx="255" cy="176" r="4"/>
+        <path class="thin" d="M66 22H92M66 93H92M294 93H230"/>
+        <text class="end" x="62" y="27">1</text>
+        <text class="end" x="62" y="98">2</text>
+        <text x="298" y="98">4</text>
+      </svg>
+      <figcaption lang="en">4 × 4 tiles with their centres. Inside the dashed frame 4 tables count, along the sides 2, in the corners 1.</figcaption>
+      <figcaption lang="tr">Merkezleriyle 4 × 4 karo. Kesikli çizgilerin içinde 4 tablo, yanlarda 2, köşelerde 1 tablo etkilidir.</figcaption>
+    </figure>
+    <p lang="en">The code has no branches for these zones. It clamps the tile indices and weights with <code>np.clip</code>, so a missing tile is replaced by the nearest one.</p>
+    <p lang="tr">Kodda bu bölgeler için ayrı dallar yoktur. Karo indisleri ve ağırlıklar <code>np.clip</code> ile sınırlanır, böylece olmayan karonun yerine en yakını geçer.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Special cases in our code</h2>
+    <h2 lang="tr">Kodumuzdaki özel durumlar</h2>
+    <ul>
+      <li lang="en"><b>Sizes that do not divide.</b> The image is mirrored at the bottom and right until the tiles fit. 300 × 451 pixels with 8 × 8 tiles become 304 × 456. The mirrored pixels count in the histograms.</li>
+      <li lang="tr"><b>Tam bölünmeyen boyutlar.</b> Görüntü, karolar sığana kadar alttan ve sağdan aynalanarak büyütülür. 8 × 8 karoda 300 × 451 piksel, 304 × 456 olur. Aynalanan pikseller de histograma girer.</li>
+      <li lang="en"><b>Tiny tiles.</b> <i>L</i> is a whole number, at least 1. A tile of 10 × 15 pixels with <i>c</i> = 2 gives ⌊1.17⌋ = 1, the same as <i>c</i> = 1.</li>
+      <li lang="tr"><b>Çok küçük karolar.</b> <i>L</i> tam sayıdır ve en az 1'dir. 10 × 15 piksellik karoda <i>c</i> = 2 iken ⌊1.17⌋ = 1 çıkar. <i>c</i> = 1 de aynı sonucu verir.</li>
+      <li lang="en"><b>One round.</b> After sharing out, tall bars may stand above <i>L</i> again. We accept this. Other versions repeat the step.</li>
+      <li lang="tr"><b>Tek tur.</b> Dağıtımdan sonra yüksek çubuklar yeniden <i>L</i>'yi aşabilir. Bunu kabul ediyoruz. Başka sürümler adımı yineler.</li>
+      <li lang="en"><b>The remainder.</b> It goes to evenly spaced levels. If it is more than 128, the spacing is 1 and it fills the lowest levels. The error is at most one pixel per level.</li>
+      <li lang="tr"><b>Artan kısım.</b> Eşit aralıklı düzeylere birer birer verilir. 128'den büyükse aralık 1 olur ve en alttaki düzeylere dolar. Düzey başına fark en çok bir pikseldir.</li>
+    </ul>
+    <figure>
+      <table class="data">
+        <tr>
+          <th lang="en">Flat tile</th>
+          <th lang="tr">Düz karo</th>
+          <th><var>c</var> = 0</th><th><var>c</var> = 0.1</th><th><var>c</var> = 2</th><th><var>c</var> = 10</th>
+        </tr>
+        <tr><th>0</th><td>255</td><td>1</td><td>3</td><td>11</td></tr>
+        <tr><th>50</th><td>255</td><td>51</td><td>53</td><td>59</td></tr>
+        <tr><th>200</th><td>255</td><td>200</td><td>202</td><td>204</td></tr>
+      </table>
+      <figcaption lang="en">New level of a tile of 64 × 64 equal pixels. Without clipping even black turns white, because <i>T</i> counts the level itself.</figcaption>
+      <figcaption lang="tr">64 × 64 eş pikselden oluşan bir karonun yeni düzeyi. Kırpma yokken siyah bile beyaz olur, çünkü <i>T</i> düzeyin kendisini de sayar.</figcaption>
+    </figure>
+    <p lang="en">So <i>c</i> = 0 is not the end of the scale but a switch. Just above 0 the effect is weakest, at 0 it is strongest.</p>
+    <p lang="tr">Demek ki <i>c</i> = 0, ölçeğin ucu değil bir anahtardır. 0'ın hemen üstünde etki en zayıf, tam 0'da en güçlüdür.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Colour: brightness only</h2>
+    <h2 lang="tr">Renkte yalnızca parlaklık</h2>
+    <p lang="en">A colour image is converted to YCbCr: Y is brightness, Cb and Cr carry the colour. Only Y is equalized.</p>
+    <p lang="tr">Renkli görüntü YCbCr'ye çevrilir: Y parlaklıktır, Cb ile Cr rengi taşır. Yalnızca Y işlemden geçer.</p>
+    <p class="formula"><var>Y</var> = 0.299 <var>R</var> + 0.587 <var>G</var> + 0.114 <var>B</var></p>
+    <figure class="compare">
+      <img data-figure="channels" alt="Red, green and blue equalized separately | Kırmızı, yeşil ve mavi ayrı ayrı işlenmiş"/>
+      <img data-run="image=demo_3&amp;clip_limit=4" alt="Only the brightness equalized | Yalnızca parlaklık işlenmiş"/>
+      <figcaption lang="en">Left: red, green and blue separately. The sky turns greenish and purple in patches. Right: only Y, as in our code. It stays blue.</figcaption>
+      <figcaption lang="tr">Solda kırmızı, yeşil ve mavi ayrı ayrı işlendi: gökyüzünde yeşilimsi ve mor bölgeler oluştu. Sağda kodumuzdaki gibi yalnızca Y işlendi: gökyüzü mavi kaldı.</figcaption>
+    </figure>
+    <p lang="en">Red, green and blue all move by the same amount, so their differences stay, apart from rounding and values cut at 0 or 255. A dark colour that gets brighter therefore looks paler.</p>
+    <p lang="tr">Kırmızı, yeşil ve mavi aynı miktarda kayar. Yuvarlama ile 0 ve 255'te kesilen değerler dışında aralarındaki farklar korunur. Bu yüzden aydınlanan koyu bir renk daha soluk görünür.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Cost</h2>
+    <h2 lang="tr">Maliyet</h2>
+    <p lang="en">For <i>N</i> pixels and <i>K</i> tiles, the work is proportional to <i>N</i> + <i>K</i> · <i>B</i>. Every pixel is counted once and looked up four times, no matter how large the tiles are.</p>
+    <p lang="tr"><i>N</i> piksel ve <i>K</i> karo için iş miktarı <i>N</i> + <i>K</i> · <i>B</i> ile orantılıdır. Karo ne kadar büyük olursa olsun her piksel bir kez sayılır, dört kez tabloya bakılır.</p>
+    <p lang="en">In the fastest runs on our one-core test machine, a 512 × 512 image took about 0.05 s with 1 tile, 0.06 s with 64 and 0.10 s with 256. The tables are small: 256 tiles need 256 · 256 numbers of 4 bytes, 256 KB. Most memory goes to the floating-point arrays as large as the image.</p>
+    <p lang="tr">Tek çekirdekli makinemizde, en hızlı denemelerde 512 × 512 bir görüntü 1 karoyla yaklaşık 0.05 s, 64 karoyla 0.06 s, 256 karoyla 0.10 s sürdü. Tablolar küçüktür: 256 karo için 4 baytlık 256 · 256 sayı, yani 256 KB yeter. Belleğin çoğunu, görüntü büyüklüğündeki ondalıklı sayı dizileri kaplar.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Variants and alternatives</h2>
+    <h2 lang="tr">Çeşitleri ve seçenekler</h2>
+    <ul>
+      <li lang="en"><b>One tile</b> (1 × 1) is a global table. Order is kept: a darker pixel never becomes brighter than a lighter one. With more tiles this no longer holds across the image.</li>
+      <li lang="tr"><b>Tek karo</b> (1 × 1) bütün görüntüye ortak tablo demektir. Sıra korunur: koyu piksel, açık olanı hiçbir zaman geçmez. Karo artınca bu, görüntünün geneli için geçerli olmaz.</li>
+      <li lang="en"><b>A window around every pixel</b> needs no mixing, but a histogram must be kept up to date for each pixel. Tiles are the cheap approximation.</li>
+      <li lang="tr"><b>Her pikselin çevresinde bir pencere</b> kullanırsan karıştırma gerekmez, ama her piksel için histogramı güncellemek gerekir. Karolar bunun ucuz yaklaşığıdır.</li>
+      <li lang="en"><b>OpenCV</b> uses the same meaning of the clip limit, a multiple of the average count. Other libraries scale it differently, so do not copy values blindly.</li>
+      <li lang="tr"><b>OpenCV</b>'de kırpma sınırının anlamı aynıdır: ortalama sayının katı. Başka kitaplıklar farklı ölçekler kullanır, değerleri düşünmeden taşıma.</li>
+      <li lang="en"><b>Lab</b> instead of YCbCr is common too: there L is the lightness.</li>
+      <li lang="tr">YCbCr yerine <b>Lab</b> da sık kullanılır. Orada açıklığı L taşır.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">Why can a stretch of even sky look rough although <i>c</i> is only 4?</summary>
+      <summary lang="tr"><i>c</i> yalnızca 4 iken düz gökyüzü neden pürüzlü görünebilir?</summary>
+      <p lang="en">The slope may reach about 5 where most pixels lie. Noise of 2 levels then becomes up to 10.</p>
+      <p lang="tr">Piksellerin toplandığı yerde eğim 5 dolayına çıkabilir. O zaman 2 düzeylik gürültü 10 düzeye kadar büyür.</p>
+    </details>
+    <details>
+      <summary lang="en">How many tables affect a pixel in the very corner of the image?</summary>
+      <summary lang="tr">Görüntünün tam köşesindeki pikseli kaç tablo etkiler?</summary>
+      <p lang="en">One. Beyond the outermost centres, the indices are clamped to the nearest tile.</p>
+      <p lang="tr">Bir. En dıştaki merkezlerin ötesinde indisler en yakın karoya sabitlenir.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">Clipping the counts bounds the slope, and the slope is the gain of contrast and noise.</li>
+      <li lang="tr">Sayıları kırpmak eğimi sınırlar. Eğim, hem kontrastın hem gürültünün büyüme oranıdır.</li>
+      <li lang="en"><i>c</i> = 0 is a switch, not a small value.</li>
+      <li lang="tr"><i>c</i> = 0 küçük bir değer değil, bir anahtardır.</li>
+      <li lang="en">The cost depends on pixels and number of tiles, not on tile size.</li>
+      <li lang="tr">Maliyeti piksel ve karo sayısı belirler, karo boyutu değil.</li>
+    </ul>
+  </section>
+</article>

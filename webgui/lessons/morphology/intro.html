@@ -1,0 +1,119 @@
+<article>
+  <h1 lang="en">Cleaning a picture with a round brush</h1>
+  <h1 lang="tr">Yuvarlak bir fırçayla resmi temizlemek</h1>
+  <p class="lead" lang="en">A page has come out of an old scanner, full of white specks and scratches. You want them gone, and the real shapes left as they are. Morphology does this with one simple idea: it asks what fits.</p>
+  <p class="lead" lang="tr">Eski bir tarayıcıdan çıkan sayfa beyaz lekelerle, çiziklerle dolu. Bunlar gitsin, asıl şekiller ise olduğu gibi kalsın istiyorsun. Morfoloji bunu tek bir basit soruyla yapar: Buraya ne sığar?</p>
+
+  <section>
+    <h2 lang="en">Paint with a round brush</h2>
+    <h2 lang="tr">Yuvarlak fırçayla boya</h2>
+    <p lang="en">Imagine the picture in black and white. You have to paint the white shapes again on a fresh black sheet. You get a round brush, and there is one rule: the brush must never touch a black part of the old picture.</p>
+    <p lang="tr">Siyah beyaz bir resim düşün. Beyaz şekilleri yeni, simsiyah bir kâğıda baştan boyayacaksın. Elinde yuvarlak bir fırça var ve tek bir kural geçerli: Fırça, eski resmin siyah yerlerine hiç değmeyecek.</p>
+    <figure>
+      <svg viewBox="0 0 360 210" role="img" aria-label="A round brush fits into a large square but not into a speck | Yuvarlak fırça büyük kareye sığar ama lekeye sığmaz">
+        <rect class="fill" x="20" y="15" width="150" height="150"/>
+        <rect class="coolline dash" x="50" y="45" width="90" height="90"/>
+        <circle class="hotline" cx="50" cy="45" r="29"/>
+        <circle class="hot" cx="50" cy="45" r="4"/>
+        <rect class="fill" x="258" y="78" width="24" height="24"/>
+        <circle class="hotline" cx="270" cy="90" r="29"/>
+        <circle class="hot" cx="270" cy="90" r="4"/>
+        <text class="small mid" x="95" y="192" lang="en">the brush fits</text>
+        <text class="small mid" x="95" y="192" lang="tr">fırça sığıyor</text>
+        <text class="small mid" x="270" y="192" lang="en">the brush does not fit</text>
+        <text class="small mid" x="270" y="192" lang="tr">fırça sığmıyor</text>
+      </svg>
+      <figcaption lang="en">In the large square the centre of the brush can go anywhere inside the dashed frame. Over the speck the brush always touches black.</figcaption>
+      <figcaption lang="tr">Büyük karede fırçanın merkezi kesikli çerçevenin içinde istediği yere gidebilir. Lekede ise fırça hep siyaha değer.</figcaption>
+    </figure>
+    <p lang="en">So the large square gets painted, and the speck does not. You never had to decide what is dirt. The size of the brush decided it.</p>
+    <p lang="tr">Böylece büyük kare boyanır, leke boyanmaz. Neyin kir olduğuna sen karar vermedin. Kararı fırçanın boyu verdi.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Shrink, then grow</h2>
+    <h2 lang="tr">Önce küçült, sonra büyüt</h2>
+    <p lang="en">The computer does this in two steps. First it marks every place where the centre of the brush may stand. What is left is a smaller copy of each shape, and the specks are gone. This step is called <b>erosion</b>, like a coast that the sea eats away.</p>
+    <p lang="tr">Bilgisayar bunu iki adımda yapar. Önce fırçanın merkezinin durabileceği bütün yerleri işaretler. Geriye her şeklin biraz küçülmüş hâli kalır, lekeler ise kaybolur. Bu adıma <b>aşındırma</b> denir. Denizin kıyıyı yavaş yavaş yemesi gibi.</p>
+    <p lang="en">Then it presses the brush down at every marked place. The shapes grow back to their old size. This is called <b>dilation</b>. A speck cannot grow back, because nothing of it is left.</p>
+    <p lang="tr">Sonra işaretli her yere fırçayı bastırır. Şekiller büyür ve eski boylarına döner. Buna <b>genişletme</b> denir. Leke ise geri gelemez, çünkü ondan geriye hiçbir şey kalmamıştır.</p>
+    <figure class="slides">
+      <img data-demo="demo_16" alt="White shapes, specks and scratches | Beyaz şekiller, lekeler ve çizikler" data-label="Input | Girdi"/>
+      <img data-run="image=demo_16&amp;operation=erode" alt="Smaller shapes, no specks | Küçülmüş şekiller, leke yok" data-label="After shrinking | Küçültünce"/>
+      <img data-run="image=demo_16&amp;operation=open" alt="Clean shapes in their old size | Eski boyunda temiz şekiller" data-label="After growing back | Yeniden büyütünce"/>
+      <figcaption lang="en">Move the slider. The specks and scratches vanish in the first step. In the second the shapes get their size back. Look closely at the square: its corners are now slightly round, because a round brush cannot reach into them.</figcaption>
+      <figcaption lang="tr">Sürgüyü oynat. Lekeler ve çizikler ilk adımda kaybolur. İkinci adımda şekiller eski boyuna döner. Kareye yakından bak: Köşeleri hafifçe yuvarlandı, çünkü yuvarlak fırça köşenin dibine giremez.</figcaption>
+    </figure>
+    <p lang="en">Both steps together are called <b>opening</b>. In the app you choose it as Open.</p>
+    <p lang="tr">İki adımın birlikte adı <b>açma</b>. Uygulamada bunu Aç seçeneğiyle yaparsın.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">The other way round</h2>
+    <h2 lang="tr">Tersinden yaparsan</h2>
+    <p lang="en">What if the dirt is dark? Then swap the two steps: first let the bright parts grow, then shrink them back. While the bright parts are large, they swallow thin dark things. This is called <b>closing</b>, in the app Close.</p>
+    <p lang="tr">Peki kir koyu renkliyse? O zaman iki adımın yerini değiştir: Önce açık renkli yerleri büyüt, sonra geri küçült. Açık yerler büyürken ince koyu şeyleri yutar. Buna <b>kapama</b> denir, uygulamadaki adı Kapa.</p>
+    <figure class="compare">
+      <img data-demo="demo_9" alt="Handwriting on a page | Kâğıt üzerinde el yazısı"/>
+      <img data-run="image=demo_9&amp;operation=close" alt="The page without the writing | Yazısı kaybolmuş kâğıt"/>
+      <figcaption lang="en">Drag the line. The dark pen strokes are thin, so closing swallows them. The wide, soft shadows of the paper stay.</figcaption>
+      <figcaption lang="tr">Çizgiyi sürükle. Kalem izleri koyu ama ince, o yüzden kapama onları yutar. Kâğıdın geniş ve yumuşak gölgeleri ise kalır.</figcaption>
+    </figure>
+    <p lang="en">You see that it also works in gray. There, shrinking gives each pixel the darkest value under the brush, and growing gives it the brightest.</p>
+    <p lang="tr">Gördüğün gibi gri görüntülerde de işe yarıyor. Orada küçültme, her piksele fırçanın altındaki en koyu değeri verir. Büyütme ise en parlak değeri verir.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">What lies between large and small</h2>
+    <h2 lang="tr">Büyükle küçük arasında kalan</h2>
+    <p lang="en">Make one copy of a picture with its shapes grown and one with its shapes shrunk. Where do the two differ? Only near the rims of things. Subtract one from the other, and you get outlines. In the app this is called Gradient.</p>
+    <p lang="tr">Bir görüntünün iki kopyasını çıkar: Birinde şekiller büyümüş, ötekinde küçülmüş olsun. İkisi nerede farklıdır? Yalnızca nesnelerin kıyılarında. Birini ötekinden çıkarırsan elinde dış çizgiler kalır. Uygulamada bunun adı Gradyan.</p>
+    <figure>
+      <img data-run="image=demo_7&amp;operation=gradient&amp;size=3" alt="Bright outlines of coins on black | Siyah üzerinde madeni paraların parlak dış çizgileri"/>
+      <figcaption lang="en">Each coin has become a ring. Inside, the stamped figures show as well, more weakly, because they also have small rims.</figcaption>
+      <figcaption lang="tr">Her madeni para bir halkaya dönüştü. İçlerindeki kabartmalar da daha silik olarak görünüyor, çünkü onların da küçük kıyıları var.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 lang="en">What is it good for?</h2>
+    <h2 lang="tr">Ne işe yarar?</h2>
+    <ul>
+      <li lang="en">Removing specks before a program counts objects.</li>
+      <li lang="tr">Bir program nesneleri saymadan önce lekeleri temizlemek.</li>
+      <li lang="en">Filling small holes and cracks in a shape.</li>
+      <li lang="tr">Bir şeklin içindeki küçük delikleri ve çatlakları kapatmak.</li>
+      <li lang="en">Cutting a thin bridge between two things that touch.</li>
+      <li lang="tr">Birbirine değen iki nesnenin arasındaki ince köprüyü kesmek.</li>
+    </ul>
+    <aside>
+      <p lang="en">The brush knows nothing but size and shape. If something important is as thin as the dirt, it disappears too. Choose the brush wider than the dirt and narrower than what you want to keep.</p>
+      <p lang="tr">Fırça, boy ve şekilden başka bir şey bilmez. Önemli bir ayrıntı da kir kadar inceyse o da silinir. Fırçayı kirden geniş, korumak istediğin şeyden dar seç.</p>
+    </aside>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">Why does a speck not come back when the shapes grow again?</summary>
+      <summary lang="tr">Şekiller yeniden büyürken leke neden geri gelmez?</summary>
+      <p lang="en">Shrinking removed it completely. Where nothing is left, nothing can grow.</p>
+      <p lang="tr">Küçültme onu tamamen sildi. Geriye bir şey kalmayınca büyüyecek bir şey de olmaz.</p>
+    </details>
+    <details>
+      <summary lang="en">A white shape has small black holes. Open or Close?</summary>
+      <summary lang="tr">Beyaz bir şeklin içinde küçük siyah delikler var. Aç mı, Kapa mı?</summary>
+      <p lang="en">Close. The white grows over the holes first and then goes back to its old size.</p>
+      <p lang="tr">Kapa. Beyaz önce deliklerin üstünü örter, sonra eski boyuna döner.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">Opening keeps the bright parts into which the brush fits.</li>
+      <li lang="tr">Açma, fırçanın sığdığı açık renkli yerleri tutar.</li>
+      <li lang="en">Closing does the same for dark parts.</li>
+      <li lang="tr">Kapama aynısını koyu yerler için yapar.</li>
+      <li lang="en">Grown minus shrunk gives the outlines.</li>
+      <li lang="tr">Büyümüşten küçülmüşü çıkarınca dış çizgiler kalır.</li>
+    </ul>
+  </section>
+</article>

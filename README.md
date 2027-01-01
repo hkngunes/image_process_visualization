@@ -152,6 +152,8 @@ On an algorithm's page, pick demo images or upload your own, and move the
 parameters to see the output update.
 **Save** keeps the current parameters under a name, and **Load** lists what was
 saved for that algorithm. They are stored in the browser, not on the server.
+**Lesson** explains the algorithm in three levels (Intro, Advanced, Professional),
+each with its own colour and a place for notes, which stay in the browser.
 **Save image** above the output saves it as a file. The suggested name holds the
 input, the algorithm and the parameters, such as `demo_5_canny_gss_1_4_lt_8_ht_40.jpg`.
 Its ending is that of the input. Change it to save as png, jpg, webp, bmp, gif or tiff.

@@ -1,0 +1,184 @@
+<article>
+  <h1 lang="en">Watershed, step by step</h1>
+  <h1 lang="tr">Adım adım watershed</h1>
+  <p class="lead" lang="en">Nine pixels are enough to follow the whole method by hand. After that you will know what the two sliders really change.</p>
+  <p class="lead" lang="tr">Yöntemin tamamını elle izlemek için dokuz piksel yeter. Sonra iki sürgünün gerçekte neyi değiştirdiğini de bileceksin.</p>
+  
+  <section>
+    <h2 lang="en">The plan</h2>
+    <h2 lang="tr">Plan</h2>
+    <p lang="en">Watershed gives every pixel a region number. It reads the image as a landscape: edges are ridges, flat areas are valleys. Water rises from the valleys, and a border forms where two waters meet.</p>
+    <p lang="tr">Watershed her piksele bir bölge numarası verir. Görüntüyü bir arazi gibi okur: Kenarlar sırt, düz alanlar vadidir. Su vadilerden yükselir, iki suyun buluştuğu yerde sınır oluşur.</p>
+    <ol>
+      <li lang="en">Blur the brightness, so that texture does not become ridges.</li>
+      <li lang="tr">Parlaklığı bulanıklaştır ki doku sırta dönüşmesin.</li>
+      <li lang="en">Compute the height of the landscape: the edge strength.</li>
+      <li lang="tr">Arazinin yüksekliğini, yani kenar gücünü hesapla.</li>
+      <li lang="en">Number the connected pieces of low ground. These are the markers.</li>
+      <li lang="tr">Birbirine bağlı alçak zemin parçalarını numaralandır. Bunlar işaretlerdir.</li>
+      <li lang="en">Raise the water from level to level until everything is flooded.</li>
+      <li lang="tr">Her yer su altında kalana dek suyu düzey düzey yükselt.</li>
+      <li lang="en">Tint each region and draw the borders in white.</li>
+      <li lang="tr">Her bölgeyi boya, sınırları beyazla çiz.</li>
+    </ol>
+  </section>
+  
+  <section>
+    <h2 lang="en">From brightness to height</h2>
+    <h2 lang="tr">Parlaklıktan yüksekliğe</h2>
+    <p lang="en">Take one row of nine pixels, without blur. The change at a pixel is its right neighbour minus its left one. Here are the brightness values:</p>
+    <p lang="tr">Dokuz piksellik tek bir satır alalım, bulanıklık olmasın. Bir pikseldeki değişim, sağ komşudan sol komşunun çıkarılmasıdır. Parlaklıklar şöyle:</p>
+    <figure>
+      <table class="pixels">
+        <tr><td>40</td><td class="mark">40</td><td class="mark">60</td><td class="mark">100</td><td>100</td><td>100</td><td>120</td><td>200</td><td>200</td></tr>
+      </table>
+      <figcaption lang="en">The third pixel has 40 on its left and 100 on its right. Its change is 100 − 40 = 60, whatever its own value is.</figcaption>
+      <figcaption lang="tr">Üçüncü pikselin solunda 40, sağında 100 var. Değişim 100 − 40 = 60. Kendi değeri hesaba girmez.</figcaption>
+    </figure>
+    <p lang="en">Outside the image, the last pixel is repeated. In a real image, the change from top to bottom is measured too, and both are joined by Pythagoras: √(dx² + dy²). Finally the strongest edge is set to 100 and everything else is a percentage of it. In our row the largest change happens to be exactly 100, so nothing has to be converted.</p>
+    <p lang="tr">Görüntünün dışında son piksel tekrarlanır. Gerçek bir görüntüde yukarıdan aşağıya değişim de ölçülür ve ikisi Pisagor ile birleştirilir: √(dx² + dy²). Son olarak en güçlü kenar 100 kabul edilir, geri kalan her şey onun yüzdesi olur. Bizim satırda en büyük değişim zaten 100, bu yüzden çevirmeye gerek yok.</p>
+  </section>
+  
+  <section>
+    <h2 lang="en">The markers</h2>
+    <h2 lang="tr">İşaretler</h2>
+    <p lang="en"><b>Marker threshold</b> says how high the ground may be and still count as flat. At 20, all pixels with height 20 or less are low ground. Those that touch form one marker. Only the four neighbours above, below, left and right count as touching.</p>
+    <p lang="tr"><b>İşaret eşiği</b>, zeminin en çok ne kadar yüksekken hâlâ düz sayılacağını söyler. Eşik 20 ise yüksekliği 20 veya daha az olan bütün pikseller alçak zemindir. Birbirine değenler tek bir işaret olur. Değmek için üstteki, alttaki, soldaki ya da sağdaki komşu olmak gerekir, çapraz sayılmaz.</p>
+    <figure>
+      <svg viewBox="0 0 360 212" role="img" aria-label="Nine bars with the heights of the landscape and the threshold at 20 | Arazinin yüksekliğini gösteren dokuz çubuk ve 20'deki eşik">
+        <text class="small mid" x="30.5" y="144">0</text>
+        <rect class="hot" x="14" y="156" width="33" height="26"/>
+        <text class="onhot mid" x="30.5" y="174">1</text>
+        <rect class="hot" x="51" y="128" width="33" height="22"/>
+        <text class="small mid" x="67.5" y="120">20</text>
+        <rect class="hot" x="51" y="156" width="33" height="26"/>
+        <text class="onhot mid" x="67.5" y="174">1</text>
+        <rect class="fill" x="88" y="84" width="33" height="66"/>
+        <text class="small mid" x="104.5" y="78">60</text>
+        <rect class="panel" x="88" y="156" width="33" height="26"/>
+        <rect class="fill" x="125" y="106" width="33" height="44"/>
+        <text class="small mid" x="141.5" y="100">40</text>
+        <rect class="panel" x="125" y="156" width="33" height="26"/>
+        <text class="small mid" x="178.5" y="144">0</text>
+        <rect class="hot" x="162" y="156" width="33" height="26"/>
+        <text class="onhot mid" x="178.5" y="174">2</text>
+        <rect class="hot" x="199" y="128" width="33" height="22"/>
+        <text class="small mid" x="215.5" y="120">20</text>
+        <rect class="hot" x="199" y="156" width="33" height="26"/>
+        <text class="onhot mid" x="215.5" y="174">2</text>
+        <rect class="fill" x="236" y="40" width="33" height="110"/>
+        <text class="small mid" x="252.5" y="34">100</text>
+        <rect class="panel" x="236" y="156" width="33" height="26"/>
+        <rect class="fill" x="273" y="62" width="33" height="88"/>
+        <text class="small mid" x="289.5" y="56">80</text>
+        <rect class="panel" x="273" y="156" width="33" height="26"/>
+        <text class="small mid" x="326.5" y="144">0</text>
+        <rect class="hot" x="310" y="156" width="33" height="26"/>
+        <text class="onhot mid" x="326.5" y="174">3</text>
+        <path class="thin" d="M10 150H350"/>
+        <path class="line dash" d="M10 128H350"/>
+        <text class="small" x="10" y="80" lang="en">threshold 20</text>
+        <text class="small" x="10" y="80" lang="tr">eşik 20</text>
+        <path class="thin" d="M30 86V122"/>
+        <text class="small mid" x="180" y="204" lang="en">markers</text>
+        <text class="small mid" x="180" y="204" lang="tr">işaretler</text>
+      </svg>
+      <figcaption lang="en">The bars are the heights. Pixels up to the dashed line form three markers. Four pixels are still dry.</figcaption>
+      <figcaption lang="tr">Çubuklar yükseklikleri gösterir. Kesik çizgiyi aşmayan pikseller üç işaret oluşturur. Dört piksel henüz kuru.</figcaption>
+    </figure>
+  </section>
+  
+  <section>
+    <h2 lang="en">The flood, by hand</h2>
+    <h2 lang="tr">Suyu elle yükseltmek</h2>
+    <p lang="en">Now the water climbs from 21 to 100. A dry pixel gets wet when the water is as high as the pixel and one of its neighbours is already wet. It takes the number of that neighbour.</p>
+    <p lang="tr">Şimdi su 21'den 100'e çıkıyor. Kuru bir piksel, su onun yüksekliğine ulaştığında ve komşularından biri ıslaksa ıslanır. O komşunun numarasını alır.</p>
+    <figure>
+      <table class="plain">
+        <tr><td>1</td><td>1</td><td>·</td><td>·</td><td>2</td><td>2</td><td>·</td><td>·</td><td>3</td></tr>
+        <tr><td>1</td><td>1</td><td>·</td><td class="mark">2</td><td>2</td><td>2</td><td>·</td><td>·</td><td>3</td></tr>
+        <tr><td>1</td><td>1</td><td class="mark">2</td><td>2</td><td>2</td><td>2</td><td>·</td><td>·</td><td>3</td></tr>
+        <tr><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>·</td><td class="mark">3</td><td>3</td></tr>
+        <tr><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td class="mark">3</td><td>3</td><td>3</td></tr>
+      </table>
+      <figcaption lang="en">From top to bottom: the markers, then the water at 40, 60, 80 and 100. The outlined pixel has just become wet. A dot is dry.</figcaption>
+      <figcaption lang="tr">Yukarıdan aşağıya: önce işaretler, sonra su 40, 60, 80 ve 100'deyken. Çerçeveli piksel yeni ıslandı. Nokta, kuru demek.</figcaption>
+    </figure>
+    <p lang="en">At 60, the third pixel has water 1 on its left and water 2 on its right. This is a tie, and our code gives it to the higher number. The same happens at 100. The result is three regions with 2, 4 and 3 pixels.</p>
+    <p lang="tr">Su 60'a gelince üçüncü pikselin solunda 1, sağında 2 numaralı su vardır. Bu bir beraberliktir, kodumuz pikseli büyük numaraya verir. 100'de de aynısı olur. Sonuç 2, 4 ve 3 piksellik üç bölgedir.</p>
+  </section>
+  
+  <section>
+    <h2 lang="en">What the marker threshold does</h2>
+    <h2 lang="tr">İşaret eşiği ne yapar?</h2>
+    <p lang="en">Raise the threshold to 60 in our row. The pixels with 60 and 40 are now low ground, so markers 1 and 2 grow together. Only two regions remain. A higher threshold joins markers across weak edges.</p>
+    <p lang="tr">Bizim satırda eşiği 60'a çıkar. 60 ve 40 yüksekliğindeki pikseller de artık alçak zemindir. Böylece 1 ve 2 numaralı işaretler birleşir, geriye iki bölge kalır. Yüksek eşik, zayıf kenarların iki yanındaki işaretleri birleştirir.</p>
+    <figure class="slides">
+      <img data-run="image=demo_14&amp;threshold=5" data-label="Threshold 5 | Eşik 5" alt="Bricks and a great many slivers in the joints | Tuğlalar ve derzlerde pek çok ince parça"/>
+      <img data-run="image=demo_14&amp;threshold=20" data-label="Threshold 20 | Eşik 20" alt="Bricks and joints, each in its own colour | Her biri kendi renginde tuğlalar ve derzler"/>
+      <img data-run="image=demo_14&amp;threshold=40" data-label="Threshold 40 | Eşik 40" alt="Some bricks separate, the others merged with the joints | Bazı tuğlalar ayrı, ötekiler derzlerle birleşmiş"/>
+      <img data-run="image=demo_14&amp;threshold=50" data-label="Threshold 50 | Eşik 50" alt="Only a few bricks still separate | Yalnızca birkaç tuğla hâlâ ayrı"/>
+      <figcaption lang="en">694, 363, 58 and 23 regions. At 5, the joints break into slivers. At 50, the water leaks out of most bricks.</figcaption>
+      <figcaption lang="tr">Sırayla 694, 363, 58 ve 23 bölge. Eşik 5 iken derzler ince parçalara bölünür. 50 iken çoğu tuğla çevresiyle birleşir.</figcaption>
+    </figure>
+  </section>
+  
+  <section>
+    <h2 lang="en">What smoothing does</h2>
+    <h2 lang="tr">Yumuşatma ne yapar?</h2>
+    <p lang="en"><b>Smoothing</b> is the width of the blur in pixels. It flattens specks, but it also widens real edges and rounds corners.</p>
+    <p lang="tr"><b>Yumuşatma</b>, bulanıklığın piksel olarak genişliğidir. Küçük lekeleri siler, ama gerçek kenarları da genişletir ve köşeleri yuvarlatır.</p>
+    <figure class="slides">
+      <img data-run="image=demo_11&amp;smoothing=0" data-label="Smoothing 0 | Yumuşatma 0" alt="Shapes covered with small white rings | Küçük beyaz halkalarla kaplı şekiller"/>
+      <img data-run="image=demo_11&amp;smoothing=1" data-label="Smoothing 1 | Yumuşatma 1" alt="Clean shapes with a few rings left | Birkaç halka dışında temiz şekiller"/>
+      <img data-run="image=demo_11&amp;smoothing=3" data-label="Smoothing 3 | Yumuşatma 3" alt="Four clean shapes, one with a hole | Biri delikli, dört temiz şekil"/>
+      <img data-run="image=demo_11&amp;smoothing=8" data-label="Smoothing 8 | Yumuşatma 8" alt="Shapes with rounded corners, the bridge cut off | Köşeleri yuvarlak, köprüsü kopmuş şekiller"/>
+      <figcaption lang="en">596, 27, 6 and 8 regions. At 8, the corners are cut off, and the narrow bridge at the bottom right becomes a region of its own. More is not always fewer.</figcaption>
+      <figcaption lang="tr">Sırayla 596, 27, 6 ve 8 bölge. 8'de köşeler kesilir, sağ alttaki dar köprü de ayrı bir bölge olur. Yani fazla yumuşatma her zaman daha az bölge demek değildir.</figcaption>
+    </figure>
+  </section>
+  
+  <section>
+    <h2 lang="en">When it goes wrong</h2>
+    <h2 lang="tr">Ne zaman yanılır?</h2>
+    <ul>
+      <li lang="en"><b>Touching objects of equal brightness.</b> The two overlapping discs above stay one region at every setting shown. Between them there is no edge, so no ridge.</li>
+      <li lang="tr"><b>Birbirine değen, aynı parlaklıktaki nesneler.</b> Yukarıdaki üst üste binen iki daire hiçbir ayarda ayrılmadı. Aralarında kenar yok, öyleyse sırt da yok.</li>
+      <li lang="en"><b>A gap in the edge.</b> If part of an outline is lower than the threshold, both sides belong to one marker.</li>
+      <li lang="tr"><b>Kenarda bir boşluk.</b> Dış çizginin bir parçası eşikten alçaksa iki taraf tek bir işaret olur.</li>
+      <li lang="en"><b>Different colours, equal brightness.</b> Pure red has brightness 76. Next to a gray of 76 it shows no edge at the normal settings.</li>
+      <li lang="tr"><b>Renk farklı, parlaklık aynı.</b> Saf kırmızının parlaklığı 76'dır. Yanında 76 düzeyinde bir gri varsa varsayılan ayarlarda arada kenar görünmez.</li>
+    </ul>
+  </section>
+  
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">With threshold 40, how many markers does our row of nine pixels have?</summary>
+      <summary lang="tr">Eşik 40 olursa dokuz piksellik satırımızda kaç işaret olur?</summary>
+      <p lang="en">Still three. The pixel of height 40 joins marker 2, but the one of height 60 keeps markers 1 and 2 apart.</p>
+      <p lang="tr">Yine üç. 40 yüksekliğindeki piksel 2 numaralı işarete katılır, ama 60 yüksekliğindeki piksel 1 ile 2'yi ayrı tutar.</p>
+    </details>
+    <details>
+      <summary lang="en">Can the flood create a new region?</summary>
+      <summary lang="tr">Su yükselirken yeni bir bölge doğabilir mi?</summary>
+      <p lang="en">No. Each marker becomes exactly one region. The number of regions is settled before the water rises.</p>
+      <p lang="tr">Hayır. Her işaret tam olarak bir bölge olur. Bölge sayısı, su yükselmeden önce bellidir.</p>
+    </details>
+    <details>
+      <summary lang="en">An object is split into two regions. What can you try?</summary>
+      <summary lang="tr">Bir nesne iki bölgeye ayrıldı. Ne deneyebilirsin?</summary>
+      <p lang="en">Raise the marker threshold, so that its markers join, or smooth a little more.</p>
+      <p lang="tr">İşaret eşiğini yükselt ki içindeki işaretler birleşsin. Ya da biraz daha yumuşat.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">Height is the edge strength in percent of the strongest edge.</li>
+      <li lang="tr">Yükseklik, en güçlü kenarın yüzdesi olarak kenar gücüdür.</li>
+      <li lang="en">Connected low ground forms a marker, and each marker becomes a region.</li>
+      <li lang="tr">Birbirine bağlı alçak zemin bir işaret, her işaret bir bölge olur.</li>
+      <li lang="en">The threshold joins markers, smoothing removes texture.</li>
+      <li lang="tr">Eşik işaretleri birleştirir, yumuşatma dokuyu siler.</li>
+    </ul>
+  </section>
+</article>

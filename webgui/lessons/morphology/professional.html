@@ -1,0 +1,219 @@
+<article>
+  <h1 lang="en">Minimum, maximum and their algebra</h1>
+  <h1 lang="tr">Minimum, maksimum ve bunların cebri</h1>
+  <p class="lead" lang="en">Two filters, a minimum and a maximum over a small set of offsets. Everything else here is built from them, and their simple algebra tells you what you can rely on.</p>
+  <p class="lead" lang="tr">Ortada iki filtre var: küçük bir kaydırma kümesi üzerinden alınan minimum ve maksimum. Gerisi bunlardan kurulur. Hangi özelliğe güvenebileceğini de basit cebirleri söyler.</p>
+
+  <section>
+    <h2 lang="en">The two formulas</h2>
+    <h2 lang="tr">İki formül</h2>
+    <p class="formula">(<var>f</var> ⊖ <var>B</var>)(<var>p</var>) = min<sub><var>b</var>∈<var>B</var></sub> <var>f</var>(<var>p</var> + <var>b</var>)<br/>(<var>f</var> ⊕ <var>B</var>)(<var>p</var>) = max<sub><var>b</var>∈<var>B</var></sub> <var>f</var>(<var>p</var> + <var>b</var>)</p>
+    <p lang="en"><var>f</var> is the image, <var>p</var> a pixel, and <var>B</var> the structuring element, written as a set of offsets <var>b</var> from its centre. ⊖ is erosion, ⊕ is dilation.</p>
+    <p lang="tr"><var>f</var> görüntü, <var>p</var> bir piksel, <var>B</var> ise yapısal elemandır. <var>B</var>'yi, merkezden ölçülen <var>b</var> kaydırmalarının kümesi olarak yazarız. ⊖ aşındırma, ⊕ genişletmedir.</p>
+    <p lang="en">Textbooks write dilation with <var>p</var> − <var>b</var>, which mirrors the element. Our square, disc and cross look the same after mirroring, so the code can use + for both. If you add an element without this symmetry, mirror it in the dilation. Otherwise opening shifts the shapes.</p>
+    <p lang="tr">Ders kitapları genişletmeyi <var>p</var> − <var>b</var> ile yazar, yani elemanı aynalar. Bizim kare, disk ve artımız aynalanınca değişmez, bu yüzden kod ikisinde de + kullanabilir. Bu simetriye sahip olmayan bir eleman eklersen genişletmede onu aynala. Yoksa açma, şekilleri kaydırır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">What the algebra guarantees</h2>
+    <h2 lang="tr">Cebrin verdiği güvence</h2>
+    <p class="formula"><var>f</var> ∘ <var>B</var> = (<var>f</var> ⊖ <var>B</var>) ⊕ <var>B</var><br/><var>f</var> • <var>B</var> = (<var>f</var> ⊕ <var>B</var>) ⊖ <var>B</var></p>
+    <p lang="en">The first is opening, the second closing. On a black and white image, opening is the union of all placements of the element that lie fully inside the white. Three properties follow, and our code meets them exactly, also at the margins:</p>
+    <p lang="tr">İlki açma, ikincisi kapamadır. Siyah beyaz görüntüde açmanın sonucu, elemanın beyazın içine bütünüyle sığdığı bütün yerleşimlerin birleşimidir. Buradan üç özellik çıkar. Kodumuz bunları görüntünün sınırında bile tam olarak sağlar:</p>
+    <ul>
+      <li lang="en"><b>Order:</b> opening ≤ input ≤ closing, at every pixel.</li>
+      <li lang="tr"><b>Sıra:</b> Her pikselde açma ≤ girdi ≤ kapama.</li>
+      <li lang="en"><b>Once is enough:</b> opening an opened image with the same element changes nothing. To get more effect, take a larger size, not a second run.</li>
+      <li lang="tr"><b>Bir kez yeter:</b> Açılmış görüntüyü aynı elemanla yeniden açmak hiçbir şeyi değiştirmez. Daha güçlü etki için ikinci kez çalıştırma, boyutu büyüt.</li>
+      <li lang="en"><b>Duality:</b> closing equals inverting, opening and inverting again.</li>
+      <li lang="tr"><b>Eşlik:</b> Kapama; görüntüyü ters çevirip açmak, sonra yeniden ters çevirmekle aynıdır.</li>
+    </ul>
+    <p lang="en">Erosion, dilation, opening and closing also commute with a threshold: filter and then threshold, or the other way round, the result is the same. That is why gray images need no theory of their own.</p>
+    <p lang="tr">Aşındırma, genişletme, açma ve kapama eşiklemeyle de yer değiştirebilir: Önce filtrele sonra eşikle ya da tersini yap, sonuç aynıdır. Gri görüntülerin ayrı bir teoriye ihtiyaç duymaması bundandır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Half a pixel for a rounder disc</h2>
+    <h2 lang="tr">Daha yuvarlak bir disk için yarım piksel</h2>
+    <p lang="en">For size <var>s</var> the radius is <var>r</var> = (<var>s</var> − 1) / 2. The disc takes all offsets with</p>
+    <p lang="tr">Boyut <var>s</var> ise yarıçap <var>r</var> = (<var>s</var> − 1) / 2 olur. Disk, şu koşulu sağlayan kaydırmaları alır:</p>
+    <p class="formula"><var>dy</var><sup>2</sup> + <var>dx</var><sup>2</sup> ≤ (<var>r</var> + 0.5)<sup>2</sup></p>
+    <figure>
+      <svg viewBox="0 0 360 202" role="img" aria-label="Pixels of a disc with radius 2 and with radius 2.5 | Yarıçapı 2 ve 2.5 olan disklerin pikselleri">
+        <rect class="panel" x="16" y="12" width="28" height="28"/>
+        <rect class="panel" x="46" y="12" width="28" height="28"/>
+        <rect class="hot" x="76" y="12" width="28" height="28"/>
+        <rect class="panel" x="106" y="12" width="28" height="28"/>
+        <rect class="panel" x="136" y="12" width="28" height="28"/>
+        <rect class="panel" x="16" y="42" width="28" height="28"/>
+        <rect class="hot" x="46" y="42" width="28" height="28"/>
+        <rect class="hot" x="76" y="42" width="28" height="28"/>
+        <rect class="hot" x="106" y="42" width="28" height="28"/>
+        <rect class="panel" x="136" y="42" width="28" height="28"/>
+        <rect class="hot" x="16" y="72" width="28" height="28"/>
+        <rect class="hot" x="46" y="72" width="28" height="28"/>
+        <rect class="hot" x="76" y="72" width="28" height="28"/>
+        <rect class="hot" x="106" y="72" width="28" height="28"/>
+        <rect class="hot" x="136" y="72" width="28" height="28"/>
+        <rect class="panel" x="16" y="102" width="28" height="28"/>
+        <rect class="hot" x="46" y="102" width="28" height="28"/>
+        <rect class="hot" x="76" y="102" width="28" height="28"/>
+        <rect class="hot" x="106" y="102" width="28" height="28"/>
+        <rect class="panel" x="136" y="102" width="28" height="28"/>
+        <rect class="panel" x="16" y="132" width="28" height="28"/>
+        <rect class="panel" x="46" y="132" width="28" height="28"/>
+        <rect class="hot" x="76" y="132" width="28" height="28"/>
+        <rect class="panel" x="106" y="132" width="28" height="28"/>
+        <rect class="panel" x="136" y="132" width="28" height="28"/>
+        <rect class="panel" x="196" y="12" width="28" height="28"/>
+        <rect class="hot" x="226" y="12" width="28" height="28"/>
+        <rect class="hot" x="256" y="12" width="28" height="28"/>
+        <rect class="hot" x="286" y="12" width="28" height="28"/>
+        <rect class="panel" x="316" y="12" width="28" height="28"/>
+        <rect class="hot" x="196" y="42" width="28" height="28"/>
+        <rect class="hot" x="226" y="42" width="28" height="28"/>
+        <rect class="hot" x="256" y="42" width="28" height="28"/>
+        <rect class="hot" x="286" y="42" width="28" height="28"/>
+        <rect class="hot" x="316" y="42" width="28" height="28"/>
+        <rect class="hot" x="196" y="72" width="28" height="28"/>
+        <rect class="hot" x="226" y="72" width="28" height="28"/>
+        <rect class="hot" x="256" y="72" width="28" height="28"/>
+        <rect class="hot" x="286" y="72" width="28" height="28"/>
+        <rect class="hot" x="316" y="72" width="28" height="28"/>
+        <rect class="hot" x="196" y="102" width="28" height="28"/>
+        <rect class="hot" x="226" y="102" width="28" height="28"/>
+        <rect class="hot" x="256" y="102" width="28" height="28"/>
+        <rect class="hot" x="286" y="102" width="28" height="28"/>
+        <rect class="hot" x="316" y="102" width="28" height="28"/>
+        <rect class="panel" x="196" y="132" width="28" height="28"/>
+        <rect class="hot" x="226" y="132" width="28" height="28"/>
+        <rect class="hot" x="256" y="132" width="28" height="28"/>
+        <rect class="hot" x="286" y="132" width="28" height="28"/>
+        <rect class="panel" x="316" y="132" width="28" height="28"/>
+        <circle class="line" cx="90" cy="86" r="60"/>
+        <circle class="line" cx="270" cy="86" r="75"/>
+        <text class="mid" x="90" y="184" lang="en">radius 2: 13 pixels</text>
+        <text class="mid" x="90" y="184" lang="tr">yarıçap 2: 13 piksel</text>
+        <text class="mid" x="270" y="184" lang="en">radius 2.5: 21 pixels</text>
+        <text class="mid" x="270" y="184" lang="tr">yarıçap 2.5: 21 piksel</text>
+      </svg>
+      <figcaption lang="en">Size 5. A pixel counts when its centre lies inside the circle. With the plain radius you get a diamond with four single tips.</figcaption>
+      <figcaption lang="tr">Boyut 5. Merkezi çemberin içinde kalan piksel sayılır. Düz yarıçapla, dört ucunda tek piksel olan bir eşkenar dörtgen çıkar.</figcaption>
+    </figure>
+    <p lang="en">One consequence is easy to miss: at size 3 the limit is 2.25, and the diagonal neighbour has distance² 2. So the disc of size 3 is the full 3 × 3 square. The two differ only from size 5 on.</p>
+    <p lang="tr">Gözden kolay kaçan bir sonucu var: Boyut 3'te sınır 2.25'tir, çapraz komşunun uzaklığının karesi ise 2. Yani 3 boyutundaki disk, 3 × 3 karenin ta kendisidir. İkisi ancak 5'ten itibaren ayrılır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Shift the image, not the element</h2>
+    <h2 lang="tr">Elemanı değil, görüntüyü kaydır</h2>
+    <p lang="en">A loop over pixels would be slow in Python. The code loops over the offsets instead. It shifts the whole image by one offset and keeps a running minimum. Shortened, with <var>h</var> and <var>w</var> for height and width:</p>
+    <p lang="tr">Python'da pikseller üzerinde döngü kurmak yavaş olurdu. Kod bunun yerine kaydırmalar üzerinde döner. Her adımda bütün görüntüyü bir kaydırma kadar öteler ve o ana kadarki minimumu tutar. Kısaltılmış hâli şöyle, <var>h</var> yükseklik, <var>w</var> genişlik:</p>
+    <pre>for dy, dx in offsets.tolist():
+    shifted = padded[r+dy:r+dy+h,
+                     r+dx:r+dx+w]
+    result = np.minimum(result,
+                        shifted)</pre>
+    <p lang="en"><code>shifted</code> is only a view into the padded image, nothing is copied. For <var>N</var> pixels and |<var>B</var>| offsets one pass costs <var>N</var> · |<var>B</var>| comparisons. Opening, closing and gradient need two passes. The offsets are sorted from the centre outwards. This does not change the result, but shapes shrink evenly in the Tracker.</p>
+    <p lang="tr"><code>shifted</code>, çevresine sınır eklenmiş görüntüye açılan bir penceredir, hiçbir şey kopyalanmaz. <var>N</var> piksel ve |<var>B</var>| kaydırma için bir geçiş <var>N</var> · |<var>B</var>| karşılaştırma tutar. Açma, kapama ve gradyan iki geçiş ister. Kaydırmalar merkezden dışa doğru sıralıdır. Bu, sonucu değiştirmez ama Tracker'da şekiller dengeli küçülür.</p>
+    <figure>
+      <table class="data">
+        <tr><th lang="en">Size</th><th lang="tr">Boyut</th><th lang="en">Square</th><th lang="tr">Kare</th><th lang="en">Disc</th><th lang="tr">Disk</th><th lang="en">Cross</th><th lang="tr">Artı</th></tr>
+        <tr><td>3</td><td>9<br/>0.3 ms</td><td>9<br/>0.3 ms</td><td>5<br/>0.2 ms</td></tr>
+        <tr><td>9</td><td>81<br/>2.6 ms</td><td>69<br/>2.3 ms</td><td>17<br/>0.7 ms</td></tr>
+        <tr><td>25</td><td>625<br/>19 ms</td><td>489<br/>15 ms</td><td>49<br/>1.6 ms</td></tr>
+      </table>
+      <figcaption lang="en">Number of offsets, and the time for one dilation of a 512 × 512 gray image on our test computer. The times roughly follow the number of offsets.</figcaption>
+      <figcaption lang="tr">Kaydırma sayısı ve 512 × 512 gri görüntüde tek genişletmenin süresi, deneme bilgisayarımızda. Süre, kabaca kaydırma sayısıyla birlikte artıyor.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 lang="en">When you need more speed</h2>
+    <h2 lang="tr">Daha hızlısı gerekirse</h2>
+    <p lang="en">A square is a row dilated by a column. So dilate with a 1 × 25 row and then with a 25 × 1 column: 50 offsets instead of 625, and the same output to the last pixel. In our test this took 1.7 ms instead of 19. The code does not do it, because one loop for all shapes is easier to follow.</p>
+    <p lang="tr">Kare, bir satırın bir sütunla genişletilmiş hâlidir. Öyleyse önce 1 × 25'lik satırla, sonra 25 × 1'lik sütunla genişlet: 625 yerine 50 kaydırma, son pikseline kadar aynı çıktı. Denememizde 19 ms yerine 1.7 ms sürdü. Kodumuz bunu yapmaz, çünkü bütün şekiller için tek bir döngüyü izlemek daha kolaydır.</p>
+    <p lang="en">The van Herk/Gil-Werman algorithm goes further. It needs about three comparisons per pixel and line, whatever the length. A disc does not split into one row and one column. It is often approximated by several short lines in different directions.</p>
+    <p lang="tr">Van Herk/Gil-Werman algoritması daha da ileri gider. Her doğru için piksel başına yaklaşık üç karşılaştırma yeter, uzunluk fark etmez. Disk ise bir satırla bir sütuna ayrılmaz. Çoğu zaman farklı yönlerdeki birkaç kısa doğruyla yaklaşık olarak kurulur.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Borders and data type</h2>
+    <h2 lang="tr">Sınırlar ve veri türü</h2>
+    <p lang="en">Before erosion the image is padded with 255, before dilation with 0. These values can never win, so pixels outside have no influence. A white shape that touches the margin is not eaten from that side.</p>
+    <p lang="tr">Görüntünün çevresine aşındırmadan önce 255, genişletmeden önce 0 eklenir. Bu değerler hiçbir zaman kazanamaz, yani dışarısının etkisi olmaz. Sınıra dayanan beyaz bir şekil o taraftan aşınmaz.</p>
+    <p lang="en">The price: at the margin half an element is enough. A white strip 5 pixels wide survives opening with a square of size 9 if it lies along the margin. Inside the image it vanishes.</p>
+    <p lang="tr">Bunun bedeli, sınırda yarım elemanın yetmesidir. 5 piksel genişliğinde beyaz bir şerit sınır boyunca uzanıyorsa 9 boyutunda kareyle yapılan açmadan sağ çıkar. Görüntünün içindeyse silinir.</p>
+    <p lang="en">The gradient subtracts in <code>uint8</code> without a detour. This is safe, because the maximum is never below the minimum.</p>
+    <p lang="tr">Gradyan, çıkarmayı doğrudan <code>uint8</code> ile yapar. Bu güvenlidir, çünkü maksimum hiçbir zaman minimumun altına düşmez.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Colour can surprise</h2>
+    <h2 lang="tr">Renkte sürpriz olabilir</h2>
+    <p lang="en">There is no natural order of colours, so "the brightest" is not defined. The code filters red, green and blue separately, and the channels of one output pixel may come from different input pixels.</p>
+    <p lang="tr">Renklerin doğal bir sırası yoktur, bu yüzden "en parlak" da belirsizdir. Kod kırmızıyı, yeşili ve maviyi ayrı ayrı filtreler. Bir çıktı pikselinin kanalları farklı girdi piksellerinden gelebilir.</p>
+    <figure class="row">
+      <img data-figure="patches" alt="Red beside green | Kırmızı ve yeşil yan yana" class="pixels"/>
+      <img data-figure="patches_dilated" alt="A yellow strip between red and green | Kırmızıyla yeşil arasında sarı şerit" class="pixels"/>
+      <img data-figure="patches_eroded" alt="A black strip between red and green | Kırmızıyla yeşil arasında siyah şerit" class="pixels"/>
+      <figcaption lang="en">Input, dilation and erosion with the square of size 5. Yellow and black were not in the input.</figcaption>
+      <figcaption lang="tr">Girdi, genişletme ve aşındırma; eleman 5 boyutunda kare. Girdide ne sarı ne de siyah vardı.</figcaption>
+    </figure>
+    <p lang="en">If that matters, filter a brightness channel only, or compute a mask in gray and apply it to the colours.</p>
+    <p lang="tr">Bu senin için sorunsa yalnızca parlaklık kanalını filtrele. Ya da maskeyi gri görüntüde hesapla, sonra renklere uygula.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Variants worth knowing</h2>
+    <h2 lang="tr">Bilmeye değer türevler</h2>
+    <p lang="en">Subtract the result from the input and you keep exactly what was removed. Input minus opening is the <b>top-hat</b>, closing minus input the <b>black-hat</b>. Both pick out small details under uneven light. The app does not offer them, but one subtraction is all they need:</p>
+    <p lang="tr">Sonucu girdiden çıkarırsan elinde tam olarak silinen şey kalır. Girdi eksi açma <b>top-hat</b>, kapama eksi girdi <b>black-hat</b> adını alır. İkisi de dengesiz ışıkta küçük ayrıntıları ortaya çıkarır. Uygulamada yoklar ama tek bir çıkarma işlemi yeter:</p>
+    <pre>closed = morphology(
+    image, "close", "disc", 11)
+black_hat = closed - image</pre>
+    <figure class="row">
+      <img data-figure="green" alt="Dark vessels in the eye, uneven background | Gözde koyu damarlar, dengesiz zemin"/>
+      <img data-figure="black_hat" alt="Bright vessels on black | Siyah üzerinde parlak damarlar"/>
+      <figcaption lang="en">Green channel of Retina at half size, and its black-hat, four times as bright. The vessels stay, the shading is gone. The white spots at the margin are narrow black gaps between the disc and the margin, filled by closing.</figcaption>
+      <figcaption lang="tr">Retina görüntüsünün yarı boyda yeşil kanalı ve dört kat parlatılmış black-hat sonucu. Damarlar kaldı, zemindeki ışık farkı gitti. Sınırdaki beyaz parçalar, göz ile görüntünün sınırı arasındaki dar siyah boşluklardır. Kapama onları doldurdu.</figcaption>
+    </figure>
+    <ul>
+      <li lang="en"><b>Opening by reconstruction</b> lets what survives the erosion grow back inside the input. Corners stay sharp.</li>
+      <li lang="tr"><b>Yeniden kurmalı açma</b>, aşındırmadan sağ kalanı girdinin içinde yeniden büyütür. Köşeler keskin kalır.</li>
+      <li lang="en"><b>Area opening</b> removes connected components by pixel count, whatever their shape.</li>
+      <li lang="tr"><b>Alan açması</b>, bağlı bileşenleri şekline bakmadan piksel sayısına göre siler.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">You open twice with the same element, hoping for a cleaner image. What happens?</summary>
+      <summary lang="tr">Daha temiz olsun diye aynı elemanla iki kez açma yaptın. Ne olur?</summary>
+      <p lang="en">The second run changes nothing. Opening is idempotent.</p>
+      <p lang="tr">İkinci sefer hiçbir şeyi değiştirmez. Açma eşgüçlüdür (idempotent).</p>
+    </details>
+    <details>
+      <summary lang="en">Why does the disc give the same result as the square at size 3?</summary>
+      <summary lang="tr">Boyut 3'te disk neden kareyle aynı sonucu verir?</summary>
+      <p lang="en">The limit 1.5² = 2.25 also admits the diagonal neighbours with distance² 2.</p>
+      <p lang="tr">Sınır 1.5² = 2.25'tir. Uzaklığının karesi 2 olan çapraz komşular da içeri girer.</p>
+    </details>
+    <details>
+      <summary lang="en">How many offsets does a 15 × 15 square need, directly and split?</summary>
+      <summary lang="tr">15 × 15'lik kare doğrudan kaç, ayrılınca kaç kaydırma ister?</summary>
+      <p lang="en">225 directly, 30 as a row and a column.</p>
+      <p lang="tr">Doğrudan 225, satır ve sütun olarak 30.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">Erosion and dilation are a minimum and a maximum over offsets.</li>
+      <li lang="tr">Aşındırma ve genişletme, kaydırmalar üzerinden minimum ve maksimumdur.</li>
+      <li lang="en">The cost grows with the number of element pixels. Squares split into a row and a column.</li>
+      <li lang="tr">Maliyet, elemanın piksel sayısıyla artar. Kare, satır ve sütuna ayrılabilir.</li>
+      <li lang="en">Margins are ignored, colours are treated channel by channel.</li>
+      <li lang="tr">Görüntünün dışı yok sayılır, renkler kanal kanal işlenir.</li>
+    </ul>
+  </section>
+</article>

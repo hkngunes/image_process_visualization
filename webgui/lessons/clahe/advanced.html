@@ -1,0 +1,205 @@
+<article>
+  <h1 lang="en">CLAHE step by step</h1>
+  <h1 lang="tr">Adım adım CLAHE</h1>
+  <p class="lead" lang="en">The long name says it all: Contrast Limited Adaptive Histogram Equalization. Let us take it apart with one small tile of 32 pixels.</p>
+  <p class="lead" lang="tr">Uzun adı aslında her şeyi anlatır: kontrastı sınırlı, uyarlamalı histogram eşitleme. Gel, bunu 32 piksellik küçük bir karoyla parça parça çözelim.</p>
+
+  <section>
+    <h2 lang="en">The plan</h2>
+    <h2 lang="tr">Plan</h2>
+    <p lang="en">A <b>histogram</b> counts how many pixels have each gray level. CLAHE makes one for every tile and turns it into a table that says: this old level becomes that new level.</p>
+    <p lang="tr"><b>Histogram</b>, her gri düzeyde kaç piksel olduğunu sayar. CLAHE her karo için bir histogram çıkarır ve onu bir tabloya çevirir. Tablo, hangi eski düzeyin hangi yeni düzeye dönüşeceğini söyler.</p>
+    <ol>
+      <li lang="en">Cut the brightness into tiles.</li>
+      <li lang="tr">Parlaklığı karolara böl.</li>
+      <li lang="en">Count the histogram of each tile.</li>
+      <li lang="tr">Her karonun histogramını çıkar.</li>
+      <li lang="en">Clip the tall bars and hand out what was cut off.</li>
+      <li lang="tr">Yüksek çubukları kırp, kesilen kısmı dağıt.</li>
+      <li lang="en">Add up the counts to get the table of the tile.</li>
+      <li lang="tr">Sayıları üst üste toplayıp karonun tablosunu bul.</li>
+      <li lang="en">For each pixel, mix the answers of the four nearest tiles.</li>
+      <li lang="tr">Her piksel için en yakın dört karonun cevabını karıştır.</li>
+    </ol>
+    <p lang="en">In a colour photo, only the brightness goes through these steps. Then the colour is added back.</p>
+    <p lang="tr">Renkli fotoğrafta bu adımlardan yalnızca parlaklık geçer. Renk sonradan geri eklenir.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Clip the histogram</h2>
+    <h2 lang="tr">Histogramı kırp</h2>
+    <p lang="en">Our tile has 32 pixels and, to keep it short, only 8 levels instead of 256. On average there are 32 / 8 = 4 pixels per level. With a clip limit of 2, a bar may be 2 × 4 = 8 high.</p>
+    <p lang="tr">Karomuzda 32 piksel var. Hesap kısa olsun diye 256 yerine yalnızca 8 düzey kullanalım. Düzey başına ortalama 32 / 8 = 4 piksel düşer. Kırpma sınırı 2 ise bir çubuk en çok 2 × 4 = 8 olabilir.</p>
+    <figure>
+      <svg viewBox="0 0 360 190" role="img" aria-label="Histogram before and after clipping | Kırpmadan önce ve sonra histogram">
+        <text class="mid" x="86" y="16" lang="en">before</text>
+        <text class="mid" x="86" y="16" lang="tr">önce</text>
+        <text class="mid" x="274" y="16" lang="en">after</text>
+        <text class="mid" x="274" y="16" lang="tr">sonra</text>
+        <rect class="cool" x="48" y="122" width="15" height="28"/>
+        <rect class="cool" x="67" y="94" width="15" height="56"/>
+        <rect class="hot" x="67" y="38" width="15" height="56"/>
+        <rect class="cool" x="86" y="94" width="15" height="56"/>
+        <rect class="cool" x="105" y="122" width="15" height="28"/>
+        <path class="thin" d="M8 150H164M196 150H352"/>
+        <path class="cool" d="M236 143V115H251V143ZM255 143V87H270V143ZM274 143V87H289V143ZM293 143V115H308V143Z"/>
+        <path class="hot" d="M198 143H213V150H198ZM217 143H232V150H217ZM236 143H251V150H236ZM255 143H270V150H255ZM274 143H289V150H274ZM293 143H308V150H293ZM312 143H327V150H312ZM331 143H346V150H331Z"/>
+        <path class="hotline dash" d="M8 94H164M196 94H352"/>
+        <text class="small end" x="164" y="88">8</text>
+        <text class="small end" x="352" y="88">8</text>
+        <text class="small mid" x="17" y="168">0</text>
+        <text class="small mid" x="150" y="168">7</text>
+        <text class="small mid" x="205" y="168">0</text>
+        <text class="small mid" x="338" y="168">7</text>
+        <text class="small mid" x="86" y="184" lang="en">gray level</text>
+        <text class="small mid" x="86" y="184" lang="tr">gri düzey</text>
+        <text class="small mid" x="274" y="184" lang="en">gray level</text>
+        <text class="small mid" x="274" y="184" lang="tr">gri düzey</text>
+      </svg>
+      <figcaption lang="en">The 8 pixels above the dashed line are cut off and shared out: one for each of the 8 levels.</figcaption>
+      <figcaption lang="tr">Kesikli çizginin üstünde kalan 8 piksel kesilir ve paylaştırılır: 8 düzeyin her birine bir tane.</figcaption>
+    </figure>
+    <p lang="en">Two bars now reach 9, one above the limit. Our code does not clip a second time.</p>
+    <p lang="tr">Şimdi iki çubuk 9'a çıktı, yani sınırı bir geçti. Kodumuz ikinci kez kırpmaz.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">From counts to new levels</h2>
+    <h2 lang="tr">Sayılardan yeni düzeylere</h2>
+    <p lang="en">Now add the counts from left to right. This running sum is called <b>cumulative</b>. Scale it so that all 32 pixels together give the highest level, 7. That is the whole table: new level = sum × 7 / 32, rounded.</p>
+    <p lang="tr">Şimdi sayıları soldan sağa üst üste topla. Böyle biriken toplama <b>kümülatif</b> toplam denir. Sonra 32 pikselin tamamı en yüksek düzeyi, yani 7'yi verecek biçimde ölçekle. Tablo bundan ibaret: yeni düzey = toplam × 7 / 32, yuvarlanmış.</p>
+    <figure>
+      <table class="data">
+        <tr>
+          <th lang="en">Level</th>
+          <th lang="tr">Düzey</th>
+          <th>2</th><th>3</th><th>4</th><th>5</th>
+        </tr>
+        <tr>
+          <th lang="en">Count</th>
+          <th lang="tr">Sayı</th>
+          <td>4</td><td>16</td><td>8</td><td>4</td>
+        </tr>
+        <tr>
+          <th lang="en">After clipping</th>
+          <th lang="tr">Kırpınca</th>
+          <td>5</td><td>9</td><td>9</td><td>5</td>
+        </tr>
+        <tr>
+          <th lang="en">Running sum</th>
+          <th lang="tr">Kümülatif</th>
+          <td>7</td><td>16</td><td>25</td><td>30</td>
+        </tr>
+        <tr>
+          <th lang="en">New level</th>
+          <th lang="tr">Yeni düzey</th>
+          <td>2</td><td>4</td><td>5</td><td>7</td>
+        </tr>
+        <tr>
+          <th lang="en">Without clipping</th>
+          <th lang="tr">Kırpmadan</th>
+          <td>1</td><td>4</td><td>6</td><td>7</td>
+        </tr>
+      </table>
+      <figcaption lang="en">Levels 2 and 3 end up 2 apart. Without clipping they would be 3 apart.</figcaption>
+      <figcaption lang="tr">2. ve 3. düzeyin arasındaki fark 2 olur. Kırpma olmasaydı 3 olurdu.</figcaption>
+    </figure>
+    <p lang="en">Here is the key. The step up to a level grows with its count. A tall bar tears its neighbours apart, and a lower bar does so less. So cutting the bars limits the contrast.</p>
+    <p lang="tr">İşin özü şu: Bir düzeye çıkarken atılan adım, o düzeydeki sayıyla birlikte büyür. Yüksek çubuk komşu düzeyleri birbirinden koparır, alçak çubuk daha az açar. Çubukları kırpmak bu yüzden kontrastı sınırlar.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Mix four tables</h2>
+    <h2 lang="tr">Dört tabloyu karıştır</h2>
+    <p lang="en">If every tile used only its own table, the borders would show. So each pixel is looked up in the tables of the four nearest tile centres, and the four answers are mixed by distance.</p>
+    <p lang="tr">Her karo yalnız kendi tablosunu kullansaydı karo sınırları görünürdü. Bu yüzden her pikselin değerine en yakın dört karo merkezinin tablosunda bakılır. Çıkan dört cevap, uzaklığa göre karıştırılır.</p>
+    <figure>
+      <svg viewBox="0 0 360 220" role="img" aria-label="A pixel between four tile centres | Dört karo merkezi arasında bir piksel">
+        <path class="thin" d="M60 50H300M60 180H300M60 50V180M300 50V180"/>
+        <path class="hotline dash" d="M120 50V180"/>
+        <circle class="cool" cx="60" cy="50" r="6"/>
+        <circle class="cool" cx="300" cy="50" r="6"/>
+        <circle class="cool" cx="60" cy="180" r="6"/>
+        <circle class="cool" cx="300" cy="180" r="6"/>
+        <circle class="hot" cx="120" cy="102" r="7"/>
+        <text class="mid" x="60" y="34">100</text>
+        <text class="mid" x="300" y="34">120</text>
+        <text class="mid" x="60" y="206">140</text>
+        <text class="mid" x="300" y="206">180</text>
+        <text class="mid" x="120" y="34">105</text>
+        <text class="mid" x="120" y="206">150</text>
+        <text x="136" y="108">123</text>
+      </svg>
+      <figcaption lang="en">At the corners: four tile centres and what their tables answer. The pixel lies a quarter of the way to the right and 0.4 of the way down.</figcaption>
+      <figcaption lang="tr">Köşelerde dört karo merkezi ve tablolarının cevabı var. Piksel, sağa doğru yolun dörtte birinde, aşağı doğru 0.4'ünde.</figcaption>
+    </figure>
+    <p lang="en">First from left to right: 0.75 × 100 + 0.25 × 120 = 105 above, and 0.75 × 140 + 0.25 × 180 = 150 below. Then from top to bottom: 0.6 × 105 + 0.4 × 150 = 123.</p>
+    <p lang="tr">Önce soldan sağa: üstte 0.75 × 100 + 0.25 × 120 = 105, altta 0.75 × 140 + 0.25 × 180 = 150. Sonra yukarıdan aşağı: 0.6 × 105 + 0.4 × 150 = 123.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Clip limit</h2>
+    <h2 lang="tr">Kırpma sınırı</h2>
+    <p lang="en">This is the strength. Around 1 little happens, 2 is a calm start, and 10 is strong. Only <b>0</b> is special: it turns clipping off and gives the most contrast of all.</p>
+    <p lang="tr">Etkinin gücünü bu ayar belirler. 1 dolayında etki azdır, 2 sakin bir başlangıçtır, 10 ise güçlüdür. Yalnızca <b>0</b> özeldir: kırpmayı kapatır ve en yüksek kontrastı verir.</p>
+    <figure class="slides">
+      <img data-run="image=demo_1&amp;clip_limit=1" alt="A cup with clip limit 1 | Kırpma sınırı 1 ile bir fincan" data-label="1 | 1"/>
+      <img data-run="image=demo_1&amp;clip_limit=2" alt="A cup with clip limit 2 | Kırpma sınırı 2 ile bir fincan" data-label="2 | 2"/>
+      <img data-run="image=demo_1&amp;clip_limit=4" alt="A cup with clip limit 4 | Kırpma sınırı 4 ile bir fincan" data-label="4 | 4"/>
+      <img data-run="image=demo_1&amp;clip_limit=10" alt="A cup with clip limit 10 | Kırpma sınırı 10 ile bir fincan" data-label="10 | 10"/>
+      <img data-run="image=demo_1&amp;clip_limit=0" alt="A cup without clipping | Kırpma olmadan bir fincan" data-label="0, off | 0, kapalı"/>
+      <figcaption lang="en">The wood grain comes out step by step. At 0, the dark corner at the top left breaks up into blotches.</figcaption>
+      <figcaption lang="tr">Tahtanın damarları adım adım belirir. 0'da sol üstteki karanlık köşe leke leke dağılır.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 lang="en">Tile rows and columns</h2>
+    <h2 lang="tr">Karo satırları ve sütunları</h2>
+    <p lang="en">They say how local the rule is. With 1 × 1, the whole image shares one table. With many tiles, each table knows only a small place. Small details gain, but large differences in brightness get flatter.</p>
+    <p lang="tr">Kuralın ne kadar yerel olacağını bunlar söyler. 1 × 1'de bütün görüntü tek tabloyu paylaşır. Çok karoda her tablo küçük bir yeri tanır. Küçük ayrıntılar kazanır, ama geniş alanlar arasındaki parlaklık farkı azalır.</p>
+    <figure class="slides">
+      <img data-run="image=demo_2&amp;clip_limit=10&amp;grid_rows=1&amp;grid_cols=1" alt="The Moon with one tile | Tek karoyla Ay" data-label="1 × 1 | 1 × 1"/>
+      <img data-run="image=demo_2&amp;clip_limit=10&amp;grid_rows=4&amp;grid_cols=4" alt="The Moon with 4 by 4 tiles | 4'e 4 karoyla Ay" data-label="4 × 4 | 4 × 4"/>
+      <img data-run="image=demo_2&amp;clip_limit=10&amp;grid_rows=16&amp;grid_cols=16" alt="The Moon with 16 by 16 tiles | 16'ya 16 karoyla Ay" data-label="16 × 16 | 16 × 16"/>
+      <figcaption lang="en">The clip limit is 10 here. With more tiles the ground becomes evenly gray, and the large dark area at the bottom shows its inside.</figcaption>
+      <figcaption lang="tr">Burada kırpma sınırı 10. Karo arttıkça zemin her yerde benzer bir griye gelir, alttaki büyük koyu alanın içi görünür.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 lang="en">When it goes wrong</h2>
+    <h2 lang="tr">Ne zaman yanıltır?</h2>
+    <ul>
+      <li lang="en"><b>Noise.</b> CLAHE cannot tell noise from detail. In flat areas, lower the clip limit or remove the noise first.</li>
+      <li lang="tr"><b>Gürültü.</b> CLAHE gürültüyü ayrıntıdan ayıramaz. Düz alanlarda gürültü belirirse kırpma sınırını düşür ya da gürültüyü önceden temizle.</li>
+      <li lang="en"><b>Measuring.</b> The same gray gets different results in different places. In the camera photo, with clip limit 4, pixels of level 30 end up anywhere from 3 to 111. So do not read brightness from the output.</li>
+      <li lang="tr"><b>Ölçüm.</b> Aynı gri, farklı yerlerde farklı sonuç verir. Kameraman fotoğrafında kırpma sınırı 4 iken düzeyi 30 olan pikseller 3 ile 111 arasında dağılır. Bu yüzden çıktıdan parlaklık ölçme.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">A tile has 4096 pixels and 256 levels. How high may a bar be with a clip limit of 2?</summary>
+      <summary lang="tr">Bir karoda 4096 piksel ve 256 düzey var. Kırpma sınırı 2 ise bir çubuk en çok kaç olabilir?</summary>
+      <p lang="en">32. The average is 4096 / 256 = 16, and 2 × 16 = 32.</p>
+      <p lang="tr">32. Ortalama 4096 / 256 = 16, iki katı 32 eder.</p>
+    </details>
+    <details>
+      <summary lang="en">You want less effect and set the clip limit from 1 to 0. What happens?</summary>
+      <summary lang="tr">Etkiyi azaltmak için kırpma sınırını 1'den 0'a indirdin. Ne olur?</summary>
+      <p lang="en">The opposite. 0 turns clipping off, so the contrast is at its strongest.</p>
+      <p lang="tr">Tam tersi. 0 kırpmayı kapatır, kontrast en güçlü hâlini alır.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">Each tile: count, clip, share out, add up, scale.</li>
+      <li lang="tr">Her karoda: say, kırp, dağıt, topla, ölçekle.</li>
+      <li lang="en">Lower bars mean smaller steps, and smaller steps mean less contrast.</li>
+      <li lang="tr">Alçak çubuk küçük adım demektir, küçük adım da düşük kontrast.</li>
+      <li lang="en">The clip limit sets the strength, the tiles set how local it is.</li>
+      <li lang="tr">Kırpma sınırı gücü, karolar ise yerelliği belirler.</li>
+    </ul>
+  </section>
+</article>

@@ -1,0 +1,170 @@
+<article>
+  <h1 lang="en">Histogram matching as a level map</h1>
+  <h1 lang="tr">Düzey eşlemi olarak histogram eşleme</h1>
+  <p class="lead" lang="en">The algorithm boils down to one table with 256 entries. Here is how the table is defined, how close it brings you to the target, and what to watch in production.</p>
+  <p class="lead" lang="tr">Algoritmanın özü 256 satırlık bir tablodur. Bu tablo nasıl tanımlanır, seni hedefe ne kadar yaklaştırır ve gerçek bir uygulamada nelere dikkat etmelisin?</p>
+
+  <section>
+    <h2 lang="en">The definition</h2>
+    <h2 lang="tr">Tanım</h2>
+    <p lang="en">Let <var>h</var>(<var>k</var>) be the number of pixels with level <var>k</var> and <var>N</var> the number of all pixels. The cumulative share of level <var>v</var> is the fraction of pixels at or below it:</p>
+    <p lang="tr"><var>h</var>(<var>k</var>), düzeyi <var>k</var> olan piksellerin sayısı, <var>N</var> de bütün piksellerin sayısı olsun. <var>v</var> düzeyinin kümülatif oranı, o düzeyde ve altında kalan piksellerin payıdır:</p>
+    <p class="formula"><var>F</var>(<var>v</var>) = (<var>h</var>(0) + <var>h</var>(1) + ... + <var>h</var>(<var>v</var>)) / <var>N</var></p>
+    <p lang="en">Call it <var>F</var><sub>s</sub> for the input and <var>F</var><sub>t</sub> for the target. The map <var>T</var> gives the new level of <var>v</var>:</p>
+    <p lang="tr">Girdi için buna <var>F</var><sub>s</sub>, hedef için <var>F</var><sub>t</sub> diyelim. <var>v</var> düzeyinin yeni değerini <var>T</var> eşlemi verir:</p>
+    <p class="formula"><var>T</var>(<var>v</var>) = min { <var>w</var> : <var>F</var><sub>t</sub>(<var>w</var>) ≥ <var>F</var><sub>s</sub>(<var>v</var>) }</p>
+    <p lang="en">In words: the smallest level <var>w</var> whose share in the target is at least the share of <var>v</var> in the input.</p>
+    <p lang="tr">Sözle söylersek: hedefteki oranı, <var>v</var>'nin girdideki oranından küçük olmayan en küçük <var>w</var> düzeyi.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Why the smallest level?</h2>
+    <h2 lang="tr">Neden en küçük düzey?</h2>
+    <p lang="en">We want the inverse of <var>F</var><sub>t</sub>, but a staircase has no ordinary inverse. Some shares are jumped over. Others belong to a whole run of levels, because the target has no pixels there and <var>F</var><sub>t</sub> stays flat. The smallest <var>w</var> settles both cases.</p>
+    <p lang="tr">Aslında <var>F</var><sub>t</sub>'nin tersini arıyoruz, ama basamaklı bir fonksiyonun bildiğimiz anlamda tersi yoktur. Bazı oranların üstünden atlanır. Bazıları ise art arda birçok düzeye aittir, çünkü hedefte o düzeylerde piksel yoktur ve <var>F</var><sub>t</sub> düz gider. En küçük <var>w</var>'yi almak iki durumu da çözer.</p>
+    <figure>
+      <svg viewBox="0 0 360 206" role="img" aria-label="Two nearly equal shares on both sides of a flat part | Düz bir kısmın iki yanına düşen, neredeyse eşit iki oran">
+        <path class="thin" d="M40 24V170H344"/>
+        <path class="line" d="M40 170C90 168 100 100 130 100H240C262 98 272 34 344 32"/>
+        <path class="hotline dash" d="M40 100H130V170"/>
+        <path class="coolline dash" d="M40 88H254V170"/>
+        <circle class="hot" cx="130" cy="100" r="5"/><circle class="cool" cx="254" cy="88" r="5"/>
+        <text class="small end" x="35" y="110">0.50</text>
+        <text class="small end" x="35" y="88">0.54</text>
+        <text class="small mid" x="192" y="122" lang="en">no pixels here</text>
+        <text class="small mid" x="192" y="122" lang="tr">burada piksel yok</text>
+        <text class="small" x="48" y="36" lang="en">target's share</text>
+        <text class="small" x="48" y="36" lang="tr">hedefin oranı</text>
+        <text class="small mid" x="192" y="196" lang="en">target level</text>
+        <text class="small mid" x="192" y="196" lang="tr">hedef düzeyi</text>
+      </svg>
+      <figcaption lang="en">A sketch. Share 0.50 lands at the start of the flat part, 0.54 just behind it. Two neighbouring input levels can end up far apart.</figcaption>
+      <figcaption lang="tr">Şematik çizim. 0.50 oranı düz kısmın başına, 0.54 ise hemen sonrasına düşer. Girdide komşu olan iki düzey birbirinden çok uzağa gidebilir.</figcaption>
+    </figure>
+    <ul>
+      <li lang="en">Every level in a fully matched channel really occurs in the target. Nothing is invented.</li>
+      <li lang="tr">Tam güçle eşlenen bir kanaldaki her düzey hedefte gerçekten vardır. Uydurma düzey çıkmaz.</li>
+      <li lang="en"><var>T</var> never decreases, so no two levels swap their order. They may merge.</li>
+      <li lang="tr"><var>T</var> hiç azalmaz. İki düzey yer değiştirmez, ama birleşebilir.</li>
+      <li lang="en">Where many input pixels meet few target pixels, <var>T</var> is steep: it stretches contrast, and noise with it. The slope is about the input's density divided by the target's.</li>
+      <li lang="tr">Girdide çok, hedefte az piksel varsa <var>T</var> dikleşir. Kontrastla birlikte gürültü de büyür. Eğim, yaklaşık olarak girdideki yoğunluğun hedeftekine bölümüdür.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 lang="en">How close do we get?</h2>
+    <h2 lang="tr">Hedefe ne kadar yaklaşırız?</h2>
+    <p lang="en">A map moves all pixels of a level together. It can merge bars of the histogram but not split them. For a fully matched channel with the output share <var>F</var><sub>o</sub>, this gives a firm bound at every level <var>w</var>:</p>
+    <p lang="tr">Eşlem, bir düzeyin bütün piksellerini birlikte taşır. Histogram çubuklarını birleştirebilir ama bölemez. Tam güçle eşlenen bir kanalda çıktının oranına <var>F</var><sub>o</sub> dersek, her <var>w</var> düzeyinde kesin bir sınır çıkar:</p>
+    <p class="formula">0 ≤ <var>F</var><sub>t</sub>(<var>w</var>) − <var>F</var><sub>o</sub>(<var>w</var>) &lt; <var>p</var></p>
+    <p lang="en">Here <var>p</var> is the share of the fullest input level. The difference is never negative, because "at least" rounds upwards: the output leans slightly to the bright side.</p>
+    <p lang="tr">Burada <var>p</var>, girdide en çok pikseli olan düzeyin oranıdır. Fark hiç eksi olmaz, çünkü "küçük olmayan" koşulu yukarı yuvarlar: çıktı çok az da olsa parlak tarafa kayar.</p>
+    <figure class="slides">
+      <img data-figure="histogram_input" alt="Input histogram: a tall peak in the dark, a broad hill of bright levels | Girdi histogramı: koyularda yüksek bir tepe, parlaklarda geniş bir yığın" data-label="Input: Camera | Girdi: Kameraman"/>
+      <img data-figure="histogram_target" alt="Target histogram: smooth, mostly dark levels | Hedef histogramı: düzgün, çoğunlukla koyu" data-label="Target: Coins | Hedef: Madeni paralar"/>
+      <img data-figure="histogram_output" alt="Output histogram: the target's shape with gaps and tall bars | Çıktı histogramı: hedefin şekli, boşluklar ve uzun çubuklarla" data-label="Output | Çıktı"/>
+      <figcaption lang="en">Real histograms, levels 0 to 255 from left to right. The output has the target's outline, but with gaps and some taller bars. It uses 137 levels, the input 256.</figcaption>
+      <figcaption lang="tr">Gerçek histogramlar, soldan sağa 0'dan 255'e düzeyler. Çıktının genel biçimi hedefinki gibi, ama arada boşluklar ve daha uzun çubuklar var. Girdide 256, çıktıda 137 farklı düzey bulunuyor.</figcaption>
+    </figure>
+    <p lang="en">In this run <var>p</var> is 0.0189 and the largest difference 0.0179. An image with one large flat area has a large <var>p</var>, and then the match is rough.</p>
+    <p lang="tr">Bu örnekte <var>p</var> 0.0189, en büyük fark 0.0179'dur. Görüntüde büyük bir düz alan varsa <var>p</var> büyür ve eşleme kabalaşır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">The loop and its cost</h2>
+    <h2 lang="tr">Döngü ve maliyeti</h2>
+    <pre>match = 0
+for level in range(256):
+    while Ft[match] &lt; Fs[level]:
+        match += 1
+    mapping[level] = match</pre>
+    <p lang="en">Here <code>Fs</code> and <code>Ft</code> stand for <code>source_share</code> and <code>target_share</code> in the source. Shares never fall, so <code>match</code> never has to go back. Over the whole loop it advances at most 255 times. It cannot run off the end either: both shares reach exactly 1 at level 255.</p>
+    <p lang="tr"><code>Fs</code> ve <code>Ft</code>, kaynak koddaki <code>source_share</code> ve <code>target_share</code> dizileridir. Oranlar hiç azalmadığı için <code>match</code> hiç geri dönmez. Döngünün tamamında en fazla 255 kez ilerler. Dizinin sonunu da aşamaz, çünkü iki oran da 255. düzeyde tam 1 olur.</p>
+    <p lang="en">The rest is counting the pixels of both images and looking up each input pixel in the table. Time grows in proportion to the number of pixels. In one test on our machine the loop took about 0.1 ms for any size, while the whole match took 9 ms for 256 × 256 pixels and 630 ms for 2048 × 2048.</p>
+    <p lang="tr">Geriye iki görüntünün piksellerini saymak ve her girdi pikselini tablodan okumak kalır. Süre, piksel sayısıyla orantılı artar. Makinemizdeki bir denemede döngü her boyutta yaklaşık 0.1 ms sürdü. Eşlemenin tamamı ise 256 × 256 pikselde 9 ms, 2048 × 2048 pikselde 630 ms tuttu.</p>
+    <p lang="en">Comparing floating-point shares is safe here. Each share is a single division of two whole numbers, and equal fractions round to the same number. So an image matched to itself comes back unchanged.</p>
+    <p lang="tr">Burada kayan noktalı oranları karşılaştırmak güvenlidir. Her oran, iki tam sayının tek bir bölümüdür ve eşit kesirler aynı sayıya yuvarlanır. Bu sayede kendisiyle eşlenen görüntü hiç değişmeden çıkar.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Three maps or one shift</h2>
+    <h2 lang="tr">Üç eşlem ya da tek kayma</h2>
+    <p lang="en">With <code>mode="rgb"</code>, red, green and blue get their own maps. Each channel matches the target's, but the combinations of channels do not have to. New hues can appear.</p>
+    <p lang="tr"><code>mode="rgb"</code> seçilince kırmızı, yeşil ve mavi ayrı birer eşlem alır. Her kanal tek başına hedefinkine uyar, ama kanalların birleşimi uymayabilir. Ortaya yeni renk tonları çıkabilir.</p>
+    <figure class="slides">
+      <img data-figure="saucer_input" alt="Red saucer with a dark shadow and a spoon | Koyu gölgeli kırmızı tabak ve kaşık" data-label="Input | Girdi"/>
+      <img data-figure="saucer_channels" alt="Brown saucer with purple and green patches | Mor ve yeşil lekeli kahverengi tabak" data-label="Each channel | Her kanal"/>
+      <img data-figure="saucer_brightness" alt="Red saucer with a gray shadow | Gri gölgeli kırmızı tabak" data-label="Brightness only | Yalnızca parlaklık"/>
+      <figcaption lang="en">Part of the Coffee image, matched to the Cat. With separate channels, purple and green patches appear in the shadow. With brightness only, the saucer stays red and the shadow turns grayish.</figcaption>
+      <figcaption lang="tr">Kahve görüntüsünün bir parçası, hedef Kedi. Kanallar ayrı eşlenince gölgede mor ve yeşil lekeler beliriyor. Yalnızca parlaklık eşlenince tabak kırmızı kalıyor, gölge grileşiyor.</figcaption>
+    </figure>
+    <p lang="en">Two shadow pixels show why. (28, 4, 2) becomes (83, 51, 36), a brown. (38, 2, 2) becomes (106, 25, 36), a purplish red. Green differed by only 2 levels before, and by 26 after.</p>
+    <p lang="tr">Nedenini gölgedeki iki piksel gösteriyor. (28, 4, 2), kahverengi olan (83, 51, 36)'ya; (38, 2, 2) ise morumsu bir kırmızı olan (106, 25, 36)'ya dönüşüyor. Yeşildeki fark önce yalnızca 2 düzeydi, sonra 26 oldu.</p>
+    <p lang="en">With <code>mode="luma"</code>, one map is built for the brightness <var>Y</var>:</p>
+    <p lang="tr"><code>mode="luma"</code> ile tek bir eşlem kurulur. Bu eşlem parlaklık, yani <var>Y</var> içindir:</p>
+    <p class="formula"><var>Y</var> = 0.299 <var>R</var> + 0.587 <var>G</var> + 0.114 <var>B</var></p>
+    <p lang="en">The change of <var>Y</var> is added to all three channels, so their differences stay. Sums outside 0 to 255 are clipped, and there brightness and colour are both slightly off. With the Cat matched to Coffee this happens to 17% of the pixels.</p>
+    <p lang="tr"><var>Y</var>'deki değişim üç kanala da eklenir, kanallar arasındaki farklar korunur. 0 ile 255 dışına taşan değerler kırpılır. O piksellerde hem parlaklık hem renk biraz şaşar. Hedef Kahve, girdi Kedi olduğunda piksellerin %17'sinde bu olur.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Strength and special cases</h2>
+    <h2 lang="tr">Güç ve özel durumlar</h2>
+    <p class="formula"><var>v</var>' = round((1 − <var>s</var>) <var>v</var> + <var>s</var> <var>T</var>(<var>v</var>))</p>
+    <p lang="en"><var>s</var> is the strength. The mix is again a map of levels, and it still keeps their order. But with <var>s</var> = 0.5 the histogram is not the average of the two histograms. The levels move halfway instead.</p>
+    <p lang="tr"><var>s</var>, güçtür. Karışım da bir düzey eşlemidir ve sırayı yine korur. Ama <var>s</var> = 0.5 iken çıkan histogram, iki histogramın ortalaması değildir. Düzeyler yolun yarısına kadar gider.</p>
+    <ul>
+      <li lang="en">There is no border to handle. A pixel's neighbours play no role.</li>
+      <li lang="tr">Görüntünün sınırında özel bir işlem gerekmez, çünkü komşu piksellerin etkisi yoktur.</li>
+      <li lang="en">An input of one single level has share 1 at that level, so it becomes the brightest level of the target.</li>
+      <li lang="tr">Tek düzeyden oluşan bir girdide o düzeyin oranı 1'dir. Bu yüzden görüntü, hedefin en parlak düzeyine dönüşür.</li>
+      <li lang="en">If either image is gray, brightness is matched, whatever the mode says. A gray input stays gray.</li>
+      <li lang="tr">Görüntülerden biri griyse mod ne olursa olsun parlaklık eşlenir. Gri girdi gri kalır.</li>
+      <li lang="en">Only <code>uint8</code> is accepted. For 16-bit data, 256 levels are not enough, and the table has to grow.</li>
+      <li lang="tr">Yalnızca <code>uint8</code> kabul edilir. 16 bitlik veride 256 düzey yetmez, tabloyu büyütmek gerekir.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 lang="en">Variants and alternatives</h2>
+    <h2 lang="tr">Çeşitler ve seçenekler</h2>
+    <figure>
+      <table class="data">
+        <tr><th lang="en">Method</th><th lang="tr">Yöntem</th><th lang="en">What changes</th><th lang="tr">Farkı</th></tr>
+        <tr><td lang="en">Histogram equalization</td><td lang="tr">Histogram eşitleme</td><td lang="en">The target is a flat histogram, so no second image is needed.</td><td lang="tr">Hedef düz bir histogramdır, ikinci bir görüntü gerekmez.</td></tr>
+        <tr><td lang="en">Exact matching</td><td lang="tr">Kesin eşleme</td><td lang="en">Pixels of equal level are ranked, for example by their neighbourhood's average. Bars can be split, but all pixels must be sorted.</td><td lang="tr">Aynı düzeydeki pikseller, örneğin komşuluk ortalamasına göre sıralanır. Çubuklar bölünebilir, ama bütün pikselleri sıralamak gerekir.</td></tr>
+        <tr><td lang="en">Mean and spread</td><td lang="tr">Ortalama ve yayılım</td><td lang="en">Only the mean and standard deviation are copied. The map is a straight line, so it is smoother but less close.</td><td lang="tr">Yalnızca ortalama ve standart sapma aktarılır. Eşlem bir doğrudur: daha yumuşaktır ama hedefe daha az yaklaşır.</td></tr>
+        <tr><td lang="en">Joint colour transfer</td><td lang="tr">Birleşik renk aktarımı</td><td lang="en">Red, green and blue are treated as one point in space. This respects combinations of colours and costs more.</td><td lang="tr">Kırmızı, yeşil ve mavi, uzayda tek bir nokta sayılır. Renk birleşimlerini gözetir, maliyeti daha yüksektir.</td></tr>
+      </table>
+      <figcaption lang="en">Our code is the plain version: one table per channel, for the whole image.</figcaption>
+      <figcaption lang="tr">Bizim kodumuz yalın olanıdır: bütün görüntü için kanal başına tek tablo.</figcaption>
+    </figure>
+    <p lang="en">For a video, do not match every frame to its own new target. Small changes in the histogram can make the picture flicker. Build one table and keep it for the scene.</p>
+    <p lang="tr">Videoda her kare için tabloyu yeniden kurma. Histogramdaki küçük oynamalar görüntüyü titretebilir. Bir tablo kur ve sahne boyunca onu kullan.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">Half of the input pixels have the same level. What does that mean for the match?</summary>
+      <summary lang="tr">Girdideki piksellerin yarısı aynı düzeyde. Bu, eşlemeyi nasıl etkiler?</summary>
+      <p lang="en">That half lands on one single target level. The bound <var>p</var> is at least 0.5, so the output can be far from the target.</p>
+      <p lang="tr">O yarının tamamı hedefte tek bir düzeye gider. Sınır, yani <var>p</var>, en az 0.5 olur. Çıktı hedeften çok uzak kalabilir.</p>
+    </details>
+    <details>
+      <summary lang="en">All three channels match the target. Why can colours still appear that the target does not have?</summary>
+      <summary lang="tr">Üç kanal da hedefe uyuyor. Yine de hedefte olmayan renkler neden çıkabilir?</summary>
+      <p lang="en">The maps are separate. Nothing ensures that red, green and blue values that meet in one pixel also meet in the target.</p>
+      <p lang="tr">Eşlemler birbirinden bağımsızdır. Bir pikselde buluşan kırmızı, yeşil ve mavi değerlerin hedefte de yan yana geldiğini hiçbir şey garanti etmez.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">The map is a generalised inverse of the target's share, applied to the input's share.</li>
+      <li lang="tr">Eşlem, hedef oranının genelleştirilmiş tersidir ve girdinin oranına uygulanır.</li>
+      <li lang="en">The error is smaller than the share of the fullest input level.</li>
+      <li lang="tr">Hata, girdideki en kalabalık düzeyin oranından küçüktür.</li>
+      <li lang="en">Separate channels can create new hues. Brightness only keeps colour differences, except where values are clipped.</li>
+      <li lang="tr">Ayrı kanallar yeni tonlar doğurabilir. Yalnızca parlaklık seçilirse kırpılan yerler dışında renk farkları korunur.</li>
+    </ul>
+  </section>
+</article>

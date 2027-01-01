@@ -60,7 +60,7 @@ class _Texts(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         self.tag = tag
-        self.found |= {v for k, v in attrs if k in ("aria-label", "title", "alt", "data-empty") and v}
+        self.found |= {v for k, v in attrs if k in ("aria-label", "title", "alt", "data-empty", "placeholder") and v}
 
     def handle_data(self, data):
         if data.strip():

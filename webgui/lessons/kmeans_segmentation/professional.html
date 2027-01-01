@@ -1,0 +1,160 @@
+<article>
+  <h1 lang="en">What k-means optimises</h1>
+  <h1 lang="tr">K-ortalama neyi en iyiler?</h1>
+  <p class="lead" lang="en">K-means looks for the k colours with the smallest total squared error. It is simple and always ends, but not always at the best answer. Here is why, what it costs, and which choices our code makes.</p>
+  <p class="lead" lang="tr">K-ortalama, toplam karesel hatası en küçük olan k rengi arar. Yalındır, mutlaka sonlanır, ama her zaman en iyi yanıtta değil. Nedenini, maliyetini ve kodumuzdaki tercihleri görelim.</p>
+
+  <section>
+    <h2 lang="en">What is minimised</h2>
+    <h2 lang="tr">Küçültülen büyüklük</h2>
+    <p class="formula"><var>J</var> = Σ<sub><var>i</var></sub> ‖<var>x<sub>i</sub></var> − <var>m</var><sub><var>c</var>(<var>i</var>)</sub>‖²</p>
+    <p lang="en"><var>x<sub>i</sub></var> is the colour of pixel <var>i</var>, a vector of three numbers, or of one in a gray image. <var>c</var>(<var>i</var>) is the label of the pixel, the number of its cluster. <var>m</var> is the centre of that cluster. The bars stand for the ordinary length of a vector. So <var>J</var> is the total error, the number that <code>_assign</code> returns.</p>
+    <p lang="tr"><var>x<sub>i</sub></var>, <var>i</var> numaralı pikselin rengidir: üç sayılık bir vektör, gri görüntüde tek sayı. <var>c</var>(<var>i</var>) pikselin etiketi, yani kümesinin numarasıdır. <var>m</var> o kümenin merkezidir. Çift çizgiler vektörün bildiğimiz uzunluğunu gösterir. Demek ki <var>J</var> toplam hatadır; <code>_assign</code> bu sayıyı döndürür.</p>
+    <p lang="en">The root of <var>J</var> divided by the number of pixels, the <b>RMS error</b>, is easier to read. It is a typical distance between a pixel and its centre, in levels.</p>
+    <p lang="tr"><var>J</var>'yi piksel sayısına bölüp karekökünü alırsan <b>RMS hatayı</b> bulursun. Onu okumak daha kolaydır: bir pikselin merkezine tipik uzaklığını düzey olarak verir.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Why it ends, and where</h2>
+    <h2 lang="tr">Neden ve nerede durur?</h2>
+    <p lang="en">The best labels and the best centres depend on each other. K-means fixes one and solves for the other, in turns. With fixed centres, the nearest one is the best label. With fixed labels, the average is the best centre. This identity shows it, for a cluster of <var>n</var> pixels with average <var>a</var>:</p>
+    <p lang="tr">En iyi etiketler merkezlere, en iyi merkezler etiketlere bağlıdır. K-ortalama sırayla birini sabit tutar, öbürünü bulur. Merkezler sabitken en iyi etiket, en yakın merkezdir. Etiketler sabitken en iyi merkez, ortalamadır. Ortalaması <var>a</var> olan <var>n</var> piksellik bir küme için bunu şu eşitlik gösterir:</p>
+    <p class="formula">Σ ‖<var>x</var> − <var>m</var>‖² = Σ ‖<var>x</var> − <var>a</var>‖² + <var>n</var> ‖<var>a</var> − <var>m</var>‖²</p>
+    <p lang="en">The first part does not depend on <var>m</var>. The second is zero exactly when <var>m</var> = <var>a</var>. So neither step raises <var>J</var>. There are only finitely many ways to label the pixels, and therefore the process must come to rest.</p>
+    <p lang="tr">İlk terim <var>m</var>'ye bağlı değildir. İkincisi yalnızca <var>m</var> = <var>a</var> iken sıfırdır. Yani iki adım da <var>J</var>'yi büyütmez. Pikselleri etiketlemenin sayısı sonlu olduğundan süreç eninde sonunda durur.</p>
+    <p lang="en">It rests in a <b>local minimum</b>: neither step alone improves it, yet a quite different set of centres may be better. Which one you reach depends on the start.</p>
+    <p lang="tr">Durduğu yer bir <b>yerel minimumdur</b>: iki adım da tek başına onu iyileştiremez, ama bambaşka merkezler daha iyi olabilir. Hangisine varacağını başlangıç belirler.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">The start: farthest first</h2>
+    <h2 lang="tr">Başlangıç: önce en uzaktaki</h2>
+    <p lang="en">Our code starts at the pixel closest to the average colour. Then it always adds the pixel farthest from all centres chosen so far. This needs no random numbers, so results are repeatable. Its weakness is that the farthest pixel is often an outlier, a rare colour at the rim of the cloud.</p>
+    <p lang="tr">Kodumuz, ortalama renge en yakın pikselle başlar. Sonra hep, seçilmiş merkezlerin hepsinden en uzak pikseli ekler. Rastgele sayı kullanmaz, bu yüzden sonuç hep aynıdır. Zayıf yanı şu: en uzaktaki piksel çoğu zaman bir aykırı değerdir, yani bulutun ucundaki ender bir renk.</p>
+    <figure class="slides">
+      <img data-figure="plane_start" alt="Colours of the cat with eight starting centres at the rim | Kedinin renkleri, sekiz başlangıç merkezi uçlarda" data-label="Start | Başlangıç"/>
+      <img data-figure="plane_end" alt="The same colours painted by cluster, centres in a row | Aynı renkler kümelerine göre boyalı, merkezler sıra sıra" data-label="End, painted by cluster | Son, kümelere boyalı"/>
+      <figcaption lang="en">The colours of the cat photo, red to the right, blue up. Move the slider. At the start, most of the eight centres sit at the rim. At the end they line up in the dense middle, from dark to bright.</figcaption>
+      <figcaption lang="tr">Kedi fotoğrafının renkleri; sağa doğru kırmızı, yukarı doğru mavi artıyor. Sürgüyü oynat. Başta sekiz merkezin çoğu uçlarda. Sonda ise yoğun orta bölgede koyudan açığa diziliyorlar.</figcaption>
+    </figure>
+    <p lang="en">How good is this start? We compared it with 15 random starts per image. The numbers are RMS errors on reduced copies:</p>
+    <p lang="tr">Bu başlangıç ne kadar iyi? Her görüntüde onu 15 rastgele başlangıçla karşılaştırdık. Sayılar, küçültülmüş kopyalardaki RMS hatalardır:</p>
+    <figure>
+      <table class="data">
+        <tr><th lang="en">Image, k</th><th lang="tr">Görüntü, k</th><th lang="en">Ours</th><th lang="tr">Bizimki</th><th lang="en">Best random</th><th lang="tr">En iyi rastgele</th><th lang="en">Worst random</th><th lang="tr">En kötü rastgele</th></tr>
+        <tr><td lang="en">Cat, 4</td><td lang="tr">Kedi, 4</td><td>24.3</td><td>24.3</td><td>24.3</td></tr>
+        <tr><td lang="en">Cat, 8</td><td lang="tr">Kedi, 8</td><td>17.4</td><td>17.1</td><td>17.1</td></tr>
+        <tr><td lang="en">Road, 8</td><td lang="tr">Yol, 8</td><td>15.4</td><td>11.7</td><td>21.0</td></tr>
+      </table>
+      <figcaption lang="en">In the cat, the start hardly matters. The road has clearly separate colours, and there it matters much.</figcaption>
+      <figcaption lang="tr">Kedide başlangıç pek fark etmiyor. Renkleri birbirinden belirgin biçimde ayrı olan yolda ise çok şey değiştiriyor.</figcaption>
+    </figure>
+    <p lang="en">The usual alternative is <b>k-means++</b>. It draws each new centre at random, with a probability proportional to the squared distance to the nearest centre. Far pixels are likely, but a single outlier rarely wins. People often run it several times and keep the smallest <var>J</var>.</p>
+    <p lang="tr">Yaygın seçenek <b>k-means++</b> yöntemidir. Her yeni merkezi kurayla seçer; bir pikselin olasılığı, en yakın merkeze uzaklığının karesiyle orantılıdır. Uzak piksellerin şansı yüksektir, ama tek bir aykırı değer ender kazanır. Çoğu zaman birkaç kez çalıştırılır ve en küçük <var>J</var> alınır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Choosing k</h2>
+    <h2 lang="tr">k'yi seçmek</h2>
+    <p lang="en">The smallest possible error never grows with k, so the error alone cannot choose k. A common aid is the <b>elbow</b>: the place where the curve turns flat.</p>
+    <p lang="tr">Ulaşılabilecek en küçük hata, k büyüdükçe hiç artmaz. Yani k'yi yalnızca hataya bakarak seçemezsin. Sık kullanılan yardımcı <b>dirsektir</b>: eğrinin yataylaşmaya başladığı yer.</p>
+    <figure>
+      <svg viewBox="0 0 360 200" role="img" aria-label="RMS error of the coffee photo for 1 to 12 colours | Kahve fotoğrafının 1 ile 12 renk arasındaki RMS hatası">
+        <path class="thin" d="M36 20V160H345"/>
+        <polyline class="hotline" points="45,34.7 71,77.4 97,102.8 123,118.2 149,123.8 175,128.2 201,131.8 227,134.1 253,135.3 279,136.7 305,138.0 331,139.6"/>
+        <circle class="hot" cx="45" cy="34.7" r="4"/><circle class="hot" cx="71" cy="77.4" r="4"/><circle class="hot" cx="97" cy="102.8" r="4"/><circle class="hot" cx="123" cy="118.2" r="4"/><circle class="hot" cx="149" cy="123.8" r="4"/><circle class="hot" cx="175" cy="128.2" r="4"/><circle class="hot" cx="201" cy="131.8" r="4"/><circle class="hot" cx="227" cy="134.1" r="4"/><circle class="hot" cx="253" cy="135.3" r="4"/><circle class="hot" cx="279" cy="136.7" r="4"/><circle class="hot" cx="305" cy="138.0" r="4"/><circle class="hot" cx="331" cy="139.6" r="4"/>
+        <text class="small end" x="30" y="164">0</text>
+        <text class="small" x="53" y="26.7">102.1</text>
+        <text class="small" x="131" y="110.2">34.1</text>
+        <text class="small" x="235" y="126.1">21.1</text>
+        <text class="small mid" x="45" y="178">1</text>
+        <text class="small mid" x="123" y="178">4</text>
+        <text class="small mid" x="227" y="178">8</text>
+        <text class="small mid" x="331" y="178">12</text>
+        <text class="mid" x="188" y="194">k</text>
+      </svg>
+      <figcaption lang="en">RMS error of the coffee photo for k from 1 to 12. The curve bends near k = 4, but there is no sharp corner. This is normal for photos.</figcaption>
+      <figcaption lang="tr">Kahve fotoğrafının RMS hatası, k 1'den 12'ye. Eğri k = 4 dolayında bükülüyor ama keskin bir köşe yok. Fotoğraflarda bu olağandır.</figcaption>
+    </figure>
+    <p lang="en"><var>J</var> is a sum over pixels, so large areas weigh more. A small object pays little into <var>J</var>, even if its colour matters to you.</p>
+    <p lang="tr"><var>J</var> pikseller üzerinden bir toplamdır, bu yüzden geniş alanlar ağır basar. Küçük bir nesnenin <var>J</var>'ye katkısı azdır, rengi senin için önemli olsa bile.</p>
+    <figure class="compare">
+      <img data-demo="demo_4" alt="Cat with green eyes | Yeşil gözlü kedi"/>
+      <img data-run="image=demo_4&amp;k=8" alt="The cat in eight shades of brown, eyes too | Sekiz kahverengi tonuyla kedi, gözler de öyle"/>
+      <figcaption lang="en">With k = 8 the green eyes turn brown. One centre even started on a pixel of the left eye, but the many brown pixels pulled it away.</figcaption>
+      <figcaption lang="tr">k = 8 iken yeşil gözler kahverengi oluyor. Merkezlerden biri soldaki gözün bir pikselinde başlamıştı, ama sayıca üstün kahverengi pikseller onu kendine çekti.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 lang="en">Cost and the grid</h2>
+    <h2 lang="tr">Maliyet ve ızgara</h2>
+    <p lang="en">A round measures <var>k</var> + 1 distances per pixel: one to its own centre and one to each centre. The cost is O(<var>R</var> · <var>N</var> · <var>k</var> · <var>d</var>), with <var>R</var> rounds, <var>N</var> pixels and <var>d</var> channels. The start adds about one more round.</p>
+    <p lang="tr">Bir tur, piksel başına <var>k</var> + 1 uzaklık ölçer: biri kendi merkezine, kalanı merkezlerin her birine. <var>R</var> tur, <var>N</var> piksel ve <var>d</var> kanal için maliyet O(<var>R</var> · <var>N</var> · <var>k</var> · <var>d</var>) olur. Başlangıç seçimi buna yaklaşık bir tur daha ekler.</p>
+    <p lang="en">To limit <var>N</var>, the rounds use a regular grid of at most 150,000 pixels. The step grows until the grid is small enough. Only the last assignment sees every pixel. The coffee photo has 240,000 pixels, so the step is 2 and 60,000 remain. Without the grid, no final centre moves by more than 0.5 levels in any channel.</p>
+    <p lang="tr"><var>N</var> büyümesin diye turlar, en çok 150 bin piksellik düzenli bir ızgarada döner. Izgara yeterince küçülene kadar adım büyütülür. Bütün pikselleri yalnızca son atama görür. Kahve fotoğrafı 240 bin pikseldir; adım 2 olur, geriye 60 bin piksel kalır. Izgara olmasaydı son merkezlerin hiçbir kanalı 0.5 düzeyden fazla değişmezdi.</p>
+    <p lang="en">On our test machine, this photo with 10 rounds took about 0.14 seconds of processor time for k = 4 and 0.34 for k = 16. In the full-size pass, each RGB array of 32-bit numbers needs 12 bytes per pixel, and three of them exist at once.</p>
+    <p lang="tr">Deneme makinemizde bu fotoğraf 10 turda, k = 4 için yaklaşık 0.14, k = 16 için 0.34 saniye işlemci zamanı aldı. Tam boyutlu geçişte 32 bitlik her RGB dizisi piksel başına 12 bayt tutar ve aynı anda üç tanesi bellekte durur.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Small decisions in the code</h2>
+    <h2 lang="tr">Koddaki küçük kararlar</h2>
+    <pre>closer = distance &lt; nearest
+labels[closer] = c</pre>
+    <ul>
+      <li lang="en"><b>Ties:</b> the comparison is strict. A pixel equally far from two centres keeps its label, so it cannot swing back and forth.</li>
+      <li lang="tr"><b>Eşitlik:</b> karşılaştırma kesin küçüktür. İki merkeze eşit uzaklıktaki piksel etiketini korur, ikisi arasında gidip gelmez.</li>
+      <li lang="en"><b>Stopping:</b> the loop ends when the centres are exactly the same as before. There is no tolerance. A small one would save the long tail of tiny moves.</li>
+      <li lang="tr"><b>Durma:</b> merkezler öncekiyle tıpatıp aynıysa döngü biter. Bir tolerans yoktur. Küçük bir tolerans, sondaki minik hareketlerle geçen turları kısaltırdı.</li>
+      <li lang="en"><b>Empty cluster:</b> a centre without pixels stays where it is. Other programs move it to a far pixel.</li>
+      <li lang="tr"><b>Boş küme:</b> pikseli kalmayan merkez yerinde durur. Bazı programlar onu uzak bir piksele taşır.</li>
+      <li lang="en"><b>Few colours:</b> if the grid holds fewer than k colours, there are fewer centres. In an image above 150,000 pixels, a rare colour that lies between the grid points can get lost this way.</li>
+      <li lang="tr"><b>Az renk:</b> ızgarada k'den az renk varsa merkez sayısı da az olur. 150 bin pikselden büyük bir görüntüde, ızgara noktalarının arasında kalan ender bir renk böyle kaybolabilir.</li>
+      <li lang="en"><b>Borders:</b> pixels are never compared with their neighbours, so the image margin needs no special care.</li>
+      <li lang="tr"><b>Sınırlar:</b> pikseller hiçbir zaman komşularıyla karşılaştırılmaz. Görüntünün sınırı özel bir işlem gerektirmez.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 lang="en">Variants and alternatives</h2>
+    <h2 lang="tr">Çeşitleri ve seçenekleri</h2>
+    <ul>
+      <li lang="en"><b>Another colour space.</b> Equal distances in RGB do not look equal to the eye. In CIELAB they come closer to that. Our code stays in RGB.</li>
+      <li lang="tr"><b>Başka renk uzayı.</b> RGB'deki eşit uzaklıklar göze eşit görünmez. CIELAB'da buna daha çok yaklaşılır. Kodumuz RGB'de kalır.</li>
+      <li lang="en"><b>Position as well.</b> Add the row and column to the vector, and the clusters become compact patches. SLIC superpixels work this way.</li>
+      <li lang="tr"><b>Konumu da katmak.</b> Vektöre satır ve sütunu eklersen kümeler derli toplu parçalar olur. SLIC süperpikselleri böyle çalışır.</li>
+      <li lang="en"><b>Mini-batch k-means.</b> Each round uses a small random sample. It is cheaper per round, usually for a slightly larger error.</li>
+      <li lang="tr"><b>Mini-batch k-ortalama.</b> Her tur küçük, rastgele bir örnek kullanır. Tur başına maliyeti düşer, hata çoğu zaman biraz büyür.</li>
+      <li lang="en"><b>Otsu's threshold.</b> For gray images and k = 2 it minimises the same <var>J</var>, but tries every threshold and so finds the true minimum. On the coins photo, both split at the same place, between 107 and 108.</li>
+      <li lang="tr"><b>Otsu eşiği.</b> Gri görüntüde, k = 2 için aynı <var>J</var>'yi küçültür. Ama bütün eşikleri dener, böylece gerçek minimumu bulur. Madeni para fotoğrafında ikisi de aynı yerden ayırıyor: 107 ile 108 arasından.</li>
+    </ul>
+    <p lang="en">If you need separate objects instead of colours, label the connected components of the output afterwards.</p>
+    <p lang="tr">Sana renkler değil de ayrı ayrı nesneler gerekiyorsa çıktıdaki bağlı bileşenleri ayrıca etiketle.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">Two runs with different starts both came to rest. Which result do you keep?</summary>
+      <summary lang="tr">Farklı başlangıçlı iki çalıştırma da durdu. Hangi sonucu alırsın?</summary>
+      <p lang="en">The one with the smaller <var>J</var>. Both are local minima, and <var>J</var> is comparable because k and the pixels are the same.</p>
+      <p lang="tr"><var>J</var>'si küçük olanı. İkisi de yerel minimumdur. k ve pikseller aynı olduğu için <var>J</var> değerleri karşılaştırılabilir.</p>
+    </details>
+    <details>
+      <summary lang="en">You measure distance as a sum of absolute differences. Is the average still the right centre?</summary>
+      <summary lang="tr">Uzaklığı mutlak farkların toplamıyla ölçüyorsun. Ortalama hâlâ doğru merkez mi?</summary>
+      <p lang="en">No. The average belongs to squared distances. For absolute differences the median of each channel is best. That variant is called k-medians.</p>
+      <p lang="tr">Hayır. Ortalama, karesel uzaklığın çözümüdür. Mutlak farklarda en iyisi her kanalın medyanıdır. Bu çeşide k-medyan denir.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">Both steps lower the same error <var>J</var> or leave it as it is, so the process ends, but perhaps in a local minimum.</li>
+      <li lang="tr">İki adım da aynı <var>J</var> hatasını küçültür ya da olduğu gibi bırakır. Süreç bu yüzden durur, ama belki bir yerel minimumda.</li>
+      <li lang="en">The start decides which one. Ours is fixed and repeatable, but sensitive to outliers.</li>
+      <li lang="tr">Hangisinde duracağını başlangıç belirler. Bizimki hep aynı sonucu verir, ama aykırı değerlere duyarlıdır.</li>
+      <li lang="en">The cost grows with rounds, pixels and k. A grid limits the pixels.</li>
+      <li lang="tr">Maliyet tur, piksel ve k ile büyür. Izgara piksel sayısını sınırlar.</li>
+    </ul>
+  </section>
+</article>

@@ -1,0 +1,117 @@
+<article>
+  <h1 lang="en">Where does dark end and bright begin?</h1>
+  <h1 lang="tr">Koyu nerede biter, açık nerede başlar?</h1>
+  <p class="lead" lang="en">Sometimes you want only two answers from a photo: dark or bright. Otsu's method finds the best place to draw the line between them, all by itself.</p>
+  <p class="lead" lang="tr">Bazen bir fotoğraftan yalnızca iki cevap beklersin: koyu mu, açık mı? Otsu yöntemi, ikisini ayıran sınırı nereye çekeceğini kendi başına bulur.</p>
+
+  <section>
+    <h2 lang="en">A picture made of numbers</h2>
+    <h2 lang="tr">Sayılardan oluşan bir resim</h2>
+    <p lang="en">To a computer, a gray photo is a grid of numbers. 0 is black, 255 is white. Here is a tiny piece of a brick pavement.</p>
+    <p lang="tr">Bilgisayar için gri bir fotoğraf, sayılardan oluşan bir ızgaradır. 0 siyah, 255 beyazdır. İşte tuğla bir döşemenin küçücük bir parçası.</p>
+    <figure>
+      <table class="pixels">
+        <tr><td>100</td><td>98</td><td class="mark">173</td><td>99</td><td>100</td><td>100</td><td>100</td></tr>
+        <tr><td>98</td><td>98</td><td class="mark">168</td><td>99</td><td>100</td><td>99</td><td>100</td></tr>
+        <tr><td>99</td><td>98</td><td class="mark">163</td><td>98</td><td>99</td><td>99</td><td>101</td></tr>
+      </table>
+      <figcaption lang="en">Real values, with some pixels left out in between. The marked ones are the bright joint between two bricks.</figcaption>
+      <figcaption lang="tr">Bunlar gerçek değerler, yalnızca aradaki bazı pikseller atlandı. İşaretli olanlar iki tuğlanın arasındaki açık renkli derz.</figcaption>
+    </figure>
+    <p lang="en">You see two kinds of numbers: around 100 for brick, around 170 for the joint. How can a computer tell them apart?</p>
+    <p lang="tr">İki tür sayı görüyorsun: tuğla için 100 civarı, derz için 170 civarı. Peki bilgisayar bunları nasıl ayırır?</p>
+  </section>
+
+  <section>
+    <h2 lang="en">One number decides</h2>
+    <h2 lang="tr">Tek bir sayı karar verir</h2>
+    <p lang="en">Choose one number as the limit. Every pixel above it turns white, all others turn black. This limit is called the <b>threshold</b>. Everything depends on choosing it well.</p>
+    <p lang="tr">Sınır olarak bir sayı seç. Bu sayının üstündeki her piksel beyaz, geri kalanı siyah olsun. Bu sınıra <b>eşik</b> denir. Bütün iş onu doğru seçmektir.</p>
+    <figure class="slides">
+      <img data-demo="demo_14" alt="A brick pavement | Tuğla döşeme" data-label="Photo | Fotoğraf"/>
+      <img data-figure="cut_low" alt="Most bricks turned white | Tuğlaların çoğu beyaz oldu" data-label="Threshold 95 | Eşik 95"/>
+      <img data-run="image=demo_14" alt="Black bricks, white joints | Siyah tuğlalar, beyaz derzler" data-label="Otsu: 131 | Otsu: 131"/>
+      <img data-figure="cut_high" alt="Thin, broken joints | İnce, kopuk derzler" data-label="Threshold 165 | Eşik 165"/>
+      <figcaption lang="en">Move the slider. At 95 most of the bricks turn white too. At 165 the joints get thin and break. Otsu's method picked 131.</figcaption>
+      <figcaption lang="tr">Sürgüyü oynat. Eşik 95 iken tuğlaların çoğu da beyaz olur. 165 iken derzler incelir, yer yer kopar. Otsu yöntemi 131'i seçti.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 lang="en">First, count</h2>
+    <h2 lang="tr">Önce say</h2>
+    <p lang="en">How does it find such a number? It begins by counting: how many pixels have the value 0, how many have 1, and so on up to 255. Drawn as a picture, these counts are called a <b>histogram</b>.</p>
+    <p lang="tr">Böyle bir sayıyı nasıl bulur? İşe sayarak başlar: Değeri 0 olan kaç piksel var, 1 olan kaç piksel var? Böylece 255'e kadar gider. Bu sayıların çizilmiş hâline <b>histogram</b> denir.</p>
+    <figure>
+      <svg viewBox="0 0 360 190" role="img" aria-label="Two hills with a threshold between them | Aralarında eşik olan iki tepe">
+        <path class="fill" d="M30 150C80 150 88 50 120 50S160 150 190 150Z"/>
+        <path class="fill" d="M180 150C215 150 222 105 250 105S290 150 320 150Z"/>
+        <path class="thin" d="M20 150H340"/>
+        <path class="hotline dash" d="M185 36V150"/>
+        <text class="mid" x="185" y="24" lang="en">threshold</text>
+        <text class="mid" x="185" y="24" lang="tr">eşik</text>
+        <text class="mid" x="110" y="40" lang="en">bricks</text>
+        <text class="mid" x="110" y="40" lang="tr">tuğlalar</text>
+        <text class="mid" x="255" y="95" lang="en">joints</text>
+        <text class="mid" x="255" y="95" lang="tr">derzler</text>
+        <text class="small" x="20" y="172" lang="en">dark</text>
+        <text class="small" x="20" y="172" lang="tr">koyu</text>
+        <text class="small end" x="340" y="172" lang="en">bright</text>
+        <text class="small end" x="340" y="172" lang="tr">açık</text>
+      </svg>
+      <figcaption lang="en">A simplified histogram. The higher the hill, the more pixels have that brightness.</figcaption>
+      <figcaption lang="tr">Basitleştirilmiş bir histogram. Tepe ne kadar yüksekse o parlaklıkta o kadar çok piksel vardır.</figcaption>
+    </figure>
+    <p lang="en">Bricks and joints form two hills. The threshold belongs between them.</p>
+    <p lang="tr">Tuğlalar bir tepe, derzler başka bir tepe oluşturur. Eşiğin yeri bu ikisinin arasıdır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Then try them all</h2>
+    <h2 lang="tr">Sonra hepsini dene</h2>
+    <aside>
+      <p lang="en">Imagine small children and their parents lined up by height. You may make one cut in the line. Cut among the children, and some children land in the group of the parents. Cut at the right place, and everyone stands with people of similar height.</p>
+      <p lang="tr">Küçük çocuklarla anne babalarını boy sırasına dizdiğini düşün. Sırayı tek bir yerden böleceksin. Çocukların arasından bölersen bazı çocuklar büyüklerin grubuna düşer. Doğru yerden bölersen herkes kendi boyuna yakın kişilerle kalır.</p>
+    </aside>
+    <p lang="en">Otsu's method does this with pixels. It tries every possible threshold. Each time it asks: are the two groups clearly different, and is each group alike inside? The threshold with the best answer wins.</p>
+    <p lang="tr">Otsu yöntemi aynı şeyi piksellerle yapar. Olabilecek her eşiği dener. Her seferinde şunu sorar: İki grup birbirinden belirgin biçimde farklı mı, her grup kendi içinde benzer mi? En iyi cevabı veren eşik kazanır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">One line for the whole photo</h2>
+    <h2 lang="tr">Bütün fotoğrafa tek sınır</h2>
+    <p lang="en">Black and white pictures make the next step easy: counting coins, reading letters, measuring a shape. But there is one catch. The same threshold is used everywhere, even where the light is different.</p>
+    <p lang="tr">Siyah beyaz bir görüntüyle sonraki iş kolaylaşır: madeni paraları saymak, harfleri okumak, bir şekli ölçmek. Ama bir sorun var. Işık her yerde aynı olmasa da her yerde aynı eşik kullanılır.</p>
+    <figure class="compare">
+      <img data-demo="demo_7" alt="Coins on a dark background | Koyu zemin üzerinde madeni paralar"/>
+      <img data-run="image=demo_7" alt="White coins on black, with a white patch at the top left | Siyah üzerinde beyaz paralar, sol üstte beyaz bir leke"/>
+      <figcaption lang="en">Drag the line. Most coins come out well. At the top left the background is brighter, so it turns white as well and swallows the coins there.</figcaption>
+      <figcaption lang="tr">Çizgiyi sürükle. Paraların çoğu güzelce ayrılır. Sol üstte ise zemin daha aydınlıktır. Orası da beyaz olur ve oradaki paralar zemine karışır.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">The threshold is 131. What happens to a pixel with the value 140?</summary>
+      <summary lang="tr">Eşik 131. Değeri 140 olan piksele ne olur?</summary>
+      <p lang="en">It turns white, because 140 is above the threshold.</p>
+      <p lang="tr">Beyaz olur, çünkü 140 eşiğin üstündedir.</p>
+    </details>
+    <details>
+      <summary lang="en">Half of a page lies in deep shadow. Why can this go wrong?</summary>
+      <summary lang="tr">Bir sayfanın yarısı koyu gölgede. Neden sorun çıkabilir?</summary>
+      <p lang="en">The paper in the shadow may be as dark as the ink elsewhere. One threshold cannot be right for both halves.</p>
+      <p lang="tr">Gölgedeki kâğıt, öbür yarıdaki mürekkep kadar koyu olabilir. Tek bir eşik iki yarıya birden uymaz.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">A threshold splits the pixels into dark and bright.</li>
+      <li lang="tr">Eşik, pikselleri koyu ve açık diye ikiye ayırır.</li>
+      <li lang="en">Otsu's method counts the brightness values, tries every threshold and keeps the one that separates best.</li>
+      <li lang="tr">Otsu yöntemi parlaklık değerlerini sayar, her eşiği dener ve en iyi ayıranı seçer.</li>
+      <li lang="en">It works best when the light is even.</li>
+      <li lang="tr">En iyi sonucu, ışık her yerde aynıyken verir.</li>
+    </ul>
+  </section>
+</article>

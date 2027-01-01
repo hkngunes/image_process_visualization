@@ -1,0 +1,178 @@
+<article>
+<h1 lang="en">Stretch and gamma as a lookup table</h1>
+<h1 lang="tr">Arama tablosu olarak germe ve gama</h1>
+<p class="lead" lang="en">The method is a point operation: two quantiles, one power function, 256 table entries. What deserves care is the slope of the curve, the colour channels and the meaning of gamma.</p>
+<p class="lead" lang="tr">Yöntem, her pikseli tek başına ele alan bir işlemdir: iki yüzdelik nokta, bir kuvvet fonksiyonu, 256 satırlık bir tablo. Asıl dikkat isteyenler eğrinin eğimi, renk kanalları ve gamanın hangi anlamda kullanıldığıdır.</p>
+
+<section>
+<h2 lang="en">The curve</h2>
+<h2 lang="tr">Eğri</h2>
+<p lang="en">For each input level <var>v</var> the code computes a position <var>s</var> and an output <var>c</var>:</p>
+<p lang="tr">Kod, her girdi düzeyi <var>v</var> için bir konum <var>s</var>, bir de çıktı <var>c</var> hesaplar:</p>
+<p class="formula"><var>s</var> = min(max((<var>v</var> − <var>b</var>) / (<var>w</var> − <var>b</var>), 0), 1)<br/><var>c</var>(<var>v</var>) = round(255 · <var>s</var><sup>1/<var>γ</var></sup>)</p>
+<p lang="en"><var>b</var> is the black point, <var>w</var> the white point and <var>γ</var> the parameter gamma. The stretch comes first, gamma second. This order matters: gamma bends around the new ends 0 and 1, so it cannot move them. Applied before the stretch, the same gamma would give a different curve whenever <var>b</var> &gt; 0 and <var>γ</var> ≠ 1.</p>
+<p lang="tr"><var>b</var> siyah noktası, <var>w</var> beyaz noktası, <var>γ</var> ise gama ayarıdır. Önce germe, sonra gama uygulanır. Sıra önemlidir: gama, yeni uçlar olan 0 ile 1 arasında büker, dolayısıyla uçları oynatamaz. Aynı gamayı germeden önce uygulasaydın, <var>b</var> &gt; 0 ve <var>γ</var> ≠ 1 olan her durumda başka bir eğri çıkardı.</p>
+</section>
+
+<section>
+<h2 lang="en">The ends are quantiles</h2>
+<h2 lang="tr">Uçlar birer yüzdelik noktadır</h2>
+<p lang="en">With <var>N</var> pixels and a dark cut of <var>p</var> percent, the black point is the highest level with at most <var>Np</var>/100 pixels strictly below it:</p>
+<p lang="tr"><var>N</var> piksel ve yüzde <var>p</var> koyu kesim için siyah noktası, altında en çok <var>Np</var>/100 piksel bulunan en yüksek düzeydir:</p>
+<p class="formula"><var>b</var> = max { <var>v</var> : #(<var>x</var> &lt; <var>v</var>) ≤ <var>Np</var>/100 }</p>
+<p lang="en">Here #(<var>x</var> &lt; <var>v</var>) is the number of pixels darker than <var>v</var>. The white point mirrors this from above. The promise concerns only pixels beyond the ends. The pixels exactly at <var>b</var> also become 0, and a level can hold many. In the demo Dim table at 1%, the black point is 9: only 0.02% of the pixels lie below it, but 1.98% lie at or below it.</p>
+<p lang="tr">Burada #(<var>x</var> &lt; <var>v</var>), <var>v</var>'den koyu piksellerin sayısıdır. Beyaz noktası bunun yukarıdan bakılmış hâlidir. Verilen söz yalnızca uçların dışındaki pikseller içindir. Tam <var>b</var> düzeyindeki pikseller de 0 olur ve tek bir düzeyde çok piksel bulunabilir. Loş masa görüntüsünde kesim yüzde 1 iken siyah noktası 9'dur. Piksellerin yalnızca yüzde 0.02'si bunun altındadır, 9'daki pikselleri de sayınca oran yüzde 1.98'e çıkar.</p>
+</section>
+
+<section>
+<h2 lang="en">Slope is contrast, and also noise</h2>
+<h2 lang="tr">Eğim kontrasttır, gürültüdür de</h2>
+<p lang="en">The derivative of <var>s</var><sup>1/<var>γ</var></sup> tells how much small differences grow:</p>
+<p lang="tr">Küçük farkların ne kadar büyüdüğünü <var>s</var><sup>1/<var>γ</var></sup> ifadesinin türevi söyler:</p>
+<p class="formula">(1/<var>γ</var>) · <var>s</var><sup>1/<var>γ</var> − 1</sup></p>
+<p lang="en">The stretch multiplies this by 255/(<var>w</var> − <var>b</var>). At white the derivative is 1/<var>γ</var>. At black it has no upper limit when <var>γ</var> &gt; 1. For <var>γ</var> = 2 it equals 1 at <var>s</var> = 0.25: tones below gain contrast, tones above lose it. Noise is scaled by the same slope.</p>
+<p lang="tr">Germe bunu bir de 255/(<var>w</var> − <var>b</var>) ile çarpar. Beyazda türev 1/<var>γ</var> olur. Siyahta ise <var>γ</var> &gt; 1 iken üst sınırı yoktur. <var>γ</var> = 2 için türev <var>s</var> = 0.25'te 1'e eşittir: altındaki tonlar kontrast kazanır, üstündekiler kaybeder. Gürültü de aynı eğimle büyür ya da küçülür.</p>
+<figure>
+<svg viewBox="0 0 360 240" role="img" aria-label="The first 11 levels above the black point for gamma 1 and gamma 4 | Siyah noktasının üstündeki ilk 11 düzey, gama 1 ve gama 4 için">
+<path class="thin" d="M56 40V190H340"/>
+<path class="coolline" d="M56 190.0H79V188.8H102V186.6H125V185.4H148V184.2H171V181.9H194V180.8H217V179.7H240V177.3H263V176.2H286V175.1H309V172.8H332"/>
+<path class="hotline" d="M56 190.0H79V111.8H102V96.9H125V86.5H148V78.5H171V72.7H194V67.0H217V62.4H240V57.8H263V54.3H286V49.7H309V46.2H332"/>
+<path class="thin dash" d="M56 111.8H79"/>
+<text class="small end" x="48" y="194">0</text>
+<text class="small end" x="48" y="116">68</text>
+<text class="small" x="56" y="24" lang="en">output</text>
+<text class="small" x="56" y="24" lang="tr">çıktı</text>
+<text class="small mid" x="56" y="208">23</text>
+<text class="small mid" x="79" y="208">24</text>
+<text class="small mid" x="148" y="208">27</text>
+<text class="small mid" x="240" y="208">31</text>
+<text class="small mid" x="332" y="208">35</text>
+<text class="small mid" x="198" y="230" lang="en">input level</text>
+<text class="small mid" x="198" y="230" lang="tr">girdi düzeyi</text>
+<text class="end" x="210" y="45" lang="en">gamma 4</text>
+<text class="end" x="210" y="45" lang="tr">gama 4</text>
+<text class="end" x="210" y="152" lang="en">gamma 1</text>
+<text class="end" x="210" y="152" lang="tr">gama 1</text>
+</svg>
+<figcaption lang="en">The demo Coins, black point 23, white point 216. With gamma 4 the first level above black already becomes 68.</figcaption>
+<figcaption lang="tr">Madeni paralar görüntüsü, siyah noktası 23, beyaz noktası 216. Gama 4 iken siyahın hemen üstündeki düzey bir adımda 68'e sıçrar.</figcaption>
+</figure>
+<figure>
+<img data-figure="coins" alt="Part of the coins twice: smooth dark ground with gamma 1, gray ground with black specks with gamma 4 | Paralardan aynı parça iki kez: gama 1 ile düzgün koyu zemin, gama 4 ile siyah noktalı gri zemin" class="pixels"/>
+<figcaption lang="en">Left gamma 1, right gamma 4. The black specks on the right are not new. They differ from their neighbours by a few levels on the left too.</figcaption>
+<figcaption lang="tr">Solda gama 1, sağda gama 4. Sağdaki siyah noktalar yeni değil. Solda da komşularından birkaç düzey farklılar, ama göze batmıyorlar.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2 lang="en">Which gamma?</h2>
+<h2 lang="tr">Hangi gama?</h2>
+<p lang="en">Our exponent is 1/<var>γ</var>, so larger means brighter. Others use <var>γ</var> itself as the exponent, for example <code>adjust_gamma</code> in scikit-image, where larger means darker. Check this before you copy a value.</p>
+<p lang="tr">Bizde üs 1/<var>γ</var> olduğundan büyük değer aydınlatır. Kimileri ise üs olarak <var>γ</var>'nın kendisini kullanır. Örneğin scikit-image'daki <code>adjust_gamma</code> böyledir, orada büyük değer karartır. Bir değeri başka yerden almadan önce buna bak.</p>
+<p lang="en">To place a chosen level in the middle of the output, solve for gamma:</p>
+<p lang="tr">Seçtiğin bir düzeyi çıktının ortasına getirmek istersen gamayı şöyle bulursun:</p>
+<p class="formula"><var>γ</var> = ln <var>s</var> / ln 0.5</p>
+<p lang="en">In the demo Dim table the median brightness is 32, with ends 9 and 88. So <var>s</var> = 0.291 and <var>γ</var> = 1.78, and the curve sends 32 to 127.</p>
+<p lang="tr">Loş masa görüntüsünde parlaklığın medyanı 32, uçlar 9 ve 88'dir. Buradan <var>s</var> = 0.291, <var>γ</var> = 1.78 çıkar. Eğri de 32'yi 127'ye götürür.</p>
+<p lang="en">This gamma is a taste setting on stored values. It is not the conversion between an sRGB file and linear light, which has its own fixed formula.</p>
+<p lang="tr">Bu gama, dosyadaki değerler üzerinde bir beğeni ayarıdır. sRGB dosyasını doğrusal ışığa çeviren işlem değildir; onun kendine ait, sabit bir formülü vardır.</p>
+</section>
+
+<section>
+<h2 lang="en">Three channels, one curve</h2>
+<h2 lang="tr">Üç kanal, tek eğri</h2>
+<p lang="en">For RGB the histogram is taken from the brightness 0.299<var>R</var> + 0.587<var>G</var> + 0.114<var>B</var>, rounded. Then all channels go through the same table. Gray stays gray, because equal channels stay equal.</p>
+<p lang="tr">RGB görüntüde histogram, yuvarlanmış parlaklıktan çıkarılır: 0.299<var>R</var> + 0.587<var>G</var> + 0.114<var>B</var>. Sonra üç kanal da aynı tablodan geçer. Gri olan gri kalır, çünkü eşit kanallar eşit kalır.</p>
+<figure class="slides">
+<img data-demo="demo_4" alt="A cat, soft contrast | Bir kedi, yumuşak kontrast" data-label="Input | Girdi"/>
+<img data-run="image=demo_4&amp;gamma=1" alt="The cat with one curve, warm colours | Tek eğriyle kedi, sıcak renkler" data-label="One curve | Tek eğri"/>
+<img data-figure="cat_channels" alt="The cat with three curves, cooler colours | Üç eğriyle kedi, daha soğuk renkler" data-label="Three curves | Üç eğri"/>
+<figcaption lang="en">With a curve per channel, the warm tint of the fur and the background fades and turns cooler.</figcaption>
+<figcaption lang="tr">Her kanala ayrı eğri uygulanınca tüylerin ve arka planın sıcak tonu solar, renkler soğur.</figcaption>
+</figure>
+<p lang="en">The price: the cut counts brightness, not channels. In this photo the bright cut is 1%, and yet 13.4% of the red values lie above the white point and are clipped. Strong colours can therefore shift in hue and lose detail.</p>
+<p lang="tr">Bunun da bir bedeli var: kesim kanalları değil, parlaklığı sayar. Bu fotoğrafta açık kesim yüzde 1'dir, yine de kırmızı değerlerin yüzde 13.4'ü beyaz noktasının üstünde kalıp kırpılır. Bu yüzden canlı renklerin tonu kayabilir, ayrıntısı azalabilir.</p>
+</section>
+
+<section>
+<h2 lang="en">Cost</h2>
+<h2 lang="tr">Maliyet</h2>
+<p lang="en">Counting and replacing touch each pixel once, so time grows linearly with the image. Building the curve always takes 256 steps.</p>
+<p lang="tr">Sayma ve değiştirme her piksele birer kez dokunur, yani süre görüntünün boyutuyla doğru orantılı artar. Eğriyi kurmak ise hep 256 adımdır.</p>
+<figure>
+<table class="data">
+<tr><th lang="en">Part</th><th lang="tr">Bölüm</th><th lang="en">Gray</th><th lang="tr">Gri</th><th lang="en">RGB</th><th lang="tr">RGB</th></tr>
+<tr><td lang="en">Curve</td><td lang="tr">Eğri</td><td>0.2 ms</td><td>0.2 ms</td></tr>
+<tr><td lang="en">Replacing</td><td lang="tr">Değiştirme</td><td>100 ms</td><td>240 ms</td></tr>
+<tr><td lang="en">Everything</td><td lang="tr">Tamamı</td><td>120 ms</td><td>560 ms</td></tr>
+</table>
+<figcaption lang="en">2048 × 2048 pixels, best of 5 runs on one shared server core. Compare the rows, not the exact numbers.</figcaption>
+<figcaption lang="tr">2048 × 2048 piksel, paylaşılan bir sunucu çekirdeğinde 5 denemenin en iyisi. Sayıların kendisine değil, birbirine oranına bak.</figcaption>
+</figure>
+<p lang="en">The plain Python loop for the curve is therefore harmless. The table holds 64-bit integers, so <code>curve[image]</code> briefly needs 8 bytes per value before the conversion to <code>uint8</code>. Converting the table first would save that memory.</p>
+<p lang="tr">Demek ki eğriyi kuran düz Python döngüsünün bir zararı yok. Tablo 64 bitlik tam sayılar tutar. Bu yüzden <code>curve[image]</code>, <code>uint8</code>'e çevrilmeden önce değer başına kısa süreliğine 8 bayt ister. Önce tabloyu çevirmek bu belleği kurtarırdı.</p>
+</section>
+
+<section>
+<h2 lang="en">Special cases</h2>
+<h2 lang="tr">Özel durumlar</h2>
+<ul>
+<li lang="en"><b>Crossed ends.</b> If <var>b</var> ≥ <var>w</var>, as in an image of one level or with large cuts, the code uses 0 and 255. Only gamma acts.</li>
+<li lang="tr"><b>Uçlar çakışırsa.</b> Görüntü tek düzeyliyse ya da kesimler büyükse <var>b</var> ≥ <var>w</var> olabilir. Kod o zaman 0 ve 255'i kullanır, yalnızca gama etki eder.</li>
+<li lang="en"><b>The walks end.</b> Cuts must be below 100, so the loss exceeds the allowance before the levels run out.</li>
+<li lang="tr"><b>Yürüyüş mutlaka biter.</b> Kesimler 100'den küçük olmak zorundadır. Böylece düzeyler tükenmeden kayıp, izin verilen sayıyı aşar.</li>
+<li lang="en"><b>No border problem.</b> Every pixel is treated alone, so the image border needs no rule.</li>
+<li lang="tr"><b>Sınır sorunu yoktur.</b> Her piksel tek başına işlenir, görüntünün sınırı için ayrı bir kural gerekmez.</li>
+<li lang="en"><b>Running twice.</b> On a gray image with gamma 1, a second run with the same cuts changes nothing: 0 and 255 already hold more pixels than allowed. Gammas multiply: 2 and then 2 acts like 4, apart from rounding. For colour, the brightness is counted anew, and the ends can move again.</li>
+<li lang="tr"><b>İki kez çalıştırırsan.</b> Gri görüntüde gama 1 iken aynı kesimlerle ikinci geçiş hiçbir şeyi değiştirmez, çünkü 0 ve 255'te zaten izin verilenden çok piksel vardır. Gamalar çarpılır: önce 2, sonra yine 2, yuvarlama dışında 4 gibidir. Renkli görüntüde parlaklık yeniden sayılır, uçlar yine kayabilir.</li>
+</ul>
+</section>
+
+<section>
+<h2 lang="en">Alternatives</h2>
+<h2 lang="tr">Seçenekler</h2>
+<ul>
+<li lang="en"><b>Histogram equalization</b> lets the histogram shape the whole curve. It needs no gamma, but you control it less.</li>
+<li lang="tr"><b>Histogram eşitleme</b>, eğrinin biçimini tümüyle histograma bırakır. Gama istemez, ama denetimin de azalır.</li>
+<li lang="en"><b>CLAHE</b> uses a curve per tile and suits uneven light.</li>
+<li lang="tr"><b>CLAHE</b> her karo için ayrı eğri kullanır, dengesiz ışığa uygundur.</li>
+<li lang="en"><b>An S-shaped curve</b> bends gently into black and white instead of clipping hard.</li>
+<li lang="tr"><b>S biçimli eğri</b> sert kırpmak yerine siyaha ve beyaza yumuşakça yaklaşır.</li>
+<li lang="en"><b>Brightness only.</b> Change the brightness and scale R, G and B by one factor. This keeps their ratios, until a channel passes 255.</li>
+<li lang="tr"><b>Yalnızca parlaklık.</b> Parlaklığı değiştir; R, G ve B'yi aynı çarpanla büyüt. Bir kanal 255'i aşmadıkça aralarındaki oran korunur.</li>
+</ul>
+<p lang="en">In video, ends chosen anew for every frame can flicker. Smooth <var>b</var> and <var>w</var> over time. With 10 or more bits per channel, apply the curve before reducing to 8 bits, so that fewer gaps appear.</p>
+<p lang="tr">Videoda uçlar her karede yeniden seçilirse görüntü titreyebilir. <var>b</var> ile <var>w</var>'yi zaman içinde yumuşat. Kanal başına 10 bit ya da fazlası varsa eğriyi 8 bite inmeden önce uygula, böylece düzeyler arasında daha az boşluk oluşur.</p>
+</section>
+
+<section>
+<h2 lang="en">Check yourself</h2>
+<h2 lang="tr">Kendini dene</h2>
+<details>
+<summary lang="en">Why can more than 1% of the pixels be black after a dark cut of 1%?</summary>
+<summary lang="tr">Koyu kesim yüzde 1 iken piksellerin yüzde 1'inden fazlası neden siyah olabilir?</summary>
+<p lang="en">The cut limits the pixels below the black point. Those exactly at it become 0 as well.</p>
+<p lang="tr">Kesim, siyah noktasının altındaki pikselleri sınırlar. Tam o düzeydekiler de 0 olur.</p>
+</details>
+<details>
+<summary lang="en">Another library brightens with the exponent 0.5. Which gamma do you set here?</summary>
+<summary lang="tr">Başka bir kütüphane 0.5 üssüyle aydınlatıyor. Burada gamayı kaç yaparsın?</summary>
+<p lang="en">2, because our exponent is 1/<var>γ</var>.</p>
+<p lang="tr">2, çünkü bizde üs 1/<var>γ</var>'dır.</p>
+</details>
+<details>
+<summary lang="en">Why not stretch red, green and blue separately?</summary>
+<summary lang="tr">Kırmızı, yeşil ve mavi neden ayrı ayrı gerilmiyor?</summary>
+<p lang="en">Each would get its own curve, equal channels would no longer stay equal, and the tint of the photo would change.</p>
+<p lang="tr">Her birinin eğrisi başka olurdu. Eşit kanallar eşit kalmaz, fotoğrafın renk tonu değişirdi.</p>
+</details>
+<ul class="recap">
+<li lang="en">Two quantiles fix the ends, 1/<var>γ</var> bends the middle.</li>
+<li lang="tr">Uçları iki yüzdelik nokta belirler, ortayı 1/<var>γ</var> büker.</li>
+<li lang="en">Near black, a gamma above 1 enlarges noise and single steps.</li>
+<li lang="tr">Gama 1'in üstündeyse siyaha yakın yerlerde gürültü ve tek tek basamaklar büyür.</li>
+<li lang="en">One curve for all channels keeps gray neutral, yet strong colours can clip.</li>
+<li lang="tr">Bütün kanallara tek eğri griyi gri tutar, ama canlı renkler kırpılabilir.</li>
+</ul>
+</section>
+</article>

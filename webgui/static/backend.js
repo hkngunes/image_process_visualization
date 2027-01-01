@@ -65,6 +65,7 @@ async function startPythonEarly() {
 async function callBackend(url, options = {}) {
   if (!PYTHON_IN_BROWSER) return fetch(url, options);
   if (url === "api/config") return fetch("config.json");
+  if (url.startsWith("lessons/")) return fetch(url);
   startPython();
   const body = options.body ? await options.body.arrayBuffer() : null;
   return new Promise((resolve, reject) => {

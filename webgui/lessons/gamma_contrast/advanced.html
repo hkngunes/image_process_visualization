@@ -1,0 +1,164 @@
+<article>
+<h1 lang="en">One curve for every pixel</h1>
+<h1 lang="tr">Bütün piksellere tek bir eğri</h1>
+<p class="lead" lang="en">Count the brightness levels, choose what becomes black and white, draw one curve, and send every pixel through it. That is the whole method.</p>
+<p class="lead" lang="tr">Parlaklık düzeylerini say, neyin siyah neyin beyaz olacağını seç, bir eğri çiz, her pikseli o eğriden geçir. Yöntemin tamamı bu.</p>
+
+<section>
+<h2 lang="en">A table with 256 entries</h2>
+<h2 lang="tr">256 satırlık bir tablo</h2>
+<p lang="en">A pixel can have 256 brightness levels, from 0 to 255. So it is enough to decide 256 times: which output belongs to which input? The answers form a table. Drawn as a line, the table is called the <b>curve</b>.</p>
+<p lang="tr">Bir pikselin parlaklığı 0'dan 255'e kadar 256 düzeyden biridir. Öyleyse 256 kez karar vermek yeter: Hangi girdiye hangi çıktı karşılık gelecek? Cevaplar bir tablo oluşturur. Bu tabloyu çizgi olarak gösterirsen adı <b>eğri</b> olur.</p>
+<p lang="en">The position of a pixel and its neighbours play no part. Equal levels go in, equal levels come out.</p>
+<p lang="tr">Pikselin yeri ve komşuları hiç önemli değildir. Girdide eşit olan düzeyler çıktıda da eşittir.</p>
+</section>
+
+<section>
+<h2 lang="en">Find the two ends</h2>
+<h2 lang="tr">İki ucu bul</h2>
+<p lang="en">The <b>black point</b> is the input level that becomes 0, the <b>white point</b> the one that becomes 255. To find them, the program first counts how many pixels have each level. This count is the <b>histogram</b>. Take a tiny image with 100 pixels:</p>
+<p lang="tr"><b>Siyah noktası</b>, 0'a dönüşecek girdi düzeyidir. <b>Beyaz noktası</b> da 255'e dönüşecek olandır. Program bunları bulmak için önce her düzeyde kaç piksel olduğunu sayar. Bu sayıma <b>histogram</b> denir. 100 piksellik minik bir görüntü alalım:</p>
+<figure>
+<table class="data">
+<tr><th lang="en">Level</th><th lang="tr">Düzey</th><td>0</td><td>40</td><td>60</td><td>80</td><td>100</td><td>255</td></tr>
+<tr><th lang="en">Pixels</th><th lang="tr">Piksel</th><td>1</td><td>20</td><td>30</td><td>30</td><td>18</td><td>1</td></tr>
+</table>
+<figcaption lang="en">One black and one white pixel, and 98 pixels between 40 and 100.</figcaption>
+<figcaption lang="tr">Bir siyah, bir beyaz piksel, geri kalan 98 piksel ise 40 ile 100 arasında.</figcaption>
+</figure>
+<p lang="en"><b>Dark cut</b> is 1%, so 1 pixel may be lost. Walk up from 0. Passing level 0 costs 1 pixel, which is allowed. Levels 1 to 39 are empty and cost nothing. Passing 40 would bring the loss to 21, which is too much. So the black point is 40.</p>
+<p lang="tr"><b>Koyu kesim</b> yüzde 1 olsun; demek ki 1 piksel kaybedebiliriz. 0'dan yukarı yürü. 0 düzeyini geçmek 1 piksele mal olur, buna izin var. 1'den 39'a kadar olan düzeyler boş, bedava geçersin. 40'ı da geçersen kayıp 21 piksele çıkar, bu çok fazla. Siyah noktası 40'tır.</p>
+<p lang="en">The white point is found the same way, down from 255 with <b>Bright cut</b>. Here it is 100. With both cuts at 0, the ends would be 0 and 255, and the stretch would change nothing: two pixels would have blocked it.</p>
+<p lang="tr">Beyaz noktası da aynı yolla bulunur; bu kez 255'ten aşağı inersin ve <b>Açık kesim</b> geçerlidir. Burada sonuç 100'dür. İki kesim de 0 olsaydı uçlar 0 ve 255'te kalır, germe hiçbir şeyi değiştirmezdi. Yalnızca iki piksel bütün işi engellerdi.</p>
+</section>
+
+<section>
+<h2 lang="en">From level to output</h2>
+<h2 lang="tr">Düzeyden çıktıya</h2>
+<p lang="en">Now every level gets a <b>position</b> between the two ends: 0 at the black point, 1 at the white point. Level 60 in our example:</p>
+<p lang="tr">Şimdi her düzeyin iki uç arasındaki <b>konumu</b> hesaplanır: siyah noktasında 0, beyaz noktasında 1. Örneğimizdeki 60 düzeyi için:</p>
+<p class="formula">(60 − 40) / (100 − 40) = 0.333</p>
+<p lang="en">Times 255, that is 85. Gamma bends the result: the position is raised to the power 1 / gamma. With gamma 2 that is the square root, 0.577, and the output is 147.</p>
+<p lang="tr">Bunu 255 ile çarparsan 85 eder. Gama ise sonucu büker: konumun 1 / gama kuvveti alınır. Gama 2 iken bu, kareköktür; 0.577 çıkar ve çıktı 147 olur.</p>
+<figure>
+<table class="data">
+<tr><th lang="en">Input</th><th lang="tr">Girdi</th><td>0</td><td>40</td><td>60</td><td>80</td><td>100</td><td>255</td></tr>
+<tr><th lang="en">Gamma 1</th><th lang="tr">Gama 1</th><td>0</td><td>0</td><td>85</td><td>170</td><td>255</td><td>255</td></tr>
+<tr><th lang="en">Gamma 2</th><th lang="tr">Gama 2</th><td>0</td><td>0</td><td>147</td><td>208</td><td>255</td><td>255</td></tr>
+</table>
+<figcaption lang="en">Gamma moves 60 and 80. The ends stay at 0 and 255.</figcaption>
+<figcaption lang="tr">Gama yalnızca 60 ile 80'in çıktısını değiştirir. Uçlar 0 ve 255'te kalır.</figcaption>
+</figure>
+<p lang="en">Levels beyond the two ends get position 0 or 1. They are <b>clipped</b>: all of them become the same black or the same white.</p>
+<p lang="tr">İki ucun dışında kalan düzeylerin konumu 0 ya da 1 sayılır. Yani <b>kırpılırlar</b>: hepsi aynı siyaha ya da aynı beyaza dönüşür.</p>
+</section>
+
+<section>
+<h2 lang="en">Read the curve</h2>
+<h2 lang="tr">Eğriyi oku</h2>
+<figure>
+<svg viewBox="0 0 360 250" role="img" aria-label="Three curves between black point 60 and white point 200 | Siyah noktası 60 ile beyaz noktası 200 arasında üç eğri">
+<rect class="panel" x="50" y="30" width="290" height="170"/>
+<path class="thin dash" d="M118.2 30V200"/>
+<path class="thin dash" d="M277.5 30V200"/>
+<path class="line" d="M50.0 200.0L118.2 200.0L118.5 200.0L119.3 200.0L120.7 200.0L122.7 199.9L125.1 199.7L128.2 199.3L131.8 198.8L135.9 197.9L140.6 196.6L145.9 194.9L151.7 192.5L158.0 189.4L164.9 185.4L172.4 180.3L180.4 174.1L189.0 166.4L198.1 157.2L207.8 146.2L218.0 133.2L228.8 118.0L240.1 100.3L252.0 80.0L264.5 56.6L277.5 30.0L340.0 30.0"/>
+<path class="coolline" d="M50.0 200.0L118.2 200.0L277.5 30.0L340.0 30.0"/>
+<path class="hotline" d="M50.0 200.0L118.2 200.0L118.5 192.9L119.3 185.8L120.7 178.8L122.7 171.7L125.1 164.6L128.2 157.5L131.8 150.4L135.9 143.3L140.6 136.2L145.9 129.2L151.7 122.1L158.0 115.0L164.9 107.9L172.4 100.8L180.4 93.8L189.0 86.7L198.1 79.6L207.8 72.5L218.0 65.4L228.8 58.3L240.1 51.2L252.0 44.2L264.5 37.1L277.5 30.0L340.0 30.0"/>
+<text x="127" y="58" lang="en">gamma 2</text>
+<text x="127" y="58" lang="tr">gama 2</text>
+<text class="end" x="272" y="190" lang="en">gamma 0.5</text>
+<text class="end" x="272" y="190" lang="tr">gama 0.5</text>
+<text x="212" y="124">1</text>
+<text class="small end" x="42" y="204">0</text>
+<text class="small end" x="42" y="36">255</text>
+<text class="small" x="50" y="18" lang="en">output</text>
+<text class="small" x="50" y="18" lang="tr">çıktı</text>
+<text class="small mid" x="50" y="218">0</text>
+<text class="small mid" x="118" y="218">60</text>
+<text class="small mid" x="277" y="218">200</text>
+<text class="small mid" x="340" y="218">255</text>
+<text class="small mid" x="195" y="240" lang="en">input level</text>
+<text class="small mid" x="195" y="240" lang="tr">girdi düzeyi</text>
+</svg>
+<figcaption lang="en">Black point 60, white point 200. All three curves share their ends and differ only in between.</figcaption>
+<figcaption lang="tr">Siyah noktası 60, beyaz noktası 200. Üç eğri uçlarda birleşir, yalnızca arada ayrılır.</figcaption>
+</figure>
+<p lang="en">Look at the steepness. Where the curve is steep, neighbouring levels move apart and contrast grows. Where it is flat, they move together. With gamma 2 the dark tones gain contrast, and the bright tones pay for it. With 0.5 it is the other way round.</p>
+<p lang="tr">Eğrinin dikliğine bak. Dik olduğu yerde komşu düzeylerin arası açılır, kontrast artar. Yatık olduğu yerde araları kapanır. Gama 2 iken koyu tonlar kontrast kazanır, bedelini açık tonlar öder. 0.5'te ise tam tersi olur.</p>
+</section>
+
+<section>
+<h2 lang="en">What the stretch does to the histogram</h2>
+<h2 lang="tr">Germe histogramı nasıl değiştirir?</h2>
+<figure>
+<img data-figure="text_histograms" alt="Histogram before and after: a narrow hill becomes wide and full of gaps | Histogram, önce ve sonra: dar tepe genişliyor ve aralarında boşluklar oluşuyor"/>
+<figcaption lang="en">The demo Text, black on the left, white on the right. Above, the input: a narrow hill between the black point 42 (blue) and the white point 158 (orange). Below, the output: the same hill, pulled apart.</figcaption>
+<figcaption lang="tr">Metin görüntüsü; solda siyah, sağda beyaz. Üstte girdi: siyah noktası 42 (mavi) ile beyaz noktası 158 (turuncu) arasında dar bir tepe. Altta çıktı: aynı tepe, iki yana açılmış.</figcaption>
+</figure>
+<p lang="en">The gaps are normal. 117 input levels are spread over 256 places, so many places stay empty. The stretch creates distance, not new levels.</p>
+<p lang="tr">Aradaki boşluklar normaldir. 117 girdi düzeyi 256 yere dağılınca birçok yer boş kalır. Germe araları açar, yeni düzey üretmez.</p>
+</section>
+
+<section>
+<h2 lang="en">Set the three parameters</h2>
+<h2 lang="tr">Üç ayarı seç</h2>
+<figure class="slides">
+<img data-run="image=demo_2&amp;gamma=1&amp;low_cut=0&amp;high_cut=0" alt="The Moon, flat and gray | Ay yüzeyi, soluk ve gri" data-label="Cuts 0% | Kesim %0"/>
+<img data-run="image=demo_2&amp;gamma=1&amp;low_cut=1&amp;high_cut=1" alt="Craters with clear shadows | Gölgeleri belirgin kraterler" data-label="Cuts 1% | Kesim %1"/>
+<img data-run="image=demo_2&amp;gamma=1&amp;low_cut=10&amp;high_cut=10" alt="Large black and white areas | Geniş siyah ve beyaz alanlar" data-label="Cuts 10% | Kesim %10"/>
+<img data-run="image=demo_2&amp;gamma=1&amp;low_cut=30&amp;high_cut=30" alt="Almost only black and white | Neredeyse yalnızca siyah ve beyaz" data-label="Cuts 30% | Kesim %30"/>
+<figcaption lang="en">The Moon with both cuts equal. At 0 nothing changes. At 1 the craters stand out. At 10 and 30 whole areas lose their detail.</figcaption>
+<figcaption lang="tr">Ay yüzeyi, iki kesim eşit. 0'da hiçbir şey değişmez. 1'de kraterler öne çıkar. 10'da ve 30'da geniş alanların ayrıntısı silinir.</figcaption>
+</figure>
+<ul>
+<li lang="en"><b>Dark cut</b> and <b>Bright cut</b>: start at 1. Raise one while the image is still flat, lower it when shadows or bright parts lose detail.</li>
+<li lang="tr"><b>Koyu kesim</b> ve <b>Açık kesim</b>: 1'den başla. Görüntü hâlâ soluksa birini artır. Gölgelerde ya da parlak yerlerde ayrıntı kayboluyorsa azalt.</li>
+<li lang="en"><b>Gamma</b>: set it last. The app starts at 1.3, a little brighter than straight. 1 keeps the plain stretch.</li>
+<li lang="tr"><b>Gama</b>: en son bunu ayarla. Uygulama 1.3 ile açılır, yani ortayı biraz aydınlatır. 1 yaparsan yalnızca germe kalır.</li>
+</ul>
+</section>
+
+<section>
+<h2 lang="en">When it fails</h2>
+<h2 lang="tr">Ne zaman işe yaramaz?</h2>
+<ul>
+<li lang="en"><b>Uneven light.</b> One curve serves the whole image. If one half lies in shadow, no single curve suits both halves. CLAHE works region by region and is made for this.</li>
+<li lang="tr"><b>Dengesiz ışık.</b> Bütün görüntüye tek bir eğri uygulanır. Yarısı gölgedeyse iki yarıya birden uyan bir eğri bulunmaz. Bölge bölge çalışan CLAHE tam bunun içindir.</li>
+<li lang="en"><b>A large black frame or white sky.</b> If 5% of the pixels are pure black, a dark cut of 1% cannot pass level 0, and the black point stays there.</li>
+<li lang="tr"><b>Geniş siyah çerçeve ya da bembeyaz gökyüzü.</b> Piksellerin yüzde 5'i tam siyahsa yüzde 1'lik koyu kesim 0 düzeyini geçemez, siyah noktası da orada kalır.</li>
+<li lang="en"><b>Noise.</b> A steep curve enlarges every small difference, also the random ones.</li>
+<li lang="tr"><b>Gürültü.</b> Dik bir eğri her küçük farkı büyütür, rastgele olanları da.</li>
+</ul>
+</section>
+
+<section>
+<h2 lang="en">Check yourself</h2>
+<h2 lang="tr">Kendini dene</h2>
+<details>
+<summary lang="en">Black point 50, white point 150, gamma 1. What does level 100 become?</summary>
+<summary lang="tr">Siyah noktası 50, beyaz noktası 150, gama 1. 100 düzeyi kaç olur?</summary>
+<p lang="en">Its position is 50 / 100 = 0.5. Times 255 that is 127.5, rounded to 128.</p>
+<p lang="tr">Konumu 50 / 100 = 0.5'tir. 255 ile çarpınca 127.5 eder, yuvarlanınca 128 olur.</p>
+</details>
+<details>
+<summary lang="en">And with gamma 2?</summary>
+<summary lang="tr">Ya gama 2 olursa?</summary>
+<p lang="en">The square root of 0.5 is 0.707. Times 255 that is 180.</p>
+<p lang="tr">0.5'in karekökü 0.707'dir. 255 ile çarpınca 180 eder.</p>
+</details>
+<details>
+<summary lang="en">You raise the dark cut from 1 to 10. What happens to the shadows?</summary>
+<summary lang="tr">Koyu kesimi 1'den 10'a çıkardın. Gölgelere ne olur?</summary>
+<p lang="en">More dark levels fall below the black point and become the same black. Detail there is lost.</p>
+<p lang="tr">Daha çok koyu düzey siyah noktasının altında kalır ve aynı siyaha dönüşür. Oradaki ayrıntı kaybolur.</p>
+</details>
+<ul class="recap">
+<li lang="en">The cuts choose the black and the white point.</li>
+<li lang="tr">Kesimler siyah ve beyaz noktasını belirler.</li>
+<li lang="en">The stretch gives each level a position between them, gamma bends it.</li>
+<li lang="tr">Germe her düzeye bu ikisinin arasında bir konum verir, gama onu büker.</li>
+<li lang="en">Steep means more contrast, flat means less.</li>
+<li lang="tr">Eğri dikse kontrast artar, yatıksa azalır.</li>
+</ul>
+</section>
+</article>

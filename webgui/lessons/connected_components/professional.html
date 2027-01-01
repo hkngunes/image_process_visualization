@@ -1,0 +1,186 @@
+<article>
+  <h1 lang="en">Labelling by rows, links and roots</h1>
+  <h1 lang="tr">Satırlar, bağlantılar ve köklerle etiketleme</h1>
+  <p class="lead" lang="en">A region is easy to define and awkward to compute with arrays, because it can wind through the whole image. Our code labels whole rows at a time and settles the rest with a list of label pairs.</p>
+  <p class="lead" lang="tr">Bölgeyi tanımlamak kolaydır, dizilerle hesaplamak ise zahmetlidir; çünkü bir bölge bütün görüntü boyunca kıvrılabilir. Kodumuz her adımda bütün bir satırı etiketler, gerisini etiket çiftlerinden oluşan bir listeyle çözer.</p>
+
+  <section>
+    <h2 lang="en">What exactly is a region?</h2>
+    <h2 lang="tr">Bölge tam olarak nedir?</h2>
+    <p lang="en">Let <var>Y</var>(<var>p</var>) be the brightness of pixel <var>p</var> and <var>T</var> the threshold. The foreground is the set <var>F</var>:</p>
+    <p lang="tr"><var>Y</var>(<var>p</var>), <var>p</var> pikselinin parlaklığı, <var>T</var> de eşik olsun. Ön plan, <var>F</var> kümesidir:</p>
+    <p class="formula"><var>F</var> = { <var>p</var> : <var>Y</var>(<var>p</var>) ≥ <var>T</var> }</p>
+    <p lang="en">Two pixels of <var>F</var> are neighbours if they differ by (Δ<var>x</var>, Δ<var>y</var>) with</p>
+    <p lang="tr"><var>F</var> içindeki iki piksel arasındaki fark (Δ<var>x</var>, Δ<var>y</var>) şu koşulu sağlıyorsa pikseller komşudur:</p>
+    <p class="formula">4: |Δ<var>x</var>| + |Δ<var>y</var>| = 1<br/>8: max(|Δ<var>x</var>|, |Δ<var>y</var>|) = 1</p>
+    <p lang="en">Pixels belong to one region if a path of neighbours inside <var>F</var> leads from one to the other. This relation splits <var>F</var> in exactly one way. So every correct method finds the same regions, whatever order it visits the pixels in.</p>
+    <p lang="tr">Bir pikselden ötekine, <var>F</var> içinde kalan bir komşular yolu varsa ikisi aynı bölgededir. Bu ilişki <var>F</var> kümesini tek bir biçimde böler. Yani doğru çalışan her yöntem, piksellere hangi sırayla bakarsa baksın, aynı bölgeleri bulur.</p>
+    <figure>
+      <svg viewBox="0 0 360 172" role="img" aria-label="Four pixels around an empty centre, touching at corners | Boş bir merkezin çevresinde köşelerinden değen dört piksel">
+        <rect class="panel" x="120" y="8" width="120" height="120"/>
+        <rect class="hot" x="160" y="8" width="40" height="40"/><rect class="hot" x="120" y="48" width="40" height="40"/>
+        <rect class="hot" x="200" y="48" width="40" height="40"/><rect class="hot" x="160" y="88" width="40" height="40"/>
+        <path class="thin" d="M120 8H240V128H120ZM160 8V128M200 8V128M120 48H240M120 88H240"/>
+        <path class="coolline dash" d="M180 68L220 28"/>
+        <circle class="cool" cx="180" cy="68" r="6"/><circle class="cool" cx="220" cy="28" r="6"/>
+        <text class="mid" x="180" y="156" lang="en">inside and outside meet at a corner</text>
+        <text class="mid" x="180" y="156" lang="tr">içerisi ve dışarısı bir köşede buluşur</text>
+      </svg>
+      <figcaption lang="en">With 8 neighbours the four pixels form a closed ring. If the background used 8 as well, its inside would leak out along the dashed line.</figcaption>
+      <figcaption lang="tr">8 komşuyla dört piksel kapalı bir halka oluşturur. Arka planda da 8 kullansaydın, halkanın içi kesikli çizgi boyunca dışarı sızardı.</figcaption>
+    </figure>
+    <p lang="en">That is why foreground and background take opposite choices: 8 with 4, or 4 with 8. Our code labels the foreground only. To find holes, label the inverted image with the other choice.</p>
+    <p lang="tr">Bu yüzden ön plan ile arka plan için zıt seçim yapılır: birinde 8, ötekinde 4. Kodumuz yalnızca ön planı etiketler. Delikleri bulmak için ters çevrilmiş görüntüyü öteki seçimle etiketle.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">First pass: a row at a time</h2>
+    <h2 lang="tr">İlk geçiş: her adımda bir satır</h2>
+    <p lang="en">The textbook version visits single pixels and looks at the left and upper neighbours. In Python that loop is slow. We remove the left neighbour from the problem first: pixels side by side always share a region, so each unbroken run gets a number, with no loop at all.</p>
+    <p lang="tr">Ders kitabındaki yöntem pikselleri tek tek gezer, soldaki ve üstteki komşulara bakar. Python'da bu döngü yavaştır. Biz önce sol komşuyu aradan çıkarırız: Yan yana duran pikseller hep aynı bölgededir. Bu yüzden kesintisiz her parça, hiç döngü kurmadan bir numara alır.</p>
+    <pre>starts = foreground &amp; ~left
+runs = np.cumsum(starts, axis=1)
+runs = runs * foreground</pre>
+    <p lang="en">Only the rows remain as a loop, because each needs the finished labels above it. <code>np.maximum.at</code> gives every run the highest label it touches. Taking the highest is convenient, since background is 0 and never wins against a label. Runs left at 0 get new labels.</p>
+    <p lang="tr">Geriye yalnızca satırların döngüsü kalır, çünkü her satırın üsttekinin bitmiş etiketlerine ihtiyacı vardır. <code>np.maximum.at</code>, her parçaya değdiği en yüksek etiketi verir. En yükseği almak kullanışlıdır: Arka plan 0 olduğundan hiçbir etiketin önüne geçemez. 0'da kalan parçalar yeni etiket alır.</p>
+    <figure class="compare">
+      <img class="pixels" data-figure="first_labels" alt="A coin in fourteen colours, mostly bands | Çoğu şerit biçiminde on dört renkli bir para"/>
+      <img class="pixels" data-figure="merged_labels" alt="The same coin in one colour | Aynı para tek renkte"/>
+      <figcaption lang="en">Drag the line over one coin of the Coins demo. On the left, the first pass leaves 14 labels, one colour each. Where a run touches several, the highest continues downwards. On the right, after merging, one label is left.</figcaption>
+      <figcaption lang="tr">Çizgiyi bu tek paranın üzerinde sürükle. Solda, ilk geçişten sonra, her biri ayrı renkte 14 etiket var. Bir parça birkaç etikete değiyorsa aşağıya en yükseği devam eder. Sağda, birleştirmeden sonra, tek etiket kalır.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 lang="en">Links and roots</h2>
+    <h2 lang="tr">Bağlantılar ve kökler</h2>
+    <p lang="en">A run keeps one label and ignores the others it touched. So <code>_find_links</code> shifts the finished label image by one row and, with 8 neighbours, by −1, 0 and 1 columns. It collects every touching pair (<var>a</var>, <var>b</var>) with <var>a</var> ≠ <var>b</var>. No contact is missed: side by side pixels share a label already, all others are in the list.</p>
+    <p lang="tr">Bir parça tek etiket tutar, değdiği ötekileri görmezden gelir. Bu yüzden <code>_find_links</code>, bitmiş etiket görüntüsünü bir satır, 8 komşuda ayrıca −1, 0 ve 1 sütun kaydırır. Birbirine değen ve <var>a</var> ≠ <var>b</var> olan her (<var>a</var>, <var>b</var>) çiftini toplar. Hiçbir temas kaçmaz: Yan yana pikseller zaten aynı etikettedir, geri kalan herkes listededir.</p>
+    <p lang="en">Let <var>r</var>[<var>a</var>] be the current root of label <var>a</var>, at first <var>a</var> itself. Each round does this for all links at once:</p>
+    <p lang="tr"><var>r</var>[<var>a</var>], <var>a</var> etiketinin o anki kökü olsun; başta <var>a</var>'nın kendisidir. Her tur, bütün bağlantılar için birden şunu yapar:</p>
+    <p class="formula"><var>r</var>[max(<var>r</var><sub><var>a</var></sub>, <var>r</var><sub><var>b</var></sub>)] ← min(<var>r</var><sub><var>a</var></sub>, <var>r</var><sub><var>b</var></sub>)<br/><var>r</var> ← <var>r</var>[<var>r</var>]</p>
+    <p lang="en">The second line repeats until nothing changes. It lets every label skip to the root of its root. Take the links 2‑1, 4‑2, 4‑3, 5‑3 and 5‑4:</p>
+    <p lang="tr">İkinci satır, değişen bir şey kalmayana kadar tekrarlanır. Böylece her etiket, kökünün köküne atlar. Bağlantılar 2‑1, 4‑2, 4‑3, 5‑3 ve 5‑4 olsun:</p>
+    <figure>
+      <table class="data">
+        <tr><th lang="en">Label</th><th lang="tr">Etiket</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+        <tr><td lang="en">start</td><td lang="tr">başlangıç</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+        <tr><td lang="en">round 1, hang</td><td lang="tr">1. tur, bağla</td><td>1</td><td>1</td><td>3</td><td>2</td><td>3</td></tr>
+        <tr><td lang="en">round 1, shorten</td><td lang="tr">1. tur, kısalt</td><td>1</td><td>1</td><td>3</td><td>1</td><td>3</td></tr>
+        <tr><td lang="en">round 2, hang</td><td lang="tr">2. tur, bağla</td><td>1</td><td>1</td><td>1</td><td>1</td><td>3</td></tr>
+        <tr><td lang="en">round 2, shorten</td><td lang="tr">2. tur, kısalt</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+      </table>
+      <figcaption lang="en">The root of every label. Label 4 has links to 2 and 3, and the smaller one wins. The contact with 3 is not lost: round 2 finds it again.</figcaption>
+      <figcaption lang="tr">Her etiketin kökü. 4'ün hem 2 hem 3 ile bağlantısı var, küçük olan kazanır. 3 ile temas kaybolmaz: İkinci tur onu yeniden bulur.</figcaption>
+    </figure>
+    <p lang="en">Why does it end correctly? Roots only ever get smaller, so chains cannot form circles, and each round with a difference lowers at least one root. The smallest label of a region can never hang below another. When all links agree, the whole region therefore points to that label.</p>
+    <p lang="tr">Neden doğru biter? Kökler yalnızca küçülür, bu yüzden zincirler halka olamaz; fark kaldıkça da her tur en az bir kökü küçültür. Bölgenin en küçük etiketi hiçbir zaman başkasının altına girmez. Bütün bağlantılar uzlaştığında bölgenin tamamı bu etiketi gösterir.</p>
+    <p lang="en"><code>np.minimum.at</code> matters here. One root can appear in many links, and a plain indexed assignment would keep the last value, not the smallest.</p>
+    <p lang="tr">Burada <code>np.minimum.at</code> önemlidir. Bir kök birçok bağlantıda geçebilir; sıradan bir dizin ataması en küçük değeri değil, son değeri tutardı.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">What it costs</h2>
+    <h2 lang="tr">Maliyeti</h2>
+    <p lang="en">For <var>H</var> rows and <var>W</var> columns, runs, first pass and links each do work proportional to <var>H</var> · <var>W</var>, with only <var>H</var> steps in Python. The merge depends on the links instead. Measured on the Coins demo, and on the same image tiled:</p>
+    <p lang="tr"><var>H</var> satır ve <var>W</var> sütun için parçalar, ilk geçiş ve bağlantıların her biri <var>H</var> · <var>W</var> ile orantılı iş yapar; Python'daki adım sayısı ise yalnızca <var>H</var> kadardır. Birleştirme bağlantı sayısına bağlıdır. Paralar görüntüsünde ve aynı görüntünün döşenerek büyütülmüş hâlinde ölçülen süreler:</p>
+    <figure>
+      <table class="data">
+        <tr><th>MP</th><th lang="en">First pass</th><th lang="tr">İlk geçiş</th><th lang="en">Merge</th><th lang="tr">Birleşme</th><th lang="en">All</th><th lang="tr">Toplam</th></tr>
+        <tr><td>0.12</td><td>8 ms</td><td>0.1 ms</td><td>14 ms</td></tr>
+        <tr><td>0.47</td><td>20 ms</td><td>0.3 ms</td><td>40 ms</td></tr>
+        <tr><td>1.05</td><td>36 ms</td><td>0.7 ms</td><td>81 ms</td></tr>
+      </table>
+      <figcaption lang="en">MP: million pixels. Processor time, best of five, on one core of a server. Yours will differ. A pixel by pixel flood fill in Python took 279 ms for the smallest image.</figcaption>
+      <figcaption lang="tr">MP: milyon piksel. Bir sunucunun tek çekirdeğinde işlemci süresi, beş denemenin en iyisi. Sende farklı çıkar. Python'da piksel piksel taşkın doldurma, en küçük görüntüde 279 ms sürdü.</figcaption>
+    </figure>
+    <p lang="en">The coins have 3408 touching pixel pairs but only 123 different label pairs. We keep the duplicates: merging takes two rounds and is already the cheapest step. Memory weighs more. Runs, labels and regions use 8 bytes per pixel each, so 12 megapixels need about 290 MB for these three alone.</p>
+    <p lang="tr">Paralarda birbirine değen 3408 piksel çifti, ama yalnızca 123 farklı etiket çifti var. Tekrarları ayıklamıyoruz: Birleştirme iki turda bitiyor ve zaten en ucuz adım. Bellek daha önemli. Parçalar, etiketler ve bölgeler piksel başına 8'er bayt tutar. 12 megapikselde yalnızca bu üçü yaklaşık 290 MB eder.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">How regions depend on the threshold</h2>
+    <h2 lang="tr">Bölgeler eşiğe nasıl bağlıdır?</h2>
+    <p lang="en">Raising <var>T</var> only removes pixels from <var>F</var>. A region can then shrink, split or vanish, but two regions can never join. So every region at a high threshold lies inside exactly one region at a lower threshold.</p>
+    <p lang="tr"><var>T</var> yükselince <var>F</var> yalnızca piksel kaybeder. O zaman bir bölge küçülebilir, bölünebilir ya da yok olabilir; ama iki bölge asla birleşemez. Yani yüksek eşikteki her bölge, daha düşük eşikteki tek bir bölgenin içinde kalır.</p>
+    <figure>
+      <svg viewBox="0 0 360 196" role="img" aria-label="Number of regions against the threshold, highest at 160 | Eşiğe göre bölge sayısı, en yüksek 160'ta">
+        <path class="thin" d="M40 18V150H344M36 30H40M36 90H40M140 150V154M240 150V154M340 150V154"/>
+        <path class="thin dash" d="M40 75H340"/>
+        <path class="hotline" d="M40 117L57 102L73 96L90 93L107 84L123 78L140 72L157 69L173 60L190 48L207 36L223 42L240 60L257 102L273 117L290 135L307 138L323 150L340 150"/>
+        <text class="small end" x="32" y="34">40</text><text class="small end" x="32" y="94">20</text><text class="small end" x="32" y="154">0</text>
+        <text class="small mid" x="40" y="168">60</text><text class="small mid" x="140" y="168">120</text><text class="small mid" x="240" y="168">180</text><text class="small mid" x="336" y="168">240</text>
+        <text class="small end" x="340" y="68">25</text>
+        <text class="small mid" x="190" y="188" lang="en">threshold</text>
+        <text class="small mid" x="190" y="188" lang="tr">eşik</text>
+      </svg>
+      <figcaption lang="en">Regions of at least 50 pixels in the Coins demo, every 10 gray levels. The dashed line marks 25: the 24 coins and a bright strip of background. The curve crosses it without a flat stretch.</figcaption>
+      <figcaption lang="tr">Paralar görüntüsünde en az 50 piksellik bölgeler, her 10 gri düzeyde bir. Kesikli çizgi 25'i gösterir: 24 para ve arka planın parlak bir şeridi. Eğri orada hiç düzleşmeden geçip gider.</figcaption>
+    </figure>
+    <p lang="en">The count alone therefore gives little support for a threshold here. Check sizes and shapes too, or take the threshold from the histogram, as Otsu does.</p>
+    <p lang="tr">Demek ki burada yalnızca sayıya bakarak eşik seçmek sağlam değildir. Boyutlara ve şekillere de bak ya da eşiği Otsu gibi histogramdan al.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Details of our code</h2>
+    <h2 lang="tr">Kodumuzdaki ayrıntılar</h2>
+    <ul>
+      <li lang="en"><b>Image border:</b> the label array has an empty row on top and an empty column on each side. So every pixel has neighbours above, without special cases.</li>
+      <li lang="tr"><b>Görüntünün sınırı:</b> Etiket dizisinin üstünde boş bir satır, iki yanında birer boş sütun vardır. Böylece özel durum yazmadan her pikselin üst komşuları olur.</li>
+      <li lang="en"><b>Limits are inclusive:</b> a brightness equal to the threshold counts, and so does a size equal to the minimum area. Threshold 0 makes the whole image one region.</li>
+      <li lang="tr"><b>Sınır değerler dahildir:</b> Eşiğe eşit parlaklık da en küçük alana eşit boyut da sayılır. Eşik 0 olursa bütün görüntü tek bölgedir.</li>
+      <li lang="en"><b>Colour images:</b> the brightness is 0.299 R + 0.587 G + 0.114 B, rounded. Differences in hue alone are not seen.</li>
+      <li lang="tr"><b>Renkli görüntüler:</b> Parlaklık 0.299 R + 0.587 G + 0.114 B toplamının yuvarlanmışıdır. Yalnızca renk tonundaki fark görülmez.</li>
+      <li lang="en"><b>Colours:</b> region number <var>i</var>, ordered by size, gets the hue 0.618034 · <var>i</var> modulo 1. Successive hues stay far apart. A colour is no identity, though: if the sizes change, so does the order. Beyond 600 regions, rounding can also give two regions the same colour.</li>
+      <li lang="tr"><b>Renkler:</b> Boyuta göre sıralanan bölgelerden <var>i</var> numaralı olan, 0.618034 · <var>i</var> sayısının mod 1 değerini renk tonu olarak alır. Ardışık tonlar birbirinden uzak kalır. Ama renk bir kimlik değildir: Boyutlar değişirse sıra da değişir. Ayrıca 600 bölgenin üstünde yuvarlama iki bölgeye aynı rengi verebilir.</li>
+    </ul>
+    <p lang="en">For measurements, use the array <code>regions</code> inside the function, not the colours. One <code>np.bincount</code> gives all areas, and two more give the centres:</p>
+    <p lang="tr">Ölçüm yapacaksan renkleri değil, fonksiyonun içindeki <code>regions</code> dizisini kullan. Tek bir <code>np.bincount</code> bütün alanları, iki tane daha merkezleri verir:</p>
+    <pre>y, x = np.indices(regions.shape)
+r = regions.ravel()
+area = np.bincount(r)
+n = np.maximum(area, 1)
+cx = np.bincount(r, x.ravel()) / n
+cy = np.bincount(r, y.ravel()) / n</pre>
+  </section>
+
+  <section>
+    <h2 lang="en">Alternatives</h2>
+    <h2 lang="tr">Alternatifler</h2>
+    <ul>
+      <li lang="en"><b>Flood fill:</b> start at a pixel and spread to its neighbours. Good if you want only the region under one point.</li>
+      <li lang="tr"><b>Taşkın doldurma:</b> Bir pikselden başla, komşulara yayıl. Yalnızca tek bir noktanın bölgesini istiyorsan iyi seçimdir.</li>
+      <li lang="en"><b>Union-find:</b> merges labels during the first pass, pixel by pixel. A natural fit for compiled code.</li>
+      <li lang="tr"><b>Birleştir-bul (union-find):</b> Etiketleri daha ilk geçişte, piksel piksel birleştirir. Derlenen diller için uygundur.</li>
+      <li lang="en"><b>Libraries:</b> <code>scipy.ndimage.label</code> and OpenCV's <code>connectedComponentsWithStats</code>. Mind the defaults: SciPy joins sides only, OpenCV also corners.</li>
+      <li lang="tr"><b>Kütüphaneler:</b> <code>scipy.ndimage.label</code> ve OpenCV'deki <code>connectedComponentsWithStats</code>. Başlangıç değerlerine dikkat et: SciPy yalnızca kenarları, OpenCV köşeleri de birleştirir.</li>
+      <li lang="en"><b>Touching objects:</b> no labelling can separate them. Cut them apart first, for example with an erosion or the watershed.</li>
+      <li lang="tr"><b>Birbirine değen nesneler:</b> Hiçbir etiketleme onları ayıramaz. Önce sen ayır, örneğin aşındırmayla ya da su havzası yöntemiyle.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">Would the regions change if a run took the lowest label it touches?</summary>
+      <summary lang="tr">Bir parça değdiği en düşük etiketi alsaydı bölgeler değişir miydi?</summary>
+      <p lang="en">No. Other pairs would be in the list, but they would connect the same pixels. Only background zeros would need care.</p>
+      <p lang="tr">Hayır. Listede başka çiftler olurdu ama yine aynı pikselleri bağlarlardı. Yalnızca arka plandaki sıfırlara dikkat etmek gerekirdi.</p>
+    </details>
+    <details>
+      <summary lang="en">You counted objects with 8 neighbours. Which choice do you take for their holes?</summary>
+      <summary lang="tr">Nesneleri 8 komşuyla saydın. Delikleri için hangisini seçersin?</summary>
+      <p lang="en">4, on the inverted image. Otherwise a hole could leak out between two pixels that touch at a corner. The background around the objects is a region there too, so do not count it.</p>
+      <p lang="tr">Ters çevrilmiş görüntüde 4. Yoksa delik, köşeden değen iki pikselin arasından dışarı sızabilir. Orada nesnelerin çevresindeki arka plan da bir bölgedir, onu sayma.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">Regions are fully defined by threshold and neighbourhood. The method only affects the cost.</li>
+      <li lang="tr">Bölgeleri eşik ve komşuluk tam olarak belirler. Yöntem yalnızca maliyeti değiştirir.</li>
+      <li lang="en">Runs remove the loop over columns, links repair what the first pass could not know.</li>
+      <li lang="tr">Parçalar sütun döngüsünü kaldırır, bağlantılar ilk geçişin bilemediğini tamamlar.</li>
+      <li lang="en">The smallest label of a region is its root.</li>
+      <li lang="tr">Bir bölgenin en küçük etiketi onun köküdür.</li>
+    </ul>
+  </section>
+</article>

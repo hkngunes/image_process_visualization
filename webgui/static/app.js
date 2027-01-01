@@ -828,6 +828,7 @@ function leaveAlgorithm() {
 function openAlgorithm(alg) {
   startPython();
   $("page-title").textContent = ta(alg.title);
+  $("lesson-open").href = `#${alg.slug}/lesson`;
   $("summary").textContent = ta(alg.summary);
   $("sheets").lastElementChild.textContent = alg.file.split("/").pop();
   state.alg = alg;
@@ -840,23 +841,25 @@ function openAlgorithm(alg) {
 }
 
 /* The address decides what is shown: nothing for the home page, #canny for an
-   algorithm, #canny/tracker for its tracker, #settings for the settings over
+   algorithm, #canny/tracker for its tracker, #canny/lesson/intro for a lesson, #settings for the settings over
    the home page. So a phone's back gesture works. */
 /* On the home page Python starts silently. */
 function showLoading() {
-  $("loading").hidden = !state.alg || !$("loading").textContent;
+  $("loading").hidden = !state.alg || Boolean(lesson.shown) || !$("loading").textContent;
 }
 
 function route() {
-  const [slug, view] = location.hash.slice(1).split("/");
+  const [slug, view, level] = location.hash.slice(1).split("/");
   const alg = pages.groups.flatMap((g) => g.algorithms).find((a) => a.slug === slug) || null;
+  const reading = Boolean(alg) && view === "lesson";
+  if (!reading) closeLesson();
   if (alg !== state.alg) {
     if (!state.alg) pages.homeScroll = $("home").scrollTop;
     leaveAlgorithm();
   }
   const returning = $("home").hidden;
   $("home").hidden = Boolean(alg);
-  $("page-header").hidden = $("workspace").hidden = !alg;
+  $("page-header").hidden = $("workspace").hidden = !alg || reading;
   document.title = `${alg ? `${ta(alg.title)} - ` : ""}Image Processes`;
   if (!alg) {
     showLoading();
@@ -871,6 +874,8 @@ function route() {
   }
   showSettings(false);
   if (!state.alg) openAlgorithm(alg);
+  if (reading) openLesson(alg, level);
+  else applyZoom();  // it needs the size of the picture
   showLoading();
   if (state.tracking !== (view === "tracker")) {
     setTracking(view === "tracker");
@@ -883,6 +888,7 @@ function setup() {
   setupPopup();
   setupSaved();
   setupSaveImage();
+  setupLesson();
   setupHome();
   setupSettings();
   $("tracker-toggle").onclick = () => {

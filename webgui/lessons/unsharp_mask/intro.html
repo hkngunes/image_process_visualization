@@ -1,0 +1,117 @@
+<article>
+  <h1 lang="en">Making a soft photo crisp</h1>
+  <h1 lang="tr">Yumuşak bir fotoğrafı keskinleştirmek</h1>
+  <p class="lead" lang="en">To sharpen a photo, the unsharp mask first makes a blurred copy of it. That sounds like the wrong direction. It is the whole trick.</p>
+  <p class="lead" lang="tr">Keskinleştirme maskesi, fotoğrafı keskinleştirmek için önce onun bulanık bir kopyasını çıkarır. Kulağa ters geliyor, değil mi? Oysa işin püf noktası tam da bu.</p>
+
+  <section>
+    <h2 lang="en">What it does</h2>
+    <h2 lang="tr">Ne yapar?</h2>
+    <figure class="compare">
+      <img data-demo="demo_4" alt="A cat, slightly soft | Hafif yumuşak bir kedi fotoğrafı"/>
+      <img data-run="image=demo_4" alt="The same cat, sharpened | Aynı kedi, keskinleştirilmiş"/>
+      <figcaption lang="en">Drag the line. Look at the fur on the forehead and at the whiskers.</figcaption>
+      <figcaption lang="tr">Çizgiyi sürükle. Alnındaki tüylere ve bıyıklarına bak.</figcaption>
+    </figure>
+    <p lang="en">The cat did not move and no hair was added. Only the differences between neighbouring spots became stronger: light hairs are lighter now, and the gaps between them darker.</p>
+    <p lang="tr">Kedi yerinden kıpırdamadı, tek bir tüy de eklenmedi. Yalnızca yan yana duran noktalar arasındaki farklar büyüdü: açık tüyler daha açık, aralarındaki boşluklar daha koyu oldu.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Blur shows what the detail is</h2>
+    <h2 lang="tr">Ayrıntıyı bulanıklık ele verir</h2>
+    <p lang="en">How can a computer know which parts are fine detail? It blurs a copy. Blur wipes out fine things and leaves the broad ones. So whatever is in the photo but missing from the copy must be the <b>detail</b>.</p>
+    <p lang="tr">Bilgisayar ince ayrıntının nerede olduğunu nereden bilecek? Bir kopyayı bulanıklaştırır. Bulanıklık ince şeyleri siler, geniş olanları bırakır. Öyleyse fotoğrafta olup kopyada olmayan şey <b>ayrıntının</b> ta kendisidir.</p>
+    <figure class="slides">
+      <img data-demo="demo_9" alt="Handwriting on lined paper | Çizgili kâğıtta el yazısı" data-label="1. Photo | 1. Fotoğraf"/>
+      <img data-figure="blurred" alt="The same page, blurred | Aynı sayfa, bulanık" data-label="2. Blurred copy | 2. Bulanık kopya"/>
+      <img data-figure="difference" alt="Only the pen strokes and lines on flat gray | Düz gri üzerinde yalnızca kalem izleri ve çizgiler" data-label="3. The difference | 3. Aradaki fark"/>
+      <img data-run="image=demo_9" alt="The sharpened page | Keskinleştirilmiş sayfa" data-label="4. Difference added | 4. Fark eklendi"/>
+      <figcaption lang="en">Move the slider. In step 3, mid gray means "no difference". The soft shadows on the paper are almost gone, while the writing remains.</figcaption>
+      <figcaption lang="tr">Sürgüyü oynat. 3. adımda orta gri "fark yok" demektir. Kâğıttaki yumuşak gölgeler neredeyse kaybolmuş, yazı ise kalmıştır.</figcaption>
+    </figure>
+    <p lang="en">The last step adds this detail to the photo once more. What was already there now counts more.</p>
+    <p lang="tr">Son adımda bu ayrıntı fotoğrafa bir kez daha eklenir. Zaten orada olan şey böylece daha belirgin olur.</p>
+    <aside>
+      <p lang="en">Imagine a pencil drawing and a copy that you smudged with your finger. Compare the two. Where the original is darker, press harder with the pencil. Where it is lighter, use the eraser. You work only where the two differ.</p>
+      <p lang="tr">Bir karakalem resim ile parmağınla dağıttığın bir kopyasını düşün. İkisini karşılaştır. Aslının daha koyu olduğu yerde kalemi bastır, daha açık olduğu yerde silgiyi kullan. Yalnızca ikisinin farklı olduğu yerlere dokunursun.</p>
+    </aside>
+  </section>
+
+  <section>
+    <h2 lang="en">Why it looks sharper</h2>
+    <h2 lang="tr">Neden daha keskin görünür?</h2>
+    <p lang="en">Walk across an <b>edge</b>, a place where dark meets bright. In a soft photo the brightness climbs slowly, like a ramp. After sharpening, the ramp is steeper. It also starts from a small dip and ends in a small bump.</p>
+    <p lang="tr">Koyunun parlakla buluştuğu yere <b>kenar</b> denir. Bir kenarın üzerinden yürüdüğünü düşün. Yumuşak bir fotoğrafta parlaklık, rampa gibi yavaş yavaş yükselir. Keskinleştirince rampa dikleşir. Üstelik başında küçük bir çukur, sonunda küçük bir tümsek oluşur.</p>
+    <figure>
+      <svg viewBox="0 0 360 224" role="img" aria-label="A gentle ramp and a steeper one with a dip and a bump | Hafif bir rampa ile çukuru ve tümseği olan daha dik bir rampa">
+        <path class="coolline dash" d="M20 160.0L24 160.0L28 160.0L32 160.0L37 160.0L41 160.0L45 160.0L49 160.0L54 160.0L58 160.0L62 160.0L67 160.0L71 160.0L75 160.0L79 160.0L84 160.0L88 160.0L92 159.9L97 159.9L101 159.8L105 159.7L109 159.6L114 159.3L118 159.0L122 158.5L126 157.7L131 156.7L135 155.4L139 153.6L144 151.3L148 148.5L152 145.1L156 141.1L161 136.4L165 131.2L169 125.5L174 119.5L178 113.2L182 106.8L186 100.5L191 94.5L195 88.8L199 83.6L204 78.9L208 74.9L212 71.5L216 68.7L221 66.4L225 64.6L229 63.3L234 62.3L238 61.5L242 61.0L246 60.7L251 60.4L255 60.3L259 60.2L263 60.1L268 60.1L272 60.0L276 60.0L281 60.0L285 60.0L289 60.0L293 60.0L298 60.0L302 60.0L306 60.0L311 60.0L315 60.0L319 60.0L323 60.0L328 60.0L332 60.0L336 60.0L340 60.0"/>
+        <path class="hotline" d="M20 160.7L24 160.9L28 161.1L32 161.4L37 161.7L41 162.0L45 162.4L49 162.9L54 163.5L58 164.1L62 164.9L67 165.8L71 166.8L75 167.9L79 169.2L84 170.7L88 172.3L92 174.1L97 176.0L101 178.1L105 180.3L109 182.5L114 184.8L118 186.9L122 188.8L126 190.3L131 191.2L135 191.3L139 190.4L144 188.2L148 184.6L152 179.4L156 172.6L161 164.0L165 153.9L169 142.4L174 129.9L178 116.7L182 103.3L186 90.1L191 77.6L195 66.1L199 56.0L204 47.4L208 40.6L212 35.4L216 31.8L221 29.6L225 28.7L229 28.8L234 29.7L238 31.2L242 33.1L246 35.2L251 37.5L255 39.7L259 41.9L263 44.0L268 45.9L272 47.7L276 49.3L281 50.8L285 52.1L289 53.2L293 54.2L298 55.1L302 55.9L306 56.5L311 57.1L315 57.6L319 58.0L323 58.3L328 58.6L332 58.9L336 59.1L340 59.3"/>
+        <text class="small" x="20" y="148" lang="en">dark side</text>
+        <text class="small" x="20" y="148" lang="tr">koyu taraf</text>
+        <text class="small end" x="340" y="86" lang="en">bright side</text>
+        <text class="small end" x="340" y="86" lang="tr">parlak taraf</text>
+        <text class="small mid" x="135" y="210" lang="en">dip</text>
+        <text class="small mid" x="135" y="210" lang="tr">çukur</text>
+        <text class="small mid" x="225" y="18" lang="en">bump</text>
+        <text class="small mid" x="225" y="18" lang="tr">tümsek</text>
+      </svg>
+      <figcaption lang="en">Brightness across an edge. Dashed: the soft photo. Solid: after sharpening.</figcaption>
+      <figcaption lang="tr">Bir kenar boyunca parlaklık. Kesikli: yumuşak fotoğraf. Düz: keskinleştirdikten sonra.</figcaption>
+    </figure>
+    <p lang="en">The dark side gets a little darker right at the edge, the bright side a little brighter. Your eye reads this stronger contrast as sharpness.</p>
+    <p lang="tr">Kenarın hemen yanında koyu taraf biraz daha koyu, parlak taraf biraz daha parlak olur. Gözün, artan bu kontrastı keskinlik olarak algılar.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Too much of a good thing</h2>
+    <h2 lang="tr">Azı karar, çoğu zarar</h2>
+    <p lang="en">If you add a lot of detail from a strong blur, the dips and bumps grow until you see them as bands around things. Such a band is called a <b>halo</b>.</p>
+    <p lang="tr">Güçlü bir bulanıklıkla bulunan ayrıntıyı bol bol eklersen çukurlar ve tümsekler büyür, nesnelerin çevresinde kuşak gibi görünmeye başlar. Böyle bir kuşağa <b>hale</b> denir.</p>
+    <figure class="slides">
+      <img data-demo="demo_7" alt="Old coins | Eski paralar" data-label="Photo | Fotoğraf"/>
+      <img data-run="image=demo_7" alt="Coins with crisp faces | Yüzleri netleşmiş paralar" data-label="Sharpened | Keskinleştirilmiş"/>
+      <img data-run="image=demo_7&amp;amount=5&amp;radius=5" alt="Coins burnt white with black rings around them | Beyaza patlamış, çevresi siyah halkalı paralar" data-label="Far too much | Çok fazla"/>
+      <figcaption lang="en">In the last picture, black halos surround the coins, parts of the faces are plain white, and grain covers the background.</figcaption>
+      <figcaption lang="tr">Son resimde paraların çevresini siyah haleler sarmış, yüzlerin bir kısmı bembeyaz olmuş, arka plan da kumlanmış.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 lang="en">What it can and cannot do</h2>
+    <h2 lang="tr">Neye yarar, neye yaramaz?</h2>
+    <ul>
+      <li lang="en"><b>Good for:</b> photos that are slightly soft, for example after scanning or after making them smaller.</li>
+      <li lang="tr"><b>Yarar:</b> hafif yumuşak fotoğraflara. Örneğin taranmış ya da küçültülmüş olanlara.</li>
+      <li lang="en"><b>No help for:</b> a photo so blurred that the detail is gone. It can only strengthen what is still there.</li>
+      <li lang="tr"><b>Yaramaz:</b> ayrıntısı tamamen kaybolmuş, çok bulanık fotoğraflara. Yalnızca hâlâ orada olanı güçlendirebilir.</li>
+      <li lang="en"><b>Careful with:</b> grainy photos. Grain is fine detail too, so it grows as well.</li>
+      <li lang="tr"><b>Dikkat:</b> kumlu fotoğraflarda. Kum da ince bir ayrıntıdır, o da güçlenir.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">Why does a sharpening tool need a blurred copy?</summary>
+      <summary lang="tr">Keskinleştiren bir araç bulanık kopyayı ne yapar?</summary>
+      <p lang="en">To find the detail. It is what the photo has and the blurred copy has not.</p>
+      <p lang="tr">Ayrıntıyı onunla bulur. Ayrıntı, fotoğrafta olup bulanık kopyada olmayan şeydir.</p>
+    </details>
+    <details>
+      <summary lang="en">What happens to a perfectly even patch of wall?</summary>
+      <summary lang="tr">Her yeri aynı renkte olan bir duvar parçasına ne olur?</summary>
+      <p lang="en">Nothing. Blurring does not change it, so there is no difference to add.</p>
+      <p lang="tr">Hiçbir şey. Bulanıklaştırmak onu değiştirmez, yani eklenecek bir fark da yoktur.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">Photo minus blurred copy leaves the detail.</li>
+      <li lang="tr">Fotoğraftan bulanık kopyayı çıkarınca ayrıntı kalır.</li>
+      <li lang="en">Adding the detail back makes edges stronger.</li>
+      <li lang="tr">Bu ayrıntıyı geri eklemek kenarları güçlendirir.</li>
+      <li lang="en">Too much of it gives halos and grain.</li>
+      <li lang="tr">Fazlası hale ve kum yapar.</li>
+    </ul>
+  </section>
+</article>

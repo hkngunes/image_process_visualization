@@ -20,6 +20,7 @@ from PIL import Image
 
 from .algorithms import ALGORITHMS
 from .api import DEMOS, HERE, Api
+from .lessons import HERE as LESSONS, LEVELS, picture, render
 
 ROOT = HERE.parent
 PACKAGES = ("webgui", "visualize", *ALGORITHMS)
@@ -42,7 +43,8 @@ def _bundle(path: Path) -> None:
     with zipfile.ZipFile(path, "w") as bundle:
         for package in PACKAGES:
             for file in sorted((ROOT / package).rglob("*.py")):
-                if not file.name.startswith("test_") and file.name not in ("build.py", "server.py", "backdrops.py"):
+                if not file.name.startswith("test_") and file.name not in ("build.py", "server.py", "backdrops.py") \
+                        and LESSONS not in file.parents:
                     add(file)
         for file in (*sorted((HERE / "pseudocode").glob("*.txt")), *DEMOS.values()):
             add(file)
@@ -56,6 +58,23 @@ def _write_service_worker(out: Path) -> None:
     }
     code = (HERE / "static" / "sw.js").read_text()
     (out / "sw.js").write_text(f"const FILES = {json.dumps(files, indent=1)};\n\n{code}")
+
+
+def _write_lessons(out: Path) -> None:
+    """The lessons with their pictures, so that reading needs no Python."""
+    for id_ in ALGORITHMS:
+        folder = out / "lessons" / id_
+        folder.mkdir(parents=True, exist_ok=True)
+
+        def address(kind: str, value: str) -> str:
+            img = Image.fromarray(picture(id_, kind, value))
+            name = hashlib.sha256(img.tobytes() + str(img.size).encode()).hexdigest()[:12]
+            # Small ones are shown enlarged, where lossy compression would be seen.
+            img.save(folder / f"{name}.webp", quality=78, method=6, lossless=max(img.size) <= 128)
+            return f"lessons/{id_}/{name}.webp"
+
+        for level in LEVELS:
+            (folder / f"{level}.html").write_text(render(id_, level, address), encoding="utf-8")
 
 
 def build(out: Path) -> None:
@@ -82,6 +101,7 @@ def build(out: Path) -> None:
                 _save_small(file.read_bytes(), out / f"thumbs/{file.stem}.jpg", 120)
                 demo.update(src=f"demo/{file.name}", thumb=f"thumbs/{file.stem}.jpg")
     (out / "config.json").write_text(json.dumps(config))
+    _write_lessons(out)
     _write_service_worker(out)
 
 

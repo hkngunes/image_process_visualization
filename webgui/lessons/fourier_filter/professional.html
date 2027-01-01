@@ -1,0 +1,171 @@
+<article>
+  <h1 lang="en">The Fourier filter in detail</h1>
+  <h1 lang="tr">Fourier filtresinin ayrıntıları</h1>
+  <p class="lead" lang="en">Transform, multiply, transform back: three lines of mathematics. The work is in the rest: how to transform quickly, what to do at the borders, and which mask does no harm.</p>
+  <p class="lead" lang="tr">Dönüştür, çarp, geri dönüştür: matematiği üç satır. Asıl iş geri kalanında: dönüşümü hızlı yapmak, sınırlarda ne olacağına karar vermek ve görüntüye zarar vermeyen bir maske seçmek.</p>
+
+  <section>
+    <h2 lang="en">The transform</h2>
+    <h2 lang="tr">Dönüşüm</h2>
+    <p class="formula"><var>F</var>(<var>u</var>, <var>v</var>) = Σ<sub><var>x</var>,<var>y</var></sub> <var>f</var>(<var>x</var>, <var>y</var>) <var>e</var><sup>−2π<var>i</var> (<var>ux</var>/<var>W</var> + <var>vy</var>/<var>H</var>)</sup></p>
+    <p lang="en"><var>f</var> is the padded image with <var>W</var> columns and <var>H</var> rows. <var>u</var> and <var>v</var> count the rounds of a wave across the width and the height. <var>F</var> is a complex number: its size is the strength of the wave, its angle says where the wave starts.</p>
+    <p lang="tr"><var>f</var>, <var>W</var> sütunlu ve <var>H</var> satırlı genişletilmiş görüntüdür. <var>u</var> ve <var>v</var>, dalganın görüntünün eni ve boyu boyunca kaç tur attığını sayar. <var>F</var> karmaşık bir sayıdır: büyüklüğü dalganın gücünü, açısı dalganın nereden başladığını söyler.</p>
+    <p lang="en">The exponential is a product of one factor in <var>x</var> and one in <var>y</var>. So <code>_transform_image</code> transforms all columns, then all rows of the result. The way back is the same with a plus sign in the exponent, and at the end a division by <var>W</var> · <var>H</var>.</p>
+    <p lang="tr">Üstel terim, biri <var>x</var>'e, öbürü <var>y</var>'ye bağlı iki çarpana ayrılır. Bu yüzden <code>_transform_image</code> önce tüm sütunları, sonra çıkan sonucun tüm satırlarını dönüştürür. Dönüş yolu da aynıdır; yalnızca üssün işareti artı olur ve sonunda <var>W</var> · <var>H</var> ile bölünür.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">The mask</h2>
+    <h2 lang="tr">Maske</h2>
+    <p class="formula"><var>r</var> = 200 · √((<var>u</var>/<var>W</var>)<sup>2</sup> + (<var>v</var>/<var>H</var>)<sup>2</sup>)</p>
+    <p class="formula"><var>M</var> = ½ + ½ cos(π · clip((<var>r</var> − <var>c</var>) / <var>s</var>, 0, 1))</p>
+    <p lang="en">Here <var>u</var> and <var>v</var> are counted from the centre. <var>r</var> is the speed in percent of the fastest wave along a row or column, which takes two pixels. In the corners <var>r</var> reaches 141. <var>c</var> is the cutoff radius and <var>s</var> the soft edge. For <var>s</var> = 0 the code compares <var>r</var> ≤ <var>c</var> instead, and a high pass takes 1 − <var>M</var>.</p>
+    <p lang="tr">Burada <var>u</var> ve <var>v</var> merkezden sayılır. <var>r</var>, satır veya sütun boyunca en hızlı dalganın yüzdesi olarak hızdır; o dalganın bir turu iki piksel sürer. Köşelerde <var>r</var> 141'e ulaşır. <var>c</var> kesim yarıçapı, <var>s</var> yumuşak kenardır. <var>s</var> = 0 ise kod bunun yerine <var>r</var> ≤ <var>c</var> karşılaştırmasını yapar. Yüksek geçiren 1 − <var>M</var> kullanır.</p>
+    <p lang="en">Dividing by <var>W</var> and <var>H</var> matters: the padded image is often not square, and its size is an accident. Measured this way, the same setting means the same wavelength in pixels for every image, 200 / <var>r</var>.</p>
+    <p lang="tr"><var>W</var> ve <var>H</var> ile bölmek önemlidir: genişletilmiş görüntü çoğu zaman kare değildir, boyutu da rastgele çıkar. Böyle ölçünce aynı ayar her görüntüde piksel olarak aynı dalga boyuna karşılık gelir: 200 / <var>r</var>.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">The kernel behind the mask</h2>
+    <h2 lang="tr">Maskenin ardındaki çekirdek</h2>
+    <p lang="en">Multiplying spectra is the same as <b>convolving</b> images: each output pixel is a weighted sum of its surroundings. The weights, called the kernel, are the back transform of the mask. This explains the ripples.</p>
+    <p lang="tr">Spektrumları çarpmak, görüntüde <b>konvolüsyon</b> yapmakla aynıdır: her çıktı pikseli, çevresinin ağırlıklı toplamıdır. Çekirdek denen bu ağırlıklar, maskenin geri dönüşümüdür. Dalgacıkların nedeni burada görülür.</p>
+    <figure>
+      <svg viewBox="0 0 360 200" role="img" aria-label="Two kernels: one keeps swinging, one calms down | İki çekirdek: biri salınmayı sürdürür, biri durulur">
+        <path class="thin" d="M20 140H340"/>
+        <path class="coolline" d="M24 137.0L27.25 136.9L30.5 137.1L33.75 137.6L37 138.3L40.25 139.3L43.5 140.4L46.75 141.6L50 142.7L53.25 143.6L56.5 144.2L59.75 144.4L63 144.2L66.25 143.5L69.5 142.4L72.75 141.0L76 139.3L79.25 137.5L82.5 135.8L85.75 134.4L89 133.3L92.25 132.9L95.5 133.1L98.75 134.0L102 135.7L105.25 138.1L108.5 141.0L111.75 144.2L115 147.4L118.25 150.4L121.5 152.8L124.75 154.3L128 154.5L131.25 153.2L134.5 150.2L137.75 145.3L141 138.6L144.25 130.2L147.5 120.1L150.75 108.9L154 96.8L157.25 84.4L160.5 72.2L163.75 60.6L167 50.4L170.25 41.8L173.5 35.3L176.75 31.4L180 30.0L183.25 31.4L186.5 35.3L189.75 41.8L193 50.4L196.25 60.6L199.5 72.2L202.75 84.4L206 96.8L209.25 108.9L212.5 120.1L215.75 130.2L219 138.6L222.25 145.3L225.5 150.2L228.75 153.2L232 154.5L235.25 154.3L238.5 152.8L241.75 150.4L245 147.4L248.25 144.2L251.5 141.0L254.75 138.1L258 135.7L261.25 134.0L264.5 133.1L267.75 132.9L271 133.3L274.25 134.4L277.5 135.8L280.75 137.5L284 139.3L287.25 141.0L290.5 142.4L293.75 143.5L297 144.2L300.25 144.4L303.5 144.2L306.75 143.6L310 142.7L313.25 141.6L316.5 140.4L319.75 139.3L323 138.3L326.25 137.6L329.5 137.1L332.75 136.9L336 137.0"/>
+        <path class="hotline" d="M24 140.0L27.25 140.0L30.5 140.0L33.75 140.1L37 140.1L40.25 140.1L43.5 140.0L46.75 140.0L50 139.9L53.25 139.9L56.5 139.8L59.75 139.9L63 139.9L66.25 140.0L69.5 140.1L72.75 140.1L76 140.1L79.25 140.0L82.5 139.9L85.75 139.9L89 139.9L92.25 140.1L95.5 140.3L98.75 140.6L102 140.8L105.25 140.8L108.5 140.5L111.75 139.8L115 138.8L118.25 137.8L121.5 137.0L124.75 136.8L128 137.5L131.25 139.3L134.5 142.1L137.75 145.5L141 148.7L144.25 150.8L147.5 150.6L150.75 147.1L154 139.6L157.25 127.8L160.5 112.4L163.75 94.3L167 75.3L170.25 57.5L173.5 42.9L176.75 33.3L180 30.0L183.25 33.3L186.5 42.9L189.75 57.5L193 75.3L196.25 94.3L199.5 112.4L202.75 127.8L206 139.6L209.25 147.1L212.5 150.6L215.75 150.8L219 148.7L222.25 145.5L225.5 142.1L228.75 139.3L232 137.5L235.25 136.8L238.5 137.0L241.75 137.8L245 138.8L248.25 139.8L251.5 140.5L254.75 140.8L258 140.8L261.25 140.6L264.5 140.3L267.75 140.1L271 139.9L274.25 139.9L277.5 139.9L280.75 140.0L284 140.1L287.25 140.1L290.5 140.1L293.75 140.0L297 139.9L300.25 139.9L303.5 139.8L306.75 139.9L310 139.9L313.25 140.0L316.5 140.0L319.75 140.1L323 140.1L326.25 140.1L329.5 140.0L332.75 140.0L336 140.0"/>
+        <path class="coolline" d="M210 44H230"/>
+        <text class="small" x="236" y="49" lang="en">soft edge 0</text>
+        <text class="small" x="236" y="49" lang="tr">yumuşak kenar 0</text>
+        <path class="hotline" d="M210 68H230"/>
+        <text class="small" x="236" y="73" lang="en">soft edge 20</text>
+        <text class="small" x="236" y="73" lang="tr">yumuşak kenar 20</text>
+        <path class="thin" d="M50 172V178M180 172V178M310 172V178"/>
+        <text class="small mid" x="50" y="192">−20</text>
+        <text class="small mid" x="180" y="192">0</text>
+        <text class="small mid" x="310" y="192">+20</text>
+      </svg>
+      <figcaption lang="en">Weights along a row, by distance in pixels, for cutoff 20. Both are scaled to the same peak.</figcaption>
+      <figcaption lang="tr">Kesim yarıçapı 20 iken bir satır boyunca ağırlıklar, piksel olarak uzaklığa göre. İkisi de aynı tepe yüksekliğine ölçeklendi.</figcaption>
+    </figure>
+    <p lang="en">The hard circle gives weights that keep swinging: 13 pixels away they are still 6% of the peak. With a soft edge of 20 they stay below 1% beyond 10 pixels. The first negative dip remains in both, and it makes the halo. Across an edge from 50 to 200, the hard circle yields 36 to 214, an overshoot of 9% of the jump.</p>
+    <p lang="tr">Sert dairenin ağırlıkları salınmayı sürdürür: 13 piksel ötede hâlâ tepenin %6'sı kadardır. Yumuşak kenar 20 olunca 10 pikselden sonra %1'in altında kalır. İlk eksi çukur ikisinde de durur, haleyi de o yapar. 50'den 200'e çıkan bir kenarda sert daire 36 ile 214 arasında değerler verir; taşma, sıçramanın %9'udur.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">The fast Fourier transform</h2>
+    <h2 lang="tr">Hızlı Fourier dönüşümü</h2>
+    <p lang="en">Computed directly, each of the <var>N</var> waves of a column needs all <var>N</var> pixels. The trick: split the column into its even and odd positions. Their transforms <var>E</var> and <var>O</var> are half as long, and together they give the whole:</p>
+    <p lang="tr">Doğrudan hesaplarsan bir sütunun <var>N</var> dalgasından her biri <var>N</var> pikselin hepsini ister. Püf noktası, sütunu çift ve tek sıradakiler diye ikiye ayırmaktır. Bunların <var>E</var> ve <var>O</var> dönüşümleri yarı uzunluktadır ve birlikte bütünü verir:</p>
+    <p class="formula"><var>F</var>(<var>k</var>) = <var>E</var>(<var>k</var>) + <var>w</var><sup><var>k</var></sup> <var>O</var>(<var>k</var>)<br/><var>F</var>(<var>k</var> + <var>N</var>/2) = <var>E</var>(<var>k</var>) − <var>w</var><sup><var>k</var></sup> <var>O</var>(<var>k</var>)<br/><var>w</var> = <var>e</var><sup>−2π<var>i</var>/<var>N</var></sup></p>
+    <p lang="en">One product serves two results. Split the halves again and again, and pieces of length 1 are left, which are their own transform. The code starts there, with the pixels already reordered, and merges upwards.</p>
+    <p lang="tr">Tek bir çarpım iki sonuca yarar. Yarıları tekrar tekrar bölersen uzunluğu 1 olan parçalar kalır; onların dönüşümü kendileridir. Kod oradan, pikselleri baştan sıralanmış olarak başlar ve yukarı doğru birleştirir.</p>
+    <figure>
+      <svg viewBox="0 0 360 190" role="img" aria-label="Eight pieces merge into four, two and one | Sekiz parça dörde, ikiye ve bire birleşir">
+        <g>
+          <rect class="panel" x="20" y="10" width="36" height="30"/><rect class="panel" x="60" y="10" width="36" height="30"/><rect class="panel" x="100" y="10" width="36" height="30"/><rect class="panel" x="140" y="10" width="36" height="30"/><rect class="panel" x="184" y="10" width="36" height="30"/><rect class="panel" x="224" y="10" width="36" height="30"/><rect class="panel" x="264" y="10" width="36" height="30"/><rect class="panel" x="304" y="10" width="36" height="30"/>
+          <rect class="panel" x="20" y="56" width="76" height="30"/><rect class="panel" x="100" y="56" width="76" height="30"/><rect class="panel" x="184" y="56" width="76" height="30"/><rect class="panel" x="264" y="56" width="76" height="30"/>
+          <rect class="panel" x="20" y="102" width="156" height="30"/><rect class="panel" x="184" y="102" width="156" height="30"/>
+          <rect class="hot" x="20" y="148" width="320" height="30"/>
+          <path class="thin" d="M38 40V56M78 40V56M118 40V56M158 40V56M202 40V56M242 40V56M282 40V56M322 40V56M58 86V102M138 86V102M222 86V102M302 86V102M98 132V148M262 132V148"/>
+        </g>
+        <text class="mid" x="38" y="30">0</text><text class="mid" x="78" y="30">4</text><text class="mid" x="118" y="30">2</text><text class="mid" x="158" y="30">6</text><text class="mid" x="202" y="30">1</text><text class="mid" x="242" y="30">5</text><text class="mid" x="282" y="30">3</text><text class="mid" x="322" y="30">7</text>
+        <text class="mid" x="58" y="76">0 4</text><text class="mid" x="138" y="76">2 6</text><text class="mid" x="222" y="76">1 5</text><text class="mid" x="302" y="76">3 7</text>
+        <text class="mid" x="98" y="122">0 2 4 6</text><text class="mid" x="262" y="122">1 3 5 7</text>
+        <text class="mid onhot" x="180" y="168">0 1 2 3 4 5 6 7</text>
+      </svg>
+      <figcaption lang="en">A column of 8 pixels. The numbers say which pixels a piece covers. Three stages lead from the shuffled start at the top to the finished transform.</figcaption>
+      <figcaption lang="tr">8 piksellik bir sütun. Sayılar, parçanın hangi pikselleri kapsadığını gösterir. Üstteki karışık sıradan biten dönüşüme üç aşamada varılır.</figcaption>
+    </figure>
+    <p lang="en">A length of 512 takes 9 stages with half a multiplication per value: 4.5 instead of 512. Both directions, there and back, make 18 complex multiplications per padded pixel, plus one for the mask. NumPy merges all columns at once, so Python itself loops over the stages only.</p>
+    <p lang="tr">512 uzunluk 9 aşama sürer ve her aşamada değer başına yarım çarpma düşer: 512 yerine 4.5. İki yön, gidiş ve dönüşle birlikte genişletilmiş piksel başına 18 karmaşık çarpma, bir de maskeninki eder. Bütün sütunları NumPy aynı anda birleştirir; Python'un kendi döngüsü yalnızca aşamalar üzerinde döner.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Borders and size</h2>
+    <h2 lang="tr">Sınırlar ve boyut</h2>
+    <p lang="en">The transform treats the image as a tile that repeats forever, so the top row is a neighbour of the bottom row. Padding with the mirror image makes the values meet without a jump.</p>
+    <p lang="tr">Dönüşüm, görüntüyü sonsuza dek yinelenen bir döşeme sayar; en üst satır, en alt satırın komşusu olur. Ayna görüntüsüyle genişletince değerler sıçramadan buluşur.</p>
+    <figure class="compare">
+      <img data-figure="wrapped" alt="A blurred photographer, the borders are stained | Bulanık bir fotoğrafçı, sınırlarda lekeler var"/>
+      <img data-figure="mirrored" alt="A blurred photographer with clean borders | Bulanık bir fotoğrafçı, sınırlar temiz"/>
+      <figcaption lang="en">Low pass with cutoff 2 and soft edge 2, left without padding. The dark coat at the bottom stains the sky in the top left corner. Right, with the padding of our code, the sky stays clean.</figcaption>
+      <figcaption lang="tr">Kesim yarıçapı 2, yumuşak kenarı 2 olan alçak geçiren; solda genişletmeden. Alttaki koyu palto, sol üst köşede gökyüzünü lekeler. Sağda, kodumuzdaki genişletmeyle gökyüzü temiz kalır.</figcaption>
+    </figure>
+    <p lang="en">Merging pairs needs a power of two. Each side grows by at least 16 pixels at both ends, then up to the next power. So 480 pixels become 512, but 481 become 1024. A photo of 4000 × 3000 pixels becomes 4096 × 4096, and each complex array then takes 128 MiB.</p>
+    <p lang="tr">İkişer ikişer birleştirmek için uzunluk ikinin kuvveti olmalıdır. Her kenar uzunluğu iki ucunda en az 16 piksel büyür, sonra bir üst kuvvete tamamlanır. Böylece 480 piksel 512 olur, ama 481 piksel 1024 olur. 4000 × 3000 piksellik bir fotoğraf 4096 × 4096 olur ve her karmaşık dizi 128 MiB yer tutar.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Choices in our code</h2>
+    <h2 lang="tr">Kodumuzdaki seçimler</h2>
+    <ul>
+      <li lang="en"><b>Single precision.</b> <code>complex64</code> takes half the memory of NumPy's default, and its rounding error is far below one gray level.</li>
+      <li lang="tr"><b>Tek duyarlık.</b> <code>complex64</code>, NumPy'nin varsayılanının yarısı kadar bellek ister; yuvarlama hatası bir gri düzeyin çok altındadır.</li>
+      <li lang="en"><b>Only the real part.</b> The mask has the same value at (<var>u</var>, <var>v</var>) and (−<var>u</var>, −<var>v</var>). The result is therefore real, and the imaginary part holds only rounding errors.</li>
+      <li lang="tr"><b>Yalnızca gerçek kısım.</b> Maskenin (<var>u</var>, <var>v</var>) ve (−<var>u</var>, −<var>v</var>) noktalarındaki değeri aynıdır. Bu yüzden sonuç gerçektir; sanal kısımda yalnızca yuvarlama hatası vardır.</li>
+      <li lang="en"><b>Centring by rolling.</b> <code>_swap_halves</code> rolls by half the size. Since the sides are even, the same function also undoes it.</li>
+      <li lang="tr"><b>Kaydırarak merkeze alma.</b> <code>_swap_halves</code> boyutun yarısı kadar kaydırır. Uzunluklar çift olduğundan aynı fonksiyon bunu geri de alır.</li>
+      <li lang="en"><b>Clipping.</b> Overshoots beyond 0 and 255 are cut. The high pass adds 128 first. Unless something is clipped, low pass plus high pass minus 128 gives the input, up to one level of rounding.</li>
+      <li lang="tr"><b>Kırpma.</b> 0 ile 255'in dışına taşan değerler kırpılır. Yüksek geçiren önce 128 ekler. Kırpılan bir şey yoksa alçak geçiren artı yüksek geçiren eksi 128, bir düzeylik yuvarlama farkıyla girdiyi verir.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 lang="en">A mask with holes</h2>
+    <h2 lang="tr">Delikli maske</h2>
+    <p lang="en">A circle is not the only possible mask. To remove one pattern, remove only its spots. This is a <b>notch filter</b>. Our function does not offer it, but the same transform can be used.</p>
+    <p lang="tr">Maske daire olmak zorunda değildir. Tek bir deseni silmek için yalnızca onun noktalarını silmek yeter. Buna <b>çentik filtresi</b> denir. Fonksiyonumuzda bu seçenek yok, ama aynı dönüşümle yapılabilir.</p>
+    <figure>
+      <img data-figure="notch_spectrum" alt="A spectrum with four round holes | Dört yuvarlak deliği olan bir spektrum"/>
+      <figcaption lang="en">The spectrum of the demo image “Stripes” with a hole at each of its four spots.</figcaption>
+      <figcaption lang="tr">“Şeritler” örnek görüntüsünün spektrumu; dört noktanın her birine bir delik açılmış.</figcaption>
+    </figure>
+    <figure>
+      <img data-figure="notch" alt="A sharp cat without stripes | Şeritsiz, keskin bir kedi"/>
+      <figcaption lang="en">Transformed back. The cat keeps its fine hair, but at the borders a trace of the pattern is left.</figcaption>
+      <figcaption lang="tr">Geri dönüştürülmüş hâli. Kedinin ince tüyleri yerinde, ama görüntünün sınırlarında desenin izi kalmış.</figcaption>
+    </figure>
+    <p lang="en">Measured against the same photo without stripes, more than 20 pixels from the border, the error is 5.5 gray levels for the default low pass and 1.5 for the notches. In the outer 8 columns on the left and right it is the other way round: 6.2 and 9.1. Where the stripes meet their mirror image, their energy spreads along the lines through the spots, and the holes miss it.</p>
+    <p lang="tr">Aynı fotoğrafın şeritsiz hâliyle karşılaştırınca sınırdan 20 pikselden uzakta hata, varsayılan alçak geçirende 5.5, çentiklerde 1.5 gri düzeydir. En dıştaki 8'er sütunda durum tersine döner: 6.2 ve 9.1. Şeritler ayna görüntüleriyle buluştuğu yerde kırılır; enerjileri noktalardan geçen çizgiler boyunca yayılır ve deliklerin dışında kalır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Alternatives</h2>
+    <h2 lang="tr">Seçenekler</h2>
+    <ul>
+      <li lang="en"><b>A Gaussian mask</b> has a Gaussian kernel without negative weights, so no ripples and no halo. It separates fast from slow less clearly.</li>
+      <li lang="tr"><b>Gauss maskesinin</b> çekirdeği de Gauss'tur, eksi ağırlığı yoktur; ne dalgacık ne hale olur. Ama hızlıyı yavaştan daha az net ayırır.</li>
+      <li lang="en"><b>A small kernel in the image</b> needs no transform and no large padding. The Fourier way pays off for large kernels, because its cost does not depend on the cutoff.</li>
+      <li lang="tr"><b>Görüntü üzerinde küçük bir çekirdek</b> ne dönüşüm ister ne de geniş bir dolgu. Fourier yolu büyük çekirdeklerde kazandırır, çünkü maliyeti kesim yarıçapına bağlı değildir.</li>
+      <li lang="en"><b>A transform for real input</b>, such as <code>numpy.fft.rfft2</code>, computes only half of the spectrum, since the other half mirrors it. It also accepts any length, not only powers of two.</li>
+      <li lang="tr"><b>Gerçek girdiye özel dönüşüm</b>, örneğin <code>numpy.fft.rfft2</code>, spektrumun yalnızca yarısını hesaplar; öbür yarısı onun aynasıdır. Üstelik yalnızca ikinin kuvvetlerini değil, her uzunluğu kabul eder.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">An image is 1000 pixels wide. How wide does it become, and why?</summary>
+      <summary lang="tr">Bir görüntünün eni 1000 piksel. Genişletilince kaç olur, neden?</summary>
+      <p lang="en">2048. With 16 pixels on each side it is 1032, just above 1024.</p>
+      <p lang="tr">2048. İki yanına 16'şar piksel eklenince 1032 olur, bu da 1024'ü az farkla aşar.</p>
+    </details>
+    <details>
+      <summary lang="en">Why does the hard circle cause ripples far from the edge?</summary>
+      <summary lang="tr">Sert daire, kenardan uzakta neden dalgacık oluşturur?</summary>
+      <p lang="en">Its kernel swings on over a long distance, so even far pixels feel the edge.</p>
+      <p lang="tr">Çekirdeği uzun bir mesafe boyunca salınır, bu yüzden uzaktaki pikseller bile kenardan etkilenir.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">Mask on the spectrum and kernel on the image are two views of one filter.</li>
+      <li lang="tr">Spektrumdaki maske ile görüntüdeki çekirdek, aynı filtrenin iki görünüşüdür.</li>
+      <li lang="en">Merging halves turns 512 multiplications into 4.5, at the price of sizes that are powers of two.</li>
+      <li lang="tr">Yarıları birleştirmek 512 çarpmayı 4.5'e indirir; karşılığında uzunluk ikinin kuvveti olmalıdır.</li>
+      <li lang="en">Mirrored padding keeps opposite borders apart.</li>
+      <li lang="tr">Ayna görüntüsüyle genişletmek, karşılıklı sınırların karışmasını önler.</li>
+    </ul>
+  </section>
+</article>

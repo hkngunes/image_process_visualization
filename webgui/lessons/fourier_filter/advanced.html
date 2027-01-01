@@ -1,0 +1,161 @@
+<article>
+  <h1 lang="en">Choosing waves by their speed</h1>
+  <h1 lang="tr">Dalgaları hızına göre seçmek</h1>
+  <p class="lead" lang="en">The Fourier filter describes an image as a sum of waves, keeps some of them and adds these up again. Here you do it by hand for four pixels, then you read the map the filter works on.</p>
+  <p class="lead" lang="tr">Fourier filtresi görüntüyü dalgaların toplamı olarak yazar, bir bölümünü tutar ve onları yeniden toplar. Burada bunu önce dört piksel için elle yapacak, sonra filtrenin üzerinde çalıştığı haritayı okuyacaksın.</p>
+
+  <section>
+    <h2 lang="en">Four pixels, three waves</h2>
+    <h2 lang="tr">Dört piksel, üç dalga</h2>
+    <p lang="en">Take a row with the gray values 130, 70, 110, 50. It can be split into three parts:</p>
+    <p lang="tr">Gri değerleri 130, 70, 110, 50 olan bir satır al. Bu satır üç parçaya ayrılır:</p>
+    <figure>
+      <table class="data">
+        <tr><th lang="en">average (0%)</th><th lang="tr">ortalama (%0)</th><td>90</td><td>90</td><td>90</td><td>90</td></tr>
+        <tr><th lang="en">slower wave (50%)</th><th lang="tr">yavaş dalga (%50)</th><td>+10</td><td>+10</td><td>−10</td><td>−10</td></tr>
+        <tr><th lang="en">fastest wave (100%)</th><th lang="tr">en hızlı dalga (%100)</th><td>+30</td><td>−30</td><td>+30</td><td>−30</td></tr>
+        <tr><th lang="en">sum</th><th lang="tr">toplam</th><td><b>130</b></td><td><b>70</b></td><td><b>110</b></td><td><b>50</b></td></tr>
+      </table>
+      <figcaption lang="en">Add each column: 90 + 10 + 30 = 130, and so on. Nothing is lost by splitting.</figcaption>
+      <figcaption lang="tr">Her sütunu topla: 90 + 10 + 30 = 130, ötekiler de öyle. Parçalara ayırınca hiçbir şey kaybolmaz.</figcaption>
+    </figure>
+    <p lang="en">The fastest wave a row can hold changes with every pixel: light, dark, light, dark. The app calls it 100%. The slower one needs four pixels for one round, so it has half the speed, 50%. Another word for speed is <b>frequency</b>.</p>
+    <p lang="tr">Bir satıra sığan en hızlı dalga her pikselde değişir: açık, koyu, açık, koyu. Uygulama buna %100 der. Yavaş olan bir turunu dört pikselde tamamlar, yani hızı bunun yarısıdır: %50. Dalganın hızına <b>frekans</b> da denir.</p>
+    <p lang="en">A low pass that keeps waves up to 60% drops the last wave. What remains is 100, 100, 80, 80: the zigzag is gone, the slope from left to right stays.</p>
+    <p lang="tr">%60'a kadar olan dalgaları tutan bir alçak geçiren filtre, son dalgayı atar. Geriye 100, 100, 80, 80 kalır: zikzak gitmiş, soldan sağa iniş kalmıştır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">The spectrum is a map</h2>
+    <h2 lang="tr">Spektrum bir haritadır</h2>
+    <p lang="en">In an image, waves also have a direction. So they are laid out on a map, the <b>spectrum</b>. Each point is one wave. Its distance from the centre is its speed, and its direction from the centre is the way the wave runs. Brighter means stronger.</p>
+    <p lang="tr">Görüntüde dalgaların bir de yönü vardır. Bu yüzden hepsi bir haritaya, <b>spektruma</b> yerleştirilir. Her nokta bir dalgadır. Merkeze uzaklığı dalganın hızını, merkeze göre yönü dalganın ilerlediği yönü gösterir. Nokta ne kadar parlaksa dalga o kadar güçlüdür.</p>
+    <figure class="compare">
+      <img data-figure="spectrum" alt="A spectrum with four bright crossings around the centre | Merkezin çevresinde dört parlak kesişme olan bir spektrum"/>
+      <img data-figure="spectrum_low" alt="Only a disc of the spectrum is left | Spektrumdan yalnızca bir daire kalmış"/>
+      <figcaption lang="en">Left, the spectrum of the demo image “Stripes”. Right, after the low pass with the default settings. Drag the line all the way: the four bright crossings are the diagonal stripes, and the mask removes them.</figcaption>
+      <figcaption lang="tr">Solda “Şeritler” adlı örnek görüntünün spektrumu, sağda varsayılan ayarlarla alçak geçiren filtreden sonrası. Çizgiyi sona kadar sürükle: dört parlak kesişme çapraz şeritlerdir, maske onları siler.</figcaption>
+    </figure>
+    <p lang="en">Why four? Every wave appears twice, on opposite sides of the centre. And the filter surrounds the image with its mirror image, where the stripes lean the other way. That makes two times two.</p>
+    <p lang="tr">Neden dört? Her dalga, merkezin iki karşı yanında birer kez görünür. Üstelik filtre görüntünün çevresini ayna görüntüsüyle doldurur; orada şeritler öbür yana yatar. Böylece iki kere iki, dört eder.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">The steps</h2>
+    <h2 lang="tr">Adımlar</h2>
+    <ol>
+      <li lang="en">Build the <b>mask</b>, a map with a number from 0 to 1 for every wave: how much of it to keep.</li>
+      <li lang="tr"><b>Maskeyi</b> kur: her dalganın ne kadarının tutulacağını 0 ile 1 arasında bir sayıyla söyleyen bir harita.</li>
+      <li lang="en">Extend the image on all sides with its mirror image.</li>
+      <li lang="tr">Görüntüyü her yandan ayna görüntüsüyle genişlet.</li>
+      <li lang="en">Turn the columns into waves, then the rows. This is the Fourier transform.</li>
+      <li lang="tr">Önce sütunları, sonra satırları dalgalara çevir. Bu işlem Fourier dönüşümüdür.</li>
+      <li lang="en">Move the slowest wave to the centre and multiply by the mask.</li>
+      <li lang="tr">En yavaş dalgayı merkeze taşı ve spektrumu maskeyle çarp.</li>
+      <li lang="en">Turn the waves back into pixels, cut the extension off and round.</li>
+      <li lang="tr">Dalgaları piksellere geri çevir, genişletilen yerleri kes ve sonucu yuvarla.</li>
+    </ol>
+    <p lang="en">A colour image goes through this three times, once each for red, green and blue.</p>
+    <p lang="tr">Renkli görüntü bu yoldan üç kez geçer: kırmızı, yeşil ve mavi için birer kez.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Cutoff radius</h2>
+    <h2 lang="tr">Kesim yarıçapı</h2>
+    <p lang="en">This is the size of the circle, in percent of the fastest wave. To think in pixels, divide 200 by it. At 30%, one round of the wave, from light to light, takes 200 / 30 ≈ 6.7 pixels. Waves longer than that are kept whole.</p>
+    <p lang="tr">Bu, dairenin boyutudur; en hızlı dalganın yüzdesi olarak verilir. Piksel olarak düşünmek istersen 200'ü bu sayıya böl. %30'da dalganın bir turu, yani bir açık yerden sonrakine uzaklık, 200 / 30 ≈ 6.7 pikseldir. Bundan uzun dalgalar olduğu gibi kalır.</p>
+    <figure class="slides">
+      <img data-run="image=demo_10&amp;cutoff=10" alt="A very soft cat without noise | Gürültüsüz ama çok bulanık bir kedi" data-label="10% | %10"/>
+      <img data-run="image=demo_10&amp;cutoff=20" alt="A soft cat with little noise | Az gürültülü, yumuşak bir kedi" data-label="20% | %20"/>
+      <img data-run="image=demo_10&amp;cutoff=50" alt="A sharper cat with noise | Daha keskin ama gürültülü bir kedi" data-label="50% | %50"/>
+      <img data-run="image=demo_10&amp;cutoff=80" alt="A cat with much noise | Çok gürültülü bir kedi" data-label="80% | %80"/>
+      <figcaption lang="en">A noisy photo with a growing circle. The fur and the whiskers come back, but so does the noise.</figcaption>
+      <figcaption lang="tr">Gürültülü bir fotoğraf ve büyüyen daire. Tüyler ve bıyıklar geri gelir, ama gürültü de gelir.</figcaption>
+    </figure>
+    <p lang="en">Compared with the clean photo, the noisy one is off by 21.9 gray levels (root mean square). After the filter it is 9.9 at 10%, 8.9 at 20% and 11.4 at 50%. Too small a circle hurts the photo, too large a one keeps the noise.</p>
+    <p lang="tr">Temiz fotoğrafla karşılaştırınca gürültülü olanın hatası 21.9 gri düzeydir (karesel ortalamanın kökü). Filtreden sonra bu hata %10'da 9.9, %20'de 8.9, %50'de 11.4 olur. Çok küçük daire fotoğrafı bozar, çok büyük daire gürültüyü bırakır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Soft edge</h2>
+    <h2 lang="tr">Yumuşak kenar</h2>
+    <p lang="en">The mask need not jump from 1 to 0. The soft edge lets it fade, starting at the cutoff and going outwards.</p>
+    <p lang="tr">Maske 1'den 0'a birden düşmek zorunda değildir. Yumuşak kenar, kesim yarıçapından dışarı doğru yavaşça azalmasını sağlar.</p>
+    <figure>
+      <svg viewBox="0 0 360 180" role="img" aria-label="The mask is 1 up to 30 percent and fades to 0 at 40 percent | Maske yüzde 30'a kadar 1'dir, yüzde 40'ta 0'a iner">
+        <path class="thin" d="M30 24V130H340"/>
+        <path class="thin dash" d="M180 24V130M230 24V130"/>
+        <path class="hotline" d="M30 40H180L180 40.0L185 42.2L190 48.6L195 58.5L200 71.1L205 85.0L210 98.9L215 111.5L220 121.4L225 127.8L230 130.0H330"/>
+        <text class="small end" x="24" y="44">1</text>
+        <text class="small end" x="24" y="134">0</text>
+        <text class="small mid" x="30" y="148">0</text>
+        <text class="small mid" x="180" y="148">30</text>
+        <text class="small mid" x="230" y="148">40</text>
+        <text class="small mid" x="330" y="148">60</text>
+        <text class="mid" x="105" y="84" lang="en">kept</text>
+        <text class="mid" x="105" y="84" lang="tr">kalır</text>
+        <text class="mid" x="285" y="84" lang="en">removed</text>
+        <text class="mid" x="285" y="84" lang="tr">silinir</text>
+        <text class="small mid" x="205" y="16" lang="en">soft edge</text>
+        <text class="small mid" x="205" y="16" lang="tr">yumuşak kenar</text>
+        <text class="small mid" x="180" y="172" lang="en">speed of the wave (%)</text>
+        <text class="small mid" x="180" y="172" lang="tr">dalganın hızı (%)</text>
+      </svg>
+      <figcaption lang="en">The mask with the default settings, 30 and 10. A wave at 35% is kept by half.</figcaption>
+      <figcaption lang="tr">Varsayılan ayarlarla, yani 30 ve 10 ile maske. %35 hızındaki dalganın yarısı kalır.</figcaption>
+    </figure>
+    <p lang="en">What is it good for? Sharp edges need all their waves to cancel each other in the flat areas. Cut the series off suddenly, and the rest shows up as <b>ripples</b>.</p>
+    <p lang="tr">Bu ne işe yarar? Keskin bir kenarın dalgaları, yanındaki düz alanlarda birbirini götürür; bunun için hepsi gerekir. Diziyi birden kesersen artanlar <b>dalgacık</b> olarak ortaya çıkar.</p>
+    <figure class="compare">
+      <img data-run="image=demo_11&amp;cutoff=20&amp;soft_edge=0" alt="White shapes full of rings | Halkalarla dolu beyaz şekiller"/>
+      <img data-run="image=demo_11&amp;cutoff=20&amp;soft_edge=20" alt="White shapes without rings | Halkasız beyaz şekiller"/>
+      <figcaption lang="en">Left soft edge 0, right 20, both with cutoff 20. The rings in and around the shapes disappear. The specks are blurred to faint dots.</figcaption>
+      <figcaption lang="tr">Solda yumuşak kenar 0, sağda 20; kesim yarıçapı ikisinde de 20. Şekillerin içindeki ve çevresindeki halkalar kaybolur. Benekler silik noktalara dönüşür.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 lang="en">Filter: low or high pass</h2>
+    <h2 lang="tr">Filtre: alçak veya yüksek geçiren</h2>
+    <p lang="en">The high pass uses 1 minus the mask, so it also drops the average. Our row 130, 70, 110, 50 loses its 90 and becomes +40, −20, +20, −40. Negative grays do not exist, so the filter adds 128: 168, 108, 148, 88. That is why flat areas come out mid-gray.</p>
+    <p lang="tr">Yüksek geçiren, maske yerine 1 eksi maskeyi kullanır; böylece ortalama da gider. Satırımız 130, 70, 110, 50, içindeki 90'ı kaybedip +40, −20, +20, −40 olur. Eksi gri olmadığı için filtre 128 ekler: 168, 108, 148, 88. Düz alanların orta gri çıkması bundandır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">When it fails</h2>
+    <h2 lang="tr">Ne zaman başarısız olur?</h2>
+    <ul>
+      <li lang="en"><b>Detail and noise share their speed.</b> The circle cannot tell a whisker from a speck.</li>
+      <li lang="tr"><b>Ayrıntı ile gürültü aynı hızdadır.</b> Daire, bıyığı lekeden ayıramaz.</li>
+      <li lang="en"><b>A halo can stay.</b> At an edge from 50 to 200, with cutoff 20 and soft edge 20, the values still reach 38 and 212.</li>
+      <li lang="tr"><b>Hale kalabilir.</b> 50'den 200'e çıkan bir kenarda, kesim yarıçapı 20 ve yumuşak kenar 20 iken bile değerler 38'e iner, 212'ye çıkar.</li>
+      <li lang="en"><b>Patterns break at the border.</b> Stripes do not run on smoothly into their mirror image, so a trace of them stays there.</li>
+      <li lang="tr"><b>Desenler görüntünün sınırında kırılır.</b> Şeritler ayna görüntüsünde düzgünce sürmez; bu yüzden orada izleri kalır.</li>
+      <li lang="en"><b>Slow patterns slip through.</b> Wide stripes lie inside the circle, together with the image itself.</li>
+      <li lang="tr"><b>Yavaş desenler elenmez.</b> Geniş şeritler, görüntünün kendisiyle birlikte dairenin içinde kalır.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">Vertical stripes repeat every 5 pixels. Which speed is that?</summary>
+      <summary lang="tr">Dikey şeritler her 5 pikselde bir yineleniyor. Hızları kaçtır?</summary>
+      <p lang="en">200 / 5 = 40%. With cutoff 30 and soft edge 10 the mask is just 0 there, so they are removed.</p>
+      <p lang="tr">200 / 5 = %40. Kesim yarıçapı 30, yumuşak kenar 10 iken maske tam orada 0'a iner, yani şeritler silinir.</p>
+    </details>
+    <details>
+      <summary lang="en">You see rings around every object. What do you change?</summary>
+      <summary lang="tr">Her nesnenin çevresinde halkalar görüyorsun. Neyi değiştirirsin?</summary>
+      <p lang="en">Raise the soft edge, so that the mask fades instead of jumping.</p>
+      <p lang="tr">Yumuşak kenarı artırırsın. O zaman maske birden düşmez, yavaşça azalır.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">In the spectrum, distance from the centre is speed. 100% is light, dark, light, dark.</li>
+      <li lang="tr">Spektrumda merkeze uzaklık hız demektir. %100; açık, koyu, açık, koyudur.</li>
+      <li lang="en">The cutoff radius says which waves stay, the soft edge calms the ripples.</li>
+      <li lang="tr">Kesim yarıçapı hangi dalgaların kalacağını belirler, yumuşak kenar dalgacıkları yatıştırır.</li>
+    </ul>
+  </section>
+</article>

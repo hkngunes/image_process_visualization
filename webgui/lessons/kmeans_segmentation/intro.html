@@ -1,0 +1,115 @@
+<article>
+  <h1 lang="en">A photo from a handful of colours</h1>
+  <h1 lang="tr">Birkaç renkle bir fotoğraf</h1>
+  <p class="lead" lang="en">You want to paint a photo, but you only have four pots of paint. Which four colours do you mix? K-means finds them for you and paints the picture.</p>
+  <p class="lead" lang="tr">Bir fotoğrafı boyayacaksın ama yalnızca dört kutu boyan var. Hangi dört rengi karıştırırsın? K-ortalama bu renkleri senin için bulur, resmi de boyar.</p>
+
+  <section>
+    <h2 lang="en">Far too many colours</h2>
+    <h2 lang="tr">Gereğinden çok renk</h2>
+    <p lang="en">A photo is a grid of small dots called <b>pixels</b>, and each pixel has a colour. The photo of a coffee cup further down has more than 53,000 different colours. Yet you would describe it with a few words: white, red, brown, black.</p>
+    <p lang="tr">Fotoğraf, <b>piksel</b> denen küçük noktalardan oluşur ve her pikselin bir rengi vardır. Aşağıdaki kahve fincanı fotoğrafında 53 binden fazla farklı renk var. Oysa sen onu birkaç sözcükle anlatırsın: beyaz, kırmızı, kahverengi, siyah.</p>
+    <p lang="en">K-means does something similar. It sorts the pixels into a few groups of similar colour. Such a group is called a <b>cluster</b>. Every pixel then gets the one colour of its group.</p>
+    <p lang="tr">K-ortalama da buna benzer bir iş yapar. Pikselleri, renkleri birbirine benzeyen birkaç gruba ayırır. Böyle bir gruba <b>küme</b> denir. Sonra her piksel, kümesinin tek rengine boyanır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Choose, mix, repeat</h2>
+    <h2 lang="tr">Seç, karıştır, yinele</h2>
+    <p lang="en">Start with four pots whose colours are very different from each other. Then repeat two steps:</p>
+    <p lang="tr">Renkleri birbirinden çok farklı dört kutuyla başla. Sonra şu iki adımı yinele:</p>
+    <ol>
+      <li lang="en"><b>Choose.</b> Every pixel picks the pot that is most like its own colour.</li>
+      <li lang="tr"><b>Seç.</b> Her piksel, kendi rengine en çok benzeyen kutuyu seçer.</li>
+      <li lang="en"><b>Mix.</b> Every pot is mixed again. It becomes the average colour of the pixels that picked it.</li>
+      <li lang="tr"><b>Karıştır.</b> Her kutu yeniden karıştırılır. Yeni rengi, onu seçen piksellerin ortalama rengidir.</li>
+    </ol>
+    <p lang="en">After mixing, some pixels find that another pot suits them better now. So they choose again. At some point nothing changes any more, and the paints are ready.</p>
+    <p lang="tr">Kutular karışınca bazı piksellere artık başka bir kutu daha uygun gelir. O yüzden yeniden seçerler. Bir noktadan sonra hiçbir şey değişmez; boyalar hazırdır.</p>
+    <figure>
+      <svg viewBox="0 0 360 192" role="img" aria-label="Dots join the nearest square, then each square moves to the middle of its dots | Noktalar en yakın kareye katılır, sonra her kare noktalarının ortasına gider">
+        <rect class="panel" x="10" y="10" width="160" height="150" rx="8"/>
+        <rect class="panel" x="190" y="10" width="160" height="150" rx="8"/>
+        <path class="thin" d="M30 50L75 40M50 35L75 40M60 60L75 40M38 75L75 40"/>
+        <path class="thin" d="M105 110L90 130M125 95L90 130M135 125L90 130M115 135L90 130"/>
+        <circle class="hot" cx="30" cy="50" r="5"/><circle class="hot" cx="50" cy="35" r="5"/><circle class="hot" cx="60" cy="60" r="5"/><circle class="hot" cx="38" cy="75" r="5"/>
+        <circle class="cool" cx="105" cy="110" r="5"/><circle class="cool" cx="125" cy="95" r="5"/><circle class="cool" cx="135" cy="125" r="5"/><circle class="cool" cx="115" cy="135" r="5"/>
+        <rect class="hot" x="67" y="32" width="16" height="16"/><rect class="cool" x="82" y="122" width="16" height="16"/>
+        <circle class="hot" cx="210" cy="50" r="5"/><circle class="hot" cx="230" cy="35" r="5"/><circle class="hot" cx="240" cy="60" r="5"/><circle class="hot" cx="218" cy="75" r="5"/>
+        <circle class="cool" cx="285" cy="110" r="5"/><circle class="cool" cx="305" cy="95" r="5"/><circle class="cool" cx="315" cy="125" r="5"/><circle class="cool" cx="295" cy="135" r="5"/>
+        <path class="hotline dash" d="M260 38L224 55"/><path class="coolline dash" d="M266 132L300 116"/>
+        <rect class="hot" x="216" y="47" width="16" height="16"/><rect class="cool" x="292" y="108" width="16" height="16"/>
+        <text class="mid" x="90" y="182" lang="en">1. choose</text>
+        <text class="mid" x="90" y="182" lang="tr">1. seç</text>
+        <text class="mid" x="270" y="182" lang="en">2. mix</text>
+        <text class="mid" x="270" y="182" lang="tr">2. karıştır</text>
+      </svg>
+      <figcaption lang="en">Dots are pixels, squares are pots. The closer two of them are, the more alike their colours. After mixing, each square sits in the middle of its dots. The dashed lines show its way.</figcaption>
+      <figcaption lang="tr">Noktalar piksel, kareler boya kutusu. Birbirlerine ne kadar yakınlarsa renkleri o kadar benzer. Karıştırınca her kare, kendi noktalarının ortasına oturur. Kesikli çizgiler geldiği yolu gösterir.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 lang="en">How many pots?</h2>
+    <h2 lang="tr">Kaç kutu?</h2>
+    <p lang="en">That is the one thing you decide. In the app it is called "Number of colours". The <i>k</i> in the name k-means stands for this number.</p>
+    <p lang="tr">Buna sen karar verirsin. Uygulamada adı "Renk sayısı". Yöntemin İngilizce adı k-means'teki <i>k</i> de bu sayıyı gösterir.</p>
+    <figure class="slides">
+      <img data-run="image=demo_5&amp;k=2" alt="Cup of coffee in 2 colours | 2 renkle kahve fincanı" data-label="2 colours | 2 renk"/>
+      <img data-run="image=demo_5&amp;k=4" alt="Cup of coffee in 4 colours | 4 renkle kahve fincanı" data-label="4 colours | 4 renk"/>
+      <img data-run="image=demo_5&amp;k=16" alt="Cup of coffee in 16 colours | 16 renkle kahve fincanı" data-label="16 colours | 16 renk"/>
+      <img data-demo="demo_5" alt="The photo of the cup of coffee | Kahve fincanının fotoğrafı" data-label="The photo | Fotoğraf"/>
+      <figcaption lang="en">Move the slider. Two colours already show a cup. Four separate the white rim from the coffee. With sixteen you have to look closely to see that it is not the photo.</figcaption>
+      <figcaption lang="tr">Sürgüyü oynat. İki renkle bile fincan belli oluyor. Dört renk, beyaz ağzı kahveden ayırıyor. On altı renkte ise bunun fotoğraf olmadığını anlamak için dikkatli bakmalısın.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 lang="en">It sees colours, not things</h2>
+    <h2 lang="tr">Renkleri görür, nesneleri değil</h2>
+    <p lang="en">K-means does not know what a road or a sky is. It does not even ask where a pixel lies. Only the colour counts.</p>
+    <p lang="tr">K-ortalama yolun ya da gökyüzünün ne olduğunu bilmez. Pikselin nerede durduğuna bile bakmaz. Onun için yalnızca renk önemlidir.</p>
+    <figure class="compare">
+      <img data-demo="demo_13" alt="A road with white and yellow lines | Beyaz ve sarı çizgili bir yol"/>
+      <img data-run="image=demo_13&amp;k=4" alt="The same road in four colours | Aynı yol dört renkle"/>
+      <figcaption lang="en">Drag the line. With four colours, the white lines on the road turn as blue as the sky. No pot is white, and the light blue one is the closest.</figcaption>
+      <figcaption lang="tr">Çizgiyi sürükle. Dört renkle yolun beyaz çizgileri gökyüzü gibi mavi oluyor. Çünkü beyaz kutu yok, en yakını açık mavi.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 lang="en">What is it good for?</h2>
+    <h2 lang="tr">Ne işe yarar?</h2>
+    <ul>
+      <li lang="en">To turn a photo into a poster with few colours.</li>
+      <li lang="tr">Fotoğrafı az renkli bir afişe çevirmeye.</li>
+      <li lang="en">To find the main colours of a picture.</li>
+      <li lang="tr">Bir resmin ana renklerini bulmaya.</li>
+      <li lang="en">To split a picture into areas, for example grass, road and sky. This is called <b>segmentation</b>, and it makes the next step easier for a program.</li>
+      <li lang="tr">Resmi çimen, yol, gökyüzü gibi alanlara ayırmaya. Buna <b>bölütleme</b> denir ve bir programın sonraki işini kolaylaştırır.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">A pot was picked by some dark red and some light red pixels, equally many of each. Which colour does it get?</summary>
+      <summary lang="tr">Bir kutuyu eşit sayıda koyu kırmızı ve açık kırmızı piksel seçti. Kutunun yeni rengi ne olur?</summary>
+      <p lang="en">A medium red, the average of its pixels.</p>
+      <p lang="tr">Orta bir kırmızı. Yani piksellerinin ortalaması.</p>
+    </details>
+    <details>
+      <summary lang="en">A red apple and a red car stand far apart in a photo. Can they end up in the same group?</summary>
+      <summary lang="tr">Fotoğrafın bir ucunda kırmızı bir elma, öbür ucunda kırmızı bir araba var. Aynı kümeye düşebilirler mi?</summary>
+      <p lang="en">Yes. K-means compares colours only, not places.</p>
+      <p lang="tr">Evet. K-ortalama yalnızca renkleri karşılaştırır, yerlere bakmaz.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">Every pixel picks the most similar colour, then every colour becomes the average of its pixels.</li>
+      <li lang="tr">Her piksel en benzer rengi seçer, sonra her renk kendi piksellerinin ortalaması olur.</li>
+      <li lang="en">This repeats until nothing changes. You only choose how many colours there are.</li>
+      <li lang="tr">Hiçbir şey değişmeyene kadar bu böyle sürer. Sen yalnızca kaç renk olacağını seçersin.</li>
+    </ul>
+  </section>
+</article>

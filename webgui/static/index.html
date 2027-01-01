@@ -39,6 +39,7 @@
   <a class="button" href="#" aria-label="All algorithms"><span class="wide">All algorithms</span><span class="narrow">‹</span></a>
   <h1 id="page-title"></h1>
   <span id="summary"></span>
+  <a id="lesson-open" class="button text">Lesson</a>
   <button id="tracker-toggle" type="button" aria-pressed="false"></button>
 </header>
 
@@ -125,6 +126,31 @@
   </section>
   <div id="step-bar"><div id="now-line"><code></code><span></span></div></div>
 </main>
+
+<main id="lesson" tabindex="-1" hidden>
+  <div class="lesson-bar">
+    <a id="lesson-back" class="button" aria-label="Close the lesson">‹</a>
+    <span id="lesson-name"></span>
+    <select id="lesson-level" aria-label="Level">
+      <option value="intro">Intro</option>
+      <option value="advanced">Advanced</option>
+      <option value="professional">Professional</option>
+    </select>
+    <div id="lesson-progress"></div>
+  </div>
+  <nav id="lesson-contents" aria-label="Chapters"></nav>
+  <div id="lesson-text"></div>
+  <div class="lesson-end">
+    <a id="lesson-try" class="button text">Try it yourself</a>
+    <button id="lesson-next" type="button"></button>
+  </div>
+  <section class="lesson-notes">
+    <label for="notes">Keep notes</label>
+    <p>Only for this lesson. They stay on this device.</p>
+    <textarea id="notes" rows="7" placeholder="What do you want to remember?"></textarea>
+    <p id="notes-status" role="status"></p>
+  </section>
+</main>
 <dialog id="save-dialog" aria-labelledby="save-title">
   <form id="save-form" autocomplete="off">
     <h2 id="save-title">Save parameters</h2>
@@ -165,6 +191,7 @@
 <script src="home.js"></script>
 <script src="saved.js"></script>
 <script src="save-image.js"></script>
+<script src="lesson.js"></script>
 <script src="settings.js"></script>
 <script src="app.js"></script>
 </body>

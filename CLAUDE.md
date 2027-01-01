@@ -43,8 +43,13 @@ The settings page (`static/settings.js`) is pulled down from the top of the home
 Demo images are `webgui/demo/demo_<number>.<png or jpg>`, with their titles in `DEMO_TITLES`
 (`webgui/api.py`). `short` of an algorithm and its parameters goes into the names of saved images.
 
+Lessons are `webgui/lessons/<id>/<level>.html`, both languages in one file, shown by
+`static/lesson.js`. Read `webgui/lessons/README.md` before writing one, and check it with
+`.venv/bin/python -m pytest webgui/test_lessons.py -k <id>-`. Changing an algorithm or its
+parameters can make its lessons wrong.
+
 New algorithm: `<id>/` (self-contained source, tests, README) plus
-`webgui/algorithms/<id>.py` and `webgui/pseudocode/<id>.txt`, and its id in `GROUPS` in
+`webgui/algorithms/<id>.py`, `webgui/pseudocode/<id>.txt` and three lessons, and its id in `GROUPS` in
 `webgui/algorithms/__init__.py`. Loop over rows, levels or iterations, not
 pixels: the tracker allows 6000 steps. Check it with
 `.venv/bin/pytest webgui/test_algorithms.py -k <id>`.

@@ -27,6 +27,7 @@ from visualize.visualize import to_display
 
 from .algorithms import ALGORITHMS, GROUPS, Algorithm, Images
 from .algorithms.base import Picture, Plot, finished
+from .lessons import HERE as LESSONS, LEVELS, picture, render
 from .pseudocode import LANGUAGES, load
 from .tracker import Snapshot, assigned_names, executable_lines, highlight, record, replay
 
@@ -314,7 +315,18 @@ class Api:
             if alg is None:
                 raise RequestError(404, f"Unknown algorithm: {match[1]}")
             return getattr(self, f"_{match[2]}")(alg, query)
+        if method == "GET" and (match := re.fullmatch(r"lessons/(\w+)/(\w+)\.(html|png)", path)):
+            return self._lesson(*match.groups())
         raise RequestError(404, "Not found")
+
+    def _lesson(self, id_: str, name: str, kind: str) -> Reply:
+        """A lesson, or one of the pictures made by its ``figures.py``."""
+        if id_ not in ALGORITHMS or (kind == "html" and not (name in LEVELS and (LESSONS / id_ / f"{name}.html").exists())):
+            raise RequestError(404, "Not found")
+        if kind == "png":
+            return Reply(encode_png(picture(id_, "figure", name)), "image/png")
+        address = {"demo": "api/images/{}", "run": f"api/{id_}/run?{{}}", "figure": f"lessons/{id_}/{{}}.png"}
+        return Reply(render(id_, name, lambda kind, value: address[kind].format(value)).encode(), "text/html; charset=utf-8")
 
     def config(self) -> dict:
         return {"groups": [

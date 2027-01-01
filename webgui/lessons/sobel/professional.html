@@ -1,0 +1,216 @@
+<article>
+  <h1 lang="en">Sobel as a measuring instrument</h1>
+  <h1 lang="tr">Ölçü aleti olarak Sobel</h1>
+  <p class="lead" lang="en">Eighteen small integers, and yet there is much to decide: the scale, the noise, the borders, the accuracy of the angle. Here is what our code does, and what you can rely on when you build on it.</p>
+  <p class="lead" lang="tr">Topu topu on sekiz küçük tam sayı. Yine de karar verilecek çok şey var: ölçek, gürültü, sınırlar, açının doğruluğu. Burada kodumuzun ne yaptığını ve üzerine bir şey kurarken neye güvenebileceğini göreceksin.</p>
+
+  <section>
+    <h2 lang="en">The formulas</h2>
+    <h2 lang="tr">Formüller</h2>
+    <p lang="en">Let <var>g</var>(<var>x</var>, <var>y</var>) be the brightness in column <var>x</var> and row <var>y</var>. Rows count downwards. <var>K</var> is a kernel, and <var>i</var> and <var>j</var> run over −1, 0 and 1:</p>
+    <p lang="tr"><var>g</var>(<var>x</var>, <var>y</var>), <var>x</var> sütunu ile <var>y</var> satırındaki parlaklık olsun. Satırlar aşağı doğru sayılır. <var>K</var> çekirdektir, <var>i</var> ile <var>j</var> de −1, 0 ve 1 değerlerini alır:</p>
+    <p class="formula"><var>d</var>(<var>x</var>, <var>y</var>) = ¼ ∑<sub><var>i</var>,<var>j</var></sub> <var>K</var>(<var>i</var>, <var>j</var>) · <var>g</var>(<var>x</var>+<var>i</var>, <var>y</var>+<var>j</var>)</p>
+    <figure>
+      <svg viewBox="0 0 360 172" role="img" aria-label="The two Sobel kernels | İki Sobel çekirdeği">
+        <rect class="cool" x="30" y="34" width="42" height="42"/>
+        <text class="mid onhot" x="51" y="60">−1</text>
+        <rect class="fill" x="74" y="34" width="42" height="42"/>
+        <text class="mid" x="95" y="60">0</text>
+        <rect class="hot" x="118" y="34" width="42" height="42"/>
+        <text class="mid onhot" x="139" y="60">1</text>
+        <rect class="cool" x="30" y="78" width="42" height="42"/>
+        <text class="mid onhot" x="51" y="104">−2</text>
+        <rect class="fill" x="74" y="78" width="42" height="42"/>
+        <text class="mid" x="95" y="104">0</text>
+        <rect class="hot" x="118" y="78" width="42" height="42"/>
+        <text class="mid onhot" x="139" y="104">2</text>
+        <rect class="cool" x="30" y="122" width="42" height="42"/>
+        <text class="mid onhot" x="51" y="148">−1</text>
+        <rect class="fill" x="74" y="122" width="42" height="42"/>
+        <text class="mid" x="95" y="148">0</text>
+        <rect class="hot" x="118" y="122" width="42" height="42"/>
+        <text class="mid onhot" x="139" y="148">1</text>
+        <text class="mid" x="95" y="22" lang="en">left to right</text>
+        <text class="mid" x="95" y="22" lang="tr">soldan sağa</text>
+        <rect class="cool" x="200" y="34" width="42" height="42"/>
+        <text class="mid onhot" x="221" y="60">−1</text>
+        <rect class="cool" x="244" y="34" width="42" height="42"/>
+        <text class="mid onhot" x="265" y="60">−2</text>
+        <rect class="cool" x="288" y="34" width="42" height="42"/>
+        <text class="mid onhot" x="309" y="60">−1</text>
+        <rect class="fill" x="200" y="78" width="42" height="42"/>
+        <text class="mid" x="221" y="104">0</text>
+        <rect class="fill" x="244" y="78" width="42" height="42"/>
+        <text class="mid" x="265" y="104">0</text>
+        <rect class="fill" x="288" y="78" width="42" height="42"/>
+        <text class="mid" x="309" y="104">0</text>
+        <rect class="hot" x="200" y="122" width="42" height="42"/>
+        <text class="mid onhot" x="221" y="148">1</text>
+        <rect class="hot" x="244" y="122" width="42" height="42"/>
+        <text class="mid onhot" x="265" y="148">2</text>
+        <rect class="hot" x="288" y="122" width="42" height="42"/>
+        <text class="mid onhot" x="309" y="148">1</text>
+        <text class="mid" x="265" y="22" lang="en">top to bottom</text>
+        <text class="mid" x="265" y="22" lang="tr">yukarıdan aşağıya</text>
+      </svg>
+      <figcaption lang="en">The first kernel gives <var>dx</var>. The second is the same one with rows and columns swapped, and gives <var>dy</var>.</figcaption>
+      <figcaption lang="tr">İlk çekirdek <var>dx</var> değerini verir. İkincisi, satırları ile sütunları yer değiştirmiş hâlidir ve <var>dy</var> değerini verir.</figcaption>
+    </figure>
+    <p lang="en">Strength <var>s</var> and angle <var>θ</var> follow from the two:</p>
+    <p lang="tr">Kenar gücü <var>s</var> ve açı <var>θ</var> bu ikisinden çıkar:</p>
+    <p class="formula"><var>s</var> = √(<var>dx</var>² + <var>dy</var>²)<br/><var>θ</var> = atan2(<var>dy</var>, <var>dx</var>)</p>
+    <p lang="en">Since rows count downwards, the angle grows clockwise. And the kernel is laid on as it stands, without mirroring. Strict convolution mirrors it first, which flips the signs of both changes.</p>
+    <p lang="tr">Satırlar aşağı doğru sayıldığı için açı saat yönünde büyür. Çekirdek de ters çevrilmeden, olduğu gibi uygulanır. Matematikteki konvolüsyon onu önce ters çevirir, bu da iki değişimin işaretini değiştirir.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Why 1, 2, 1 and why a quarter</h2>
+    <h2 lang="tr">Neden 1, 2, 1 ve neden dörtte bir?</h2>
+    <p lang="en">The kernel is a product of two simple ones: a difference (−1, 0, 1) in one direction and a weighted average (1, 2, 1) across it. The difference finds the change. The average calms noise, but only along the edge, so that the edge is not blurred further.</p>
+    <p lang="tr">Çekirdek iki basit parçanın çarpımıdır: bir yönde fark (−1, 0, 1), ona dik yönde ağırlıklı ortalama (1, 2, 1). Fark, değişimi bulur. Ortalama ise gürültüyü yatıştırır, ama bunu yalnızca kenar boyunca yapar. Böylece kenar fazladan bulanıklaşmaz.</p>
+    <p lang="en">The factor ¼ is a choice of unit. With it, an upright or level border between areas 50 levels apart has strength 50. On an even slope the result is twice the change per pixel, because the two neighbours are two pixels apart. For a true derivative, divide by 8 instead. Many libraries do not divide at all, so their thresholds are four times ours.</p>
+    <p lang="tr">¼ çarpanı bir birim seçimidir. Onun sayesinde, aralarında 50 düzey fark olan iki alanın arasındaki dik ya da yatay sınırın gücü 50 olur. Düzgün bir yokuşta ise sonuç, piksel başına değişimin iki katıdır, çünkü iki komşunun arası iki pikseldir. Gerçek türevi istiyorsan 8'e böl. Birçok kütüphane hiç bölmez, bu yüzden oradaki eşikler bizimkinin dört katıdır.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Keep the signed values</h2>
+    <h2 lang="tr">İşaretli değerleri sakla</h2>
+    <figure class="row">
+      <img data-figure="moon_sideways" alt="Change from left to right on the Moon | Ay'da soldan sağa değişim"/>
+      <img data-figure="moon_downwards" alt="Change from top to bottom on the Moon | Ay'da yukarıdan aşağıya değişim"/>
+      <figcaption lang="en">Part of the demo image Moon: <var>dx</var> first, then <var>dy</var>. Mid gray is no change, brighter is plus, darker is minus. The sunlight comes from the side, so the craters stand out more in <var>dx</var>.</figcaption>
+      <figcaption lang="tr">Ay örnek görüntüsünden bir parça: önce <var>dx</var>, sonra <var>dy</var>. Orta gri değişim yok, daha açık artı, daha koyu eksi demektir. Güneş ışığı yandan geldiği için kraterler <var>dx</var> içinde daha belirgindir.</figcaption>
+    </figure>
+    <p lang="en"><code>sobel()</code> returns a picture, not a measurement. Strengths are doubled, rounded and cut off at 255, so everything from 127.5 on looks the same. The largest possible strength is about 285. If you need numbers, for corners, orientation or sharpness, take <var>dx</var> and <var>dy</var> from <code>_derivative()</code>:</p>
+    <p lang="tr"><code>sobel()</code> bir ölçüm değil, bir resim döndürür. Güçler ikiyle çarpılır, yuvarlanır ve 255'te kırpılır. Yani 127.5'ten sonrası hep aynı görünür, oysa güç yaklaşık 285'e kadar çıkabilir. Köşe, yön ya da keskinlik için sayılara ihtiyacın varsa <var>dx</var> ile <var>dy</var> değerlerini <code>_derivative()</code> işlevinden al:</p>
+    <pre>dx = _derivative(gray, KERNEL_X)
+dy = _derivative(gray, KERNEL_Y)</pre>
+    <p lang="en">In your own version, use a signed type. In <code>uint8</code>, 80 − 200 would become 136 instead of −120.</p>
+    <p lang="tr">Kendi sürümünü yazarken işaretli bir tür kullan. <code>uint8</code> ile 80 − 200, −120 yerine 136 olur.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Choosing the threshold from the noise</h2>
+    <h2 lang="tr">Eşiği gürültüden seçmek</h2>
+    <p lang="en">Suppose every pixel of a flat area carries independent, normally distributed noise with standard deviation <var>σ</var>. The squared weights of a kernel add up to 12, so <var>dx</var> and <var>dy</var> each scatter by √12 / 4 · <var>σ</var> ≈ 0.87 <var>σ</var>. They are uncorrelated. The share <var>P</var> of pixels that reach the threshold <var>T</var> by chance is then:</p>
+    <p lang="tr">Düz bir alandaki her pikselde, standart sapması <var>σ</var> olan, birbirinden bağımsız ve normal dağılan bir gürültü olsun. Çekirdekteki ağırlıkların karelerinin toplamı 12'dir. Bu yüzden <var>dx</var> de <var>dy</var> de √12 / 4 · <var>σ</var> ≈ 0.87 <var>σ</var> kadar saçılır. Aralarında korelasyon yoktur. Buna göre <var>T</var> eşiğine yalnızca şans eseri ulaşan piksellerin oranı <var>P</var> şöyledir:</p>
+    <p class="formula"><var>P</var> = exp(−<var>T</var>² / (1.5 <var>σ</var>²))</p>
+    <figure>
+      <svg viewBox="0 0 360 216" role="img" aria-label="Share of false edges for each threshold, for three amounts of noise | Üç gürültü miktarı için her eşikte sahte kenar oranı">
+        <path class="thin" d="M50 30V170H340"/>
+        <path class="thin dash" d="M145 30V170"/>
+        <path class="coolline" d="M50.0 30.0 57.1 35.7 64.2 51.5 71.4 73.8 78.5 98.1 85.6 120.6 92.8 138.8 99.9 151.8 107.0 160.3 114.1 165.2 121.2 167.8 128.4 169.1 135.5 169.7 142.6 169.9 149.8 170.0 156.9 170.0 164.0 170.0 171.1 170.0 178.2 170.0 185.4 170.0 192.5 170.0 199.6 170.0 206.8 170.0 213.9 170.0 221.0 170.0 228.1 170.0 235.2 170.0 242.4 170.0 249.5 170.0 256.6 170.0 263.8 170.0 270.9 170.0 278.0 170.0 285.1 170.0 292.2 170.0 299.4 170.0 306.5 170.0 313.6 170.0 320.8 170.0 327.9 170.0 335.0 170.0"/>
+        <path class="line" d="M50.0 30.0 57.1 32.1 64.2 38.2 71.4 47.7 78.5 59.9 85.6 73.8 92.8 88.4 99.9 102.9 107.0 116.4 114.1 128.5 121.2 138.8 128.4 147.2 135.5 153.9 142.6 158.9 149.8 162.6 156.9 165.2 164.0 167.0 171.1 168.2 178.2 168.9 185.4 169.4 192.5 169.7 199.6 169.8 206.8 169.9 213.9 169.9 221.0 170.0 228.1 170.0 235.2 170.0 242.4 170.0 249.5 170.0 256.6 170.0 263.8 170.0 270.9 170.0 278.0 170.0 285.1 170.0 292.2 170.0 299.4 170.0 306.5 170.0 313.6 170.0 320.8 170.0 327.9 170.0 335.0 170.0"/>
+        <path class="hotline" d="M50.0 30.0 57.1 30.5 64.2 32.1 71.4 34.6 78.5 38.2 85.6 42.5 92.8 47.7 99.9 53.5 107.0 59.9 114.1 66.7 121.2 73.8 128.4 81.1 135.5 88.4 142.6 95.7 149.8 102.9 156.9 109.8 164.0 116.4 171.1 122.6 178.2 128.5 185.4 133.8 192.5 138.8 199.6 143.2 206.8 147.2 213.9 150.7 221.0 153.9 228.1 156.6 235.2 158.9 242.4 160.9 249.5 162.6 256.6 164.0 263.8 165.2 270.9 166.2 278.0 167.0 285.1 167.6 292.2 168.2 299.4 168.6 306.5 168.9 313.6 169.2 320.8 169.4 327.9 169.5 335.0 169.7"/>
+        <text class="small end" x="44" y="35">100%</text>
+        <text class="small end" x="44" y="104">50%</text>
+        <text class="small end" x="44" y="174">0%</text>
+        <text class="small mid" x="50" y="188">0</text>
+        <text class="small mid" x="145" y="188">10</text>
+        <text class="small mid" x="240" y="188">20</text>
+        <text class="small mid" x="335" y="188">30</text>
+        <text class="small mid" x="195" y="208" lang="en">threshold T</text>
+        <text class="small mid" x="195" y="208" lang="tr">eşik T</text>
+        <path class="hotline" d="M225 46H250"/>
+        <path class="line" d="M225 68H250"/>
+        <path class="coolline" d="M225 90H250"/>
+        <text x="260" y="51">σ = 10</text>
+        <text x="260" y="73">σ = 5</text>
+        <text x="260" y="95">σ = 3</text>
+      </svg>
+      <figcaption lang="en">Pixels of a flat area that pass as edges. At the default threshold of 10 it is 51% for <var>σ</var> = 10, 7% for <var>σ</var> = 5 and 0.06% for <var>σ</var> = 3. Runs on artificial noise gave nearly the same shares.</figcaption>
+      <figcaption lang="tr">Düz bir alanda kenar sanılan piksellerin oranı. Varsayılan eşik olan 10'da bu oran <var>σ</var> = 10 için %51, <var>σ</var> = 5 için %7, <var>σ</var> = 3 için %0.06'dır. Yapay gürültüyle yapılan denemeler de hemen hemen aynı oranları verdi.</figcaption>
+    </figure>
+    <p lang="en">Turned around: for at most 1% false edges, set <var>T</var> to about 2.6 <var>σ</var>. If the edges you want are weaker than that, no threshold separates them cleanly from the noise. Smooth first, for example with a Gaussian blur, and accept wider edges.</p>
+    <p lang="tr">Tersinden okursak: sahte kenarlar en çok %1 olsun istiyorsan <var>T</var> yaklaşık 2.6 <var>σ</var> olmalı. Aradığın kenarlar bundan zayıfsa hiçbir eşik onları gürültüden temiz biçimde ayıramaz. Önce, örneğin Gauss bulanıklığıyla, görüntüyü yumuşat ve kenarların genişlemesini göze al.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">How true is the angle?</h2>
+    <h2 lang="tr">Açı ne kadar doğru?</h2>
+    <p lang="en">On an even slope the angle is exact. On fine detail it is not, because three by three pixels cannot treat all directions alike. The middle weight decides how well it works. Prewitt uses 1, 1, 1 and Scharr 3, 10, 3.</p>
+    <p lang="tr">Düzgün bir yokuşta açı tam doğrudur. İnce ayrıntıda ise değildir, çünkü üçe üçlük bir pencere bütün yönlere eşit davranamaz. Sonucun ne kadar iyi olacağını ortadaki ağırlık belirler. Prewitt 1, 1, 1 ağırlıklarını, Scharr 3, 10, 3 ağırlıklarını kullanır.</p>
+    <figure>
+      <table class="data">
+        <tr><th lang="en">Wavelength</th><th lang="tr">Dalga boyu</th><th>16 px</th><th>8 px</th><th>4 px</th></tr>
+        <tr><th lang="en">Prewitt</th><th lang="tr">Prewitt</th><td>0.37°</td><td>1.56°</td><td>7.64°</td></tr>
+        <tr><th lang="en">Sobel</th><th lang="tr">Sobel</th><td>0.19°</td><td>0.75°</td><td>3.24°</td></tr>
+        <tr><th lang="en">Scharr</th><th lang="tr">Scharr</th><td>0.04°</td><td>0.16°</td><td>0.29°</td></tr>
+      </table>
+      <figcaption lang="en">Largest error of the angle on regular waves of light and dark, calculated over all directions. The finer the wave, the larger the error.</figcaption>
+      <figcaption lang="tr">Düzenli açık koyu dalgalarda açının en büyük hatası, bütün yönler üzerinden hesaplandı. Dalga inceldikçe hata büyür.</figcaption>
+    </figure>
+    <p lang="en">For a picture of edges, Sobel is good enough. If you build on the angle itself, take Scharr with a divisor of 16. It costs the same. For thin, connected lines, go on to Canny.</p>
+    <p lang="tr">Kenarları göstermek için Sobel yeterlidir. Açının kendisiyle hesap yapacaksan böleni 16 olan Scharr'ı seç, maliyeti aynıdır. İnce ve kesintisiz çizgiler için Canny'ye geç.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Choices in our code</h2>
+    <h2 lang="tr">Kodumuzdaki seçimler</h2>
+    <ul>
+      <li lang="en"><b>Brightness first.</b> Colours become 0.299 R + 0.587 G + 0.114 B. One channel instead of three, but borders between equally bright colours vanish. The alternative is to run Sobel on each channel and keep the largest strength.</li>
+      <li lang="tr"><b>Önce parlaklık.</b> Renkler 0.299 R + 0.587 G + 0.114 B olur. Üç kanal yerine bir kanal işlenir, ama eşit parlaklıktaki renklerin sınırı kaybolur. Diğer yol, Sobel'i her kanala ayrı uygulayıp en büyük gücü tutmaktır.</li>
+      <li lang="en"><b>The true length.</b> |<var>dx</var>| + |<var>dy</var>| would avoid the root, but makes diagonal edges up to 41% stronger than level ones.</li>
+      <li lang="tr"><b>Gerçek uzunluk.</b> |<var>dx</var>| + |<var>dy</var>| karekökten kurtarırdı, ama çapraz kenarları %41'e varan oranda fazla güçlü gösterirdi.</li>
+      <li lang="en"><b>Rounding to six decimals.</b> The colour weights leave tiny calculation errors. Without rounding, a border of exactly 50 could come out a hair below 50 and fail a threshold of 50.</li>
+      <li lang="tr"><b>Altı basamağa yuvarlama.</b> Renk ağırlıkları minicik hesap hataları bırakır. Yuvarlama olmasa tam 50'lik bir sınır 50'nin kıl payı altında çıkıp 50 eşiğine takılabilirdi.</li>
+      <li lang="en"><b>Threshold before doubling.</b> It therefore works in gray levels, not in display brightness.</li>
+      <li lang="tr"><b>Eşik, ikiyle çarpmadan önce.</b> Bu yüzden eşik, ekrandaki parlaklığa göre değil, gri düzeylere göre çalışır.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 lang="en">Borders and special cases</h2>
+    <h2 lang="tr">Sınırlar ve özel durumlar</h2>
+    <p lang="en">At the border of the image some neighbours are missing. The code repeats the outermost pixels. Filling with black instead would put a bright frame around a light image. The price is small: in the outermost column, one of the two neighbours is a copy of the pixel itself. On an even slope of 3 levels per pixel, <var>dx</var> is 3 there instead of 6.</p>
+    <p lang="tr">Görüntünün sınırında bazı komşular eksiktir. Kod, en dıştaki pikselleri tekrarlar. Siyahla doldursaydı açık renkli bir görüntünün çevresinde parlak bir çerçeve oluşurdu. Bunun bedeli küçüktür: en dış sütunda iki komşudan biri pikselin kendi kopyasıdır. Piksel başına 3 düzey artan düzgün bir yokuşta <var>dx</var> orada 6 yerine 3 çıkar.</p>
+    <ul>
+      <li lang="en">A single bright column gives two edges with a 0 between them, because its left and right neighbours are equal.</li>
+      <li lang="tr">Tek sütunluk parlak bir çizgi, arasında 0 olan iki kenar verir, çünkü soluyla sağı eşittir.</li>
+      <li lang="en">A sharp diagonal border of 50 levels runs in stairs. Its strength is 53, with a faint 18 on either side.</li>
+      <li lang="tr">50 düzeylik keskin bir çapraz sınır basamak basamak ilerler. Gücü 53 olur, iki yanında da silik bir 18 belirir.</li>
+      <li lang="en">In a flat area the angle has no meaning. atan2(0, 0) gives 0, which is red, but at strength 0 it stays black.</li>
+      <li lang="tr">Düz alanda açının anlamı yoktur. atan2(0, 0) sonucu 0, yani kırmızıdır, ama güç 0 olduğu için siyah kalır.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 lang="en">Cost and speed</h2>
+    <h2 lang="tr">Maliyet ve hız</h2>
+    <p lang="en">The code does not visit pixels one by one. It shifts the whole image nine times per kernel, multiplies each copy by its weight and adds it up. The work grows in proportion to the number of pixels, and the threshold does not change it.</p>
+    <p lang="tr">Kod pikselleri tek tek dolaşmaz. Her çekirdek için görüntünün tamamını dokuz kez kaydırır, her kopyayı ağırlığıyla çarpıp toplar. İş, piksel sayısıyla orantılı büyür, eşik ise bunu değiştirmez.</p>
+    <p lang="en">This form keeps every weight visible in the Tracker, but it also handles the three zeros of each kernel. Using the product from above, difference first and then the average, both changes of a 512 × 512 image took about 8 ms instead of 15 ms in our measurement, with equal results. Each in-between image holds 8 bytes per pixel, 2 MB at that size. For large images, work in strips that overlap by one row on each side.</p>
+    <p lang="tr">Böylece Tracker içinde her ağırlık görülür, ama her çekirdekteki üç sıfır da boşuna işlenir. Yukarıdaki çarpımdan yararlanıp önce farkı, sonra ortalamayı alınca 512 × 512'lik bir görüntünün iki değişimi, ölçümümüzde 15 ms yerine yaklaşık 8 ms sürdü ve sonuçlar aynı çıktı. Her ara görüntü piksel başına 8 bayt, bu boyutta 2 MB tutar. Büyük görüntüleri, her yandan birer satır örtüşen şeritler hâlinde işle.</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Check yourself</h2>
+    <h2 lang="tr">Kendini dene</h2>
+    <details>
+      <summary lang="en">Your flat areas have noise with <var>σ</var> = 4. Which threshold keeps false edges at about 1%?</summary>
+      <summary lang="tr">Düz alanlarındaki gürültü için <var>σ</var> = 4. Sahte kenarları %1 dolayında tutan eşik kaçtır?</summary>
+      <p lang="en">About 2.6 · 4, so between 10 and 11.</p>
+      <p lang="tr">Yaklaşık 2.6 · 4, yani 10 ile 11 arası.</p>
+    </details>
+    <details>
+      <summary lang="en">Another library uses the same kernels without dividing. Your threshold here was 30. What do you set there?</summary>
+      <summary lang="tr">Başka bir kütüphane aynı çekirdekleri bölmeden kullanıyor. Buradaki eşiğin 30'du. Orada kaç yaparsın?</summary>
+      <p lang="en">120, because its strengths are four times as large.</p>
+      <p lang="tr">120, çünkü oradaki güçler dört kat büyüktür.</p>
+    </details>
+    <details>
+      <summary lang="en">Why not calculate the sharpness of a photo from the output of <code>sobel()</code>?</summary>
+      <summary lang="tr">Bir fotoğrafın keskinliğini neden <code>sobel()</code> çıktısından hesaplamamalısın?</summary>
+      <p lang="en">The output is doubled and cut off at 255, and weak edges are already gone. Use <var>dx</var> and <var>dy</var>.</p>
+      <p lang="tr">Çıktı ikiyle çarpılmış ve 255'te kırpılmıştır, zayıf kenarlar da çoktan silinmiştir. <var>dx</var> ile <var>dy</var> değerlerini kullan.</p>
+    </details>
+    <ul class="recap">
+      <li lang="en">Sobel is a difference in one direction and a small average across it.</li>
+      <li lang="tr">Sobel, bir yönde fark, ona dik yönde küçük bir ortalamadır.</li>
+      <li lang="en">Divided by 4, the strength is the height of a straight border in gray levels.</li>
+      <li lang="tr">4'e bölünce güç, düz bir sınırın gri düzey cinsinden yüksekliği olur.</li>
+      <li lang="en">Set the threshold from the noise, and calculate with the signed values, not with the picture.</li>
+      <li lang="tr">Eşiği gürültüye göre seç, hesabı da resimle değil, işaretli değerlerle yap.</li>
+    </ul>
+  </section>
+</article>

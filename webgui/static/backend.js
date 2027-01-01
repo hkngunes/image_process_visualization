@@ -62,6 +62,15 @@ async function startPythonEarly() {
   }
 }
 
+/* Whether the server lets this page work with files of this computer. It does
+   when the page was opened there, or through a tunnel to localhost (local.py). */
+let localFiles = null;
+function onThisComputer() {
+  localFiles ??= PYTHON_IN_BROWSER ? Promise.resolve(false)
+    : fetch("api/local").then((res) => res.ok, () => { localFiles = null; return false; });
+  return localFiles;
+}
+
 async function callBackend(url, options = {}) {
   if (!PYTHON_IN_BROWSER) return fetch(url, options);
   if (url === "api/config") return fetch("config.json");

@@ -40,6 +40,10 @@ in `t()` and texts from Python in `ta()` (`static/language.js`). `{}` stands for
 number or name. After changing any text run `.venv/bin/python -m pytest webgui/test_language.py`.
 The settings page (`static/settings.js`) is pulled down from the top of the home page.
 
+Requests that touch files of the computer are answered in `webgui/local.py`, only for the
+app's own page (`from_own_page`), and need the server: the page asks with `onThisComputer()`.
+They never write or delete outside `data_folder()`. Tests set `XDG_DATA_HOME`.
+
 Demo images are `webgui/demo/demo_<number>.<png or jpg>`, with their titles in `DEMO_TITLES`
 (`webgui/api.py`). `short` of an algorithm and its parameters goes into the names of saved images.
 

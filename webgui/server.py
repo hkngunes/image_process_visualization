@@ -11,8 +11,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from . import local
 from .algorithms import ALGORITHMS
-from .api import MAX_UPLOAD_BYTES, TOO_LARGE, Api, Reply
+from .api import MAX_UPLOAD_BYTES, TOO_LARGE, Api, Reply, reply_json
 
 MIME = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
         ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".webp": "image/webp",
@@ -34,21 +35,35 @@ class Handler(BaseHTTPRequestHandler):
         elif path.strip("/").replace("-", "_") in ALGORITHMS:  # addresses from before
             self._send(Reply(b"", "text/plain", 302, {"Location": f"/#{path.strip('/')}"}))
         else:
-            self._send(self.api.handle("GET", self.path))
+            self._answer("GET")
 
     def do_POST(self) -> None:
-        length = int(self.headers.get("Content-Length") or 0)
-        if length > MAX_UPLOAD_BYTES:
+        self._answer("POST")
+
+    def do_DELETE(self) -> None:
+        self._answer("DELETE")
+
+    def _answer(self, method: str) -> None:
+        on_files = local.is_local(self.path)
+        length = max(0, int(self.headers.get("Content-Length") or 0))
+        if on_files and not local.from_own_page(self.headers):
             self.close_connection = True  # the body is left unread
-            self._send(Reply(b'{"error": "%s"}' % TOO_LARGE.encode(), "application/json", 413))
-        else:
-            self._send(self.api.handle("POST", self.path, self.rfile.read(length)))
+            length = 0
+        elif length > (limit := local.max_body(self.path) if on_files else MAX_UPLOAD_BYTES):
+            self.close_connection = True
+            error = TOO_LARGE if limit == MAX_UPLOAD_BYTES else f"Backups can be up to {limit // 2**20} MB."
+            self._send(reply_json({"error": error}, 413))
+            return
+        body = self.rfile.read(length)
+        self._send(local.handle(method, self.path, self.headers, body) if on_files
+                   else self.api.handle(method, self.path, body))
 
     def _send(self, reply: Reply) -> None:
         self.send_response(reply.status)
         self.send_header("Content-Type", reply.mime)
         self.send_header("Content-Length", str(len(reply.body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Content-Type-Options", "nosniff")
         for key, value in reply.headers.items():
             self.send_header(key, value)

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Image Processes</title>
 <meta name="theme-color" content="#1b1b1b">
+<script src="theme.js"></script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="app.webmanifest">
@@ -26,12 +27,21 @@
     <h2 id="settings-title">Settings</h2>
     <button id="settings-close" type="button">Close</button>
   </div>
+  <div class="setting" id="theme-setting">
+    <h3>Theme</h3>
+  </div>
   <div class="setting">
     <h3>Language</h3>
     <h4 id="language-title">Page and descriptions</h4>
     <div id="languages" class="choices" role="radiogroup" aria-labelledby="language-title"></div>
     <h4 id="pseudo-language-title">Pseudo</h4>
     <div id="pseudo-languages" class="choices" role="radiogroup" aria-labelledby="pseudo-language-title"></div>
+  </div>
+  <div class="setting" id="backup-setting">
+    <h3>Personal data</h3>
+  </div>
+  <div class="setting" id="about-setting">
+    <h3>About</h3>
   </div>
 </section>
 
@@ -189,6 +199,12 @@
   <ul id="load-list"></ul>
   <div class="actions"><button id="load-close" type="button" autofocus>Close</button></div>
 </dialog>
+<!-- dialogs of user-images.js -->
+
+<!-- dialogs of backup.js -->
+
+<!-- dialogs of about.js -->
+
 <p id="fatal" role="alert"></p>
 <p id="loading" role="status" hidden></p>
 <script src="turkish.js"></script>
@@ -198,6 +214,9 @@
 <script src="saved.js"></script>
 <script src="save-image.js"></script>
 <script src="lesson.js"></script>
+<script src="user-images.js"></script>
+<script src="backup.js"></script>
+<script src="about.js"></script>
 <script src="settings.js"></script>
 <script src="app.js"></script>
 </body>

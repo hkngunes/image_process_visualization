@@ -803,7 +803,7 @@ function go(action) {
 
 /* ---------- pages ---------- */
 
-const pages = { groups: [], formats: [], homeScroll: 0, outdated: false };
+const pages = { groups: [], formats: [], version: "", homeScroll: 0, outdated: false };
 
 function leaveAlgorithm() {
   if (state.alg) setTracking(false);
@@ -890,6 +890,9 @@ function setup() {
   setupSaveImage();
   setupLesson();
   setupHome();
+  setupUserImages();
+  setupBackup();
+  setupAbout();
   setupSettings();
   $("tracker-toggle").onclick = () => {
     location.hash = state.tracking ? state.alg.slug : `${state.alg.slug}/tracker`;

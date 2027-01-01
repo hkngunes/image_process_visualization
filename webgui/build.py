@@ -23,6 +23,8 @@ from .api import DEMOS, HERE, Api
 from .lessons import HERE as LESSONS, LEVELS, picture, render
 
 ROOT = HERE.parent
+SERVER_ONLY = ("build.py", "server.py", "backdrops.py", "local.py",
+               "data_folder.py", "user_images.py", "backups.py")
 PACKAGES = ("webgui", "visualize", *ALGORITHMS)
 
 
@@ -43,7 +45,7 @@ def _bundle(path: Path) -> None:
     with zipfile.ZipFile(path, "w") as bundle:
         for package in PACKAGES:
             for file in sorted((ROOT / package).rglob("*.py")):
-                if not file.name.startswith("test_") and file.name not in ("build.py", "server.py", "backdrops.py") \
+                if not file.name.startswith("test_") and file.name not in SERVER_ONLY \
                         and LESSONS not in file.parents:
                     add(file)
         for file in (*sorted((HERE / "pseudocode").glob("*.txt")), *DEMOS.values()):

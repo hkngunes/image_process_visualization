@@ -13,6 +13,13 @@
   --now: #ffb52e;
   --now-bg: #463413;
   --stop: #f0625a;
+  /* The settings page and everything in it. */
+  --page: #15171f;
+  --page-line: rgb(255 255 255 / .16);
+  --page-line-hover: rgb(255 255 255 / .45);
+  --page-soft: #c3c6d2;
+  --chosen: #fff;
+  --on-chosen: #15171f;
   --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
 }
 * { box-sizing: border-box; }
@@ -45,7 +52,7 @@ a.button:hover { background: var(--control-hover); }
 #settings {
   position: fixed; inset: 0; z-index: 5; overflow: hidden auto; overscroll-behavior: none;
   padding: calc(20px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
-  background: #15171f; box-shadow: 0 0 50px rgb(0 0 0 / .7);
+  background: var(--page); box-shadow: 0 0 50px rgb(0 0 0 / .7);
   transform: translateY(-100%); visibility: hidden; transition: transform .35s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s;
 }
 #settings.open { transform: none; visibility: visible; transition-delay: 0s; }
@@ -56,14 +63,18 @@ a.button:hover { background: var(--control-hover); }
 #settings h2 { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 34px; font-weight: 750; letter-spacing: -.03em; }
 #settings .setting { margin-top: 28px; }
 .setting h3 { margin: 0; font-size: 20px; font-weight: 600; }
-.setting h4 { margin: 16px 0 8px; font-size: 14px; font-weight: 400; color: #c3c6d2; }
+.setting h4 { margin: 16px 0 8px; font-size: 14px; font-weight: 400; color: var(--page-soft); }
 .choices { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
 .choices label { position: relative; cursor: pointer; }
 .choices input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.choices span { display: block; padding: 13px 14px; text-align: center; font-size: 16px; border: 1px solid rgb(255 255 255 / .16); border-radius: 12px; }
-.choices label:hover span { border-color: rgb(255 255 255 / .45); }
-.choices input:checked + span { color: #15171f; background: #fff; border-color: #fff; font-weight: 600; }
+.choices span { display: block; padding: 13px 14px; text-align: center; font-size: 16px; border: 1px solid var(--page-line); border-radius: 12px; }
+.choices label:hover span { border-color: var(--page-line-hover); }
+.choices input:checked + span { color: var(--on-chosen); background: var(--chosen); border-color: var(--chosen); font-weight: 600; }
 .choices input:focus-visible + span { outline: 2px solid #8ab8ff; outline-offset: 2px; }
+
+/* ---------- about ---------- */
+
+/* ---------- backup ---------- */
 
 /* ---------- home ----------
    One screen per group. home.js moves the parts while scrolling. */
@@ -503,6 +514,8 @@ dialog [role="status"] { color: var(--now); }
 .saved span { color: var(--muted); font-size: 12.5px; }
 .sure { color: var(--stop); border-color: var(--stop); }
 
+/* ---------- user images ---------- */
+
 /* ---------- phones ----------
    The page never scrolls: picture on top, one pane below it, and while
    tracking the step buttons at the bottom, in reach of the thumb. */
@@ -658,3 +671,5 @@ dialog [role="status"] { color: var(--now); }
   #popup { right: 50%; bottom: 0; height: calc(100dvh - 48px); }  /* over the picture */
   header { padding-top: 4px; padding-bottom: 4px; }
 }
+
+/* ---------- user images on phones ---------- */

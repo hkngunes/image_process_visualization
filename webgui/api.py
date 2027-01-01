@@ -25,6 +25,7 @@ from PIL import Image, ImageOps
 
 from visualize.visualize import to_display
 
+from . import __version__
 from .algorithms import ALGORITHMS, GROUPS, Algorithm, Images
 from .algorithms.base import Picture, Plot, finished
 from .lessons import HERE as LESSONS, LEVELS, picture, render
@@ -277,7 +278,7 @@ class Reply:
     headers: dict[str, str] = field(default_factory=dict)
 
 
-def _json(value: Any, status: int = 200) -> Reply:
+def reply_json(value: Any, status: int = 200) -> Reply:
     return Reply(json.dumps(value).encode(), "application/json", status)
 
 
@@ -296,18 +297,18 @@ class Api:
             url = urlsplit(target)
             return self._route(method, url.path.strip("/"), dict(parse_qsl(url.query)), body)
         except RequestError as exc:
-            return _json({"error": str(exc)}, exc.status)
+            return reply_json({"error": str(exc)}, exc.status)
         except Exception as exc:
             print(f"{target}: {type(exc).__name__}: {exc}", file=sys.stderr)
-            return _json({"error": f"{type(exc).__name__}: {exc}"}, 500)
+            return reply_json({"error": f"{type(exc).__name__}: {exc}"}, 500)
 
     def _route(self, method: str, path: str, query: dict, body: bytes) -> Reply:
         if method == "POST" and path == "api/images":
             if not 0 < len(body) <= MAX_UPLOAD_BYTES:
                 raise RequestError(400, "The file is empty." if not body else TOO_LARGE)
-            return _json(self.store.add(body))
+            return reply_json(self.store.add(body))
         if method == "GET" and path == "api/config":
-            return _json(self.config())
+            return reply_json(self.config())
         if method == "GET" and (match := re.fullmatch(r"api/images/(\w+)", path)):
             return Reply(encode_png(self.store.get(match[1])), "image/png")
         if method == "GET" and (match := re.fullmatch(r"api/(\w+)/(run|source|trace|state|variable)", path)):
@@ -332,7 +333,7 @@ class Api:
         return {"groups": [
             {"title": title,
              "algorithms": [self._describe(ALGORITHMS[i]) for i in ids if i in ALGORITHMS]}
-            for title, ids in GROUPS.items()], "formats": list(FORMATS)}
+            for title, ids in GROUPS.items()], "formats": list(FORMATS), "version": __version__}
 
     def _describe(self, alg: Algorithm) -> dict:
         info = alg.describe()
@@ -367,14 +368,14 @@ class Api:
         return Reply(buf.getvalue(), mime, headers=headers)
 
     def _source(self, alg: Algorithm, query: dict) -> Reply:
-        return _json({"lines": highlight(alg.source), "executable": executable_lines(alg.source),
-                      "assigns": assigned_names(alg.source),
-                      "pseudo": load(alg.id, alg.source).describe(_language(query) or LANGUAGES[0])})
+        return reply_json({"lines": highlight(alg.source), "executable": executable_lines(alg.source),
+                           "assigns": assigned_names(alg.source),
+                           "pseudo": load(alg.id, alg.source).describe(_language(query) or LANGUAGES[0])})
 
     def _trace(self, alg: Algorithm, query: dict) -> Reply:
         images, params = self._inputs(alg, query)
         trace = record(alg.source, lambda: alg.run(images, params))
-        return _json({**trace, "pseudo": load(alg.id, alg.source).steps(trace)})
+        return reply_json({**trace, "pseudo": load(alg.id, alg.source).steps(trace)})
 
     def _state(self, alg: Algorithm, query: dict) -> Reply:
         return self._replay(alg, query, lambda images, snap: describe_state(alg, images, snap, _language(query)))
@@ -386,7 +387,7 @@ class Api:
     def _replay(self, alg: Algorithm, query: dict, inspect) -> Reply:
         images, params = self._inputs(alg, query)
         try:
-            return _json(replay(alg.source, lambda: alg.run(images, params), int(query.get("step", 0)),
-                                lambda snap: inspect(images, snap)))
+            return reply_json(replay(alg.source, lambda: alg.run(images, params), int(query.get("step", 0)),
+                                     lambda snap: inspect(images, snap)))
         except (IndexError, ValueError) as exc:
             raise RequestError(400, str(exc)) from exc

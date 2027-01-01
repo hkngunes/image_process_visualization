@@ -1,1 +1,3 @@
-"""Local web GUI for trying out the algorithms in this repository."""
+"""Web GUI for the image algorithms in this repository."""
+
+__version__ = "0.1"

@@ -75,20 +75,7 @@ function countData(data) {
 
 /* ---------- making and reading ---------- */
 
-const IMAGE_SIGNATURES = {
-  "image/png": /^\x89PNG\r\n\x1a\n/,
-  "image/jpeg": /^\xff\xd8\xff/,
-  "image/webp": /^RIFF[^]{4}WEBP/,
-  "image/gif": /^GIF8[79]a/,
-  "image/bmp": /^BM/,
-  "image/tiff": /^(II[*+]\0|MM\0[*+])/,
-};
-
-/* By the first bytes, since browsers cannot open every kind that the app can. */
-async function imageType(blob) {
-  const start = String.fromCharCode(...new Uint8Array(await blob.slice(0, 12).arrayBuffer()));
-  return Object.keys(IMAGE_SIGNATURES).find((type) => IMAGE_SIGNATURES[type].test(start)) || null;
-}
+const typeOf = async (blob) => imageType(await blob.slice(0, 12).arrayBuffer());  // user-images.js
 
 /* {blob, date, images, skipped}. skipped has the images that are not in it: [{name, reason}]. */
 async function makeBackup() {
@@ -110,7 +97,7 @@ async function makeBackup() {
   for (const { image, file } of files) {
     const { key, name, kind } = image;
     try {
-      if (!await imageType(file)) throw new Error(t("not an image"));
+      if (!await typeOf(file)) throw new Error(t("not an image"));
       if (file.size > BACKUP_LIMITS.image || size + file.size > BACKUP_LIMITS.allImages
         || images.length === BACKUP_LIMITS.images) throw new Error(t("too large for the backup"));
       const letters = new TextEncoder().encode([...cleanName(name)].slice(-80).join(""));
@@ -159,7 +146,7 @@ async function readBackup(blob) {
       && isText(image.file, 1000) && image.file.startsWith("images/") && !used.has(image.file));
     used.add(image.file);
     const content = await readZipEntry(entries.get(image.file.normalize("NFC")), BACKUP_LIMITS.image);
-    const type = await imageType(content);
+    const type = await typeOf(content);
     check(type);
     const { key, name, kind, path } = image;
     images.push({ key, name, kind, path, file: content.slice(0, content.size, type) });

@@ -54,7 +54,6 @@ const TURKISH = {
   "Backup": "Yedek",
   "Notes": "Notlar",
   "Saved parameters": "Kayıtlı parametreler",
-  "Images": "Görüntüler",
   "Entries that this app cannot use, and leaves out: {}": "Uygulamanın kullanamadığı için almadığı kayıtlar: {}",
   "Backing up your current data...": "Şimdiki verilerin yedekleniyor...",
   "Some images would be lost": "Bazı görüntüler kaybolacak",

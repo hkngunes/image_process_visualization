@@ -111,3 +111,10 @@ def test_tracker_texts(alg):
             texts |= {v["text"] for v in state["variables"] if "[" in v["type"]}
             missing |= {t for t in texts if re.search(r"[^\W\d_]{2}", t) and not _translated(t)}
     assert not missing
+
+
+def test_scripts_share_no_names():
+    """They share one scope, where a second function of the same name silently replaces the first."""
+    names = [(name, file.name) for file in STATIC.glob("*.js") if file.name not in ("sw.js", "worker.js")
+             for name in re.findall(r"^(?:async )?(?:function|const|let) (\w+)", file.read_text(), re.M)]
+    assert len(names) == len(dict(names))

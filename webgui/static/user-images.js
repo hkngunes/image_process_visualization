@@ -268,11 +268,11 @@ async function contentKey(content) {
   return crypto.subtle ? `u${hex(await crypto.subtle.digest("SHA-256", content)).slice(0, 16)}` : randomKey();
 }
 
-/* From the first bytes: nothing else in a backup tells that a file is an image. */
+/* From the first bytes, since browsers cannot open every kind that Python can. "" if it is no image. */
 function imageType(content) {
   const start = String.fromCharCode(...new Uint8Array(content, 0, Math.min(12, content.byteLength)));
   const [, type] = [[/^\xff\xd8\xff/, "jpeg"], [/^\x89PNG/, "png"], [/^GIF8/, "gif"], [/^BM/, "bmp"],
-    [/^RIFF[^]{4}WEBP/, "webp"], [/^(II\*\0|MM\0\*)/, "tiff"]].find(([pattern]) => pattern.test(start)) || [];
+    [/^RIFF[^]{4}WEBP/, "webp"], [/^(II[*+]\0|MM\0[*+])/, "tiff"]].find(([pattern]) => pattern.test(start)) || [];
   return type ? `image/${type}` : "";
 }
 

@@ -40,6 +40,10 @@ in `t()` and texts from Python in `ta()` (`static/language.js`). `{}` stands for
 number or name. After changing any text run `.venv/bin/python -m pytest webgui/test_language.py`.
 The settings page (`static/settings.js`) is pulled down from the top of the home page.
 
+Backups (`static/backup.js`, `static/zip.js`) hold what matches `PERSONAL_KEYS`, plus the user's images.
+A new kind of personal data needs an entry there and a check in `usableText`, as a backup may come from anyone.
+Raise `BACKUP_FORMAT` only when older versions could not read new backups.
+
 Requests that touch files of the computer are answered in `webgui/local.py`, only for the
 app's own page (`from_own_page`), and need the server: the page asks with `onThisComputer()`.
 They never write or delete outside `data_folder()`. Tests set `XDG_DATA_HOME`.

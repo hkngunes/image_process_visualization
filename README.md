@@ -154,6 +154,11 @@ parameters to see the output update.
 saved for that algorithm. They are stored in the browser, not on the server.
 **Lesson** explains the algorithm in three levels (Intro, Advanced, Professional),
 each with its own colour and a place for notes, which stay in the browser.
+**Back up my personal data** in the settings puts your images, notes, saved parameters
+and settings into one zip file, and **Load my personal data** brings them back, in place
+of the current ones, which are backed up first. Backups are kept in the app's data folder
+(`~/.local/share/image-processes/backups` on Linux), or in the browser where there is no
+server. Save one as a file to move it to another device.
 **Save image** above the output saves it as a file. The suggested name holds the
 input, the algorithm and the parameters, such as `demo_5_canny_gss_1_4_lt_8_ht_40.jpg`.
 Its ending is that of the input. Change it to save as png, jpg, webp, bmp, gif or tiff.

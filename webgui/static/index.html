@@ -39,6 +39,13 @@
   </div>
   <div class="setting" id="backup-setting">
     <h3>Personal data</h3>
+    <p>Your images, notes, saved parameters and settings.</p>
+    <div class="backup-buttons">
+      <button id="backup-make" type="button">Back up my personal data</button>
+      <button id="backup-load" type="button">Load my personal data</button>
+    </div>
+    <p id="backup-here" hidden>Backups are kept on this computer, in the app's own folder. To take one to another device, save it as a file.</p>
+    <p id="backup-in-browser" hidden>Backups are kept in this browser. It loses them when its site data is cleared, so save one as a file too.</p>
   </div>
   <div class="setting" id="about-setting">
     <h3>About</h3>
@@ -201,7 +208,13 @@
 </dialog>
 <!-- dialogs of user-images.js -->
 
-<!-- dialogs of backup.js -->
+<dialog id="backup-dialog" aria-labelledby="backup-title">
+  <h2 id="backup-title" tabindex="-1"></h2>
+  <div id="backup-body"></div>
+  <p id="backup-status" role="status"></p>
+  <div id="backup-actions" class="actions"></div>
+  <input id="backup-file" type="file" accept=".zip,application/zip" hidden>
+</dialog>
 
 <!-- dialogs of about.js -->
 
@@ -215,6 +228,7 @@
 <script src="save-image.js"></script>
 <script src="lesson.js"></script>
 <script src="user-images.js"></script>
+<script src="zip.js"></script>
 <script src="backup.js"></script>
 <script src="about.js"></script>
 <script src="settings.js"></script>

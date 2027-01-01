@@ -128,7 +128,7 @@ ALGORITHM = Algorithm(
     inputs=(ImageInput("image", "Input", ("demo_7", "demo_14", "demo_11")),),
     params=(
         Param("threshold", "Marker threshold", 0, 60, 1, 20,
-              "Edge strength in % that still counts as flat. Higher joins markers: fewer regions.",
+              "Edge strength in % that still counts as flat. Higher joins markers: usually fewer regions.",
               short="th"),
         Param("smoothing", "Smoothing", 0.0, 8.0, 0.5, 3.0,
               "Blurs texture away first, so it does not split regions. 0 turns it off.", short="gss"),

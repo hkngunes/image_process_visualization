@@ -13,7 +13,7 @@ out = watershed(image, threshold=20, smoothing=3.0)  # uint8 gray or RGB, return
   pixel counts as flat. Connected flat pixels form one marker, and every marker
   becomes one region.
 - `smoothing`: standard deviation of the Gaussian blur applied first, in pixels.
-  0 turns it off. More smoothing gives fewer regions.
+  0 turns it off. More smoothing usually gives fewer regions.
 
 Neighbours are the four pixels above, below, left and right. Where two markers
 reach a pixel at the same moment, the one with the higher number gets it.

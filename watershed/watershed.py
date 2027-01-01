@@ -161,7 +161,7 @@ def watershed(image: np.ndarray, threshold: int = 20, smoothing: float = 3.0) ->
             up to which a pixel counts as flat and belongs to a marker. If
             nothing is that flat, the flattest pixels become the markers.
         smoothing: Standard deviation of the Gaussian blur in pixels. 0 turns
-            it off. More smoothing gives fewer and larger regions.
+            it off. More smoothing usually gives fewer and larger regions.
 
     Returns:
         A ``uint8`` RGB array with the height and width of ``image``: every

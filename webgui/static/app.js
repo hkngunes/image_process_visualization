@@ -32,17 +32,21 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
-async function request(url, options) {
+async function request(url, options, again = false) {
   let res;
   try {
     res = await callBackend(url, options);
   } catch (err) {
     if (PYTHON_IN_BROWSER) throw err;
-    throw new Error(t("Cannot reach the server. Is python -m webgui still running?"));
+    throw Object.assign(new Error(t("Cannot reach the server. Is python -m webgui still running?")), { offline: true });
   }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.error ? ta(body.error) : t(`Request failed (${res.status})`));
+    if (!again && body.error?.startsWith("This image is no longer available") && await sendAgain(url)) {
+      return request(url, options, true);
+    }
+    const text = body.error ? ta(body.error) : t(`Request failed (${res.status})`);
+    throw Object.assign(new Error(text), { status: res.status });
   }
   return res;
 }
@@ -118,27 +122,32 @@ function buildInputs() {
       title: el("h2", { textContent: label }),
       note: el("span", { className: "note" }),
       upload: el("button", { type: "button", textContent: t("Upload image") }),
+      edit: editButton(),
+      turn: 0,  // counts chosen images, to drop one that took too long to open
       img: el("img", { alt: t(`${label} image`) }),
       hist: el("div", { className: "hist", hidden: !histograms }),
     };
-    ui.upload.onclick = () => { state.uploadTo = input.name; $("file").click(); };
+    ui.upload.onclick = () => chooseImage(input.name);
     ui.img.onload = () => {
       ui.shares = histograms ? brightnessShares(ui.img) : null;
       showHistogram(ui.hist, ui.shares);
       if (input.name === "target") showOutputHistogram();
     };
-    ui.demos = input.demos.map((demo) => {
+    const demos = input.demos.map((demo) => {
       const b = el("button", { type: "button", className: "demo", title: ta(demo.title), ariaLabel: ta(demo.title) },
         el("img", { src: demo.thumb, alt: "" }), el("span", { textContent: ta(demo.title) }));
       b.dataset.id = demo.id;
       b.onclick = () => setImage(input.name, demo);
       return b;
     });
+    ui.images = el("div", { className: "images" }, ...demos);
+    setupImages(ui.images);
+    ui.tools = el("div", { className: "tools" }, ui.edit, ui.upload);
     ui.picker = el("div", { className: "picker" });
     ui.picker.setAttribute("role", "group");
     ui.picker.ariaLabel = t(`${label} image`);
-    ui.picker.append(el("span", { className: "label", textContent: label }), ...ui.demos);
-    ui.bar = el("div", { className: "bar" }, ui.title, ui.note, ui.upload);
+    ui.picker.append(el("span", { className: "label", textContent: label }), ui.images);
+    ui.bar = el("div", { className: "bar" }, ui.title, ui.note, ui.tools);
     ui.picker.dataset.input = input.name;
     ui.panel = el("section", { className: "panel input", ariaLabel: label },
       ui.bar, el("div", { className: "stage" }, ui.img), ui.hist, ui.picker);
@@ -146,6 +155,7 @@ function buildInputs() {
     output.before(ui.panel);
     inputUi[input.name] = ui;
   }
+  showUserImages();
   showPicture("output");
 }
 
@@ -161,6 +171,7 @@ function showPicture(name) {
   for (const [key, ui] of Object.entries(inputUi)) {
     ui.panel.classList.toggle("chosen", key === name);
     ui.picker.classList.toggle("chosen", key === (name === "output" ? "image" : name));
+    scrollToChosen(ui.images);
   }
   document.querySelector(".output").classList.toggle("chosen", name === "output");
   selectTab($("picture-tabs"), (tab) => tab.dataset.picture === name);
@@ -171,6 +182,7 @@ function showPane(name) {
   $("workspace").dataset.pane = name;
   selectTab($("pane-tabs"), (tab) => tab.dataset.pane === name);
   if (track.trace) showPosition();  // the code cannot scroll while hidden
+  for (const ui of Object.values(inputUi)) scrollToChosen(ui.images);
 }
 
 /* Puts the shared parts where the current layout needs them. */
@@ -182,8 +194,9 @@ function arrange() {
   $("tracker-pickers").hidden = !on || small;
   for (const ui of Object.values(inputUi)) {
     (small ? $("phone-pickers") : on ? $("tracker-pickers") : ui.panel).append(ui.picker);
-    (small || on ? ui.picker : ui.bar).append(ui.upload);
+    (small || on ? ui.picker : ui.bar).append(ui.tools);
     ui.upload.textContent = small || on ? t("Upload") : t("Upload image");
+    scrollToChosen(ui.images);
   }
   if (small) {
     $("step-bar").append($("timeline"), document.querySelector(".steps"));
@@ -203,6 +216,7 @@ function arrange() {
 
 function setImage(name, image) {
   const ui = inputUi[name];
+  ui.turn++;
   state.images[name] = image;
   if (name === "image") resetZoom();
   ui.img.src = image.src;
@@ -211,24 +225,16 @@ function setImage(name, image) {
     note += ` ${t(`(shrunk from ${image.original.join(" × ")})`)}`;
   }
   ui.note.textContent = note;
-  for (const b of ui.demos) b.setAttribute("aria-pressed", b.dataset.id === image.id);
+  markChosen(name);
   refresh();
 }
 
-async function upload(name, file) {
-  const button = inputUi[name].upload;
-  $("error").textContent = "";
-  button.disabled = true;
-  try {
-    const info = await getJson("api/images", { method: "POST", body: file });
-    const picture = await (await request(`api/images/${info.id}`)).blob();
-    if (inputUi[name]?.upload !== button) return;  // another page was opened meanwhile
-    setImage(name, { ...info, file: file.name, src: URL.createObjectURL(picture) });
-  } catch (err) {
-    $("error").textContent = err.message;
-  } finally {
-    button.disabled = false;
-  }
+/* Gives a file to Python. Returns an image for setImage(), and as picture what Python made of it. */
+async function upload(file) {
+  if (file.size > MAX_FILE_MB * 2 ** 20) throw new Error(ta(`Images can be up to ${MAX_FILE_MB} MB.`));
+  const info = await getJson("api/images", { method: "POST", body: file });
+  const picture = await (await request(`api/images/${info.id}`)).blob();
+  return { ...info, file: file.name, sent: file, picture, src: URL.createObjectURL(picture) };
 }
 
 /* ---------- histograms ---------- */
@@ -808,6 +814,7 @@ const pages = { groups: [], formats: [], version: "", homeScroll: 0, outdated: f
 function leaveAlgorithm() {
   if (state.alg) setTracking(false);
   closeSavedDialogs();
+  closeImageDialogs();
   state.visit++;
   state.alg = null;
   state.images = {};
@@ -903,7 +910,8 @@ function setup() {
   addEventListener("resize", () => { if (state.alg) applyZoom(); });
   $("output-image").onload = showOutputHistogram;
   $("file").onchange = () => {
-    if ($("file").files[0]) upload(state.uploadTo, $("file").files[0]);
+    const [file] = $("file").files;
+    if (file) addImage(state.uploadTo, () => file);
     $("file").value = "";  // lets the same file be picked again
   };
   $("reset").onclick = () => { buildControls(); refresh(); };
@@ -924,7 +932,7 @@ function setup() {
     $("loading").textContent = text && `${t(text)}...`;
     showLoading();
   };
-  // A new version has arrived (sw.js). Not while an algorithm is open: its images would be lost.
+  // A new version has arrived (sw.js). Not while an algorithm is open: its inputs would be lost.
   if (navigator.serviceWorker?.controller) {
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       pages.outdated = true;

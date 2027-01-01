@@ -218,7 +218,28 @@
   <ul id="load-list"></ul>
   <div class="actions"><button id="load-close" type="button" autofocus>Close</button></div>
 </dialog>
-<!-- dialogs of user-images.js -->
+<dialog id="files-dialog" aria-labelledby="files-title">
+  <h2 id="files-title">Choose an image</h2>
+  <p>Only the place of the file is remembered, no copy is made.</p>
+  <div class="place">
+    <button id="files-up" type="button">Up</button>
+    <span id="files-folder" role="status"></span>
+  </div>
+  <ul id="files-list"></ul>
+  <p id="files-message" role="alert"></p>
+  <div class="actions">
+    <button id="files-browser" type="button">Choose with the browser</button>
+    <button id="files-close" type="button">Cancel</button>
+  </div>
+</dialog>
+<dialog id="images-dialog" aria-labelledby="images-title">
+  <h2 id="images-title">Your images</h2>
+  <p>Removing an image from this list never deletes your file.</p>
+  <ul id="images-list"></ul>
+  <p id="images-message" role="alert"></p>
+  <div class="actions"><button id="images-close" type="button" autofocus>Close</button></div>
+</dialog>
+<p id="image-note" role="status"></p>
 
 <!-- dialogs of backup.js -->
 

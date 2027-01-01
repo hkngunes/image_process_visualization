@@ -628,7 +628,49 @@ dialog [role="status"] { color: var(--now); }
 .saved span { color: var(--muted); font-size: 12.5px; }
 .sure { color: var(--stop); border-color: var(--stop); }
 
-/* ---------- user images ---------- */
+/* ---------- user images ----------
+   Demo images and the user's own in one row, which scrolls sideways. */
+.images {
+  position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 4px;
+  overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--muted) transparent;
+}
+.images .demo { flex: none; }
+.demo > svg { flex: none; width: 52px; height: 38px; padding: 5px 0; color: var(--muted); }
+.mine span { max-width: 110px; }
+.demo:not(.mine) + .mine { margin-left: 9px; }
+.demo:not(.mine) + .mine::before { content: ""; position: absolute; width: 1px; height: 30px; margin-left: -12px; background: var(--line); }
+.missing > :is(img, svg) { opacity: .35; filter: grayscale(1); }
+.missing > span { text-decoration: line-through; color: var(--muted); }
+.picker[aria-busy="true"] .images { opacity: .6; }
+.tools { flex: none; display: flex; gap: 6px; }
+.edit { display: grid; place-items: center; padding: 4px 8px; }
+.edit svg, #files-list svg { display: block; flex: none; width: 20px; height: 20px; }
+:is(.demo, .edit, #files-list, #images-list) svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.tracking .demo > svg { width: 30px; height: 22px; padding: 0; }
+#tracker-pickers .picker { flex: 1 1 100%; min-width: 0; }
+
+#files-dialog, #images-dialog { width: min(600px, calc(100vw - 24px)); }
+#files-list, #images-list { list-style: none; margin: 0; padding: 3px; overflow-y: auto; min-height: 0; overscroll-behavior: contain; }
+#files-list { height: 46dvh; border: 1px solid var(--line); border-radius: 5px; background: var(--well); }
+#files-list button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 4px 10px; text-align: left; white-space: normal; overflow-wrap: anywhere; background: none; border-color: transparent; }
+#files-list button:hover { background: var(--control); }
+#files-list svg { color: var(--muted); }
+.place { display: flex; align-items: center; gap: 10px; }
+.place span { min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+dialog .place [role="status"] { color: var(--text); }
+#files-message, #images-message { color: var(--stop); }
+:is(#files-message, #images-message, #image-note):empty { display: none; }
+#files-browser { margin-right: auto; }
+#images-list li { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); }
+#images-list li > :is(img, svg) { flex: none; width: 60px; height: 44px; object-fit: cover; border-radius: 3px; color: var(--muted); }
+#images-list div { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
+#images-list :is(span, em) { color: var(--muted); font-size: 12.5px; }
+#images-list em { color: var(--stop); font-style: normal; }
+#image-note {
+  position: fixed; z-index: 6; left: 50%; top: calc(54px + env(safe-area-inset-top)); translate: -50% 0; margin: 0;
+  width: max-content; max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px;
+  background: var(--control); border: 1px solid var(--muted); border-radius: 7px;
+}
 
 /* ---------- phones ----------
    The page never scrolls: picture on top, one pane below it, and while
@@ -690,13 +732,11 @@ dialog [role="status"] { color: var(--now); }
   #zoom button { min-height: 34px; }
 
   #phone-pickers { display: block; flex: none; background: var(--panel); }
-  .picker, .tracking .picker { height: auto; padding: 8px 12px; overflow-x: auto; }
+  .picker, .tracking .picker { height: auto; padding: 8px 12px; }
   .picker:not(.chosen) { display: none; }
-  .picker > * { flex: none; }
   .demo, .several .demo { padding: 3px; min-width: 0; }
   .demo span { display: none; }
   .demo img, .tracking .demo img { width: 50px; height: 36px; }
-  .picker > button:last-child { margin-left: auto; }
 
   .params { flex: none; max-height: 42%; overflow-y: auto; }
   .params > * { flex: none; }
@@ -787,3 +827,11 @@ dialog [role="status"] { color: var(--now); }
 }
 
 /* ---------- user images on phones ---------- */
+@media (max-width: 860px), (max-height: 500px) {
+  .demo > svg, .tracking .demo > svg { width: 50px; height: 36px; padding: 4px 0; }
+  .images { padding: 2px; scrollbar-width: none; }
+  .tracking .demo > :is(img, svg) { width: 42px; height: 34px; }  /* so that a part of the fourth shows */
+  .images::-webkit-scrollbar { display: none; }
+  .edit { width: 40px; padding: 0; }
+  #images-list button { min-width: 72px; }
+}

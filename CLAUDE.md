@@ -35,6 +35,11 @@ The home page is `static/home.js`: one full screen per group, moved by
 `move()` while scrolling. A new group needs an entry in `BACKDROPS` there, with
 pictures from `python -m webgui.backdrops`.
 
+User images: `static/user-images.js` has two lists, paths on the server
+(`webgui/user_images.py`, only if `onThisComputer()`) and handles or copies in
+IndexedDB. Both can be in use at once. `user_images.py` must never send a file that
+is not an image, nor write outside `data_folder()`.
+
 Texts are written in English and translated in `static/turkish.js`: wrap page texts
 in `t()` and texts from Python in `ta()` (`static/language.js`). `{}` stands for a
 number or name. After changing any text run `.venv/bin/python -m pytest webgui/test_language.py`.

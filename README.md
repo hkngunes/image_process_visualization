@@ -150,7 +150,10 @@ one of the device. The theme is light, dark or that of the system. **About** sho
 version and where the app comes from. The objects
 behind the groups were made with the algorithms of each group (`webgui/backdrops.py`).
 On an algorithm's page, pick demo images or upload your own, and move the
-parameters to see the output update.
+parameters to see the output update. Your own images stay in the list beside the
+demo images, which scrolls sideways (also with the wheel and the arrow keys), and
+the pencil takes them off it. Only the place of a file is remembered: it is read
+from there each time, never copied or deleted.
 **Save** keeps the current parameters under a name, and **Load** lists what was
 saved for that algorithm. They are stored in the browser, not on the server.
 **Lesson** explains the algorithm in three levels (Intro, Advanced, Professional),
@@ -177,7 +180,12 @@ preview or a panel to enlarge it.
 | F11 / Shift+F11 | Step into / step out (in the pseudocode: out of the loop) |
 | F8 | Continue to the next breakpoint |
 
-The server only listens on this computer, and uploads stay in memory. Images
+The server only listens on this computer. The list of your images is in the app's
+own folder (`~/.local/share/image-processes` on Linux,
+`~/Library/Application Support/image-processes` on macOS,
+`%LOCALAPPDATA%\image-processes` on Windows). That folder holds a copy of an image
+only after restoring a backup whose original is gone. What the algorithms work on
+stays in memory. Images
 larger than 1280 px are shrunk. Restart it after editing an algorithm.
 
 To add an algorithm, define `ALGORITHM` in `webgui/algorithms/<id>.py` and put
@@ -188,8 +196,13 @@ then checks it like all the others.
 
 The same GUI also runs entirely in the browser: Python itself is loaded into
 the page with [Pyodide](https://pyodide.org). It works on iPhone and Android,
-nothing has to be installed, and uploaded pictures never leave the phone. The
+nothing has to be installed, and your pictures never leave the phone. The
 layout adapts to small screens.
+
+Your images are remembered there as well. Where the browser can refer to a file
+(Chrome and Edge, on Android in newer versions), only that reference is kept, and the
+browser may ask again before opening it. Safari and Firefox cannot, so they keep a
+copy in the browser's storage. The page says which of the two it is.
 
 ```bash
 python -m webgui.build site               # writes a folder of static files

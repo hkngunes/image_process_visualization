@@ -936,7 +936,7 @@ function setup() {
   if (navigator.serviceWorker?.controller) {
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       pages.outdated = true;
-      if (!state.alg) location.reload();
+      if (!state.alg && !backups.busy) location.reload();
     });
   }
 }

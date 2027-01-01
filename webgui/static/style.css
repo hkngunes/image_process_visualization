@@ -177,6 +177,26 @@ a.button:hover { background: var(--control-hover); }
 #about a { display: inline-block; margin: -10px 0; padding: 10px 0; color: inherit; text-underline-offset: 3px; }
 
 /* ---------- backup ---------- */
+#backup-setting p { margin: 8px 0 0; color: var(--page-soft); }
+.backup-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 14px 0; }
+.backup-buttons button { min-height: 48px; padding: 10px 14px; font-size: 16px; white-space: normal; color: inherit; background: none; border-color: var(--page-line); border-radius: 12px; }
+.backup-buttons button:hover { background: none; border-color: var(--page-line-hover); }
+.pulling .backup-buttons { pointer-events: none; }  /* releasing the mouse there is not a press */
+#backup-title { font-size: 16px; outline: none; }
+#backup-body { display: grid; gap: 10px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+#backup-body:empty { display: none; }
+#backup-status { color: var(--text); }
+#backup-dialog button { min-height: 40px; }
+#backup-dialog ul { margin: 0; padding: 0; list-style: none; }
+.backup-list li { display: grid; gap: 2px; padding: 12px 0; border-top: 1px solid var(--line); }
+.backup-list li > span { color: var(--muted); font-size: 13px; }
+.backup-list div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.backup-names li { padding: 4px 0; font-size: 13px; overflow-wrap: anywhere; }
+#backup-body table { border-collapse: collapse; }
+#backup-body :is(th, td) { padding: 7px 0; font: inherit; border: 0; text-align: right; }
+#backup-body tr + tr :is(th, td) { border-top: 1px solid var(--line); }
+#backup-body th[scope="row"] { text-align: left; }
+#backup-body th[scope="col"] { width: 25%; color: var(--muted); }
 
 /* ---------- home ----------
    One screen per group. home.js moves the parts while scrolling. */
